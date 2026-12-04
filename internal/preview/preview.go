@@ -200,9 +200,25 @@ func WithFields(d labels.Data, t *labels.Template) labels.Data {
 	return d
 }
 
+// WithValues gives every value the template binds ({{value.<key>}}) a
+// placeholder, its key in brackets, and returns d. No asset has values, so
+// a template printed from them previews this way with an asset or without.
+func WithValues(d labels.Data, t *labels.Template) labels.Data {
+	keys := t.ValueKeys()
+	if len(keys) == 0 {
+		return d
+	}
+	values := make(map[string]string, len(keys))
+	for _, key := range keys {
+		values[key] = "[" + key + "]"
+	}
+	d.Values = values
+	return d
+}
+
 // Data stands in for an asset when previewing t without one.
 func Data(t *labels.Template, baseURL string) labels.Data {
-	return WithFields(Sample(baseURL), t)
+	return WithValues(WithFields(Sample(baseURL), t), t)
 }
 
 // WithDefaults fills a blank ID or name with a placeholder: previews need

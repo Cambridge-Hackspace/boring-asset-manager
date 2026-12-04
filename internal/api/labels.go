@@ -300,7 +300,25 @@ func (s *Server) layoutAsset(r *http.Request, t *labels.Template, assetID string
 }
 
 // layoutAssetData is layoutAsset, with the data the label was filled from.
+// A template printed from values (docs/labels.md#values) has no label for
+// an asset, and is refused here, for every route that prints, exports or
+// spools assets' labels.
 func (s *Server) layoutAssetData(r *http.Request, t *labels.Template, assetID string, images render.ImageSource) (*render.Scene, labels.Data, *LabelProblem, error) {
+	if keys := t.ValueKeys(); len(keys) > 0 {
+		return nil, labels.Data{}, &LabelProblem{AssetID: assetID, Message: valuesTemplateMessage(keys)}, nil
+	}
+	return s.layoutAssetPreview(r, t, assetID, images)
+}
+
+// valuesTemplateMessage says why a template printed from values has no
+// label for an asset.
+func valuesTemplateMessage(keys []string) string {
+	return fmt.Sprintf("this template is printed from values ({{value.%s}}), not for an asset", keys[0])
+}
+
+// layoutAssetPreview lays out an asset's label for the editor, whose
+// template may also bind values: they are shown as placeholders.
+func (s *Server) layoutAssetPreview(r *http.Request, t *labels.Template, assetID string, images render.ImageSource) (*render.Scene, labels.Data, *LabelProblem, error) {
 	a, err := s.store.GetAssetByID(assetID)
 	if errors.Is(err, store.ErrAssetNotFound) || (err == nil && !Allows(r.Context(), rbac.PermAssetsRead, a.Scopes)) {
 		return nil, labels.Data{}, &LabelProblem{AssetID: assetID, Message: "asset not found"}, nil
@@ -311,7 +329,7 @@ func (s *Server) layoutAssetData(r *http.Request, t *labels.Template, assetID st
 	if a.Asset.ArchivedAt != nil {
 		return nil, labels.Data{}, &LabelProblem{AssetID: assetID, Message: "asset is archived"}, nil
 	}
-	data := s.labelData(s.shown(r, a))
+	data := preview.WithValues(s.labelData(s.shown(r, a)), t)
 	if t.UsesLinkCounts() {
 		counts, err := s.withLinkCounts(r, []string{a.Asset.ID})
 		if err != nil {
@@ -558,7 +576,7 @@ func (s *Server) handlePreviewTemplate(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		var problem *LabelProblem
-		scene, data, problem, err = s.layoutAssetData(r, t, req.AssetID, images)
+		scene, data, problem, err = s.layoutAssetPreview(r, t, req.AssetID, images)
 		if problem != nil {
 			writeJSON(w, http.StatusUnprocessableEntity, ErrorResponse{Error: "Label cannot be rendered", Details: []LabelProblem{*problem}})
 			return

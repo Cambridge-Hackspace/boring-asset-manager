@@ -197,10 +197,15 @@ func (s *Server) loadPrinter(w http.ResponseWriter, id string) (*models.Printer,
 	return p, true
 }
 
-// PrintRequest prints labels for a batch of assets.
+// PrintRequest prints labels for a batch of assets, or one label from
+// values (docs/labels.md#values): exactly one of AssetIDs and Values.
 type PrintRequest struct {
 	TemplateID string   `json:"template_id"`
 	AssetIDs   []string `json:"asset_ids"`
+	// Values fill a template's {{value.<key>}} placeholders, every one it
+	// binds and no others, for a label that is not an asset's. They are
+	// printed and kept nowhere.
+	Values map[string]string `json:"values,omitempty"`
 	// Copies of each label, printed one asset after another; defaults to 1.
 	Copies int `json:"copies,omitempty"`
 	// Feed, when given, is which way the labels go through the printer
@@ -259,6 +264,11 @@ type preparedPrint struct {
 // recordPrinted records that a job's labels were printed and, on a
 // display, shows the last of them.
 func (s *Server) recordPrinted(r *http.Request, job *preparedPrint) {
+	// A label printed from values is no asset's, and its values are kept
+	// nowhere: not in history, and not on a display.
+	if job.req.Values != nil {
+		return
+	}
 	// The labels are printed whether or not their history records it.
 	if err := s.actingStore(r).RecordLabelsPrinted(job.req.AssetIDs, job.template.Name, job.printer.Name, job.req.Copies); err != nil {
 		log.Printf("recording labels printed on %s: %v", job.printer.Name, err)
@@ -284,10 +294,18 @@ func (s *Server) preparePrint(w http.ResponseWriter, r *http.Request, printerID 
 		writeJSONError(w, http.StatusBadRequest, `mirror must be "across", "down", "both" or "none"`)
 		return nil, false
 	}
-	if !checkAssetIDs(w, req.AssetIDs) {
+	if req.Values != nil {
+		if len(req.AssetIDs) > 0 {
+			writeJSONError(w, http.StatusBadRequest, "give asset_ids or values, not both")
+			return nil, false
+		}
+		if !checkValues(w, req.Values) {
+			return nil, false
+		}
+	} else if !checkAssetIDs(w, req.AssetIDs) {
 		return nil, false
 	}
-	if total := len(req.AssetIDs) * req.Copies; total > MaxExportAssets {
+	if total := max(len(req.AssetIDs), 1) * req.Copies; total > MaxExportAssets {
 		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("a print job is limited to %d labels (asked for %d)", MaxExportAssets, total))
 		return nil, false
 	}
@@ -326,13 +344,20 @@ func (s *Server) preparePrint(w http.ResponseWriter, r *http.Request, printerID 
 	}
 
 	takeLonger(w)
-	scenes, ok := s.layoutBatch(w, r, t, req.AssetIDs)
-	if !ok {
-		return nil, false
-	}
 	tags, err := s.tagWriterFor(plan)
 	if err != nil {
 		writeServerError(w, err, "read the RFID settings")
+		return nil, false
+	}
+	if req.Values != nil {
+		data, n, ok := s.renderValuesJob(w, r, plan, t, req, tags)
+		if !ok {
+			return nil, false
+		}
+		return &preparedPrint{req: req, printer: p, template: t, data: data, labels: n, warnings: nonNil(warnings)}, true
+	}
+	scenes, ok := s.layoutBatch(w, r, t, req.AssetIDs)
+	if !ok {
 		return nil, false
 	}
 	rendered := newLabelJob(plan)

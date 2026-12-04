@@ -52,6 +52,7 @@ const (
 	RefReviewDue                           // {{asset.review_due}}
 	RefReviewConfirmedAt                   // {{asset.confirmed_at}}
 	RefReviewConfirmedBy                   // {{asset.confirmed_by}}
+	RefValue                               // {{value.<key>}}
 )
 
 // simpleRefs are the placeholders that take no argument.
@@ -104,6 +105,29 @@ func (r Ref) IsLinkCount() bool {
 	}
 	return false
 }
+
+// String is the placeholder as a template writes it, such as
+// {{field.serial}}.
+func (r Ref) String() string {
+	switch r.Kind {
+	case RefAssetCode:
+		return "{{asset.code." + r.Arg + "}}"
+	case RefField:
+		return "{{field." + r.Arg + "}}"
+	case RefValue:
+		return "{{value." + r.Arg + "}}"
+	}
+	for name, kind := range simpleRefs {
+		if kind == r.Kind {
+			return "{{" + name + "}}"
+		}
+	}
+	return "{{?}}"
+}
+
+// IsValue reports whether the placeholder is one of the values a label is
+// printed from in place of an asset ({{value.<key>}}, docs/labels.md#values).
+func (r Ref) IsValue() bool { return r.Kind == RefValue }
 
 // Ref is one placeholder. Arg holds the generator type or field key.
 type Ref struct {
@@ -170,6 +194,12 @@ func parseRef(name string) (Ref, error) {
 			return Ref{}, fmt.Errorf("%w: malformed field key in {{%s}}", ErrInvalidBinding, name)
 		}
 		return Ref{Kind: RefField, Arg: key}, nil
+	case strings.HasPrefix(name, "value."):
+		key := strings.TrimPrefix(name, "value.")
+		if !fieldkey.Valid(key) {
+			return Ref{}, fmt.Errorf("%w: malformed value key in {{%s}}", ErrInvalidBinding, name)
+		}
+		return Ref{Kind: RefValue, Arg: key}, nil
 	default:
 		return Ref{}, fmt.Errorf("%w: unknown placeholder {{%s}}", ErrInvalidBinding, name)
 	}
@@ -245,6 +275,9 @@ type Data struct {
 	// Review is the asset's review (docs/review.md), as text: empty while
 	// none of its categories uses review states.
 	Review ReviewData `json:"review"`
+	// Values are what a label printed from values, not for an asset, is
+	// filled with (docs/labels.md#values), by key; nil for an asset's.
+	Values map[string]string `json:"values,omitempty"`
 }
 
 // ReviewData is an asset's review, as bindings show it: its state, when
@@ -396,6 +429,8 @@ func (b Binding) Resolve(d Data) string {
 			sb.WriteString(d.Review.ConfirmedAt)
 		case RefReviewConfirmedBy:
 			sb.WriteString(d.Review.ConfirmedBy)
+		case RefValue:
+			sb.WriteString(d.Values[p.ref.Arg])
 		case RefScanURL:
 			// The asset's scan page (docs/scanning.md), by ID, which never changes.
 			sb.WriteString(strings.TrimRight(d.BaseURL, "/") + "/scan/" + d.AssetID)

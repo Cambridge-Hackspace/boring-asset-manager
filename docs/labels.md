@@ -257,6 +257,7 @@ turned bounds are used. An adaptive element's anchors place its box, which is th
 | `{{asset.confirmed_at}}`, `{{asset.confirmed_by}}` | When it was last confirmed, YYYY-MM-DD, and by whom (empty without `assets.track`) |
 | `{{scan_url}}` | The asset's scan page, `{{base_url}}/scan/<asset ID>` (see [Scanning](scanning.md)): a QR code of it takes whoever scans the label there |
 | `{{asset.icon}}` | The name of the icon the asset is drawn with (see [Icons](icons.md)), its own or its categories' (empty when none); as an `icon` element's `icon`, the icon itself |
+| `{{value.<key>}}` | A value the label is printed from, in place of an asset (see [Values](#values)). The key is 1–64 of `a-z`, `0-9` and `_` |
 
 Rules:
 
@@ -266,6 +267,33 @@ Rules:
   and rendering fails for an asset that has no code of that type.
 - Resolved generator payloads go through the same validator as asset generator keys before they
   are encoded.
+
+## Values
+
+Some labels are not about an asset: a visitor's name badge, printed by another app such as
+[CS:S](https://github.com/Cambridge-Hackspace/cooperative-systems-spaces), for one. Their templates
+bind `{{value.<key>}}` placeholders, and are printed with the values to fill them
+([Printing from values](printing.md#printing-from-values)).
+
+- **Any element that takes a binding can use them:** text, and the QR, Micro QR and Code 128
+  generators. A pass as a QR code is `{"type": "generator", "generator_type": "qr",
+  "content_binding": "{{value.pass}}"}`.
+- **A template is for assets or for values, never both.**
+  - A template that binds any value is printed only from values. The routes that make assets'
+    labels (printing and exporting assets' labels, the spool, lasers, and the label options) refuse
+    it or leave it out, and it cannot be a category's label.
+  - A template printed from values may bind nothing only an asset fills. Besides values it may use
+    `{{base_url}}`, and literal text, images, icons by name and shapes. Printing from values refuses
+    a template that binds an asset's placeholder, a code with no `content_binding` (which encodes
+    the asset's), or the asset's icon.
+- **Values are kept nowhere.** They are rendered, sent to the printer and forgotten: no history, no
+  spool entry, nothing on a display.
+- **In the editor,** each value shows as its key in brackets, `[name]`, with a sample asset or a
+  real one chosen.
+
+A template made for values can be told apart only by what it binds, so a template for assets
+edited to bind a value stops printing for assets, and its category's labels are refused until it is
+changed back or the category given another.
 
 ## Element types
 

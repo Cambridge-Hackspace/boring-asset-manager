@@ -1025,6 +1025,67 @@ func (t *Template) FieldKeys() []string {
 	return keys
 }
 
+// ValueKeys returns the distinct keys of the values the template's bindings
+// use ({{value.<key>}}), in the order they first appear. A template with any
+// prints from values, never for an asset (docs/labels.md#values).
+func (t *Template) ValueKeys() []string {
+	seen := map[string]bool{}
+	var keys []string
+	add := func(e *Element) {
+		b, err := e.Binding()
+		if err != nil {
+			return
+		}
+		for _, ref := range b.Refs() {
+			if ref.IsValue() && !seen[ref.Arg] {
+				seen[ref.Arg] = true
+				keys = append(keys, ref.Arg)
+			}
+		}
+	}
+	for i := range t.Elements {
+		add(&t.Elements[i])
+		if alt := t.Elements[i].Alternative; alt != nil {
+			add(alt)
+		}
+	}
+	return keys
+}
+
+// AssetPart names the first thing in the template that only an asset can
+// fill: a placeholder other than a value or {{base_url}}, a code with no
+// binding (which encodes the asset's), or the asset's icon (which an icon
+// showing a state must be).
+// It is "" for a template that can be printed from values alone.
+func (t *Template) AssetPart() string {
+	of := func(e *Element) string {
+		if e.Type == ElementIcon && e.Icon == IconOfAsset {
+			return IconOfAsset
+		}
+		b, err := e.Binding()
+		if err != nil {
+			return ""
+		}
+		for _, ref := range b.Refs() {
+			if !ref.IsValue() && ref.Kind != RefBaseURL {
+				return ref.String()
+			}
+		}
+		return ""
+	}
+	for i := range t.Elements {
+		if part := of(&t.Elements[i]); part != "" {
+			return part
+		}
+		if alt := t.Elements[i].Alternative; alt != nil {
+			if part := of(alt); part != "" {
+				return part
+			}
+		}
+	}
+	return ""
+}
+
 // UsesLinkCounts reports whether a binding of the template counts followed
 // links ({{asset.needs}} and the rest), which are read only then.
 func (t *Template) UsesLinkCounts() bool {
