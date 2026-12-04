@@ -113,6 +113,15 @@ func (s *Server) handleLabelOptions(w http.ResponseWriter, r *http.Request) {
 			order = append(order, &templates[i])
 		}
 	}
+	// A template printed from values has no label for an asset, so it is
+	// neither offered nor fitted.
+	forAssets := order[:0]
+	for _, t := range order {
+		if len(t.ValueKeys()) == 0 {
+			forAssets = append(forAssets, t)
+		}
+	}
+	order = forAssets
 
 	resp := LabelOptionsResponse{Templates: []LabelTemplateOption{}, Printers: []SpoolChoice{}, Lasers: []SpoolChoice{}, Fits: map[string]map[string]LabelFit{}}
 	images := s.newLabelImages(r.Context())

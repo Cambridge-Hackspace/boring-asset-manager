@@ -779,6 +779,18 @@ func (s *Server) handleSetCategoryLabelTemplate(w http.ResponseWriter, r *http.R
 	if req.LabelTemplateIDs == nil && req.LabelTemplateID != nil && *req.LabelTemplateID != "" {
 		ids = []string{*req.LabelTemplateID}
 	}
+	// A template printed from values has no label for an asset, so it is no
+	// category's (docs/labels.md#values).
+	for _, id := range ids {
+		t, err := s.store.GetTemplate(id)
+		if err != nil {
+			continue // the store answers for a template that is not there
+		}
+		if keys := t.ValueKeys(); len(keys) > 0 {
+			writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("%s is printed from values ({{value.%s}}), not for assets, so it cannot be a category's label", t.Name, keys[0]))
+			return
+		}
+	}
 	cat, err := s.store.SetCategoryLabelTemplates(r.PathValue("id"), ids)
 	switch {
 	case errors.Is(err, store.ErrCategoryNotFound):

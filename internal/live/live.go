@@ -153,6 +153,7 @@ func (r *Renderer) RenderIn(palette labels.Palette, templateJSON, dataJSON []byt
 	if placeholders {
 		data = preview.WithFields(data, t)
 	}
+	data = preview.WithValues(data, t)
 	scene, err := render.Layout(t, data, r)
 	if err != nil {
 		var le *render.LayoutError

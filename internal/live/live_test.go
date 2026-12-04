@@ -49,6 +49,22 @@ func TestRenderPlaceholders(t *testing.T) {
 
 // TestRenderProblems answers as the server's preview does when a template
 // cannot be drawn.
+// A template printed from values (docs/labels.md#values) shows each value
+// as its key in brackets: no asset has values, so with an asset's data too.
+func TestRenderValuePlaceholders(t *testing.T) {
+	r := New()
+	badge := strings.Replace(tag, `{{field.room}}`, `{{value.name}}`, 1)
+	if badge == tag {
+		t.Fatal("the tag template no longer binds {{field.room}}")
+	}
+	for _, placeholders := range []bool{true, false} {
+		res := r.Render([]byte(badge), []byte(sample), placeholders)
+		if len(res.Problems) != 0 || res.Description.Elements[0].Value != "[name]" {
+			t.Errorf("placeholders %v: got %+v, %v", placeholders, res.Description.Elements, res.Problems)
+		}
+	}
+}
+
 func TestRenderProblems(t *testing.T) {
 	r := New()
 	for name, c := range map[string]struct{ template, data, path, message string }{

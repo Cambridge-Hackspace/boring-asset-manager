@@ -1478,7 +1478,8 @@ prints. Nothing is allowed in `[printers] bluetooth`: the printer is whichever t
 `POST /api/v1/printers/{id}/print` (`labels.print`) sends labels to a printer. It takes:
 
 - a template ID;
-- asset IDs;
+- asset IDs, or `values` to print one label from in place of assets (see
+  [Printing from values](#printing-from-values));
 - a copy count (1–20, at most 500 labels in all);
 - optionally a `feed` and a `mirror` to use this time in place of the template's.
 
@@ -1490,6 +1491,27 @@ hundreds of labels can take many minutes.
 
 So this request, label exports, spool downloads and MCP requests may run for up to 30 minutes, in
 place of the server's usual 15 seconds. A job once begun is sent whole even if its caller hangs up.
+
+### Printing from values
+
+A template that binds [values](labels.md#values) is printed with `values` in place of `asset_ids`:
+
+```json
+{"template_id": "badge", "copies": 1, "values": {"name": "Ada Lovelace", "pass": "…"}}
+```
+
+- `values` maps each key to text: at most 32 keys, each 1–64 of `a-z`, `0-9` and `_`, and each
+  value valid UTF-8 of at most 1,000 bytes. Anything else is `400`.
+- They must be exactly the values the template binds. A value missing, or one the template has no
+  place for, is `422`, naming the keys, and nothing is printed.
+- Giving both `asset_ids` and `values` is `400`.
+- A template that binds anything only an asset fills is `422`.
+- A printer that writes an RFID tag into each label ([RFID](rfid.md)) writes it from an asset's
+  code, so it refuses a label from values with `422`.
+- The values go to the printer and nowhere else: the label is in no asset's history, no spool and
+  no display.
+
+A token for another app needs `labels.print`, and the printer and template IDs it prints with.
 
 ### Exporting labels
 
