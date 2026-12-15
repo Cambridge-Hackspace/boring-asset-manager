@@ -354,6 +354,19 @@ type FlowRunState struct {
 
 // CreateFlowRun starts a run of a flow by a user.
 func (s *Store) CreateFlowRun(flowID, userID string, state FlowRunState) (*models.FlowRun, error) {
+	return s.createFlowRun(flowID, userID, "", state)
+}
+
+// CreateKioskFlowRun starts a run of a flow by a kiosk, by the token its
+// kiosk job is (#412): the run is its alone, as a person's is theirs.
+func (s *Store) CreateKioskFlowRun(flowID, tokenID string, state FlowRunState) (*models.FlowRun, error) {
+	return s.createFlowRun(flowID, "", tokenID, state)
+}
+
+func (s *Store) createFlowRun(flowID, userID, tokenID string, state FlowRunState) (*models.FlowRun, error) {
+	if (userID == "") == (tokenID == "") {
+		return nil, errors.New("a run is one person's, or one kiosk's")
+	}
 	body, err := json.Marshal(state)
 	if err != nil {
 		return nil, err
@@ -363,8 +376,14 @@ func (s *Store) CreateFlowRun(flowID, userID string, state FlowRunState) (*model
 	if _, err := s.Exec("DELETE FROM flow_runs WHERE updated_at < ?", now.Add(-FlowRunLifetime)); err != nil {
 		return nil, fmt.Errorf("dropping old runs: %w", err)
 	}
-	if _, err := s.Exec("INSERT INTO flow_runs (id, flow_id, user_id, state, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-		id, flowID, userID, string(body), now, now); err != nil {
+	var user, token any
+	if userID != "" {
+		user = userID
+	} else {
+		token = tokenID
+	}
+	if _, err := s.Exec("INSERT INTO flow_runs (id, flow_id, user_id, token_id, state, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+		id, flowID, user, token, string(body), now, now); err != nil {
 		return nil, fmt.Errorf("inserting run: %w", err)
 	}
 	return s.GetFlowRun(id)
@@ -374,11 +393,13 @@ func (s *Store) CreateFlowRun(flowID, userID string, state FlowRunState) (*model
 // ErrFlowRunNotFound.
 func (s *Store) GetFlowRun(id string) (*models.FlowRun, error) {
 	var (
-		r     models.FlowRun
-		state string
+		r           models.FlowRun
+		state       string
+		user, token sql.NullString
 	)
-	err := s.QueryRow("SELECT id, flow_id, user_id, state, created_at, updated_at FROM flow_runs WHERE id = ? AND updated_at >= ?",
-		id, time.Now().UTC().Add(-FlowRunLifetime)).Scan(&r.ID, &r.FlowID, &r.UserID, &state, &r.CreatedAt, &r.UpdatedAt)
+	err := s.QueryRow("SELECT id, flow_id, user_id, token_id, state, created_at, updated_at FROM flow_runs WHERE id = ? AND updated_at >= ?",
+		id, time.Now().UTC().Add(-FlowRunLifetime)).Scan(&r.ID, &r.FlowID, &user, &token, &state, &r.CreatedAt, &r.UpdatedAt)
+	r.UserID, r.TokenID = user.String, token.String
 	if err == sql.ErrNoRows {
 		return nil, ErrFlowRunNotFound
 	}
@@ -464,11 +485,19 @@ func (s *Store) DeleteFlowRun(id string) error {
 
 // RecordFiling notes that a flow filed an asset, run by userID.
 func (s *Store) RecordFiling(flowID, assetID, userID string) error {
-	var by any
+	return s.RecordFilingBy(flowID, assetID, userID, "")
+}
+
+// RecordFilingBy records what a flow filed, and who ran it: a person, or
+// a kiosk by the token its kiosk job is (#412), or neither.
+func (s *Store) RecordFilingBy(flowID, assetID, userID, tokenID string) error {
+	var by, kiosk any
 	if userID != "" {
 		by = userID
+	} else if tokenID != "" {
+		kiosk = tokenID
 	}
-	_, err := s.Exec("INSERT INTO flow_filings (flow_id, asset_id, user_id, filed_at) VALUES (?, ?, ?, ?)", flowID, assetID, by, time.Now().UTC())
+	_, err := s.Exec("INSERT INTO flow_filings (flow_id, asset_id, user_id, token_id, filed_at) VALUES (?, ?, ?, ?, ?)", flowID, assetID, by, kiosk, time.Now().UTC())
 	if err != nil && !IsUniqueViolation(err) {
 		return fmt.Errorf("recording what the flow filed: %w", err)
 	}

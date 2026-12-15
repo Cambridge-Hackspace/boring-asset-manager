@@ -831,7 +831,7 @@ database cannot be used to sign in.
 
 ## API tokens
 
-Scripts and dashboards authenticate with `Authorization: Bearer <token>` instead of a session.
+Scripts and dashboards authenticate with `Authorization: Bearer <token>` instead of a session. A paired machine given the kiosk job authenticates with its own credential, as `Authorization: Machine <credential>`, and holds the roles that job was given ([Machines](machines.md#the-kiosk-job)).
 
 A token has:
 

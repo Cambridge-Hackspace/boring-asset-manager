@@ -405,7 +405,7 @@ func adminTools() []tool {
 			func(_ idIn, out map[string]any) string { return fmt.Sprintf("Revoked %q.", nameOf(out, "relay")) }),
 		// Machines (docs/machines.md): paired once, then given jobs.
 		simple(&mcp.Tool{Name: "list_machines", Description: "Machines paired with this BAM! to do jobs for it: each one's name, whether it is paired or waits to, " +
-			"the jobs it holds (relay), when it was last heard from, its version and address, and whether it was revoked; and whether the relay job can be given here.",
+			"the jobs it holds (relay; kiosk, with the roles that decide what it may do), when it was last heard from, its version and address, and whether it was revoked; and whether the relay job can be given here.",
 			Annotations: readOnly("List machines")}, "GET /api/v1/machines", settings,
 			func(none) (request, error) { return request{path: "/api/v1/machines"}, nil },
 			func(_ none, out map[string]any) string { return fmt.Sprintf("%d machines.", count(out, "machines")) }),
@@ -428,12 +428,16 @@ func adminTools() []tool {
 				return fmt.Sprintf("%q pairs with code %v, within the hour.", nameOf(out, "machine"), out["code"])
 			}),
 		simple(&mcp.Tool{Name: "set_machine_jobs", Description: "Give a machine a job, or take one away, apart from pairing: relay lets it reach printers and devices on its own network for this BAM!. " +
-			"A job not named is left as it is. A machine whose relay job is taken away stops being a relay at once, and stays paired.",
+			"A job not named is left as it is. A machine whose relay job is taken away stops being a relay at once, and stays paired. " +
+			"take_kiosk takes the kiosk job away: the machine may run nothing at once. Giving the kiosk job is a signed-in person's alone, under Admin, as making an API token is: it holds roles and acts by itself.",
 			Annotations: changes("Change a machine's jobs", true)}, "PUT /api/v1/machines/{id}/jobs", settings,
 			func(in machineJobsIn) (request, error) {
 				body := map[string]any{}
 				if in.Relay != nil {
 					body["relay"] = *in.Relay
+				}
+				if in.TakeKiosk {
+					body["kiosk"] = nil
 				}
 				return request{path: pathOf("/api/v1/machines/{id}/jobs", in.ID), body: body}, need(in.ID, "id")
 			},
@@ -459,6 +463,8 @@ type machineIn struct {
 type machineJobsIn struct {
 	ID    string `json:"id" jsonschema:"the machine's ID, from list_machines"`
 	Relay *bool  `json:"relay,omitempty" jsonschema:"true to give it the relay job, false to take it away"`
+	// TakeKiosk takes the kiosk job away. There is no giving it here.
+	TakeKiosk bool `json:"take_kiosk,omitempty" jsonschema:"true to take the kiosk job away"`
 }
 
 func incomingTools() []tool {

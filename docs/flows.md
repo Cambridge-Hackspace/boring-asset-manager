@@ -13,6 +13,10 @@ or the shop's tablet.
 | `flows.manage` | Making and changing flows. |
 | `flows.run` | Running flows. It is scopable. |
 
+A flow is run by a person signed in, or by a **kiosk**: a machine paired with BAM! and given the
+kiosk job, with roles of its own ([Machines](machines.md#the-kiosk-job)). Any other API token
+holding roles has nobody at it, and runs none.
+
 A flow can be run by those holding `flows.run` in the scopes of at least one of its categories. Its
 Choose category step offers only the categories they hold it in.
 
@@ -205,7 +209,7 @@ templates, such as `{owner}: {what}`, and in defaults.
 
 | Value | Set by |
 | :--- | :--- |
-| `{today}`, `{now}`, `{user}` (who runs it), `{flow}` | Every run. |
+| `{today}`, `{now}`, `{user}` (who runs it), `{flow}` | Every run. At a kiosk, `{user}` is the kiosk's name, so a question that defaults to it is worth asking there. |
 | `{category}`, `{category_id}` | Choosing a category. Set from the start when the flow has only one category. |
 | Each question's key | A form, with its answer. |
 | Each field's key | A Set fields step, for each field it sets. |
@@ -386,7 +390,9 @@ Does, in order, any of:
 
 - `archive`
 - set its `condition`, with a note
-- `borrow` it to the runner, or `return` it
+- `borrow` it to the runner, or `return` it. A kiosk is not a person to lend to: run at one, the
+  step is refused, saying so, and saving such a flow where a machine holds the kiosk job says a
+  kiosk cannot run it (`warnings`)
 - move it to a `place`, or another `category`
 - trigger a `hook`: `{"kind": "hook", "hook": key}`
 - `confirm` it, where its categories use [review states](review.md) and it is not confirmed
@@ -550,8 +556,9 @@ Deleting a flow deletes its runs and its record of what it filed. The assets sta
 
 ### Starting a run
 
-`POST /api/v1/flows/{slug}/runs` needs a signed-in person or a personal token. An API token holding
-roles is no one, and is refused with `403`. It answers `201` with the run, its `prompt` and its
+`POST /api/v1/flows/{slug}/runs` needs a signed-in person, a personal token, or a kiosk
+([Machines](machines.md#the-kiosk-job)). Any other API token holding roles is no one, and is refused
+with `403`. It answers `201` with the run, its `prompt` and its
 `progress`.
 
 To start from an asset, send `{"asset_id"}`. The run then starts with the asset found, past the
@@ -602,7 +609,7 @@ its answer:
 An answer refused, by the flow or by the endpoint behind a step, is answered with its status, the
 `error`, and the run as it is. An answer to a step the run is not on is `409`.
 
-Only the person who started a run can read or answer it; others get `404`. Once finished, the run
+Only the person who started a run, or the kiosk that did, can read or answer it; others get `404`. Once finished, the run
 is gone. `DELETE` gives it up.
 
 ### Photos
@@ -629,8 +636,8 @@ The flow tools are `list_flows`, `flow_starters`, `save_flow`, `delete_flow` and
 | Table | Holds |
 | :--- | :--- |
 | `flows` | Each flow: its address (`slug`, named as scopes are, and unique), its name, whether it is enabled, and its `definition`. |
-| `flow_runs` | Each run under way. |
-| `flow_filings` | Which assets each flow filed, and who ran it. `overdue_notified_at` records when it was announced overdue. |
+| `flow_runs` | Each run under way: a person's, or a kiosk's. |
+| `flow_filings` | Which assets each flow filed, and who ran it: a person, or a kiosk. `overdue_notified_at` records when it was announced overdue. |
 
 | Migration | Change |
 | :--- | :--- |
@@ -638,3 +645,4 @@ The flow tools are `list_flows`, `flow_starters`, `save_flow`, `delete_flow` and
 | `044` | Added `flow_filings.overdue_notified_at`, for `asset.flow_overdue`. |
 | `045` | Added the `flows` quick action to the seeded scan template. |
 | `050` | Converted every flow to definition version 2. |
+| `089` | Made `flow_runs` anew, a run being a person's or a kiosk's, and added `flow_filings.token_id`. Runs under way were dropped. |

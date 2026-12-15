@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -9,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
+	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/relay"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 )
@@ -137,6 +139,9 @@ func (s *Server) handleMachineCode(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleSetMachineJobs(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Relay *bool `json:"relay"`
+		// Kiosk gives the kiosk job, with its roles, or, as null or
+		// false, takes it away; left out, it is left as it is (#412).
+		Kiosk json.RawMessage `json:"kiosk"`
 	}
 	if !decodeJSON(w, r, &in) {
 		return
@@ -172,7 +177,82 @@ func (s *Server) handleSetMachineJobs(w http.ResponseWriter, r *http.Request) {
 			s.pokeRelays()
 		}
 	}
+	if len(in.Kiosk) > 0 {
+		var ok bool
+		if m, ok = s.setKioskJob(w, r, id, in.Kiosk); !ok {
+			return
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"machine": s.machineView(*m)})
+}
+
+// setKioskJob gives a machine the kiosk job, with the roles given, changes
+// the roles of one that holds it, or takes it away (kiosk: null or false).
+//
+// Giving it makes something that holds roles and acts by itself, as
+// making an API token does. So it needs what that needs: users.manage, and
+// a person signed in, never a token or an assistant, which could
+// otherwise leave itself a way back in (#43). Taking it away needs only
+// what managing machines does.
+func (s *Server) setKioskJob(w http.ResponseWriter, r *http.Request, id string, raw json.RawMessage) (*models.Machine, bool) {
+	var given *struct {
+		Roles   []models.RoleAssignment `json:"roles"`
+		RoleIDs []string                `json:"role_ids"`
+	}
+	if t := strings.TrimSpace(string(raw)); t != "null" && t != "false" {
+		if err := json.Unmarshal(raw, &given); err != nil || given == nil {
+			writeJSONError(w, http.StatusBadRequest, "kiosk is {roles: [{role_id, scope_ids}]}, or null to take the job away")
+			return nil, false
+		}
+	}
+	if given == nil {
+		before, err := s.store.GetMachine(id)
+		if errors.Is(err, store.ErrMachineNotFound) {
+			writeJSONError(w, http.StatusNotFound, "Machine not found")
+			return nil, false
+		}
+		if err != nil {
+			writeServerError(w, err, "read the machine")
+			return nil, false
+		}
+		m, took, err := s.store.TakeMachineKioskJob(id)
+		if err != nil {
+			writeServerError(w, err, "take the kiosk job away")
+			return nil, false
+		}
+		if took && before.Jobs.Kiosk != nil {
+			// What it had open ends now, here; other servers notice soon.
+			s.live.closeToken(before.Jobs.Kiosk.TokenID, "the machine's kiosk job was taken away")
+		}
+		return m, true
+	}
+	u := CurrentUser(r.Context())
+	if CurrentSession(r.Context()) == nil || u == nil {
+		writeJSONError(w, http.StatusForbidden, "Giving a machine the kiosk job needs a person signed in: it holds roles and acts by itself, as an API token does, so it is not an assistant's or a script's to give")
+		return nil, false
+	}
+	if !HasPermission(r.Context(), rbac.PermUsersManage) {
+		writeJSONError(w, http.StatusForbidden, "Giving a machine the kiosk job needs users.manage, as making an API token does: the job holds roles")
+		return nil, false
+	}
+	roles := given.Roles
+	if roles == nil {
+		roles = models.Unrestricted(given.RoleIDs)
+	}
+	m, err := s.store.SetMachineKioskJob(id, roles, u.ID)
+	switch {
+	case errors.Is(err, store.ErrMachineNotFound):
+		writeJSONError(w, http.StatusNotFound, "Machine not found")
+	case errors.Is(err, store.ErrMachineRevoked):
+		writeJSONError(w, http.StatusConflict, sentence(err.Error()))
+	case errors.Is(err, store.ErrKioskNeedsRoles), errors.Is(err, store.ErrRoleNotFound), errors.Is(err, store.ErrScopeNotFound), errors.Is(err, store.ErrInvalidAssignment):
+		writeJSONError(w, http.StatusBadRequest, sentence(err.Error()))
+	case err != nil:
+		writeServerError(w, err, "give the kiosk job")
+	default:
+		return m, true
+	}
+	return nil, false
 }
 
 // handleRevokeMachine revokes a machine, ending every job it has: DELETE
@@ -180,6 +260,11 @@ func (s *Server) handleSetMachineJobs(w http.ResponseWriter, r *http.Request) {
 // relay, its connections close and its certificate is refused until it
 // expires, as a revoked relay's is. One that never paired is removed.
 func (s *Server) handleRevokeMachine(w http.ResponseWriter, r *http.Request) {
+	// Its kiosk job, as it was before: revoking ends it.
+	var kiosk *models.KioskJob
+	if before, err := s.store.GetMachine(r.PathValue("id")); err == nil {
+		kiosk = before.Jobs.Kiosk
+	}
 	m, err := s.store.RevokeMachine(r.PathValue("id"))
 	if errors.Is(err, store.ErrMachineNotFound) {
 		writeJSONError(w, http.StatusNotFound, "Machine not found")
@@ -191,6 +276,9 @@ func (s *Server) handleRevokeMachine(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.relays != nil && m.Jobs.Relay {
 		s.relays.Drop(m.Name, "the machine was revoked")
+	}
+	if kiosk != nil {
+		s.live.closeToken(kiosk.TokenID, "the machine was revoked")
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"machine": s.machineView(*m)})
 }

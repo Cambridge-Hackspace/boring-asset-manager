@@ -3,10 +3,13 @@
   import { onMount } from 'svelte';
   import { request } from '../../lib/api';
   import { messageOf } from '../../lib/errors';
-  import type { Machine, MachineCode, MachineList } from '../../lib/models';
+  import type { Machine, MachineCode, MachineList, Role, RoleAssignment, Scope } from '../../lib/models';
+  import { describeAssignment } from '../../lib/permissions';
+  import { session } from '../../lib/session.svelte';
   import ConfirmButton from '../../components/ConfirmButton.svelte';
   import ErrorMessage from '../../components/ErrorMessage.svelte';
   import PageHeader from '../../components/PageHeader.svelte';
+  import RolePicker from '../../components/RolePicker.svelte';
 
   // Machines (docs/machines.md, #411): a machine pairs once, with a code
   // shown once, and is then given jobs, each apart from pairing.
@@ -24,12 +27,27 @@
   let made = $state<MachineCode | null>(null);
   let copied = $state(false);
 
+  // The kiosk job (#412): the roles it is given decide what the machine may
+  // do, as an API token's do, so giving it needs what making a token needs.
+  let roles = $state<Role[]>([]);
+  let scopes = $state<Scope[]>([]);
+  let kioskOf = $state<Machine | null>(null);
+  let kioskRoles = $state<RoleAssignment[]>([]);
+  const mayGiveKiosk = $derived(session.permissions.includes('users.manage'));
+  const roleName = (id: string) => roles.find((r) => r.id === id)?.name ?? id;
+  const scopeName = (id: string) => scopes.find((s) => s.id === id)?.name ?? id;
+
   const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString() : '');
   const moment = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString() : '');
 
   async function load() {
     try {
-      list = await request<MachineList>('GET', '/machines');
+      [list, roles, scopes] = await Promise.all([
+        request<MachineList>('GET', '/machines'),
+        // Extra: the machines show without them, and a kiosk's roles by ID.
+        request<{ roles: Role[] }>('GET', '/roles').then((r) => (r.roles ?? []).filter((role) => !role.public), () => []),
+        request<{ scopes: Scope[] }>('GET', '/scopes').then((r) => r.scopes ?? [], () => []),
+      ]);
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -81,6 +99,46 @@
     }
   }
 
+  /** What its kiosk job lets it do: its roles, each in every scope or narrowed to some. */
+  function kiosk(m: Machine): string {
+    if (!m.jobs.kiosk) return 'No';
+    return m.jobs.kiosk.roles.map((a) => describeAssignment(roleName(a.role_id), a.scope_ids.map(scopeName))).join('; ') || 'Yes, with no role';
+  }
+
+  function startKiosk(m: Machine) {
+    kioskOf = m;
+    kioskRoles = (m.jobs.kiosk?.roles ?? []).map((a) => ({ role_id: a.role_id, scope_ids: [...a.scope_ids] }));
+    made = null;
+    adding = false;
+  }
+
+  async function saveKiosk(event: SubmitEvent) {
+    event.preventDefault();
+    const m = kioskOf;
+    if (!m) return;
+    error = status = '';
+    try {
+      await request('PUT', `/machines/${encodeURIComponent(m.id)}/jobs`, { kiosk: { roles: kioskRoles } });
+      status = m.jobs.kiosk ? `Changed what ${m.name} may do as a kiosk.` : `${m.name} has the kiosk job.`;
+      kioskOf = null;
+      await load();
+    } catch (err) {
+      error = messageOf(err);
+    }
+  }
+
+  async function takeKiosk(m: Machine) {
+    error = status = '';
+    try {
+      await request('PUT', `/machines/${encodeURIComponent(m.id)}/jobs`, { kiosk: null });
+      status = `${m.name} no longer has the kiosk job.`;
+      if (kioskOf?.id === m.id) kioskOf = null;
+      await load();
+    } catch (err) {
+      error = messageOf(err);
+    }
+  }
+
   async function setRelay(m: Machine, on: boolean) {
     error = status = '';
     try {
@@ -98,6 +156,7 @@
       await request('DELETE', `/machines/${encodeURIComponent(m.id)}`);
       status = m.paired ? `Revoked ${m.name}.` : `Removed ${m.name}.`;
       if (made?.machine.id === m.id) made = null;
+      if (kioskOf?.id === m.id) kioskOf = null;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -172,6 +231,21 @@
   </form>
 {/if}
 
+{#if kioskOf}
+  <form class="card mb-6 max-w-2xl space-y-4" onsubmit={saveKiosk} aria-labelledby="kiosk-heading">
+    <h2 id="kiosk-heading" class="text-lg font-semibold">{kioskOf.jobs.kiosk ? `What ${kioskOf.name} may do as a kiosk` : `Give ${kioskOf.name} the kiosk job`}</h2>
+    <p class="text-sm">
+      A kiosk runs flows as itself, for whoever walks up to it. Its roles decide what it may do, as an API token's do: give it only what its flows need,
+      narrowed to the scopes they file into (<a class="underline" href="/help/machines">Machines</a>).
+    </p>
+    <RolePicker id="kiosk-roles" {roles} {scopes} bind:value={kioskRoles} />
+    <div class="flex gap-2">
+      <button type="submit" class="btn-primary" disabled={kioskRoles.length === 0}>{kioskOf.jobs.kiosk ? 'Save its roles' : 'Give the kiosk job'}</button>
+      <button type="button" class="btn-secondary" onclick={() => (kioskOf = null)}>Cancel</button>
+    </div>
+  </form>
+{/if}
+
 {#if loading}
   <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading machines…</p>
 {:else if list && list.machines.length === 0}
@@ -184,6 +258,7 @@
           <th scope="col" class="py-2 pr-4">Name</th>
           <th scope="col" class="py-2 pr-4">Status</th>
           <th scope="col" class="py-2 pr-4">Relay</th>
+          <th scope="col" class="py-2 pr-4">Kiosk</th>
           <th scope="col" class="py-2 pr-4">Version</th>
           <th scope="col" class="py-2 pr-4">Address</th>
           <th scope="col" class="py-2"><span class="sr-only">Actions</span></th>
@@ -195,6 +270,7 @@
             <td class="py-2 pr-4 font-medium">{m.name}</td>
             <td class="py-2 pr-4">{standing(m)}</td>
             <td class="py-2 pr-4">{relaying(m)}</td>
+            <td class="py-2 pr-4">{kiosk(m)}</td>
             <td class="py-2 pr-4">{m.version}</td>
             <td class="py-2 pr-4">{m.address}</td>
             <td class="py-2 text-right whitespace-nowrap">
@@ -209,6 +285,17 @@
                     />
                   {:else if list.secret_key}
                     <button type="button" class="btn-secondary" onclick={() => setRelay(m, true)}>Give the relay job</button>
+                  {/if}
+                  {#if m.jobs.kiosk}
+                    {#if mayGiveKiosk}<button type="button" class="btn-secondary" onclick={() => startKiosk(m)}>Change its kiosk roles</button>{/if}
+                    <ConfirmButton
+                      label="Take the kiosk job away"
+                      confirmLabel="Take away"
+                      question="Take the kiosk job from {m.name}? It may run nothing at once, and stays paired."
+                      onconfirm={() => takeKiosk(m)}
+                    />
+                  {:else if mayGiveKiosk}
+                    <button type="button" class="btn-secondary" onclick={() => startKiosk(m)}>Give the kiosk job</button>
                   {/if}
                   <button type="button" class="btn-secondary" onclick={() => newCode(m)}>New code</button>
                   {#if m.paired}

@@ -118,6 +118,8 @@ func (s *Server) handleRevokeToken(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case errors.Is(err, store.ErrTokenNotFound):
 		writeJSONError(w, http.StatusNotFound, "Token not found")
+	case errors.Is(err, store.ErrMachineToken):
+		writeJSONError(w, http.StatusConflict, sentence(err.Error()))
 	case err != nil:
 		writeStoreError(w, err, "revoke the token")
 	default:

@@ -607,6 +607,9 @@ type EventActor struct {
 	Name  string `json:"name,omitempty"`
 	// Token is set when an API token acted; ID and Name are then the token's.
 	Token bool `json:"token,omitempty"`
+	// Machine is set, with Token, when that token is a machine's kiosk job
+	// (#412): Name is then the machine's.
+	Machine bool `json:"machine,omitempty"`
 	// Incoming is set when an incoming hook acted (docs/hooks.md); ID and
 	// Name are then the hook's.
 	Incoming bool `json:"incoming,omitempty"`
@@ -710,11 +713,15 @@ type APIToken struct {
 	// went to; such a token renews until RefreshExpiresAt while used.
 	OAuthClient      string     `json:"oauth_client,omitempty"`
 	RefreshExpiresAt *time.Time `json:"refresh_expires_at,omitempty"`
-	CreatedBy        string     `json:"created_by,omitempty"`
-	CreatedAt        time.Time  `json:"created_at"`
-	ExpiresAt        *time.Time `json:"expires_at"`
-	LastUsedAt       *time.Time `json:"last_used_at"`
-	RevokedAt        *time.Time `json:"revoked_at"`
+	// MachineID is set on the token a machine's kiosk job is (#412): it
+	// holds the job's roles, and has no secret; the machine presents its
+	// own credential.
+	MachineID  string     `json:"machine_id,omitempty"`
+	CreatedBy  string     `json:"created_by,omitempty"`
+	CreatedAt  time.Time  `json:"created_at"`
+	ExpiresAt  *time.Time `json:"expires_at"`
+	LastUsedAt *time.Time `json:"last_used_at"`
+	RevokedAt  *time.Time `json:"revoked_at"`
 }
 
 // OAuthClient is an assistant registered to sign people in (docs/mcp.md).
@@ -2272,6 +2279,18 @@ type MachineJobs struct {
 	// Relay lets it reach printers and devices on its own network for
 	// this BAM! (docs/relays.md).
 	Relay bool `json:"relay"`
+	// Kiosk lets it run flows as itself, with the roles it names
+	// (docs/machines.md#the-kiosk-job); nil for a machine without the job.
+	Kiosk *KioskJob `json:"kiosk,omitempty"`
+}
+
+// KioskJob is a machine's kiosk job: the roles that decide what it may
+// do, each narrowed to its scopes, and when it last acted. TokenID is the
+// token the job is, which history names what the kiosk did by.
+type KioskJob struct {
+	TokenID    string           `json:"token_id"`
+	Roles      []RoleAssignment `json:"roles"`
+	LastUsedAt *time.Time       `json:"last_used_at,omitempty"`
 }
 
 // RelayPrinter is a printer reached through a relay, with the last print
@@ -2409,9 +2428,12 @@ type Flow struct {
 // FlowRun is someone working through a flow: the step they are on, the
 // run's values, and what the steps done so far did.
 type FlowRun struct {
-	ID        string       `json:"id"`
-	FlowID    string       `json:"flow_id"`
-	UserID    string       `json:"user_id"`
+	ID     string `json:"id"`
+	FlowID string `json:"flow_id"`
+	// UserID is the person whose run it is; TokenID, for a kiosk's run,
+	// the token its kiosk job is (#412). A run has one or the other.
+	UserID    string       `json:"user_id,omitempty"`
+	TokenID   string       `json:"token_id,omitempty"`
 	Step      int          `json:"step"`
 	Values    flows.Values `json:"values"`
 	Done      []FlowDone   `json:"done"`

@@ -10,6 +10,7 @@ import (
 	"math"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
@@ -35,6 +36,32 @@ func WithToken(ctx context.Context, t *models.APIToken) context.Context {
 // request did not use one.
 func CurrentToken(ctx context.Context) *models.APIToken {
 	if t, ok := ctx.Value(tokenContextKey).(*models.APIToken); ok {
+		return t
+	}
+	return nil
+}
+
+// MachineScheme is the Authorization scheme a paired machine presents its
+// credential under, to act as its kiosk job (#412): the credential bam
+// join gave it, which its relay job links with too.
+const MachineScheme = "Machine"
+
+// machineCredential returns the credential of an "Authorization: Machine"
+// header.
+func machineCredential(r *http.Request) (string, bool) {
+	scheme, secret, ok := strings.Cut(r.Header.Get("Authorization"), " ")
+	if !ok || !strings.EqualFold(scheme, MachineScheme) {
+		return "", false
+	}
+	return strings.TrimSpace(secret), true
+}
+
+// CurrentKiosk is the kiosk making the request, as the token its kiosk job
+// is, or nil: a machine paired and given that job (docs/machines.md). Its
+// name is the machine's. It is no person: whatever needs one refuses it,
+// as it refuses any token holding roles.
+func CurrentKiosk(ctx context.Context) *models.APIToken {
+	if t := CurrentToken(ctx); t != nil && t.MachineID != "" {
 		return t
 	}
 	return nil
@@ -168,6 +195,38 @@ func Authenticate(st *store.Store) func(http.Handler) http.Handler {
 			// (docs/printing.md#displays), as above.
 			if incomingDelivery(r) || displayRequest(r) {
 				next.ServeHTTP(w, signedOut)
+				return
+			}
+			// A paired machine acts as its kiosk job: the roles the job
+			// was given, and nothing of a person. Answered at once, as a
+			// token is, so a kiosk learns its credential no longer works.
+			if secret, ok := machineCredential(r); ok {
+				m, err := st.MachineByCredential(store.RelayCodeKey(secret))
+				if errors.Is(err, store.ErrMachineNotFound) {
+					writeJSONError(w, http.StatusUnauthorized, "This credential is no paired machine's, or the machine was revoked")
+					return
+				}
+				if err != nil {
+					writeServerError(w, err, "read the machine")
+					return
+				}
+				// Heard from, at most once a minute.
+				if m.SeenAt == nil || time.Since(*m.SeenAt) >= time.Minute {
+					if err := st.TouchMachine(m.ID); err != nil {
+						writeServerError(w, err, "record the machine was heard from")
+						return
+					}
+				}
+				t, perms, err := st.KioskToken(m.ID)
+				if errors.Is(err, store.ErrTokenNotFound) {
+					writeJSONError(w, http.StatusUnauthorized, "This machine has not been given the kiosk job: give it the job under Admin › Machines")
+					return
+				}
+				if err != nil {
+					writeServerError(w, err, "read the machine's kiosk job")
+					return
+				}
+				next.ServeHTTP(w, r.WithContext(WithPermissions(WithToken(r.Context(), t), union(perms, public))))
 				return
 			}
 			if secret, ok := bearerToken(r); ok {

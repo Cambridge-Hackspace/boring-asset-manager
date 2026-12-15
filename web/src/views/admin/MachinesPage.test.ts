@@ -156,6 +156,86 @@ describe('MachinesPage', () => {
     expect(document.getElementById(relay.getAttribute('aria-describedby')!)!.textContent).toContain('Relays are off on this server');
   });
 
+  const members = { id: 'r-members', name: 'Members', public: false, permissions: ['flows.run', 'assets.write'] };
+  const everyone = { id: 'r-public', name: 'Public', public: true, permissions: [] };
+  const woodshop = { id: 's-wood', name: 'woodshop' };
+  const withRoles = { 'GET /roles': () => ({ roles: [members, everyone] }), 'GET /scopes': () => ({ scopes: [woodshop] }) };
+
+  it('gives the kiosk job with roles narrowed to scopes, changes them, and takes it away after asking (#412)', async () => {
+    session.permissions = ['settings.manage', 'users.manage'];
+    let machines: Machine[] = [base];
+    const { sent } = fakeApi({
+      ...withRoles,
+      'GET /machines': () => listing(machines),
+      'PUT /machines/m1/jobs': (body) => {
+        const b = body as { kiosk: { roles: { role_id: string; scope_ids: string[] }[] } | null };
+        machines = [{ ...machines[0]!, jobs: { relay: false, kiosk: b.kiosk ? { token_id: 't1', roles: b.kiosk.roles } : null } }];
+        return { machine: machines[0] };
+      },
+    });
+    const puts = () => sent.filter((r) => r.method === 'PUT').map((r) => r.body);
+    render(MachinesPage, { params: {} });
+    await screen.findByRole('cell', { name: 'wood-shop' });
+    expect(within(row('wood-shop')).getAllByRole('cell')[3]!.textContent).toBe('No');
+
+    await fireEvent.click(within(row('wood-shop')).getByRole('button', { name: 'Give the kiosk job' }));
+    const form = screen.getByRole('form', { name: 'Give wood-shop the kiosk job' });
+    // With no role it could do nothing: it cannot be given so.
+    const give = within(form).getByRole('button', { name: 'Give the kiosk job' }) as HTMLButtonElement;
+    expect(give.disabled).toBe(true);
+    // Everyone holds the public role: it is not one to give.
+    expect(within(form).queryByRole('checkbox', { name: 'Public' })).toBeNull();
+    await fireEvent.click(within(form).getByRole('checkbox', { name: 'Members' }));
+    await fireEvent.click(within(form).getByRole('checkbox', { name: 'woodshop' }));
+    expect(give.disabled).toBe(false);
+    await fireEvent.click(give);
+    await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('wood-shop has the kiosk job.'));
+    expect(puts()).toEqual([{ kiosk: { roles: [{ role_id: 'r-members', scope_ids: ['s-wood'] }] } }]);
+    expect(screen.queryByRole('form')).toBeNull();
+    // What it may do is said in words: its role, where.
+    expect(within(row('wood-shop')).getAllByRole('cell')[3]!.textContent).toBe('Members in woodshop');
+
+    // Changing its roles starts from those it has.
+    await fireEvent.click(within(row('wood-shop')).getByRole('button', { name: 'Change its kiosk roles' }));
+    const change = screen.getByRole('form', { name: 'What wood-shop may do as a kiosk' });
+    expect((within(change).getByRole('checkbox', { name: 'Members' }) as HTMLInputElement).checked).toBe(true);
+    expect((within(change).getByRole('checkbox', { name: 'woodshop' }) as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(within(change).getByRole('checkbox', { name: 'woodshop' }));
+    await fireEvent.click(within(change).getByRole('button', { name: 'Save its roles' }));
+    await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('Changed what wood-shop may do as a kiosk.'));
+    expect(puts().at(-1)).toEqual({ kiosk: { roles: [{ role_id: 'r-members', scope_ids: [] }] } });
+    expect(within(row('wood-shop')).getAllByRole('cell')[3]!.textContent).toBe('Members');
+
+    // Taking it away asks first.
+    await fireEvent.click(within(row('wood-shop')).getByRole('button', { name: 'Take the kiosk job away' }));
+    expect(puts()).toHaveLength(2);
+    expect(screen.getByText('Take the kiosk job from wood-shop? It may run nothing at once, and stays paired.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'Take away' }));
+    await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('wood-shop no longer has the kiosk job.'));
+    expect(puts().at(-1)).toEqual({ kiosk: null });
+    expect(within(row('wood-shop')).getAllByRole('cell')[3]!.textContent).toBe('No');
+  });
+
+  it('offers the kiosk job only to those who may make API tokens, and taking it away to anyone managing machines', async () => {
+    const kiosk: Machine = { ...base, jobs: { relay: false, kiosk: { token_id: 't1', roles: [{ role_id: 'r-members', scope_ids: [] }] } } };
+    const plain: Machine = { ...base, id: 'm2', name: 'press' };
+    fakeApi({ ...withRoles, 'GET /machines': () => listing([kiosk, plain]) });
+    render(MachinesPage, { params: {} });
+    await screen.findByRole('cell', { name: 'wood-shop' });
+    // session.permissions is settings.manage alone here.
+    expect(within(row('press')).queryByRole('button', { name: 'Give the kiosk job' })).toBeNull();
+    expect(within(row('wood-shop')).queryByRole('button', { name: 'Change its kiosk roles' })).toBeNull();
+    expect(within(row('wood-shop')).getByRole('button', { name: 'Take the kiosk job away' })).toBeTruthy();
+  });
+
+  it('names a kiosk role it cannot read by its ID, where roles cannot be listed', async () => {
+    const kiosk: Machine = { ...base, jobs: { relay: false, kiosk: { token_id: 't1', roles: [{ role_id: 'r-members', scope_ids: ['s-wood'] }] } } };
+    fakeApi({ 'GET /machines': () => listing([kiosk]) });
+    render(MachinesPage, { params: {} });
+    await screen.findByRole('cell', { name: 'wood-shop' });
+    expect(within(row('wood-shop')).getAllByRole('cell')[3]!.textContent).toBe('r-members in s-wood');
+  });
+
   it('says what the server refuses', async () => {
     fakeApi({
       'GET /machines': () => listing([]),

@@ -350,10 +350,14 @@ func (s *Store) insertEventID(tx *sql.Tx, kind string, categoryID, assetID *stri
 	} else if s.actorToken != "" {
 		// A token is not a user, so actor_user_id stays empty.
 		actor := models.EventActor{ID: s.actorToken, Token: true}
-		err := s.TxQueryRow(tx, "SELECT name FROM api_tokens WHERE id = ?", s.actorToken).Scan(&actor.Name)
+		var machine sql.NullString
+		err := s.TxQueryRow(tx, "SELECT name, machine_id FROM api_tokens WHERE id = ?", s.actorToken).Scan(&actor.Name, &machine)
 		if err != nil && err != sql.ErrNoRows {
 			return "", fmt.Errorf("reading token for event: %w", err)
 		}
+		// A machine's kiosk job is a token of its name: it is said to be
+		// the kiosk, which is what a person reading history knows it as.
+		actor.Machine = machine.Valid && machine.String != ""
 		payload.Actor = &actor
 	} else if s.actorIncoming != "" {
 		// Nor is an incoming hook (docs/hooks.md#incoming-hooks).
