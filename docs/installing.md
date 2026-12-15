@@ -10,6 +10,11 @@ can be undone.
 Each release on GitHub has binaries for Linux (amd64 and arm64) and FreeBSD (amd64), and
 `bam-windows-amd64.exe` for Windows (see [Releases](#releases)).
 
+A commit that is no release has them too, for two weeks: every push and pull request is built for
+Linux, FreeBSD and Windows (amd64), and the run keeps its binaries and `SHA256SUMS` as an artifact
+named `bam-<commit>`. Under **Actions**, open the `build` run of the commit and download it, or
+`gh run download <run> --name bam-<commit>`.
+
 To build the same from a checkout instead, run `tools/release/build.sh`. It writes the binaries to
 `bin/`, and needs only podman (or docker, with `CONTAINER=docker`). Name other targets as
 arguments, such as `tools/release/build.sh freebsd/arm64`.

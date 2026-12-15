@@ -1,7 +1,9 @@
 # Builds a release binary on every push and pull request, the way the release
 # workflow does (docs/installing.md), so a change that breaks the build shows up
-# before a tag does, on Linux and, cross-compiled, on Windows. The suites
-# themselves run in reaper (docs/testing.md).
+# before a tag does, on Linux and, cross-compiled, on FreeBSD and Windows, and
+# keeps what it built with the run, so a machine can be set up from a commit
+# that is no release (#417). The suites themselves run in reaper
+# (docs/testing.md).
 name: build
 
 on:
@@ -21,4 +23,15 @@ jobs:
       - name: Build
         env:
           CONTAINER: docker
-        run: tools/release/build.sh linux/amd64 windows/amd64
+        run: tools/release/build.sh linux/amd64 freebsd/amd64 windows/amd64
+
+      # Each binary and SHA256SUMS, by the commit they were built from.
+      - name: Keep the binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bam-${{ github.sha }}
+          path: |
+            bin/bam-*
+            bin/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
