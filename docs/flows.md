@@ -40,6 +40,9 @@ A Link step also needs its creator to hold `assets.read` in the scopes of each c
 
 ## Running a flow
 
+A flow is run in a browser, as below, or at a terminal with `bam kiosk` ([Kiosks](kiosks.md)), which
+asks the same steps through the same API.
+
 **Flows** (`/flows`) lists the flows to run. A flow runs at `/f/<slug>`, with large controls, for a
 phone or the shop's tablet. It works with an on-screen keyboard, or a barcode scanner that types,
 and scans with the camera where the browser offers one ([Scanning](scanning.md#reading-codes-with-the-camera)).

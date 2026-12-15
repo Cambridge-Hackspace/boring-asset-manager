@@ -27,6 +27,7 @@ These pages describe how BAM! works, for people running it and for people workin
 - [Notifications](notifications.md): channels, drivers and deliveries.
 - [Hooks and live connections](hooks.md): buttons on assets that tell devices to act.
 - [Machines](machines.md): computers paired with BAM! once and then given jobs, and the file each keeps its pairing in.
+- [Kiosks](kiosks.md): `bam kiosk`, which runs flows at a terminal with a keyboard and a scanner, and no browser.
 - [Relays](relays.md): the relay bus, over BoneMesh and WebSocket, linking a hosted BAM! to printers and devices on a local network.
 - [Scanning](scanning.md): scan pages, scan templates and quick actions.
 - [Flows](flows.md): guided pages for everyday jobs, and their definitions.

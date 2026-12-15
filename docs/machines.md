@@ -90,6 +90,7 @@ person: nobody signs in at it, and it sits in no list of people.
 - **It may start a flow's run** where a person may: holding `flows.run` in the scopes of one of
   the flow's categories ([Flows](flows.md#what-a-run-does)). The run is the kiosk's alone.
 - **History names it,** by the machine's name: "kiosk “wood-shop”, via flow “Leave something”".
+- **`bam kiosk` runs it** at the machine's terminal ([Kiosks](kiosks.md)).
 - **Taken away, or the machine revoked,** the kiosk may run nothing at once, and the runs it had
   under way are gone. What it did stays attributed to it by name.
 
