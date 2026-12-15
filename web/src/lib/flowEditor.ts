@@ -227,9 +227,66 @@ export function fieldValueProblem(f: Field, value: string): string {
   return '';
 }
 
-/** The values a template names, in order. */
+/** The values a template names, in order. A date counted from today, {today+3m}, names today. */
 export function references(template: string | undefined): string[] {
-  return [...(template ?? '').matchAll(/\{([a-z][a-z0-9_]*)\}/g)].map((m) => m[1]!);
+  return [...(template ?? '').matchAll(/\{([a-z][a-z0-9_]*)(?:[+-][0-9]+[dwmy])?\}/g)].map((m) => m[1]!);
+}
+
+/** How a date counted from today is written, for messages (flows.Period). */
+export const period = 'a sign, a whole number and d, w, m or y, such as {today+3m}';
+
+/**
+ * The day a period from day, as the server counts it (flows.Shift):
+ * "2026-11-30" and "+3m" give "2027-02-28". Months and years keep the day
+ * of the month, or take the last day of a month too short to have it.
+ * Empty when day is not a date or the period does not read.
+ */
+export function shift(day: string, by: string): string {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  const m = /^([+-])([0-9]+)([dwmy])$/.exec(by);
+  if (!d || !m || !isDate(day)) return '';
+  const n = Number(m[2]) * (m[1] === '-' ? -1 : 1);
+  if (!Number.isSafeInteger(n) || Math.abs(n) > 100000) return '';
+  const [y, mo, dd] = [Number(d[1]), Number(d[2]) - 1, Number(d[3])];
+  let out: Date;
+  if (m[3] === 'd' || m[3] === 'w') {
+    out = new Date(Date.UTC(y, mo, dd + (m[3] === 'w' ? 7 * n : n)));
+  } else {
+    const first = new Date(Date.UTC(y, mo + (m[3] === 'y' ? 12 * n : n), 1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    out = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(dd, last)));
+  }
+  const year = out.getUTCFullYear();
+  if (Number.isNaN(out.getTime()) || year < 1 || year > 9999) return '';
+  return `${String(year).padStart(4, '0')}-${String(out.getUTCMonth() + 1).padStart(2, '0')}-${String(out.getUTCDate()).padStart(2, '0')}`;
+}
+
+/**
+ * What is wrong with each date a template counts, as saving says it
+ * (flows.PeriodProblems): one counted from anything but today, and one
+ * whose period does not read.
+ */
+export function periodProblems(template: string | undefined): string[] {
+  const out: string[] = [];
+  for (const m of (template ?? '').matchAll(/\{([a-z][a-z0-9_]*)[ \t]*([+-][^{}]*)\}/g)) {
+    if (m[1] !== 'today') out.push(`{${m[1]}${m[2]}} counts from {${m[1]}}, and only {today} can be counted from`);
+    else if (!shift('2000-01-01', m[2]!)) out.push(`{today${m[2]}} is not a date counted from today: after today comes ${period}`);
+  }
+  return out;
+}
+
+/** Whether a template is one date counted from today and nothing else (flows.OnlyPeriod). */
+export function onlyPeriod(template: string | undefined): boolean {
+  return /^\{today[+-][0-9]+[dwmy]\}$/.test(template ?? '');
+}
+
+/** Stands for a date counted from today where a fixed value is checked (flows.periodSample). */
+const periodSample = '2026-01-31';
+
+/** Today, as 2026-10-30, where the editor is. */
+function todayHere(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 /**
@@ -352,10 +409,25 @@ export function valuesBefore(
  * Narrows values to those whose key has what was typed, those
  * whose key starts with it first.
  */
-export function suggest(values: readonly AvailableValue[], typed: string): AvailableValue[] {
+export function suggest(values: readonly AvailableValue[], typed: string, today: string = todayHere()): AvailableValue[] {
   const t = typed.toLowerCase();
-  const has = values.filter((v) => v.key.includes(t));
+  // A date counted from today is offered wherever today is, just after
+  // it. It is no value of its own (valuesBefore, and saving, know only
+  // today), so it is added here, where values are suggested.
+  const all = values.flatMap((v) => (v.key === 'today' ? [v, countedFromToday(v, today)] : [v]));
+  const has = all.filter((v) => v.key.includes(t));
   return [...has.filter((v) => v.key.startsWith(t)), ...has.filter((v) => !v.key.startsWith(t))];
+}
+
+/** The suggestion of a date counted from today, with what it comes to now. */
+function countedFromToday(v: AvailableValue, today: string): AvailableValue {
+  return {
+    key: 'today+3m',
+    label: 'A date counted from today',
+    from: v.from,
+    input: { kind: 'date' },
+    note: `Three months from today, ${shift(today, '+3m')} now. Change the number and the unit: d days, w weeks, m months, y years; - counts back.`,
+  };
 }
 
 /** The names a template has that none of these values is, in order, once each. */
@@ -428,10 +500,16 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
               values.add(o.value);
             }
           }
-          if (!references(q.default).length) {
+          // A period that does not read is said once, below, and not again
+          // as text that does not suit the question.
+          if (!references(q.default).length && !periodProblems(q.default).length) {
             const p = answerProblem(q, q.default ?? '');
             if (p) bad(`The default of ${q.label || q.key} ${p}.`);
+          } else if (onlyPeriod(q.default)) {
+            const p = answerProblem(q, periodSample);
+            if (p) bad(`The default of ${q.label || q.key} is a date, ${q.default}, and its answer ${p}.`);
           }
+          for (const p of periodProblems(q.default)) bad(`The default of ${q.label || q.key}: ${p}.`);
         }
         for (const q of s.questions ?? []) {
           set.add(q.key);
@@ -458,10 +536,14 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
             if (!set.has(ref) && !(fieldsKnown && byKey.has(ref))) bad(`The value of ${label(row.field)} names {${ref}}, which no earlier step sets.`);
           }
           const f = byKey.get(row.field);
-          if (f && !references(row.value).length) {
+          if (f && !references(row.value).length && !periodProblems(row.value).length) {
             const p = fieldValueProblem(f, row.value);
             if (p) bad(`${f.label}: “${row.value}” ${p}.`);
+          } else if (f && onlyPeriod(row.value)) {
+            const p = fieldValueProblem(f, periodSample);
+            if (p) bad(`${f.label} cannot be ${row.value}, which is a date: a date ${p}.`);
           }
+          for (const p of periodProblems(row.value)) bad(`The value of ${label(row.field)}: ${p}.`);
         }
         if (s.photo) {
           const m = /^\{([a-z][a-z0-9_]*)\}$/.exec(s.photo);

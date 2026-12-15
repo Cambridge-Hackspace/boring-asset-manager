@@ -36,7 +36,11 @@ describe('TemplateInput', () => {
     await type(box, 'Left by {');
     expect(box.getAttribute('aria-expanded')).toBe('true');
     // Each says what it is and where it comes from, and when it may be empty.
-    expect(options()).toEqual([
+    // A date counted from today is offered just after today, with what it
+    // comes to now.
+    const offered = options();
+    expect(offered[1]).toMatch(/^\{today\+3m\} A date counted from today Every run Three months from today, \d{4}-\d{2}-\d{2} now\. Change the number and the unit: d days, w weeks, m months, y years; - counts back\.$/);
+    expect([offered[0], ...offered.slice(2)]).toEqual([
       '{today} Today’s date Every run',
       '{user} Who runs it Every run',
       '{owner} Whose is it? Form: About it',
@@ -46,11 +50,11 @@ describe('TemplateInput', () => {
 
     // Narrowed by what follows the {, the key's start first.
     await type(box, 'Left by {o');
-    expect(options().map((o) => o!.split(' ')[0])).toEqual(['{owner}', '{today}', '{wood}']);
+    expect(options().map((o) => o!.split(' ')[0])).toEqual(['{owner}', '{today}', '{today+3m}', '{wood}']);
     await fireEvent.keyDown(box, { key: 'ArrowDown' });
     await fireEvent.keyDown(box, { key: 'ArrowUp' });
     await fireEvent.keyDown(box, { key: 'ArrowUp' });
-    expect(screen.getAllByRole('option')[2]!.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getAllByRole('option')[3]!.getAttribute('aria-selected')).toBe('true');
     await fireEvent.keyDown(box, { key: 'ArrowDown' });
     expect(screen.getAllByRole('option')[0]!.getAttribute('aria-selected')).toBe('true');
     await fireEvent.keyDown(box, { key: 'Enter' });
@@ -81,7 +85,8 @@ describe('TemplateInput', () => {
     box.setSelectionRange(6, 6);
     await fireEvent.click(screen.getByRole('button', { name: 'Insert a value into Its name' }));
     expect(box.getAttribute('aria-expanded')).toBe('true');
-    expect(options()).toHaveLength(values.length);
+    // Every value, and the date counted from today.
+    expect(options()).toHaveLength(values.length + 1);
     await fireEvent.pointerDown(screen.getByRole('option', { name: /\{user\}/ }));
     expect(screen.getByTestId('value').textContent).toBe('Hello {user}');
   });
@@ -95,5 +100,45 @@ describe('TemplateInput', () => {
     await type(box, '{owner}');
     expect(box.getAttribute('aria-invalid')).toBeNull();
     expect(screen.queryByText(/is not set before this step/)).toBeNull();
+  });
+
+  it('inserts a date counted from today, to change, and replaces one whole when another value is chosen over it', async () => {
+    render(TemplateInputHarness, { values, start: '' });
+    const box = screen.getByRole('combobox', { name: 'Its name' }) as HTMLInputElement;
+    await type(box, 'Until {today+');
+    // A { is no longer open once the name has ended: nothing is offered
+    // while the period is typed.
+    expect(box.getAttribute('aria-expanded')).toBe('false');
+    await type(box, 'Until {tod');
+    expect(options().map((o) => o!.split(' ')[0])).toEqual(['{today}', '{today+3m}']);
+    await fireEvent.keyDown(box, { key: 'ArrowDown' });
+    await fireEvent.keyDown(box, { key: 'Enter' });
+    expect(screen.getByTestId('value').textContent).toBe('Until {today+3m}');
+    expect(box.getAttribute('aria-invalid')).toBeNull();
+
+    // With the cursor in its name, choosing a value replaces the period
+    // with it, leaving no "+3m}" behind.
+    await type(box, 'Until {today+3m}, {owner}', 'Until {tod'.length);
+    await fireEvent.keyDown(box, { key: 'Enter' });
+    expect(screen.getByTestId('value').textContent).toBe('Until {today}, {owner}');
+    await type(box, 'Until {today+14d} then', 'Until {to'.length);
+    await fireEvent.keyDown(box, { key: 'Enter' });
+    expect(screen.getByTestId('value').textContent).toBe('Until {today} then');
+  });
+
+  it('marks a date counted from today that does not read, and one counted from another value', async () => {
+    render(TemplateInputHarness, { values, start: 'By {today+3x}' });
+    const box = screen.getByRole('combobox', { name: 'Its name' }) as HTMLInputElement;
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+    expect(box.getAttribute('aria-describedby')).toBe('t-name-miscounted');
+    expect(screen.getByText('{today+3x} is not a date counted from today: after today comes a sign, a whole number and d, w, m or y, such as {today+3m}.')).toBeTruthy();
+    await type(box, 'By {owner+1w}');
+    expect(screen.getByText('{owner+1w} counts from {owner}, and only {today} can be counted from.')).toBeTruthy();
+    // Both at once: a name not set, and counted from.
+    await type(box, 'By {what+1w}');
+    expect(box.getAttribute('aria-describedby')).toBe('t-name-unknown t-name-miscounted');
+    await type(box, 'By {today+3m}');
+    expect(box.getAttribute('aria-invalid')).toBeNull();
+    expect(screen.queryByText(/counted from/)).toBeNull();
   });
 });

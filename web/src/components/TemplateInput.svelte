@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { suggest, unknownNames, type AvailableValue } from '../lib/flowEditor';
+  import { periodProblems, suggest, unknownNames, type AvailableValue } from '../lib/flowEditor';
 
   // A box that takes a template, such as {owner}: {what} (#169), as a code
   // editor's autocomplete: typing { lists the values it can name there,
@@ -50,9 +50,12 @@
 
   const found = $derived(open ? suggest(values, typed) : []);
   const unknown = $derived(unknownNames(value, values));
+  // A date counted from today that does not read, as {today+3x}.
+  const miscounted = $derived(periodProblems(value));
   const listId = $derived(`${id}-values`);
   const flagId = $derived(`${id}-unknown`);
-  const describe = $derived([describedby, unknown.length ? flagId : ''].filter(Boolean).join(' ') || undefined);
+  const countId = $derived(`${id}-miscounted`);
+  const describe = $derived([describedby, unknown.length ? flagId : '', miscounted.length ? countId : ''].filter(Boolean).join(' ') || undefined);
 
   /** Opens or closes the list as the text before the cursor has an unclosed {name. */
   function follow() {
@@ -65,8 +68,9 @@
       return;
     }
     from = at - m[0].length;
-    // Within a name already closed, as {own|er}, the whole of it.
-    const rest = /^[a-z0-9_]*\}?/.exec(el.value.slice(at))![0];
+    // Within a name already closed, as {own|er}, the whole of it, and the
+    // period counted from it, as {tod|ay+3m}.
+    const rest = /^[a-z0-9_]*(?:[+-][0-9]*[dwmy]?)?\}?/.exec(el.value.slice(at))![0];
     to = at + rest.length;
     if (!open || typed !== m[1]) active = 0;
     typed = m[1]!;
@@ -137,7 +141,7 @@
       aria-autocomplete="list"
       aria-activedescendant={open && found.length ? `${id}-value-${active}` : undefined}
       aria-describedby={describe}
-      aria-invalid={unknown.length ? true : undefined}
+      aria-invalid={unknown.length || miscounted.length ? true : undefined}
       autocomplete="off"
       spellcheck="false"
       bind:value
@@ -198,6 +202,11 @@
   {#if unknown.length}
     <p id={flagId} class="mt-1 text-xs text-red-700 dark:text-red-400">
       {#each unknown as n, i (n)}{i ? ' ' : ''}{`{${n}}`} is not set before this step.{/each}
+    </p>
+  {/if}
+  {#if miscounted.length}
+    <p id={countId} class="mt-1 text-xs text-red-700 dark:text-red-400">
+      {#each miscounted as m, i (m)}{i ? ' ' : ''}{m}.{/each}
     </p>
   {/if}
 </div>

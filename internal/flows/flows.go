@@ -374,17 +374,84 @@ func Start(flow, user string, now time.Time, d *Definition, categoryName func(st
 	return v
 }
 
-var reference = regexp.MustCompile(`\{([a-z][a-z0-9_]*)\}`)
+// reference is a value named in a template: {name}, or a date counted from
+// the run's own today, {today+3m}.
+var reference = regexp.MustCompile(`\{([a-z][a-z0-9_]*)([+-][0-9]+[dwmy])?\}`)
+
+// counted is anything written as a value with a sign after its name,
+// well formed or not, so that a period that does not read is refused when
+// the flow is saved rather than printed as it was typed.
+var counted = regexp.MustCompile(`\{([a-z][a-z0-9_]*)[ \t]*([+-][^{}]*)\}`)
+
+// periodOf reads a period: a sign, a whole number, and d days, w weeks,
+// m months or y years, as the search language writes a time from now.
+var periodOf = regexp.MustCompile(`^([+-])([0-9]+)([dwmy])$`)
+
+// Period is how a date counted from today is written, for messages.
+const Period = "a sign, a whole number and d, w, m or y, such as {today+3m}"
+
+// Shift is the day a period from day: "2026-11-30" and "+3m" give
+// "2027-02-28". Months and years keep the day of the month where the
+// month they land in has it, and take that month's last day where it does
+// not, so a date to collect by never slips into the month after. It is
+// empty when day is not a date, the period does not read, or the day it
+// comes to is past what a date holds.
+func Shift(day, period string) string {
+	t, err := time.Parse("2006-01-02", day)
+	m := periodOf.FindStringSubmatch(period)
+	if err != nil || m == nil {
+		return ""
+	}
+	n, err := strconv.Atoi(m[2])
+	if err != nil || n > 100000 {
+		return ""
+	}
+	if m[1] == "-" {
+		n = -n
+	}
+	var out time.Time
+	switch m[3] {
+	case "d":
+		out = t.AddDate(0, 0, n)
+	case "w":
+		out = t.AddDate(0, 0, 7*n)
+	case "m":
+		out = addMonths(t, n)
+	case "y":
+		out = addMonths(t, 12*n)
+	}
+	if out.Year() < 1 || out.Year() > 9999 {
+		return ""
+	}
+	return out.Format("2006-01-02")
+}
+
+// addMonths is t, n months on, on the same day of the month or the last
+// day of a month too short to have it.
+func addMonths(t time.Time, n int) time.Time {
+	first := time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.UTC).AddDate(0, n, 0)
+	last := first.AddDate(0, 1, -1).Day()
+	return time.Date(first.Year(), first.Month(), min(t.Day(), last), 0, 0, 0, 0, time.UTC)
+}
 
 // Render fills a template's {name}s with the run's values. A value the run
-// has not set is empty.
+// has not set is empty. A period counts from the run's own today, the day
+// it began, so {today} and {today+3m} never disagree within a run.
 func Render(template string, v Values) string {
 	return reference.ReplaceAllStringFunc(template, func(m string) string {
-		return v[m[1:len(m)-1]]
+		g := reference.FindStringSubmatch(m)
+		switch {
+		case g[2] == "":
+			return v[g[1]]
+		case g[1] == ValueToday:
+			return Shift(v[ValueToday], g[2])
+		}
+		return ""
 	})
 }
 
-// References lists the values a template names, in order.
+// References lists the values a template names, in order. A date counted
+// from today names today.
 func References(template string) []string {
 	var out []string
 	for _, m := range reference.FindAllStringSubmatch(template, -1) {
@@ -392,6 +459,32 @@ func References(template string) []string {
 	}
 	return out
 }
+
+// PeriodProblems says what is wrong with each date a template counts: one
+// counted from anything but today, and one whose period does not read.
+func PeriodProblems(template string) []string {
+	var out []string
+	for _, m := range counted.FindAllStringSubmatch(template, -1) {
+		switch {
+		case m[1] != ValueToday:
+			out = append(out, fmt.Sprintf("{%s%s} counts from {%s}, and only {today} can be counted from", m[1], m[2], m[1]))
+		case Shift("2000-01-01", m[2]) == "":
+			out = append(out, fmt.Sprintf("{today%s} is not a date counted from today: after today comes %s", m[2], Period))
+		}
+	}
+	return out
+}
+
+// OnlyPeriod reports whether a template is one date counted from today
+// and nothing else, so that it can be held to what a fixed date is.
+func OnlyPeriod(template string) bool {
+	g := reference.FindStringSubmatch(template)
+	return g != nil && g[0] == template && g[1] == ValueToday && g[2] != ""
+}
+
+// periodSample stands for a date counted from today where a fixed value
+// is checked against what it is put into.
+const periodSample = "2026-01-31"
 
 // PhotoQuestion is the key of the photo question a Set fields step's photo
 // names ("{photo}"), or empty when it names none.
@@ -697,6 +790,9 @@ func (d *Definition) Check(c Catalog) []Problem {
 					bad("%s names {%s}, which no earlier step sets", what, ref)
 				}
 			}
+			for _, p := range PeriodProblems(template) {
+				bad("%s: %s", what, p)
+			}
 		}
 		if !stepID.MatchString(s.ID) {
 			bad("a step's ID is 1 to 32 lowercase letters, digits and _, starting with a letter")
@@ -785,9 +881,17 @@ func (d *Definition) Check(c Catalog) []Problem {
 					bad("only a choice question has choices: %q", q.Key)
 				}
 				uses("the default of "+q.Key, q.Default)
-				if len(References(q.Default)) == 0 {
+				// A period that does not read is said once, by uses, and
+				// not again as text that does not suit the question.
+				if len(References(q.Default)) == 0 && len(PeriodProblems(q.Default)) == 0 {
 					if p := q.Problem(q.Default); p != "" {
 						bad("the default of %q %s", q.Key, p)
+					}
+				} else if OnlyPeriod(q.Default) {
+					// A date counted from today is a date, whatever day it
+					// comes to, so it is held to the question as one is.
+					if p := q.Problem(periodSample); p != "" {
+						bad("the default of %q is a date, %s, and the question's answer %s", q.Key, q.Default, p)
 					}
 				}
 				seen[q.Key] = true
@@ -822,9 +926,13 @@ func (d *Definition) Check(c Catalog) []Problem {
 				seen[row.Field] = true
 				keys = append(keys, row.Field)
 				uses("the value of "+row.Field, row.Value)
-				if len(References(row.Value)) == 0 && row.Value != "" && c.Suits != nil && c.Fields[row.Field] {
+				if len(References(row.Value)) == 0 && len(PeriodProblems(row.Value)) == 0 && row.Value != "" && c.Suits != nil && c.Fields[row.Field] {
 					if err := c.Suits(row.Field, row.Value); err != nil {
 						bad("%s cannot be %q: %v", c.label(row.Field), row.Value, err)
+					}
+				} else if OnlyPeriod(row.Value) && c.Suits != nil && c.Fields[row.Field] {
+					if err := c.Suits(row.Field, periodSample); err != nil {
+						bad("%s cannot be %s, which is a date: %v", c.label(row.Field), row.Value, err)
 					}
 				}
 			}
