@@ -71,7 +71,30 @@ func (s *Store) ListMachines() ([]models.Machine, error) {
 		}
 		out = append(out, *m)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	kiosks, err := s.kioskTokens()
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		out[i].Jobs.Kiosk = kiosks[out[i].ID]
+	}
+	return out, nil
+}
+
+// withKiosk reads a machine's kiosk job onto it.
+func (s *Store) withKiosk(m *models.Machine, err error) (*models.Machine, error) {
+	if err != nil {
+		return nil, err
+	}
+	kiosks, err := s.kioskTokens()
+	if err != nil {
+		return nil, err
+	}
+	m.Jobs.Kiosk = kiosks[m.ID]
+	return m, nil
 }
 
 // GetMachine reads a machine by its ID.
@@ -80,7 +103,7 @@ func (s *Store) GetMachine(id string) (*models.Machine, error) {
 	if err == sql.ErrNoRows {
 		return nil, ErrMachineNotFound
 	}
-	return m, err
+	return s.withKiosk(m, err)
 }
 
 // machineByName reads a machine by its name, revoked ones included.
@@ -188,7 +211,7 @@ func (s *Store) MachineByCredential(credentialHash string) (*models.Machine, err
 	if err == sql.ErrNoRows {
 		return nil, ErrMachineNotFound
 	}
-	return m, err
+	return s.withKiosk(m, err)
 }
 
 // SetMachineRelayJob gives a machine the relay job, or takes it away.
@@ -228,6 +251,11 @@ func (s *Store) SetMachineRelayJob(id string, on bool) (*models.Machine, bool, e
 func (s *Store) RevokeMachine(id string) (*models.Machine, error) {
 	m, err := s.GetMachine(id)
 	if err != nil {
+		return nil, err
+	}
+	// Every job ends: the kiosk job's token is revoked, whatever becomes
+	// of the machine's own row.
+	if _, err := s.endKioskJob(id); err != nil {
 		return nil, err
 	}
 	if !m.Paired {

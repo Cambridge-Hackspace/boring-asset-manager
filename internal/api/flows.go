@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -240,6 +241,7 @@ func (s *Server) handleSaveFlow(w http.ResponseWriter, r *http.Request) {
 		writeStoreError(w, err, "save the flow")
 	default:
 		out := map[string]any{"flow": f}
+		var warnings []string
 		// Saved, but a public flow the public role can find nothing with
 		// says so (#397): its page, opened signed out, would stay empty.
 		if f.Definition.Public {
@@ -249,8 +251,24 @@ func (s *Server) handleSaveFlow(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if none {
-				out["warnings"] = []string{"The public role may read assets in none of this flow's categories, so signed out, it finds nothing. Give the public role assets.read in their scopes, under Roles."}
+				warnings = append(warnings, "The public role may read assets in none of this flow's categories, so signed out, it finds nothing. Give the public role assets.read in their scopes, under Roles.")
 			}
+		}
+		// Saved, but a flow that lends to whoever runs it says, where
+		// there is a kiosk, that a kiosk cannot (#412): it would stop
+		// there, with nobody to lend to.
+		if lendsToItsRunner(&f.Definition) {
+			kiosks, err := s.store.AnyKiosk()
+			if err != nil {
+				writeServerError(w, err, "read the machines")
+				return
+			}
+			if kiosks {
+				warnings = append(warnings, "This flow lends what it finds to whoever runs it, and a kiosk is not a person: run at a kiosk, it stops at that step. People signed in run it as before.")
+			}
+		}
+		if len(warnings) > 0 {
+			out["warnings"] = warnings
 		}
 		writeJSON(w, status, out)
 	}
@@ -743,6 +761,18 @@ func (s *Server) handleStartFlowRun(w http.ResponseWriter, r *http.Request) {
 	s.runView(w, runner, run, "", err, http.StatusCreated)
 }
 
+// ownsRun reports whether a run is the requester's own: the person's who
+// started it, or the kiosk's (#412). Nobody else's is.
+func ownsRun(ctx context.Context, run *models.FlowRun) bool {
+	if u := CurrentUser(ctx); u != nil {
+		return run.UserID != "" && run.UserID == u.ID
+	}
+	if k := CurrentKiosk(ctx); k != nil {
+		return run.TokenID != "" && run.TokenID == k.ID
+	}
+	return false
+}
+
 // runFor reads a run of the flow at the request's address, if it is the
 // requester's own; any other is not found.
 func (s *Server) runFor(w http.ResponseWriter, r *http.Request) (*flowRunner, *models.FlowRun, bool) {
@@ -751,8 +781,7 @@ func (s *Server) runFor(w http.ResponseWriter, r *http.Request) (*flowRunner, *m
 		return nil, nil, false
 	}
 	run, err := s.store.GetFlowRun(r.PathValue("id"))
-	u := CurrentUser(r.Context())
-	if errors.Is(err, store.ErrFlowRunNotFound) || (err == nil && (run.FlowID != f.ID || u == nil || run.UserID != u.ID)) {
+	if errors.Is(err, store.ErrFlowRunNotFound) || (err == nil && (run.FlowID != f.ID || !ownsRun(r.Context(), run))) {
 		writeJSONError(w, http.StatusNotFound, "This run is over; start again")
 		return nil, nil, false
 	}
@@ -872,7 +901,8 @@ type FlowLink struct {
 // (docs/flows.md): those turned on whose first step is a Find that would find it, so
 // that starting one skips the finding.
 func (s *Server) flowsFrom(r *http.Request, a *models.AssetWithDetails) ([]FlowLink, error) {
-	if CurrentUser(r.Context()) == nil || !HasPermission(r.Context(), rbac.PermFlowsRun) {
+	// A person, or a kiosk: whoever may start a run (#412).
+	if (CurrentUser(r.Context()) == nil && CurrentKiosk(r.Context()) == nil) || !HasPermission(r.Context(), rbac.PermFlowsRun) {
 		return nil, nil
 	}
 	all, err := s.store.ListFlows()
@@ -917,4 +947,17 @@ func (s *Server) handleAssetFlows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"flows": offered})
+}
+
+// lendsToItsRunner reports whether a flow has a step that lends the asset
+// to whoever runs it.
+func lendsToItsRunner(d *flows.Definition) bool {
+	for _, s := range d.Steps {
+		for _, c := range s.Changes {
+			if c.Kind == flows.ChangeBorrow {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -32,7 +32,7 @@ const tokenUseInterval = time.Minute
 // tokenColumns and tokenTables read a token, with the name of the user a
 // personal token belongs to.
 const (
-	tokenColumns = "t.id, t.name, t.created_by, t.created_at, t.expires_at, t.last_used_at, t.revoked_at, t.user_id, u.name, c.name, t.refresh_expires_at"
+	tokenColumns = "t.id, t.name, t.created_by, t.created_at, t.expires_at, t.last_used_at, t.revoked_at, t.user_id, u.name, c.name, t.refresh_expires_at, t.machine_id"
 	tokenTables  = "api_tokens t LEFT JOIN users u ON u.id = t.user_id LEFT JOIN oauth_clients c ON c.id = t.oauth_client_id"
 )
 
@@ -40,10 +40,10 @@ func scanToken(row interface{ Scan(...any) error }) (models.APIToken, error) {
 	var (
 		t                         models.APIToken
 		createdBy, userID, userNm sql.NullString
-		client                    sql.NullString
+		client, machine           sql.NullString
 	)
-	err := row.Scan(&t.ID, &t.Name, &createdBy, &t.CreatedAt, &t.ExpiresAt, &t.LastUsedAt, &t.RevokedAt, &userID, &userNm, &client, &t.RefreshExpiresAt)
-	t.CreatedBy, t.UserID, t.UserName, t.OAuthClient = createdBy.String, userID.String, userNm.String, client.String
+	err := row.Scan(&t.ID, &t.Name, &createdBy, &t.CreatedAt, &t.ExpiresAt, &t.LastUsedAt, &t.RevokedAt, &userID, &userNm, &client, &t.RefreshExpiresAt, &machine)
+	t.CreatedBy, t.UserID, t.UserName, t.OAuthClient, t.MachineID = createdBy.String, userID.String, userNm.String, client.String, machine.String
 	t.SetRoles(nil)
 	return t, err
 }
@@ -138,9 +138,11 @@ func (s *Store) ListPersonalTokens(userID string) ([]models.APIToken, error) {
 }
 
 func (s *Store) listTokens(userID string) ([]models.APIToken, error) {
-	query, args := "SELECT "+tokenColumns+" FROM "+tokenTables, []any{}
+	// A machine's kiosk job is a token nobody made or holds: it is the
+	// machine's, listed and ended with it (#412), and not among these.
+	query, args := "SELECT "+tokenColumns+" FROM "+tokenTables+" WHERE t.machine_id IS NULL", []any{}
 	if userID != "" {
-		query, args = query+" WHERE t.user_id = ?", append(args, userID)
+		query, args = query+" AND t.user_id = ?", append(args, userID)
 	}
 	rows, err := s.Query(query+" ORDER BY t.created_at DESC, t.id", args...)
 	if err != nil {
@@ -195,6 +197,10 @@ func (s *Store) tokenKeys(id string) (map[string]bool, error) {
 // RevokeToken stops a token working for good. Revoking one already revoked
 // changes nothing.
 func (s *Store) RevokeToken(id string) (*models.APIToken, error) {
+	// A machine's kiosk job ends with the job or the machine, not here.
+	if t, err := s.GetToken(id); err == nil && t.MachineID != "" {
+		return nil, ErrMachineToken
+	}
 	if _, err := s.Exec("UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL", time.Now().UTC(), id); err != nil {
 		return nil, fmt.Errorf("revoking token: %w", err)
 	}

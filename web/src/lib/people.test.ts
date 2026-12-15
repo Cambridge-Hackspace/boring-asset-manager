@@ -20,6 +20,9 @@ describe('personName', () => {
 describe('actorName', () => {
   it('names API tokens as such, and people by name', () => {
     expect(actorName({ name: 'Dashboard', token: true })).toBe('API token “Dashboard”');
+    // A machine's kiosk job is a token of its name: it is said to be the kiosk.
+    expect(actorName({ name: 'wood-shop', token: true, machine: true })).toBe('kiosk “wood-shop”');
+    expect(actorName({ id: 't1', name: 'wood-shop', token: true, machine: true, via: 'flow “Leave something”' }, 't1')).toBe('kiosk “wood-shop”, via flow “Leave something”');
     expect(actorName({ name: 'Ada' })).toBe('Ada');
     expect(actorName({ name: 'Ada', via: 'Claude Desktop' })).toBe('Ada, via Claude Desktop');
     expect(actorName({ id: 'u1', name: 'Ada', via: 'MCP' }, 'u1')).toBe('you, via MCP');

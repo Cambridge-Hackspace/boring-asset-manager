@@ -143,9 +143,12 @@ func runState(run *models.FlowRun) store.FlowRunState {
 // startRun begins a run of a flow by the person making the request, and
 // does the steps that ask nothing, up to the first that asks something.
 func (f *flowRunner) startRun() (*models.FlowRun, error) {
-	u := CurrentUser(f.r.Context())
-	if u == nil {
-		return nil, &flowError{Status: http.StatusForbidden, Message: "Running a flow needs someone signed in"}
+	// A run is a person's, or a kiosk's (#412): a machine paired and
+	// given the kiosk job, for whoever walks up to it. Any other token
+	// holding roles has nobody at it.
+	u, kiosk := CurrentUser(f.r.Context()), CurrentKiosk(f.r.Context())
+	if u == nil && kiosk == nil {
+		return nil, &flowError{Status: http.StatusForbidden, Message: "Running a flow needs someone signed in, or a kiosk"}
 	}
 	if may, err := f.s.mayRun(f.r, f.flow); err != nil {
 		return nil, err
@@ -158,7 +161,13 @@ func (f *flowRunner) startRun() (*models.FlowRun, error) {
 	}
 	st := store.FlowRunState{Values: f.startValues(), Done: []models.FlowDone{}}
 	st.Step = f.flow.Definition.Next(0, st.Values)
-	run, err := f.s.store.CreateFlowRun(f.flow.ID, u.ID, st)
+	var run *models.FlowRun
+	var err error
+	if u != nil {
+		run, err = f.s.store.CreateFlowRun(f.flow.ID, u.ID, st)
+	} else {
+		run, err = f.s.store.CreateKioskFlowRun(f.flow.ID, kiosk.ID, st)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -182,6 +191,10 @@ func (f *flowRunner) startValues() flows.Values {
 	name := "Unnamed user"
 	if u := CurrentUser(f.r.Context()); u != nil && u.Name != "" {
 		name = u.Name
+	} else if k := CurrentKiosk(f.r.Context()); k != nil {
+		// A kiosk runs it as itself: {user} is the kiosk's name, so a
+		// question that defaults to it is worth asking there (#412).
+		name = k.Name
 	} else if in := currentIncoming(f.r.Context()); in != nil {
 		// An incoming hook runs it as itself (docs/hooks.md#incoming-hooks).
 		name = in.hook.Name
@@ -623,12 +636,15 @@ func (f *flowRunner) create(st *store.FlowRunState, step *flows.Step, placeCode 
 		return err
 	}
 	setAsset(st.Values, &made.Asset)
-	// Filed by the person running it; by no one when an incoming hook does.
-	by := ""
+	// Filed by the person running it, or the kiosk; by no one when an
+	// incoming hook does.
+	by, kiosk := "", ""
 	if u := CurrentUser(f.r.Context()); u != nil {
 		by = u.ID
+	} else if k := CurrentKiosk(f.r.Context()); k != nil {
+		kiosk = k.ID
 	}
-	if err := f.s.store.RecordFiling(f.flow.ID, made.Asset.Asset.ID, by); err != nil {
+	if err := f.s.store.RecordFilingBy(f.flow.ID, made.Asset.Asset.ID, by, kiosk); err != nil {
 		return err
 	}
 	// What Set fields gave it is filed; a photo it was given is for the
@@ -1083,6 +1099,11 @@ func (f *flowRunner) change(st *store.FlowRunState, step *flows.Step) error {
 				f.said(st, step, "Marked %s %s.", name, strings.ReplaceAll(c.Condition, "_", " "))
 			}
 		case flows.ChangeBorrow:
+			// It lends to whoever runs the flow, and a kiosk is no one
+			// to lend to (#412).
+			if CurrentKiosk(f.r.Context()) != nil {
+				return refuseStep("This step lends %s to whoever runs the flow, and a kiosk is not a person: run it signed in", name)
+			}
 			if err = f.call(http.MethodPost, path+"/checkout", CheckOutRequest{}, nil); err == nil {
 				f.said(st, step, "Lent %s to %s.", name, st.Values[flows.ValueUser])
 			}

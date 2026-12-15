@@ -11,18 +11,21 @@ export function personName(person: { name?: string }): string {
 }
 
 /**
- * Who made a change in an asset's history: a person, "you" when it was me, an
- * API token, or an incoming hook; and the assistant or flow it was made
- * through, if any.
+ * Who made a change in an asset's history: a person, "you" when it was me, a
+ * kiosk (a machine given the kiosk job, docs/machines.md), an API token,
+ * or an incoming hook; and the assistant or flow it was made through, if
+ * any.
  */
-export function actorName(actor: { id?: string; name?: string; token?: boolean; incoming?: boolean; via?: string }, me?: string): string {
-  const who = actor.token
-    ? `API token “${actor.name ?? ''}”`
-    : actor.incoming
-      ? `incoming hook “${actor.name ?? ''}”`
-      : me && actor.id === me
-        ? 'you'
-        : personName(actor);
+export function actorName(actor: { id?: string; name?: string; token?: boolean; machine?: boolean; incoming?: boolean; via?: string }, me?: string): string {
+  const who = actor.machine
+    ? `kiosk “${actor.name ?? ''}”`
+    : actor.token
+      ? `API token “${actor.name ?? ''}”`
+      : actor.incoming
+        ? `incoming hook “${actor.name ?? ''}”`
+        : me && actor.id === me
+          ? 'you'
+          : personName(actor);
   return actor.via ? `${who}, via ${actor.via}` : who;
 }
 

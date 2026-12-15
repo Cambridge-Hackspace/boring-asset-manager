@@ -318,7 +318,7 @@ export interface AssetEvent {
   created_at: string;
   payload: {
     /** Who caused it, with their name as it was then. */
-    actor?: { id: string; email: string; name?: string; token?: boolean; incoming?: boolean };
+    actor?: { id: string; email: string; name?: string; token?: boolean; machine?: boolean; incoming?: boolean };
     trigger: 'manual' | 'threshold' | 'import' | 'schedule';
     quantity?: number;
     change?: number;
@@ -1151,10 +1151,17 @@ export interface Machine {
   version: string;
   address: string;
   /** The jobs it has been given; with none it is paired and can do nothing. */
-  jobs: { relay: boolean };
+  jobs: { relay: boolean; kiosk?: KioskJob | null };
   /** Whether it is linked as a relay now. */
   online: boolean;
   created_at: string;
+}
+
+/** A machine's kiosk job: the roles that decide what it may do, and when it last acted (docs/machines.md). */
+export interface KioskJob {
+  token_id: string;
+  roles: RoleAssignment[];
+  last_used_at?: string | null;
 }
 
 /** The machines page's list: the machines, and what giving the relay job needs. */

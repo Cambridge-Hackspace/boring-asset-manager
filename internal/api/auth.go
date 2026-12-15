@@ -172,6 +172,23 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 // A personal token is answered as its user; other API tokens are refused,
 // being no one.
 func (s *Server) handleAuthMe(w http.ResponseWriter, r *http.Request) {
+	// A kiosk is told what it is: the machine, by name, and what its
+	// roles let it do (#412). It is no user, and is given none.
+	if k := CurrentKiosk(r.Context()); k != nil {
+		perms := []string{}
+		for key, held := range UserPermissions(r.Context()) {
+			if held {
+				perms = append(perms, key)
+			}
+		}
+		sort.Strings(perms)
+		writeJSON(w, http.StatusOK, map[string]any{
+			"kind":        "machine",
+			"machine":     map[string]any{"id": k.MachineID, "name": k.Name},
+			"permissions": perms,
+		})
+		return
+	}
 	if CurrentToken(r.Context()) != nil && CurrentUser(r.Context()) == nil {
 		writeJSONError(w, http.StatusForbidden, "This needs a person: a signed-in session, or their personal token")
 		return
