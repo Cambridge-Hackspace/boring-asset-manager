@@ -122,7 +122,8 @@
 <PageHeader title="Relays">
   {#snippet lede()}
     A relay is BAM! run on a machine on a local network, such as a Raspberry Pi beside a label printer, so that this BAM! can reach printers and
-    devices there. The relay dials out to BAM!, so nothing on that network is opened to the internet (<a class="underline" href="/help/relays">Relays</a>).
+    devices there. The relay dials out to BAM!, so nothing on that network is opened to the internet (<a class="underline" href="/help/relays">Relays</a>). A
+    relay is a <a class="underline" href="/machines">machine</a> with the relay job.
   {/snippet}
   {#snippet actions()}
     {#if !adding && list?.secret_key}<button type="button" class="btn-primary" onclick={() => ((adding = true), (made = null))}>Add relay</button>{/if}

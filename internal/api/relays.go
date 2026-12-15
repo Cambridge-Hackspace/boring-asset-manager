@@ -406,7 +406,7 @@ func (s *Server) handleJoinRelay(w http.ResponseWriter, r *http.Request) {
 	credential, until := relay.NewCredential(), time.Now().Add(relayCertFor)
 	rl, err := s.store.JoinRelay(store.RelayJoin{CodeHash: store.RelayCodeKey(relay.NormalizeCode(in.Code)), IdentityKey: in.IdentityKey,
 		CredentialHash: store.RelayCodeKey(credential), CertExpiresAt: until, Version: in.Version, Address: ClientAddress(r)})
-	if errors.Is(err, store.ErrRelayCodeInvalid) || errors.Is(err, store.ErrRelayCodeExpired) {
+	if errors.Is(err, store.ErrRelayCodeInvalid) || errors.Is(err, store.ErrRelayCodeExpired) || errors.Is(err, store.ErrMachineNotRelay) {
 		writeJSONError(w, http.StatusForbidden, sentence(err.Error()))
 		return
 	}
@@ -437,6 +437,14 @@ func (s *Server) handleRenewRelay(w http.ResponseWriter, r *http.Request) {
 	}
 	rl, err := s.store.RelayByCredential(store.RelayCodeKey(strings.TrimSpace(secret)))
 	if errors.Is(err, store.ErrRelayNotFound) {
+		// A machine paired without the relay job is told so, and not
+		// that it is no one: its credential is good, and there is
+		// nothing to renew until it is given the job (#411).
+		if m, merr := s.store.MachineByCredential(store.RelayCodeKey(strings.TrimSpace(secret))); merr == nil {
+			_ = s.store.TouchMachine(m.ID)
+			writeJSONError(w, http.StatusForbidden, "This machine has not been given the relay job: give it the job under Admin › Machines")
+			return
+		}
 		writeJSONError(w, http.StatusUnauthorized, "This credential is not a paired relay's, or the relay was revoked")
 		return
 	}
@@ -451,7 +459,18 @@ func (s *Server) handleRenewRelay(w http.ResponseWriter, r *http.Request) {
 	if tooOld(w, in.Protocol) {
 		return
 	}
-	m, err := s.store.GetRelayMesh()
+	if s.relays == nil {
+		writeJSONError(w, http.StatusNotFound, "Relays are off on this server: turn on [relay] websocket or bonemesh")
+		return
+	}
+	// A machine given the relay job after it paired renews before any
+	// relay has paired the old way: the mesh root is made here then, as
+	// it is for the first relay to join.
+	m, err := s.relayMesh()
+	if errors.Is(err, errNoSecretKey) {
+		writeJSONError(w, http.StatusConflict, sentence(err.Error()))
+		return
+	}
 	if err != nil {
 		writeServerError(w, err, "read the mesh root")
 		return

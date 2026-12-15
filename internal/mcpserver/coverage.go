@@ -84,6 +84,7 @@ var Refused = map[string]string{
 	"GET /auth/saml/{key}/metadata":                  "BAM!'s SAML metadata, for an identity provider to read; Admin shows its address, and save_identity_provider sets the provider up",
 	"GET /api/v1/relay/live":                         "a WebSocket, for relays, with a relay's own credential from pairing; never an assistant's",
 	"POST /api/v1/relays/join":                       "a relay pairing with its code, sending its own key from its own machine; add_relay gives the code",
+	"POST /api/v1/machines/join":                     "a machine pairing with its code, sending its own key from where it runs; add_machine gives the code",
 	"POST /api/v1/relays/renew":                      "a relay renewing its certificate with its own credential; never an assistant's",
 	"POST /api/v1/relays/mesh/rotate":                "rotating the mesh root unpairs every relay at once, which stays with a person signed in",
 	"GET /api/v1/icons/export":                       "a zip of the icons, for people to download; over MCP, list_icon_sources reads every source",

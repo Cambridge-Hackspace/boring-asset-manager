@@ -106,8 +106,13 @@ func olderArchive(t *testing.T, b []byte, v int) []byte {
 			continue
 		}
 		table, file, _ := strings.Cut(rest, "/")
-		if r := retiredTable("asset_photos"); table == r.As && v < r.Until {
-			table = r.Name
+		// A table that was another before v is written as what it was:
+		// attachments as asset_photos, machines as relays (#411).
+		for _, r := range RetiredTables {
+			if table == r.As && v < r.Until {
+				table = r.Name
+				break
+			}
 		}
 		cols, ok := schema[table]
 		if !ok {

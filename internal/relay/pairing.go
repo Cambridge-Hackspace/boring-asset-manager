@@ -25,10 +25,12 @@ import (
 // BoneMesh certificate for that key and a WebSocket credential. The private
 // key never leaves the relay.
 
-// The paths a relay pairs and renews at, on the main node.
+// The paths a relay pairs and renews at, on the main node, and the path
+// any machine pairs at, whatever its jobs (#411).
 const (
-	JoinPath  = "/api/v1/relays/join"
-	RenewPath = "/api/v1/relays/renew"
+	JoinPath        = "/api/v1/relays/join"
+	RenewPath       = "/api/v1/relays/renew"
+	MachineJoinPath = "/api/v1/machines/join"
 )
 
 // CredentialPrefix starts every relay credential, so one is told from an
@@ -103,6 +105,22 @@ type Issued struct {
 	// WebSocket.
 	BoneMesh  string `json:"bonemesh,omitempty"`
 	WebSocket bool   `json:"websocket"`
+	// Jobs are the jobs the machine held as it paired, where it paired as
+	// a machine (#411): a main node from before machines says nothing.
+	Jobs *Jobs `json:"jobs,omitempty"`
+}
+
+// Jobs are the jobs a paired machine may hold.
+type Jobs struct {
+	Relay bool `json:"relay"`
+}
+
+// HasCertificate reports whether the pairing holds a relay's certificate:
+// a machine paired without the relay job, or where the main node could
+// issue none yet, holds only its name, its key and its credential.
+func (p *Pairing) HasCertificate() bool {
+	c := bytes.TrimSpace(p.Certificate)
+	return len(c) > 0 && !bytes.Equal(c, []byte("null"))
 }
 
 // RenewRequest is what a relay sends to renew its certificate.
@@ -145,6 +163,35 @@ func Join(ctx context.Context, client *http.Client, mainURL, code, version strin
 	return p, nil
 }
 
+// JoinMachine pairs this machine with the main node at mainURL, with the
+// code an admin was given, making its identity key here (#411). It needs
+// no relay transport on the main node. A machine given the relay job is
+// issued its certificate too, where the main node can issue one; one
+// that is not, or was not yet, holds a pairing without, and asks for its
+// certificate by renewing once it has the job.
+func JoinMachine(ctx context.Context, client *http.Client, mainURL, code, version string) (*Pairing, error) {
+	base, err := mainBase(mainURL)
+	if err != nil {
+		return nil, err
+	}
+	public, private := NewIdentity()
+	var issued Issued
+	req := JoinRequest{Code: NormalizeCode(code), IdentityKey: public, Version: version, Protocol: Version}
+	if err := post(ctx, client, base+MachineJoinPath, "", req, &issued); err != nil {
+		return nil, err
+	}
+	p := &Pairing{Main: base, Issued: issued, IdentityPublic: public, IdentityPrivate: private, PairedAt: time.Now().UTC()}
+	if !ValidRelayName(p.Name) || p.Credential == "" {
+		return nil, errors.New("the main node's answer names no machine, or gives it no credential")
+	}
+	if p.HasCertificate() {
+		if err := p.check(); err != nil {
+			return nil, err
+		}
+	}
+	return p, nil
+}
+
 // Renew asks the main node for a new certificate, with the relay's
 // credential, before the one it has expires. A revoked relay is refused.
 func (p *Pairing) Renew(ctx context.Context, client *http.Client, version string) error {
@@ -153,6 +200,9 @@ func (p *Pairing) Renew(ctx context.Context, client *http.Client, version string
 		return err
 	}
 	issued.Credential = p.Credential
+	// What it was told of its jobs as it paired stays: renewing is the
+	// relay's, and says nothing of them.
+	issued.Jobs = p.Jobs
 	next := *p
 	next.Issued = issued
 	if err := next.check(); err != nil {

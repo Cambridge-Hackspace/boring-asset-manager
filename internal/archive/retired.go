@@ -22,8 +22,30 @@ const AttachmentsVersion = 67
 // preferred vendors (#217).
 const VendorsVersion = 68
 
+// MachinesVersion is the migration that made relays machines, each with
+// the relay job (#411).
+const MachinesVersion = 88
+
 // RetiredTables are the tables older schemas had.
 var RetiredTables = []Retired{
+	{
+		// Its codes and credentials are in auth/, as machines' are.
+		Table: Table{Name: "relays", Kind: KindSettings, Since: 63, Key: []string{"id"},
+			Columns: []Column{{"id", Text}, {"name", Text}, {"code_hash", Text}, {"code_expires_at", Time}, {"identity_key", Text}, {"credential_hash", Text}, {"cert_expires_at", Time}, {"paired_at", Time}, {"revoked_at", Time}, {"online", Bool}, {"status_at", Time}, {"version", Text}, {"address", Text}, {"allowlist", JSON}, {"created_at", Time}},
+			Secret:  []string{"code_hash", "credential_hash"},
+		},
+		Until: MachinesVersion,
+		As:    "machines",
+		// A relay is a machine with the relay job, as migration 088 makes
+		// it, and has not been heard from as one.
+		Convert: func(r map[string]any) map[string]any {
+			out := map[string]any{"relay_job": true, "seen_at": nil}
+			for k, v := range r {
+				out[k] = v
+			}
+			return out
+		},
+	},
 	{
 		Table: Table{Name: "asset_photos", Kind: KindAssets, Since: 18, Key: []string{"id"},
 			Columns: []Column{{"id", Text}, {"asset_id", Text}, {"thumb_id", Text}, {"position", Int}, {"filename", Text}, {"content_type", Text}, {"width_px", Int}, {"height_px", Int}, {"byte_size", Int}, {"created_at", Time}},

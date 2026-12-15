@@ -481,6 +481,15 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 	handle("POST /api/v1/relays/{id}/code", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleRelayCode)))
 	handle("DELETE /api/v1/relays/{id}", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleRevokeRelay)))
 	handle("POST /api/v1/relays/mesh/rotate", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleRotateRelayMesh)))
+	// Machines (docs/machines.md, #411): a machine pairs once, with its
+	// code, and is then given jobs. Joining takes no session: the code is
+	// what authenticates it.
+	handleFunc("POST /api/v1/machines/join", s.handleJoinMachine)
+	handle("GET /api/v1/machines", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleListMachines)))
+	handle("POST /api/v1/machines", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleCreateMachine)))
+	handle("POST /api/v1/machines/{id}/code", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleMachineCode)))
+	handle("PUT /api/v1/machines/{id}/jobs", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleSetMachineJobs)))
+	handle("DELETE /api/v1/machines/{id}", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleRevokeMachine)))
 
 	// Flows (docs/flows.md): flows.manage makes them; flows.run runs them, in
 	// the scopes of their categories, which each handler checks.

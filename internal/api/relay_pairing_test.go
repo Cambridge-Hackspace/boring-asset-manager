@@ -208,7 +208,7 @@ func TestACodePairsOnceAndExpires(t *testing.T) {
 	}
 	// Past its hour: refused.
 	code, r := e.add(t, "workshop")
-	if _, err := e.srv.store.Exec("UPDATE relays SET code_expires_at = ? WHERE id = ?", time.Now().Add(-time.Minute).UTC(), r.ID); err != nil {
+	if _, err := e.srv.store.Exec("UPDATE machines SET code_expires_at = ? WHERE id = ?", time.Now().Add(-time.Minute).UTC(), r.ID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := e.join(code); err == nil || !strings.Contains(err.Error(), "expired") {

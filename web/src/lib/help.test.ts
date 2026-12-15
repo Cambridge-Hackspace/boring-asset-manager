@@ -4,7 +4,7 @@ import { routes } from '../routes';
 
 describe('help', () => {
   it('has every topic, titled, in order', () => {
-    expect(helpTopics.map((t) => t.slug)).toEqual(['start', 'assets', 'stock', 'loans', 'categories', 'vendors', 'contracts', 'orders', 'review', 'comments', 'icons', 'links', 'terms', 'import', 'labels', 'spool', 'rfid', 'displays', 'lasers', 'scanning', 'nfc', 'install', 'flows', 'hooks', 'reports', 'people', 'notifications', 'relays', 'account', 'assistants']);
+    expect(helpTopics.map((t) => t.slug)).toEqual(['start', 'assets', 'stock', 'loans', 'categories', 'vendors', 'contracts', 'orders', 'review', 'comments', 'icons', 'links', 'terms', 'import', 'labels', 'spool', 'rfid', 'displays', 'lasers', 'scanning', 'nfc', 'install', 'flows', 'hooks', 'reports', 'people', 'notifications', 'machines', 'relays', 'account', 'assistants']);
     for (const t of helpTopics) expect(t.title, t.slug).not.toBe('');
   });
 
@@ -32,6 +32,7 @@ describe('help', () => {
     expect(helpFor('/contracts/x')).toBe('contracts');
     expect(helpFor('/orders/x/receive')).toBe('orders');
     expect(helpFor('/relays')).toBe('relays');
+    expect(helpFor('/machines')).toBe('machines');
     expect(helpFor('/installed-app')).toBe('install');
     expect(helpFor('/shopping')).toBe('stock');
     expect(helpFor('/offline')).toBe('install');
