@@ -273,10 +273,11 @@ var Tables = []Table{
 	{Name: "auth_provider_rules", Kind: KindSettings, Since: 57, Key: []string{"id"},
 		Columns: []Column{{"id", Text}, {"provider_id", Text}, {"position", Int}, {"claim", Text}, {"claim_value", Text}, {"role_id", Text}, {"scope_ids", JSON}},
 	},
-	// Relays' codes and credentials are kept as hashes, in auth/: without them a
-	// restored relay pairs again with a new code.
-	{Name: "relays", Kind: KindSettings, Since: 63, Key: []string{"id"},
-		Columns: []Column{{"id", Text}, {"name", Text}, {"code_hash", Text}, {"code_expires_at", Time}, {"identity_key", Text}, {"credential_hash", Text}, {"cert_expires_at", Time}, {"paired_at", Time}, {"revoked_at", Time}, {"online", Bool}, {"status_at", Time}, {"version", Text}, {"address", Text}, {"allowlist", JSON}, {"created_at", Time}},
+	// Machines' codes and credentials are kept as hashes, in auth/: without them a
+	// restored machine pairs again with a new code. They were relays until
+	// migration 088 (RetiredTables).
+	{Name: "machines", Kind: KindSettings, Since: 88, Key: []string{"id"},
+		Columns: []Column{{"id", Text}, {"name", Text}, {"code_hash", Text}, {"code_expires_at", Time}, {"identity_key", Text}, {"credential_hash", Text}, {"cert_expires_at", Time}, {"paired_at", Time}, {"revoked_at", Time}, {"online", Bool}, {"status_at", Time}, {"version", Text}, {"address", Text}, {"allowlist", JSON}, {"created_at", Time}, {"relay_job", Bool}, {"seen_at", Time}},
 		Secret:  []string{"code_hash", "credential_hash"},
 	},
 	// Incoming hooks' secrets: a bearer secret's hash, or a signing secret sealed

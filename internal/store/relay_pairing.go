@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
-	"github.com/google/uuid"
 )
 
 // Pairing relays (docs/relays.md#pairing): the relays an admin added, their
@@ -68,7 +67,7 @@ func scanRelay(row interface{ Scan(...any) error }) (*models.Relay, error) {
 // sweepRevokedRelays forgets revoked relays whose last certificate has
 // expired: nothing they hold works any more, and their names are free.
 func (s *Store) sweepRevokedRelays(now time.Time) error {
-	_, err := s.Exec("DELETE FROM relays WHERE revoked_at IS NOT NULL AND (cert_expires_at IS NULL OR cert_expires_at < ?)", dbTime(now))
+	_, err := s.Exec("DELETE FROM machines WHERE revoked_at IS NOT NULL AND (cert_expires_at IS NULL OR cert_expires_at < ?)", dbTime(now))
 	if err != nil {
 		return fmt.Errorf("forgetting revoked relays: %w", err)
 	}
@@ -81,7 +80,7 @@ func (s *Store) ListRelays() ([]models.Relay, error) {
 	if err := s.sweepRevokedRelays(time.Now()); err != nil {
 		return nil, err
 	}
-	rows, err := s.Query("SELECT " + relayColumns + " FROM relays ORDER BY name")
+	rows, err := s.Query("SELECT "+relayColumns+" FROM machines WHERE relay_job = ? ORDER BY name", true)
 	if err != nil {
 		return nil, fmt.Errorf("listing relays: %w", err)
 	}
@@ -99,7 +98,7 @@ func (s *Store) ListRelays() ([]models.Relay, error) {
 
 // GetRelay reads a relay by its ID.
 func (s *Store) GetRelay(id string) (*models.Relay, error) {
-	r, err := scanRelay(s.QueryRow("SELECT "+relayColumns+" FROM relays WHERE id = ?", id))
+	r, err := scanRelay(s.QueryRow("SELECT "+relayColumns+" FROM machines WHERE id = ? AND relay_job = ?", id, true))
 	if err == sql.ErrNoRows {
 		return nil, ErrRelayNotFound
 	}
@@ -111,7 +110,7 @@ func (s *Store) RelayByName(name string) (*models.Relay, error) { return s.relay
 
 // relayByName reads a relay by its name.
 func (s *Store) relayByName(name string) (*models.Relay, error) {
-	r, err := scanRelay(s.QueryRow("SELECT "+relayColumns+" FROM relays WHERE name = ?", name))
+	r, err := scanRelay(s.QueryRow("SELECT "+relayColumns+" FROM machines WHERE name = ? AND relay_job = ?", name, true))
 	if err == sql.ErrNoRows {
 		return nil, ErrRelayNotFound
 	}
@@ -119,31 +118,14 @@ func (s *Store) relayByName(name string) (*models.Relay, error) {
 }
 
 // CreateRelay adds a relay waiting to pair with a code, kept as codeHash
-// until expires. The caller checks the name is one a relay may have.
+// until expires: a machine, with the relay job (#411). The caller checks
+// the name is one a relay may have.
 func (s *Store) CreateRelay(name, codeHash string, expires time.Time) (*models.Relay, error) {
-	now := time.Now()
-	if err := s.sweepRevokedRelays(now); err != nil {
-		return nil, err
-	}
-	if r, err := s.relayByName(name); err == nil {
-		taken := &RelayNameTakenError{Name: name}
-		if r.RevokedAt != nil {
-			taken.Until = r.CertExpiresAt
-		}
-		return nil, taken
-	} else if !errors.Is(err, ErrRelayNotFound) {
-		return nil, err
-	}
-	id := uuid.NewString()
-	_, err := s.Exec("INSERT INTO relays (id, name, code_hash, code_expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
-		id, name, codeHash, dbTime(expires), dbTime(now))
-	if err != nil && isUniqueViolation(err) {
-		return nil, &RelayNameTakenError{Name: name}
-	}
+	m, err := s.CreateMachine(name, codeHash, expires, true)
 	if err != nil {
-		return nil, fmt.Errorf("adding a relay: %w", err)
+		return nil, err
 	}
-	return s.GetRelay(id)
+	return s.GetRelay(m.ID)
 }
 
 // SetRelayCode gives a relay a new code to pair with, as to pair it again
@@ -157,8 +139,8 @@ func (s *Store) SetRelayCode(id, codeHash string, expires time.Time) (*models.Re
 	if r.RevokedAt != nil {
 		return nil, ErrRelayRevoked
 	}
-	if _, err := s.Exec("UPDATE relays SET code_hash = ?, code_expires_at = ? WHERE id = ?", codeHash, dbTime(expires), id); err != nil {
-		return nil, fmt.Errorf("giving a relay a code: %w", err)
+	if _, err := s.SetMachineCode(id, codeHash, expires); err != nil {
+		return nil, err
 	}
 	return s.GetRelay(id)
 }
@@ -179,9 +161,15 @@ type RelayJoin struct {
 func (s *Store) JoinRelay(j RelayJoin) (*models.Relay, error) {
 	var id string
 	var expires sql.NullTime
-	err := s.QueryRow("SELECT id, code_expires_at FROM relays WHERE code_hash = ? AND revoked_at IS NULL", j.CodeHash).Scan(&id, &expires)
+	var relayJob bool
+	err := s.QueryRow("SELECT id, code_expires_at, relay_job FROM machines WHERE code_hash = ? AND revoked_at IS NULL", j.CodeHash).Scan(&id, &expires, &relayJob)
 	if err == sql.ErrNoRows {
 		return nil, ErrRelayCodeInvalid
+	}
+	// The code is a machine's that was not given the relay job: it is
+	// left to pair as what it is, with bam join.
+	if err == nil && !relayJob {
+		return nil, ErrMachineNotRelay
 	}
 	if err != nil {
 		return nil, fmt.Errorf("finding the relay for a code: %w", err)
@@ -191,8 +179,8 @@ func (s *Store) JoinRelay(j RelayJoin) (*models.Relay, error) {
 		return nil, ErrRelayCodeExpired
 	}
 	// Used once: the update takes the code only while it is there.
-	res, err := s.Exec("UPDATE relays SET code_hash = NULL, code_expires_at = NULL, identity_key = ?, credential_hash = ?, cert_expires_at = ?, paired_at = ?, version = ?, address = ? WHERE id = ? AND code_hash = ?",
-		base64.StdEncoding.EncodeToString(j.IdentityKey), j.CredentialHash, dbTime(j.CertExpiresAt), dbTime(now), truncateText(j.Version, 64), truncateText(j.Address, 64), id, j.CodeHash)
+	res, err := s.Exec("UPDATE machines SET code_hash = NULL, code_expires_at = NULL, identity_key = ?, credential_hash = ?, cert_expires_at = ?, paired_at = ?, version = ?, address = ?, seen_at = ? WHERE id = ? AND code_hash = ?",
+		base64.StdEncoding.EncodeToString(j.IdentityKey), j.CredentialHash, dbTime(j.CertExpiresAt), dbTime(now), truncateText(j.Version, 64), truncateText(j.Address, 64), dbTime(now), id, j.CodeHash)
 	if err != nil {
 		return nil, fmt.Errorf("pairing a relay: %w", err)
 	}
@@ -205,7 +193,7 @@ func (s *Store) JoinRelay(j RelayJoin) (*models.Relay, error) {
 // RelayByCredential is the paired relay holding a credential, by its
 // SHA-256, or ErrRelayNotFound.
 func (s *Store) RelayByCredential(credentialHash string) (*models.Relay, error) {
-	r, err := scanRelay(s.QueryRow("SELECT "+relayColumns+" FROM relays WHERE credential_hash = ? AND revoked_at IS NULL AND identity_key IS NOT NULL", credentialHash))
+	r, err := scanRelay(s.QueryRow("SELECT "+relayColumns+" FROM machines WHERE credential_hash = ? AND revoked_at IS NULL AND identity_key IS NOT NULL AND relay_job = ?", credentialHash, true))
 	if err == sql.ErrNoRows {
 		return nil, ErrRelayNotFound
 	}
@@ -216,7 +204,7 @@ func (s *Store) RelayByCredential(credentialHash string) (*models.Relay, error) 
 // for a relay not paired or revoked.
 func (s *Store) RelayIdentityKey(name string) ([]byte, error) {
 	var key sql.NullString
-	err := s.QueryRow("SELECT identity_key FROM relays WHERE name = ? AND revoked_at IS NULL", name).Scan(&key)
+	err := s.QueryRow("SELECT identity_key FROM machines WHERE name = ? AND revoked_at IS NULL AND relay_job = ?", name, true).Scan(&key)
 	if err == sql.ErrNoRows || (err == nil && !key.Valid) {
 		return nil, ErrRelayNotFound
 	}
@@ -229,8 +217,8 @@ func (s *Store) RelayIdentityKey(name string) ([]byte, error) {
 // RenewRelay records a paired relay's new certificate, and what it said
 // of itself as it renewed.
 func (s *Store) RenewRelay(id string, certExpires time.Time, version, address string) error {
-	_, err := s.Exec("UPDATE relays SET cert_expires_at = ?, version = ?, address = ? WHERE id = ? AND revoked_at IS NULL",
-		dbTime(certExpires), truncateText(version, 64), truncateText(address, 64), id)
+	_, err := s.Exec("UPDATE machines SET cert_expires_at = ?, version = ?, address = ?, seen_at = ? WHERE id = ? AND revoked_at IS NULL AND relay_job = ?",
+		dbTime(certExpires), truncateText(version, 64), truncateText(address, 64), dbTime(time.Now()), id, true)
 	if err != nil {
 		return fmt.Errorf("renewing a relay: %w", err)
 	}
@@ -246,14 +234,14 @@ func (s *Store) RevokeRelay(id string) (*models.Relay, error) {
 		return nil, err
 	}
 	if !r.Paired {
-		if _, err := s.Exec("DELETE FROM relays WHERE id = ?", id); err != nil {
+		if _, err := s.Exec("DELETE FROM machines WHERE id = ?", id); err != nil {
 			return nil, fmt.Errorf("removing a relay: %w", err)
 		}
 		return r, nil
 	}
 	now := dbTime(time.Now())
 	if r.RevokedAt == nil {
-		_, err = s.Exec("UPDATE relays SET revoked_at = ?, credential_hash = NULL, code_hash = NULL, code_expires_at = NULL, online = ?, status_at = ? WHERE id = ?", now, false, now, id)
+		_, err = s.Exec("UPDATE machines SET revoked_at = ?, credential_hash = NULL, code_hash = NULL, code_expires_at = NULL, online = ?, status_at = ? WHERE id = ?", now, false, now, id)
 		if err != nil {
 			return nil, fmt.Errorf("revoking a relay: %w", err)
 		}
@@ -271,7 +259,7 @@ func (s *Store) SetRelayOnline(name string, online bool) (bool, error) {
 	}
 	defer tx.Rollback()
 	now := dbTime(time.Now())
-	res, err := s.TxExec(tx, "UPDATE relays SET online = ?, status_at = ? WHERE name = ? AND online = ? AND revoked_at IS NULL AND identity_key IS NOT NULL", online, now, name, !online)
+	res, err := s.TxExec(tx, "UPDATE machines SET online = ?, status_at = ? WHERE name = ? AND online = ? AND revoked_at IS NULL AND identity_key IS NOT NULL AND relay_job = ?", online, now, name, !online, true)
 	if err != nil {
 		return false, fmt.Errorf("recording a relay online: %w", err)
 	}
@@ -279,7 +267,7 @@ func (s *Store) SetRelayOnline(name string, online bool) (bool, error) {
 		return false, err
 	}
 	var id string
-	if err := s.TxQueryRow(tx, "SELECT id FROM relays WHERE name = ?", name).Scan(&id); err != nil {
+	if err := s.TxQueryRow(tx, "SELECT id FROM machines WHERE name = ?", name).Scan(&id); err != nil {
 		return false, err
 	}
 	kind := models.EventRelayOffline
@@ -302,7 +290,7 @@ func (s *Store) SetRelayStatus(name, version string, allowlist []string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := s.Exec("UPDATE relays SET version = ?, allowlist = ? WHERE name = ?", truncateText(version, 64), string(list), name); err != nil {
+	if _, err := s.Exec("UPDATE machines SET version = ?, allowlist = ? WHERE name = ? AND relay_job = ?", truncateText(version, 64), string(list), name, true); err != nil {
 		return fmt.Errorf("recording a relay's status: %w", err)
 	}
 	return nil
@@ -372,8 +360,8 @@ func (s *Store) RotateRelayMesh(m RelayMesh) error {
 		{"DELETE FROM relay_mesh", nil},
 		{"INSERT INTO relay_mesh (id, mesh, root_public, root_private, main_public, main_private, created_at) VALUES ('mesh', ?, ?, ?, ?, ?, ?)",
 			[]any{m.Mesh, base64.StdEncoding.EncodeToString(m.RootPublic), m.RootPrivate, base64.StdEncoding.EncodeToString(m.MainPublic), m.MainPrivate, now}},
-		{"DELETE FROM relays WHERE revoked_at IS NOT NULL", nil},
-		{"UPDATE relays SET identity_key = NULL, credential_hash = NULL, cert_expires_at = NULL, paired_at = NULL, code_hash = NULL, code_expires_at = NULL, online = ?, status_at = ?", []any{false, now}},
+		{"DELETE FROM machines WHERE revoked_at IS NOT NULL", nil},
+		{"UPDATE machines SET identity_key = NULL, credential_hash = NULL, cert_expires_at = NULL, paired_at = NULL, code_hash = NULL, code_expires_at = NULL, online = ?, status_at = ? WHERE relay_job = ?", []any{false, now, true}},
 	}
 	for _, st := range steps {
 		if _, err := s.TxExec(tx, st.q, st.args...); err != nil {

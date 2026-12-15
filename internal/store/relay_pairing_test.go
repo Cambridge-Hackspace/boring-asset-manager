@@ -86,7 +86,7 @@ func TestRevokedRelaysAreDeniedUntilTheirCertificatesExpire(t *testing.T) {
 	if _, err := st.CreateRelay("front-desk", "code-2", time.Now().Add(time.Hour)); !errors.As(err, &taken) || taken.Until == nil {
 		t.Fatalf("the name of a revoked relay: %v", err)
 	}
-	if _, err := st.Exec("UPDATE relays SET cert_expires_at = ? WHERE id = ?", dbTime(time.Now().Add(-time.Minute)), r.ID); err != nil {
+	if _, err := st.Exec("UPDATE machines SET cert_expires_at = ? WHERE id = ?", dbTime(time.Now().Add(-time.Minute)), r.ID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := st.CreateRelay("front-desk", "code-2", time.Now().Add(time.Hour)); err != nil {

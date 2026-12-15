@@ -27,6 +27,7 @@ Available Commands:
   admin password Set an account's password, signing it out everywhere (requires --email and --password)
   admin mfa reset Remove an account's second factors, signing it out everywhere (requires --email)
   admin relay add Add a relay, printing the one-time code it pairs with (requires --name)
+  join          Pair this machine, to be given jobs: bam join <url> <code> (--state <file>)
   relay join    Pair this machine as a relay: bam relay join <url> <code> (or $BAM_RELAY_JOIN; --state <file>)
   relay         Run this machine as a relay, beside its printers (--state <file>, --config <file> with [relay] allow;
                 --bonemesh=false or --websocket=false turns a transport off)
@@ -320,6 +321,19 @@ func main() {
 
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 		err := cli.MCP(ctx, *url, os.Getenv(*tokenEnv), os.Stdin, os.Stdout)
+		stop()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+
+	case "join":
+		// Pairing a machine, whatever its jobs (docs/machines.md).
+		joinCmd := flag.NewFlagSet("join", flag.ExitOnError)
+		state := joinCmd.String("state", "", "Where to keep the pairing (default: $BAM_MACHINE_STATE, or machine.json)")
+		_ = joinCmd.Parse(os.Args[2:])
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+		err := cli.MachineJoin(ctx, joinCmd.Arg(0), joinCmd.Arg(1), *state, api.Version, os.Stdout)
 		stop()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)

@@ -65,9 +65,11 @@ Authentication is:
 - OAuth;
 - notification channels' options, which hold their passwords and webhook addresses;
 - identity providers' secrets (`auth_providers.secrets`), sealed with the configuration's key;
-- relays' codes and credentials, as their hashes (`relays.code_hash` and `relays.credential_hash`),
-  and the mesh root (`relay_mesh`), whose private keys are sealed with the configuration's key (see
-  [Relays](relays.md#the-mesh-root)). Restored without them, each relay pairs again with a new code;
+- machines' codes and credentials, as their hashes (`machines.code_hash` and
+  `machines.credential_hash`; relays' among them, which `machines` has held since migration `088`
+  and `relays` held before), and the mesh root (`relay_mesh`), whose private keys are sealed with
+  the configuration's key (see [Machines](machines.md) and [Relays](relays.md#the-mesh-root)).
+  Restored without them, each machine pairs again with a new code;
 - the assistant's provider key (`assistant_settings.api_key`; see [The assistant](assistant.md#the-model));
 - incoming hooks' secrets (`incoming_hooks.secret_hash` and `sealed_secret`): a bearer secret's
   hash, or a signing secret sealed with the configuration's key. Restored without them, an incoming

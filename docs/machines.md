@@ -1,0 +1,125 @@
+# Machines
+
+A **machine** is a computer in the space that does a job for BAM!: one beside a label printer, say.
+It **pairs once**, and is then **given jobs**. Pairing says which machine it is; a job says what it
+may do. The two are apart, so a machine paired for one job takes on another without pairing again,
+and loses one without losing its pairing.
+
+Relaying is the one job there is ([Relays](relays.md)). A machine with no job is paired and can do
+nothing.
+
+This page describes pairing, jobs, the one file a machine keeps its pairing in, and revoking.
+
+## Pairing
+
+Machines are added under **Admin › Machines**, by someone with `settings.manage`.
+
+1. **An admin adds a machine,** naming it: lowercase letters, digits and hyphens, at most 63, and
+   not `main`. A name is one machine's, whatever its jobs. BAM! gives a one-time code, which works
+   once, for an hour, and the command to run on the machine:
+
+   ```
+   bam join https://bam.example.org ABCD-EFGH-JKMN-PQRS
+   ```
+
+2. **The machine makes its own identity key,** an ML-DSA-65 key pair, and sends the public half
+   with the code (`POST /api/v1/machines/join`). The private key never leaves the machine.
+3. **BAM! answers with the machine's name and a credential.** It keeps the machine's public key
+   and the credential's SHA-256, never the credential itself.
+4. **The machine keeps its pairing** in a file only its owner reads (see
+   [The pairing file](#the-pairing-file)). `bam join` refuses to replace a pairing already kept.
+
+**Pairing needs nothing of relays.** It works on an instance with both relay transports off and no
+`[auth] secret_key`: the mesh root that issues relays' certificates is not involved until a machine
+is a relay.
+
+A code is used up by pairing, and refused after its hour: "This code has expired". A code used
+already, or mistyped, is refused alike: "This code is not valid, or was used already". **New
+code** gives a machine a new one, as to pair it again after its disk was replaced; what it holds
+works until the new code is used.
+
+## Jobs
+
+A job is given as the machine is added, or later, and taken away apart from revoking it
+(`PUT /api/v1/machines/{id}/jobs`). A job not named is left as it is.
+
+| Job | Lets the machine | Needs |
+| :--- | :--- | :--- |
+| `relay` | Reach printers and devices on its own network for BAM! ([Relays](relays.md)). | `[auth] secret_key`, which seals the mesh root; and a relay transport on, to link. |
+
+### The relay job
+
+- **Given as the machine is added,** it pairs as a relay with the one `bam join`: where BAM! can
+  issue a certificate, the answer carries it, with what the relay needs to link.
+- **Given to a machine already paired,** it becomes a relay without pairing again. `bam relay`, as
+  it starts, finds its pairing holds no certificate and asks for one with the credential it has
+  (`POST /api/v1/relays/renew`), and keeps what it is given with its pairing.
+- **Where no certificate can be issued yet,** as with both transports off, the machine is paired
+  all the same, and `bam relay` asks again as it starts. A machine without the job that asks is
+  told so (`403`), not that it is nobody.
+- **Taken away,** the machine is a relay no longer, at once: its credential links no bus, its key
+  is refused on the mesh, it can renew nothing, and what it said of its allowlist is forgotten. It
+  stays paired. Given the job again, it starts as a relay afresh, with a new certificate.
+
+A relay added under **Admin › Relays**, or with `bam admin relay add`, is a machine added with the
+relay job, and is listed under Machines too. `bam relay join` still pairs one: it takes the code of
+a machine that holds the relay job, and refuses any other machine's code, leaving that code to be
+used with `bam join`.
+
+## The pairing file
+
+A machine has **one pairing**, in one file, and every `bam` command that acts as the machine reads
+it. It holds the main node's address, the machine's name, its identity key pair and its credential,
+and, for a relay, its certificate and what it links with.
+
+| Command | Reads, in order |
+| :--- | :--- |
+| `bam join` | `--state`, `$BAM_MACHINE_STATE`, `$BAM_RELAY_STATE`, `machine.json`, or `relay.json` where that is the one there |
+| `bam relay`, `bam relay join` | `--state`, `$BAM_RELAY_STATE`, `$BAM_MACHINE_STATE`, `relay.json`, or `machine.json` where that is the one there |
+
+So a relay paired before machines keeps `relay.json` and reads it as it always did, and a machine
+paired with `bam join` keeps `machine.json`, which `bam relay` finds once it is given the job.
+
+## Revoking
+
+**Revoke** ends every job a machine has, at once: its credential stops working.
+
+- **A machine issued a certificate as a relay** stays listed, revoked, until that certificate
+  expires, refusing its key and keeping its name, as a revoked relay does
+  ([Relays](relays.md#revoking)).
+- **Any other** has nothing outstanding: it is forgotten, and its name is free.
+- **One that never paired** is removed.
+
+### Rotating the mesh root
+
+**Rotate the mesh root**, under Relays, unpairs every machine that holds the relay job, each to
+pair again with a new code, as it always unpaired every relay: rotating is what is done when the
+root may have leaked, and everything issued under it goes. A machine without the relay job holds
+nothing the root issued, and stays paired.
+
+## API
+
+| Method and route | Permission | Purpose |
+|---|---|---|
+| `GET /api/v1/machines` | `settings.manage` | The machines, each with its jobs, whether it is paired, when it was last heard from and whether it is linked as a relay; and whether a relay transport is on (`relays`) and `secret_key` is set |
+| `POST /api/v1/machines` | `settings.manage` | Add a machine, `{name, jobs: {relay}}`: answers its `code`, when it expires, and the `command` that pairs it |
+| `POST /api/v1/machines/{id}/code` | `settings.manage` | Give a machine a new code |
+| `PUT /api/v1/machines/{id}/jobs` | `settings.manage` | Give or take away jobs: `{relay}` |
+| `DELETE /api/v1/machines/{id}` | `settings.manage` | Revoke a machine, or remove one that never paired |
+| `POST /api/v1/machines/join` | The code | Pair: `{code, identity_key, version, protocol}`, answered with the machine's name, credential and `jobs`, and a relay's certificate where it holds that job |
+
+Over MCP, `list_machines`, `add_machine`, `new_machine_code`, `set_machine_jobs` and
+`revoke_machine` manage machines. Pairing is a machine's own.
+
+## Storage
+
+| Migration | Change |
+|---|---|
+| `088` | Renamed `relays` to `machines`, with `relay_job` (true for every relay there was) and `seen_at` |
+
+`machines` holds each machine: its name; until it pairs, its code's SHA-256 and when it lapses; once
+paired, its public identity key and its credential's SHA-256; when it paired, was last heard from
+and was revoked; its version and address; and its jobs. The relay job's own columns are there too,
+empty for a machine without it: when its certificate expires, whether it is linked, and its
+allowlist. An archive written before `088` restores its relays as machines with the relay job
+([Backups](backups.md)).

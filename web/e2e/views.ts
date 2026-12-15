@@ -283,6 +283,7 @@ export async function seedViews(page: Page): Promise<[string, string][]> {
     ['/displays', 'Displays'],
     ['/lasers', 'Lasers'],
     ['/notifications', 'Notifications'],
+    ['/machines', 'Machines'],
     ['/relays', 'Relays'],
     ['/incoming-hooks', 'Incoming hooks'],
     ['/users', 'Users'],

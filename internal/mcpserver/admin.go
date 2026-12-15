@@ -403,7 +403,62 @@ func adminTools() []tool {
 				return request{path: pathOf("/api/v1/relays/{id}", in.ID)}, need(in.ID, "id")
 			},
 			func(_ idIn, out map[string]any) string { return fmt.Sprintf("Revoked %q.", nameOf(out, "relay")) }),
+		// Machines (docs/machines.md): paired once, then given jobs.
+		simple(&mcp.Tool{Name: "list_machines", Description: "Machines paired with this BAM! to do jobs for it: each one's name, whether it is paired or waits to, " +
+			"the jobs it holds (relay), when it was last heard from, its version and address, and whether it was revoked; and whether the relay job can be given here.",
+			Annotations: readOnly("List machines")}, "GET /api/v1/machines", settings,
+			func(none) (request, error) { return request{path: "/api/v1/machines"}, nil },
+			func(_ none, out map[string]any) string { return fmt.Sprintf("%d machines.", count(out, "machines")) }),
+		simple(&mcp.Tool{Name: "add_machine", Description: "Add a machine by name (lowercase letters, digits and hyphens), with the jobs it is given, and give it a code that pairs it once, " +
+			"within the hour, with the command to run on the machine: bam join. A machine with no job is paired and can do nothing until given one.",
+			Annotations: changes("Add a machine", false)}, "POST /api/v1/machines", settings,
+			func(in machineIn) (request, error) {
+				return request{path: "/api/v1/machines", body: map[string]any{"name": in.Name, "jobs": map[string]any{"relay": in.Relay}}}, need(in.Name, "name")
+			},
+			func(_ machineIn, out map[string]any) string {
+				return fmt.Sprintf("Added %q; it pairs with code %v, within the hour.", nameOf(out, "machine"), out["code"])
+			}),
+		simple(&mcp.Tool{Name: "new_machine_code", Description: "Give a machine a new code to pair with, as to pair it again after its disk was replaced. " +
+			"What it holds now works until the new code is used.",
+			Annotations: changes("Give a machine a new code", false)}, "POST /api/v1/machines/{id}/code", settings,
+			func(in idIn) (request, error) {
+				return request{path: pathOf("/api/v1/machines/{id}/code", in.ID)}, need(in.ID, "id")
+			},
+			func(_ idIn, out map[string]any) string {
+				return fmt.Sprintf("%q pairs with code %v, within the hour.", nameOf(out, "machine"), out["code"])
+			}),
+		simple(&mcp.Tool{Name: "set_machine_jobs", Description: "Give a machine a job, or take one away, apart from pairing: relay lets it reach printers and devices on its own network for this BAM!. " +
+			"A job not named is left as it is. A machine whose relay job is taken away stops being a relay at once, and stays paired.",
+			Annotations: changes("Change a machine's jobs", true)}, "PUT /api/v1/machines/{id}/jobs", settings,
+			func(in machineJobsIn) (request, error) {
+				body := map[string]any{}
+				if in.Relay != nil {
+					body["relay"] = *in.Relay
+				}
+				return request{path: pathOf("/api/v1/machines/{id}/jobs", in.ID), body: body}, need(in.ID, "id")
+			},
+			func(_ machineJobsIn, out map[string]any) string {
+				return fmt.Sprintf("Changed the jobs of %q.", nameOf(out, "machine"))
+			}),
+		simple(&mcp.Tool{Name: "revoke_machine", Description: "Revoke a machine, ending every job it has: its credential stops working at once. " +
+			"One that was a relay keeps its name until its certificate expires; one that never paired is removed.",
+			Annotations: destroys("Revoke a machine", true)}, "DELETE /api/v1/machines/{id}", settings,
+			func(in idIn) (request, error) {
+				return request{path: pathOf("/api/v1/machines/{id}", in.ID)}, need(in.ID, "id")
+			},
+			func(_ idIn, out map[string]any) string { return fmt.Sprintf("Revoked %q.", nameOf(out, "machine")) }),
 	}
+}
+
+// machineIn adds a machine; machineJobsIn changes one's jobs.
+type machineIn struct {
+	Name  string `json:"name" jsonschema:"lowercase letters, digits and hyphens"`
+	Relay bool   `json:"relay,omitempty" jsonschema:"give it the relay job as it is added"`
+}
+
+type machineJobsIn struct {
+	ID    string `json:"id" jsonschema:"the machine's ID, from list_machines"`
+	Relay *bool  `json:"relay,omitempty" jsonschema:"true to give it the relay job, false to take it away"`
 }
 
 func incomingTools() []tool {

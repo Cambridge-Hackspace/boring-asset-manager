@@ -37,6 +37,7 @@ import ReportView from './views/reports/ReportView.svelte';
 import ReportEditor from './views/reports/ReportEditor.svelte';
 import ScanTemplateEditor from './views/reports/ScanTemplateEditor.svelte';
 import NotificationsPage from './views/admin/NotificationsPage.svelte';
+import MachinesPage from './views/admin/MachinesPage.svelte';
 import RelaysPage from './views/admin/RelaysPage.svelte';
 import SignInPage from './views/admin/SignInPage.svelte';
 import BackupsPage from './views/admin/BackupsPage.svelte';
@@ -141,6 +142,7 @@ export const routes: Route[] = [
   { pattern: '/roles', component: RolesPage, title: 'Roles', permissions: ['users.manage'], nav: 'Roles', group: 'Admin' },
   { pattern: '/tokens', component: TokensPage, title: 'API tokens', permissions: ['users.manage'], nav: 'API tokens', group: 'Admin' },
   { pattern: '/notifications', component: NotificationsPage, title: 'Notifications', permissions: ['settings.manage'], nav: 'Notifications', group: 'Admin' },
+  { pattern: '/machines', component: MachinesPage, title: 'Machines', permissions: ['settings.manage'], nav: 'Machines', group: 'Admin' },
   { pattern: '/relays', component: RelaysPage, title: 'Relays', permissions: ['settings.manage'], nav: 'Relays', group: 'Admin' },
   { pattern: '/incoming-hooks', component: IncomingHooksPage, title: 'Incoming hooks', permissions: ['settings.manage'], nav: 'Incoming hooks', group: 'Admin' },
   { pattern: '/sign-in-settings', component: SignInPage, title: 'Sign-in', permissions: ['settings.manage'], nav: 'Sign-in', group: 'Admin' },

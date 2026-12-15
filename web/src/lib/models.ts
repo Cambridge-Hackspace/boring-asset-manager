@@ -1136,6 +1136,44 @@ export interface Delivery {
   response_body?: string;
 }
 
+/** A machine paired with this BAM! to do jobs for it (docs/machines.md). */
+export interface Machine {
+  id: string;
+  name: string;
+  paired: boolean;
+  code_expires_at?: string | null;
+  paired_at?: string | null;
+  /** A revoked machine that was a relay is listed until held_until, when its certificate expires, holding its name. */
+  revoked_at?: string | null;
+  held_until?: string | null;
+  /** When it last presented its credential. */
+  seen_at?: string | null;
+  version: string;
+  address: string;
+  /** The jobs it has been given; with none it is paired and can do nothing. */
+  jobs: { relay: boolean };
+  /** Whether it is linked as a relay now. */
+  online: boolean;
+  created_at: string;
+}
+
+/** The machines page's list: the machines, and what giving the relay job needs. */
+export interface MachineList {
+  machines: Machine[];
+  url: string;
+  /** Whether a relay transport is on, and whether the configuration has the key the mesh root is sealed with. */
+  relays: boolean;
+  secret_key: boolean;
+}
+
+/** A machine just added, or given a new code: the code, shown once, and the command that pairs it. */
+export interface MachineCode {
+  machine: Machine;
+  code: string;
+  expires_at: string;
+  command: string;
+}
+
 /** A relay: BAM! run beside printers on a local network, linked to this one (docs/relays.md). */
 export interface Relay {
   id: string;

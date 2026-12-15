@@ -290,6 +290,10 @@ seconds was left by a stopped server.
 
 ## Pairing
 
+A relay is a [machine](machines.md) with the relay job. This section describes pairing one as a
+relay from the start; a machine paired with `bam join` becomes a relay when it is given the job,
+without pairing again ([Machines](machines.md#the-relay-job)).
+
 Relays are added under **Admin › Relays**, by someone with `settings.manage`. Pairing needs
 `[auth] secret_key` in the configuration, which seals the mesh root.
 
@@ -415,6 +419,7 @@ pairing and renewing are a relay's own, and rotating the mesh root stays with a 
 | `061` | `relay_holds` and `relay_mail`, for [several servers](#several-servers) |
 | `063` | `relays`, with their codes, keys and health, and `relay_mesh`, the mesh root |
 | `065` | `printers.relay`, the relay a printer is reached through |
+| `088` | Renamed `relays` to `machines`: a relay is a machine with the relay job ([Machines](machines.md#storage)) |
 
 `relay_holds` and `relay_mail` are not kept in backups: both describe the servers running now.
 `relays` is kept with the settings, its codes' and credentials' hashes with authentication, and

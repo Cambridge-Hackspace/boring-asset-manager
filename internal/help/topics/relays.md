@@ -4,6 +4,8 @@ A **relay** is BAM itself, run on a small machine on a local network, such as a 
 
 **Relays**, under Admin, lists each relay: whether it is online, and since when, its version, the address it last connected from, what it may reach, and when its certificate expires. Relays need `[auth] secret_key` in BAM's configuration, which keeps their keys safe.
 
+A relay is a [machine](/help/machines) with the relay job: a machine paired another way becomes a relay when it is given the job under **Machines**, without pairing again, and every relay is listed there too.
+
 **Add relay** names a relay and gives a code that pairs it once, within the hour, with the command to run on the relay's machine: `bam relay join` followed by BAM's address and the code. The relay makes its own key there, which never leaves it, and is given a certificate and a credential of its own. A relay renews its certificate by itself, every week, while it is paired.
 
 **New code** pairs a relay again, as on a new machine. **Revoke** stops a relay at once: its connections close and it can no longer renew. Its name stays taken until its last certificate expires. A relay that never paired is simply removed.

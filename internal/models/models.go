@@ -2239,6 +2239,41 @@ type Relay struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// Machine is a machine paired with this BAM! to do jobs for it (#411):
+// relaying, which Relay describes for those that hold it.
+type Machine struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Paired says it holds a credential; CodeExpiresAt, while it has a
+	// code to pair with, when that lapses.
+	Paired        bool       `json:"paired"`
+	CodeExpiresAt *time.Time `json:"code_expires_at,omitempty"`
+	PairedAt      *time.Time `json:"paired_at,omitempty"`
+	// RevokedAt is when it was revoked. It holds its name until HeldUntil,
+	// when the last certificate it was issued as a relay expires.
+	RevokedAt *time.Time `json:"revoked_at,omitempty"`
+	HeldUntil *time.Time `json:"held_until,omitempty"`
+	// SeenAt is when it last presented its credential: to pair, to renew,
+	// or to act.
+	SeenAt *time.Time `json:"seen_at,omitempty"`
+	// Version is its BAM! version, and Address where it last paired or
+	// renewed from.
+	Version string `json:"version"`
+	Address string `json:"address"`
+	// Jobs are what it has been given to do. With none it is paired, and
+	// can do nothing.
+	Jobs      MachineJobs `json:"jobs"`
+	CreatedAt time.Time   `json:"created_at"`
+}
+
+// MachineJobs are the jobs a machine may be given, each apart from the
+// others and from pairing.
+type MachineJobs struct {
+	// Relay lets it reach printers and devices on its own network for
+	// this BAM! (docs/relays.md).
+	Relay bool `json:"relay"`
+}
+
 // RelayPrinter is a printer reached through a relay, with the last print
 // job sent to it, if any.
 type RelayPrinter struct {
