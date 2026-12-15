@@ -511,7 +511,8 @@
         </p>
       {:else}
         <p class="text-xs text-zinc-600 dark:text-zinc-400">
-          Each value may be an answer, as {'{until}'}, a value every run has, as {'{today}'} or {'{user}'}, fixed text, or a mix.
+          Each value may be an answer, as {'{until}'}, a value every run has, as {'{today}'} or {'{user}'}, a date counted from today, as {'{today+3m}'}, fixed
+          text, or a mix.
         </p>
       {/if}
       {#each step.fields ?? [] as row, i (i)}

@@ -156,11 +156,14 @@ text, Create's name, a question's default, a Set fields value, Find's match, and
 
 - Suggestions appear as `{` is typed, or from the box's **{ }** button.
 - Each says where it comes from.
+- Just after `{today}` comes `{today+3m}`, a date counted from today, with the day it comes to now.
+  Chosen, it is there to change: the number, the unit, or `+` to `-`.
 - A value from a step shown only sometimes is marked as possibly empty.
-- A name no earlier step sets is marked.
+- A name no earlier step sets is marked, as is a date counted from today that does not read.
 
 The list follows the rules saving checks with. `internal/flows/testdata/values.json` pins the two
-together.
+together, and `internal/flows/testdata/periods.json` what each period comes to, which the editor's
+example and the server's runs both read.
 
 A step's **Only when** chooses its value from that list, and compares it with what suits it: a
 category, a choice question's choices, yes or no, a date, or text.
@@ -211,6 +214,33 @@ templates, such as `{owner}: {what}`, and in defaults.
 
 A value not set, such as by a step that was skipped, is empty.
 
+#### Dates counted from today
+
+`{today+3m}` is the day three months from the run's `{today}`, as a date, `2027-03-15`. It is for a
+period the space has decided on, such as "collect it within three months", that the flow should set
+without asking: when something is filed, and again when it is renewed.
+
+- **A period is a sign, a whole number and a unit:** `d` days, `w` weeks, `m` months or `y` years,
+  with nothing between them. `{today+14d}`, `{today-1w}`, `{today+1y}`. These are the units the
+  search language counts in ([Queries](data-model.md#queries)).
+- **Months and years keep the day of the month,** and take the last day of a month too short to
+  have it. Three months from 30 November is the last day of February, not a day in March. This is
+  where it differs from a search: `until < +3m` there counts as the calendar does, running a day
+  that does not exist on into the next month.
+- **It counts from the day the run began,** as `{today}` is that day. A run begun before midnight
+  and answered after it sets both from the same day.
+- **Only `{today}` can be counted from.** `{until+1w}`, of an answer or a field, is refused when
+  the flow is saved, as is a period that does not read, such as `{today+3x}`. Each refusal names
+  the step and says how a period is written.
+- **Wherever a value may be named:** a question's default, a Set fields value, a name, a heading
+  or text, Find's match. Confirm and Done show the date it came to.
+- **Put where a fixed date would be refused, it is refused too:** as the whole of a Set fields
+  value for a field that is not a date or text, or as the whole default of a question that is not.
+
+A flow that finds what was filed and sets its date to collect by to `{today+3m}` renews it. With
+`leave_until`, moving the date on clears it from what is past its date (see
+[Left past its date](#left-past-its-date)).
+
 ### Common step settings
 
 Each step has:
@@ -237,7 +267,7 @@ Asks its own `questions`, in order. Each question has:
 - `key`: the run's value its answer becomes;
 - `label`: the question;
 - `help`;
-- `default`: a template, such as `{user}` or `{today}`;
+- `default`: a template, such as `{user}`, `{today}` or `{today+2w}`;
 - `required`;
 - `type`, one of:
   - `text` (the default)
@@ -265,7 +295,8 @@ Puts values into the asset's fields, and asks nothing.
 
 Its `fields` are rows, `{"field": key, "value": template}`. Each names a field the flow's
 categories record and the value to give it: an answer such as `{leave_until}`, a value every run
-has such as `{today}` or `{user}`, fixed text, or a mix.
+has such as `{today}` or `{user}`, a date counted from today such as `{today+3m}`, fixed text, or
+a mix.
 
 Its `photo`, a photo question's answer such as `{photo}`, puts that photo on the asset.
 
@@ -406,8 +437,9 @@ When a flow is saved:
 - Every category, field, template, printer, pool, place, hook and flow it names must exist.
 - Every template and condition must name only values set before it.
 - A fixed value in Set fields must suit its field: a date a date, a number a number, a choice one of
-  the field's choices.
+  the field's choices. A date counted from today, alone, is held to the same.
 - A question's default must suit its question.
+- A date counted from today must count from `{today}`, by a period that reads.
 - A Link's relation type must exist; it links to what the runner finds or to assets it names, not
   both; the categories it finds in, and the one it files into, must exist; and a field it matches
   by must be one those categories record.

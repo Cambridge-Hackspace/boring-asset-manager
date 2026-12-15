@@ -13,6 +13,11 @@ import {
   kindHelp,
   kindLabels,
   moveStep,
+  onlyPeriod,
+  period,
+  periodProblems,
+  references,
+  shift,
   newStep,
   newStepID,
   previewProgress,
@@ -392,7 +397,16 @@ describe('valuesBefore', () => {
   it('suggests by key, those starting with what was typed first, and finds names not available', () => {
     const got = valuesBefore(leave, 2);
     expect(suggest(got, 'na').map((v) => v.key)).toEqual(['name']);
-    expect(suggest(got, 'o').map((v) => v.key)).toEqual(['today', 'now', 'flow', 'category', 'category_id']);
+    // A date counted from today is offered just after today, wherever today is.
+    expect(suggest(got, 'o').map((v) => v.key)).toEqual(['today', 'today+3m', 'now', 'flow', 'category', 'category_id']);
+    expect(suggest(got, 'tod', '2026-11-30').map((v) => [v.key, v.note])).toEqual([
+      ['today', undefined],
+      ['today+3m', 'Three months from today, 2027-02-28 now. Change the number and the unit: d days, w weeks, m months, y years; - counts back.'],
+    ]);
+    // It is no value of its own: only where today is offered, and never
+    // among the values a step can name.
+    expect(got.map((v) => v.key)).not.toContain('today+3m');
+    expect(suggest(got.filter((v) => v.key !== 'today'), '').map((v) => v.key)).not.toContain('today+3m');
     expect(suggest(got, 'c').map((v) => v.key)[0]).toBe('category');
     expect(unknownNames('{owner}: {name} {owner}', got)).toEqual(['owner']);
     expect(unknownNames('{name}', got)).toEqual([]);
@@ -448,5 +462,69 @@ describe('Link', () => {
   it('counts as using a value its match names', () => {
     const link: Step = { id: 'link', kind: 'link', find: { find_by: ['list'], match: { field: 'owner', value: '{who}' } } };
     expect(stepsUsing([link], 'who')).toEqual([link]);
+  });
+});
+
+// Dates counted from today (#410), by the cases the server reads too
+// (internal/flows/period_test.go), so that the editor's example and its
+// checks agree with what a run sets.
+interface PeriodCases {
+  shifts: { day: string; period: string; want: string; why: string }[];
+  templates: { template: string; names: string[]; only: boolean; problems: number }[];
+}
+const periodCases: PeriodCases = JSON.parse(readFileSync(resolve(process.cwd(), '../internal/flows/testdata/periods.json'), 'utf8'));
+
+describe('dates counted from today', () => {
+  it('has cases to agree with the server on, that read and that do not', () => {
+    expect(periodCases.shifts.filter((c) => c.want).length).toBeGreaterThanOrEqual(15);
+    expect(periodCases.shifts.filter((c) => !c.want).length).toBeGreaterThanOrEqual(10);
+    expect(periodCases.templates.length).toBeGreaterThanOrEqual(12);
+    expect(periodCases.templates.some((c) => c.problems > 0)).toBe(true);
+  });
+
+  for (const c of periodCases.shifts) {
+    it(`counts ${c.day || '(no day)'} ${c.period || '(no period)'} as ${c.want || 'nothing'}: ${c.why}`, () => {
+      expect(shift(c.day, c.period)).toBe(c.want);
+    });
+  }
+
+  for (const c of periodCases.templates) {
+    it(`reads ${c.template || '(an empty template)'} as the server does`, () => {
+      expect(references(c.template)).toEqual(c.names);
+      expect(onlyPeriod(c.template)).toBe(c.only);
+      expect(periodProblems(c.template)).toHaveLength(c.problems);
+    });
+  }
+
+  it('says what is wrong, in the words saving uses', () => {
+    expect(periodProblems('{today+3x}')).toEqual([`{today+3x} is not a date counted from today: after today comes ${period}`]);
+    expect(periodProblems('{until+3m}')).toEqual(['{until+3m} counts from {until}, and only {today} can be counted from']);
+    expect(period).toBe('a sign, a whole number and d, w, m or y, such as {today+3m}');
+  });
+
+  const flow = (def: string | undefined, ...rows: { field: string; value: string }[]): Definition => ({
+    version: 2,
+    category_ids: ['long'],
+    steps: [
+      { id: 'about', kind: 'form', questions: [{ key: 'name', label: 'What?' }, { key: 'boards', label: 'How many?', type: 'number', default: def }] },
+      { id: 'set', kind: 'set_fields', fields: [{ field: 'owner', value: '{user}' }, { field: 'until', value: '{today+3m}' }, ...rows] },
+      { id: 'file', kind: 'create', name: '{name}' },
+      { id: 'done', kind: 'done' },
+    ],
+  });
+
+  it('takes one put into a date field, and refuses one put where a date does not go', () => {
+    expect(checkFlow(flow(undefined), shop)).toEqual([]);
+    expect(problemsOf(checkFlow(flow(undefined, { field: 'grain', value: '{today+3m}' }), shop), 'set')).toEqual([
+      'Grain cannot be {today+3m}, which is a date: a date is not one of its choices.',
+    ]);
+    expect(problemsOf(checkFlow(flow('{today+3m}'), shop), 'about')).toEqual(['The default of How many? is a date, {today+3m}, and its answer is a number.']);
+  });
+
+  it('refuses a period that does not read, and one counted from another value, as saving does', () => {
+    expect(problemsOf(checkFlow(flow(undefined, { field: 'grain', value: '{today+3x}' }), shop), 'set')).toEqual([
+      `The value of Grain: {today+3x} is not a date counted from today: after today comes ${period}.`,
+    ]);
+    expect(problemsOf(checkFlow(flow('{name+1d}'), shop), 'about')).toEqual(['The default of How many?: {name+1d} counts from {name}, and only {today} can be counted from.']);
   });
 });
