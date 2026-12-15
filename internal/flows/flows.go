@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/generators"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
 )
 
@@ -118,6 +119,9 @@ type Step struct {
 	Name     string    `json:"name,omitempty"`
 	Location *Location `json:"location,omitempty"`
 	Confirm  bool      `json:"confirm,omitempty"`
+	// Code gives the new asset the next code of a series (#409), which
+	// {code} then is; without it Create files it with no code.
+	Code *CodeSeries `json:"code,omitempty"`
 
 	// Link (#264): the relation type it links the asset by, and which way
 	// it reads: outgoing, the asset is the link's from end, read by the
@@ -559,6 +563,15 @@ func (s *Step) Auto() bool {
 	return false
 }
 
+// CodeSeries is the series a Create continues for each asset it files: the
+// type of code, and an example of the series, such as WM-0001. After
+// WM-0041 comes WM-0042, whatever other series the type has, and the
+// first of a series nothing has begun is the example itself.
+type CodeSeries struct {
+	Type string `json:"type"`
+	Like string `json:"like"`
+}
+
 // The places a Set fields step can be, which decide what it sets.
 const (
 	// OnNew is before a Create, with no asset yet: it fills the new
@@ -974,6 +987,11 @@ func (d *Definition) Check(c Catalog) []Problem {
 				bad("it needs a name for the new asset, such as {name} or {owner}: {what}")
 			}
 			uses("its name", s.Name)
+			if cs := s.Code; cs != nil {
+				if _, err := generators.CheckSeries(cs.Type, cs.Like); err != nil {
+					bad("its code: %v", err)
+				}
+			}
 			if l := s.Location; l != nil {
 				switch {
 				case l.Mode == PlaceFixed && (l.AssetID == "" || c.Asset == nil || !c.Asset(l.AssetID)):

@@ -4,10 +4,10 @@
   import { untrack } from 'svelte';
   import { request } from '../../lib/api';
   import { messageOf } from '../../lib/errors';
-  import type { AssetWithDetails, Category, Field, RelationType } from '../../lib/models';
+  import type { AssetWithDetails, Category, Field, GeneratorInfo, RelationType } from '../../lib/models';
   import type { Change, ChangeKind, FieldValue, Flow, LinkFind, Option, Question, Step } from '../../lib/flows';
   import { optionLabel, questionTypes } from '../../lib/flows';
-  import { kindLabels, setsOn, setsOnText, stepsUsing, valuesBefore, type AvailableValue } from '../../lib/flowEditor';
+  import { codeSeriesProblem, kindLabels, setsOn, setsOnText, stepsUsing, valuesBefore, type AvailableValue } from '../../lib/flowEditor';
   import { keyFrom, valueFrom } from '../../lib/keys';
   import CategoryPicker from '../../components/CategoryPicker.svelte';
   import DerivedKey from '../../components/DerivedKey.svelte';
@@ -69,6 +69,48 @@
     ['hook', 'Trigger a hook'],
     ['confirm', 'Confirm it, where review states are on'],
   ];
+
+  // Create: the code it gives what it files (#409). The types of code that
+  // run in series are asked for once a step gives one, and what the next
+  // of its series would be now, as the example is typed: the server's
+  // word, since it alone knows which codes are taken. Asking takes none.
+  let codeKinds = $state<GeneratorInfo[] | null>(null);
+  let codeNext = $state('');
+  let codeRefused = $state('');
+  $effect(() => {
+    if (!step.code || untrack(() => codeKinds)) return;
+    void request<{ generators: GeneratorInfo[] }>('GET', '/generators').then(
+      (r) => (codeKinds = (r.generators ?? []).filter((g) => g.printable)),
+      () => (codeKinds = []),
+    );
+  });
+  $effect(() => {
+    const code = step.code;
+    codeNext = '';
+    codeRefused = '';
+    if (!code || codeSeriesProblem(code)) return;
+    const { type, like } = code;
+    // What was asked last is what is shown: an answer for an example
+    // since changed is dropped.
+    const asked = setTimeout(() => {
+      void request<{ code: string }>('GET', `/generators/${encodeURIComponent(type)}/next-code?like=${encodeURIComponent(like.trim())}`).then(
+        (r) => {
+          if (step.code?.type === type && step.code.like === like) codeNext = r.code;
+        },
+        (e) => {
+          if (step.code?.type === type && step.code.like === like) codeRefused = messageOf(e);
+        },
+      );
+    }, 300);
+    return () => clearTimeout(asked);
+  });
+  const codeHint = $derived.by(() => {
+    if (!step.code) return '';
+    const p = codeSeriesProblem(step.code);
+    if (p) return step.code.like.trim() ? `${p[0]!.toUpperCase()}${p.slice(1)}.` : 'An example of the series, such as WM-0001. Its letters and zero-padding are kept, and each thing filed is given the next number.';
+    if (codeRefused) return codeRefused;
+    return codeNext ? `The next thing filed would be ${codeNext}.` : '';
+  });
 
   // Form: each question, by a number of its own, so that removing or moving
   // one leaves the others' keys as they were: those it came with are not
@@ -814,6 +856,34 @@
     </div>
     {#if step.location?.mode === 'fixed'}
       <LocationPicker id="{p}-place" value={step.location.asset_id ? { id: step.location.asset_id, name: 'The place chosen' } : null} onchange={(place) => (step.location = { mode: 'fixed', asset_id: place?.id })} />
+    {/if}
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" checked={!!step.code} onchange={(e) => (step.code = e.currentTarget.checked ? { type: 'code128', like: '' } : undefined)} /> Give it a code, the next of a series
+    </label>
+    {#if step.code}
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="label" for="{p}-code-type">Its code is a</label>
+          <select id="{p}-code-type" class="input" value={step.code.type} onchange={(e) => (step.code = { type: e.currentTarget.value, like: step.code?.like ?? '' })}>
+            {#each codeKinds?.length ? codeKinds : [{ type: step.code.type, name: step.code.type }] as g (g.type)}<option value={g.type}>{g.name}</option>{/each}
+          </select>
+        </div>
+        <div>
+          <label class="label" for="{p}-code-like">In the series of</label>
+          <input
+            id="{p}-code-like"
+            class="input font-mono"
+            maxlength="80"
+            placeholder="WM-0001"
+            autocomplete="off"
+            spellcheck="false"
+            value={step.code.like}
+            aria-describedby="{p}-code-next"
+            oninput={(e) => (step.code = { type: step.code?.type ?? 'code128', like: e.currentTarget.value })}
+          />
+        </div>
+      </div>
+      <p id="{p}-code-next" class="text-xs text-zinc-600 dark:text-zinc-400" aria-live="polite">{codeHint}</p>
     {/if}
     <label class="flex items-center gap-2 text-sm">
       <input type="checkbox" checked={!!step.confirm} onchange={(e) => (step.confirm = e.currentTarget.checked || undefined)} /> File it as confirmed, where its category uses review states

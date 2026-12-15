@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -131,13 +132,47 @@ func (s *Store) CreateAssetWithIcon(name string, categoryIDs []string, generator
 // its purchase details when purchase is not nil. Its invoice cannot be
 // named yet, since it has no attachments.
 func (s *Store) CreateAssetWithPurchase(name string, categoryIDs []string, generatorKeys []models.AssetGeneratorKey, fieldValues map[string]string, stock *StockInput, icon string, purchase *PurchaseInput) (*models.AssetWithDetails, error) {
+	return s.CreateAssetWithNextCodes(name, categoryIDs, generatorKeys, nil, fieldValues, stock, icon, purchase)
+}
+
+// CreateAssetWithNextCodes creates an asset as CreateAssetWithPurchase
+// does, giving it besides its generatorKeys the next code of each series
+// next names (#409). Each is taken in the transaction that creates the
+// asset, under the lock every creation holds, so two created at once are
+// never given the same code, and one that fails takes none. A type may be
+// named once, among the keys and the series together.
+func (s *Store) CreateAssetWithNextCodes(name string, categoryIDs []string, generatorKeys []models.AssetGeneratorKey, next []models.NextCode, fieldValues map[string]string, stock *StockInput, icon string, purchase *PurchaseInput) (*models.AssetWithDetails, error) {
 	na, err := s.prepareAsset(name, categoryIDs, generatorKeys, fieldValues, stock, icon, purchase)
 	if err != nil {
 		return nil, err
 	}
+	seen := map[string]bool{}
+	for _, k := range na.keys {
+		seen[k.GeneratorType] = true
+	}
+	series := make([]models.NextCode, 0, len(next))
+	for _, n := range next {
+		if n, err = CheckNextCode(n); err != nil {
+			return nil, err
+		}
+		if seen[n.GeneratorType] {
+			return nil, fmt.Errorf("%w: %s", ErrDuplicateGenType, n.GeneratorType)
+		}
+		seen[n.GeneratorType] = true
+		series = append(series, n)
+	}
 	assetID := uuid.NewString()
 	err = s.withInventory(func(ic *inventoryChange) error {
-		return s.insertNewAssetTx(ic.tx, assetID, na, models.TriggerManual)
+		made := *na
+		made.keys = slices.Clone(na.keys)
+		for _, n := range series {
+			code, err := nextOfSeries(txQuerier{s, ic.tx}, n)
+			if err != nil {
+				return err
+			}
+			made.keys = append(made.keys, models.AssetGeneratorKey{GeneratorType: n.GeneratorType, AssignedCode: code})
+		}
+		return s.insertNewAssetTx(ic.tx, assetID, &made, models.TriggerManual)
 	})
 	if err != nil {
 		return nil, err

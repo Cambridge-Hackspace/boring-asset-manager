@@ -2,7 +2,7 @@
 // as, and the checks the editor makes as you go. The server checks a flow
 // again, fully, when it is saved.
 
-import type { Definition, FlowProblem, Progress, Question, Step, StepKind } from './flows';
+import type { CodeSeries, Definition, FlowProblem, Progress, Question, Step, StepKind } from './flows';
 import type { Field } from './models';
 
 export const kindLabels: Record<StepKind, string> = {
@@ -224,6 +224,21 @@ export function fieldValueProblem(f: Field, value: string): string {
     case 'select':
       return (f.options?.choices ?? []).some((c) => c.value === value) ? '' : 'is not one of its choices';
   }
+  return '';
+}
+
+/**
+ * Why a Create cannot give the next code of a series, as far as the editor
+ * can tell before the server is asked (generators.CheckSeries, which also
+ * holds the example to its type's own rules): its type must run in
+ * series, and its example must end in a number to count on from.
+ */
+export function codeSeriesProblem(code: CodeSeries): string {
+  const like = code.like.trim();
+  if (!code.type) return 'choose the type of code';
+  if (code.type === 'nfc') return 'nfc codes do not run in series, so there is no next one';
+  if (!like) return 'give an example of the series, such as WM-0001';
+  if (!/[0-9]$/.test(like)) return `“${like}” does not end in a number, so nothing comes after it`;
   return '';
 }
 
@@ -562,6 +577,10 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
         if (!category) bad('It needs a category: add Choose category before it, or give the flow only one.');
         if (!s.name?.trim()) bad('It needs a name for the new asset, such as {name}.');
         if (s.location?.mode === 'fixed' && !s.location.asset_id) bad('Choose the place it is put.');
+        if (s.code) {
+          const p = codeSeriesProblem(s.code);
+          if (p) bad(`Its code: ${p}.`);
+        }
         if (catalog) {
           // Every field a category it may file into requires is set before
           // it, by a step with no condition or one only for that category.

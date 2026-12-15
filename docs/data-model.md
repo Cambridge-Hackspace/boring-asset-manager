@@ -428,6 +428,31 @@ than the highest code of that type that ends in a number, keeping its prefix and
 skipping any code already taken: after `HS-105` comes `HS-106`, and after `BIN-0099` comes
 `BIN-0100`. When no code of that type ends in a number, the suggestion is empty (`""`).
 
+A suggestion takes nothing: two people who ask are told the same code, and the second to save is
+refused it. Where assets are made without a person choosing each code, as a
+[flow](flows.md#create-create) or another program makes them, the code is **given as the asset is
+created** instead:
+
+```json
+POST /api/v1/assets
+{"name": "Oak", "next_codes": [{"generator_type": "code128", "like": "WM-0001"}]}
+```
+
+- **`like` is an example of the series.** The asset is given one more than the highest code of
+  that type with the example's prefix, with its zero-padding: after `WM-0041` comes `WM-0042`,
+  however high the `HS-` codes go.
+- **The first of a series is the example itself,** when no code of that type has its prefix yet.
+- **It is taken with the asset,** in the transaction that creates it, under the lock every
+  creation holds. Two created at once are never given the same code, and a creation that fails
+  takes none.
+- **A type is named once,** among `generator_keys` and `next_codes` together.
+- **Refused (`400`), saying why:** a type whose codes do not run in series (`nfc`), an example that
+  is not a code of that type or does not end in a number, and a series whose next code would be
+  longer than the type allows.
+
+`GET /api/v1/generators/{type}/next-code?like=WM-0001` says what an asset created now would be
+given, taking nothing.
+
 ## Associations
 
 Assets link to one another: a bin contains screws, and a drill is used with its bits. Links also
@@ -833,7 +858,7 @@ versions, which took the database's default (often `latin1`, with a case-insensi
 | `POST /api/v1/assets/{id}/photos/copy` | `assets.write` on this asset, `assets.read` on the other | Copy another asset's photos, with `{"from_asset_id": "..."}`. |
 | `PUT /api/v1/assets/{id}/condition` | `assets.report` or `assets.write` to report a problem; `assets.write` to mark `ok` | Change the condition, with `{"condition", "note"}`. |
 | `GET /api/v1/assets?vendor_id={id}` | `assets.read` | The assets bought from a vendor the requester can see (see [Purchases](#purchases)). |
-| `GET /api/v1/generators/{type}/next-code` | `assets.write` | Suggest the next code, as `code`. |
+| `GET /api/v1/generators/{type}/next-code` | `assets.write` | Suggest the next code, as `code`; with `?like=`, the next of that code's own series, or that code when nothing has begun it. |
 | `GET /api/v1/relation-types` | `assets.read` | List relation types. |
 | `POST /api/v1/relation-types` | `categories.manage` | Create a relation type. |
 | `PUT /api/v1/relation-types/{id}` | `categories.manage` | Change a relation type. |

@@ -209,7 +209,7 @@ templates, such as `{owner}: {what}`, and in defaults.
 | `{category}`, `{category_id}` | Choosing a category. Set from the start when the flow has only one category. |
 | Each question's key | A form, with its answer. |
 | Each field's key | A Set fields step, for each field it sets. |
-| `{asset}`, `{asset_id}`, `{code}`, and the asset's field values | Finding or making an asset. |
+| `{asset}`, `{asset_id}`, `{code}`, and the asset's field values | Finding or making an asset. `{code}` is the first of its codes: the one Create gave it, when it gave one. |
 | `{linked}` | A Link step: the names of what it linked the asset to, joined by commas. |
 
 A value not set, such as by a step that was skipped, is empty.
@@ -328,6 +328,25 @@ template (`name`). Optionally it puts the asset in a place, fixed or scanned (`l
 the category uses [review states](review.md), the asset is a draft, or confirmed with
 `"confirm": true`, which needs `assets.confirm`.
 
+With `code`, it gives the asset the next code of a series, for its label to carry and for people to
+read aloud: `{"type": "code128", "like": "WM-0001"}`.
+
+- `type` is a type of code that runs in series: `qr`, `micro_qr` or `code128`, as
+  `GET /api/v1/generators` lists those that print. An NFC tag's serial number is its maker's, and
+  is refused.
+- `like` is an example of the series. Its prefix and zero-padding are kept: after `WM-0041` comes
+  `WM-0042`, whatever other series the type has. The first of a series nothing has begun is the
+  example itself, so a new series needs no asset made by hand to start it.
+- The code is taken as the asset is filed ([Next code](data-model.md#next-code)). Two runs filing
+  at once are never given the same one, and a filing that fails takes none: tried again, it is
+  given the one it would have had.
+- `{code}` is that code, for Done to say and later steps to name. Confirm says which series the
+  code will come from, since the code is not known until the asset is filed.
+
+Without `code`, Create files the asset with no code, and `{code}` is empty. A label that draws the
+asset's address, as `{{scan_url}}` does, needs none; one that draws its code, as
+`{{asset.code.code128}}` does, cannot be made for it.
+
 #### Link (`link`)
 
 Links the asset found or filed to other assets, such as the kit a tool belongs to, or what a
@@ -434,6 +453,8 @@ When a flow is saved:
 - Each step ID must be 1 to 32 lowercase letters, digits and `_`, starting with a letter, and
   unique in the flow. Each question key follows the same rule, up to 64 characters.
 - A date to collect by must be a date field the flow's categories record.
+- A Create's code must be of a type that runs in series, like an example that is a code of that
+  type and ends in a number.
 - Every category, field, template, printer, pool, place, hook and flow it names must exist.
 - Every template and condition must name only values set before it.
 - A fixed value in Set fields must suit its field: a date a date, a number a number, a choice one of
