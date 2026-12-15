@@ -1,0 +1,32 @@
+# A BAM! kiosk on a FreeBSD console or serial terminal (docs/kiosks.md):
+# flows run in place of a login prompt. Nothing here is installed for you;
+# these are the three pieces, to adapt.
+#
+# 1. Pair the machine, as the user the kiosk runs as, and give it the kiosk
+#    job under Admin > Machines:
+#
+#      su -m bam -c 'bam join --state /var/db/bam-kiosk/machine.json https://bam.example.org <code>'
+#
+# 2. A program for the terminal to run in place of login,
+#    /usr/local/libexec/bam-kiosk, mode 0755. It is started as root by
+#    getty, and gives that up before anything else:
+#
+#      #!/bin/sh
+#      # SSL_CERT_FILE names a private authority's certificate, if BAM!'s
+#      # was issued by one.
+#      # export SSL_CERT_FILE=/usr/local/etc/bam/ca.pem
+#      exec su -m bam -c 'exec /usr/local/bin/bam kiosk --exit=false --state /var/db/bam-kiosk/machine.json'
+#
+# 3. An entry in /etc/gettytab that runs it, and a line in /etc/ttys that
+#    uses the entry: ttyv0 for the first console, or ttyu0 for a serial
+#    terminal, with the terminal type it speaks (vt100, wy60, ...).
+#
+#      # /etc/gettytab
+#      bam-kiosk:\
+#              :al=root:lo=/usr/local/libexec/bam-kiosk:tc=Pc:
+#
+#      # /etc/ttys
+#      ttyv0   "/usr/libexec/getty bam-kiosk"   xterm   onifexists secure
+#      ttyu0   "/usr/libexec/getty bam-kiosk"   vt100   onifconsole secure
+#
+#    then `kill -HUP 1`. The kiosk is started again whenever it ends.

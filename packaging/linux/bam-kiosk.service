@@ -1,0 +1,66 @@
+# systemd unit for a BAM! kiosk (docs/kiosks.md): flows run at this
+# machine's console, with a keyboard and a scanner that types, and no
+# browser. Install as /etc/systemd/system/bam-kiosk.service. Pair the
+# machine first, as the bam user, and give it the kiosk job under
+# Admin > Machines:
+#   sudo -u bam bam join --state /var/lib/bam-kiosk/machine.json https://bam.example.org <code>
+# It takes the first console in place of a login prompt: disable
+# getty@tty1.service, which this conflicts with.
+[Unit]
+Description=BAM! kiosk
+Documentation=https://github.com/Cambridge-Hackspace/boring-asset-manager
+Wants=network-online.target
+After=network-online.target systemd-user-sessions.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+User=bam
+Group=bam
+# --exit=false: Ctrl-C at the home screen does not leave the kiosk.
+ExecStart=/usr/local/bin/bam kiosk --exit=false --state /var/lib/bam-kiosk/machine.json
+# SSL_CERT_FILE, for a BAM! whose certificate a private authority issued,
+# and TERM, COLUMNS and LINES where the console is not what it says; one
+# NAME=value per line; the file is optional.
+EnvironmentFile=-/etc/bam/kiosk.environment
+Environment=TERM=linux
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+Restart=always
+RestartSec=3
+
+# /var/lib/bam-kiosk holds the pairing.
+StateDirectory=bam-kiosk
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/bam-kiosk
+UMask=0077
+
+# Sandboxing: the kiosk needs the network, its console, its state
+# directory and nothing else.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

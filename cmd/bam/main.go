@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/api"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/cli"
@@ -28,6 +29,7 @@ Available Commands:
   admin mfa reset Remove an account's second factors, signing it out everywhere (requires --email)
   admin relay add Add a relay, printing the one-time code it pairs with (requires --name)
   join          Pair this machine, to be given jobs: bam join <url> <code> (--state <file>)
+  kiosk         Run flows at this terminal, as the machine paired here: bam kiosk (--idle 1m, --exit=false, --state <file>; or --token-env <VAR> <url>, as a person)
   relay join    Pair this machine as a relay: bam relay join <url> <code> (or $BAM_RELAY_JOIN; --state <file>)
   relay         Run this machine as a relay, beside its printers (--state <file>, --config <file> with [relay] allow;
                 --bonemesh=false or --websocket=false turns a transport off)
@@ -334,6 +336,35 @@ func main() {
 		_ = joinCmd.Parse(os.Args[2:])
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 		err := cli.MachineJoin(ctx, joinCmd.Arg(0), joinCmd.Arg(1), *state, api.Version, os.Stdout)
+		stop()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+
+	case "kiosk":
+		// Running flows at this terminal (docs/kiosks.md).
+		kioskCmd := flag.NewFlagSet("kiosk", flag.ExitOnError)
+		state := kioskCmd.String("state", "", "Where the pairing is kept (default: $BAM_MACHINE_STATE, or machine.json)")
+		tokenEnv := kioskCmd.String("token-env", "", "Run flows as a person: the environment variable holding their API token, with BAM!'s address as the argument")
+		idle := kioskCmd.Duration("idle", time.Minute, "How long with nothing typed before a run is given up and the kiosk starts over")
+		exit := kioskCmd.Bool("exit", true, "Let Ctrl-C at the home screen leave the kiosk; false, for a machine that boots into it")
+		_ = kioskCmd.Parse(os.Args[2:])
+		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+		// Ctrl-C gives up what is under way, and is not the end of the
+		// kiosk unless it may be left.
+		keys := make(chan os.Signal, 1)
+		signal.Notify(keys, os.Interrupt)
+		interrupt := make(chan struct{})
+		go func() {
+			for range keys {
+				select {
+				case interrupt <- struct{}{}:
+				default:
+				}
+			}
+		}()
+		err := cli.KioskRun(ctx, cli.KioskOptions{State: *state, TokenEnv: *tokenEnv, URL: kioskCmd.Arg(0), Idle: *idle, Exit: *exit}, os.Stdin, os.Stdout, interrupt)
 		stop()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
