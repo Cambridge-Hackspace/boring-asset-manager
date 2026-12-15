@@ -9,6 +9,7 @@ import {
   answerProblem,
   asks,
   checkFlow,
+  codeSeriesProblem,
   fieldValueProblem,
   kindHelp,
   kindLabels,
@@ -526,5 +527,36 @@ describe('dates counted from today', () => {
       `The value of Grain: {today+3x} is not a date counted from today: after today comes ${period}.`,
     ]);
     expect(problemsOf(checkFlow(flow('{name+1d}'), shop), 'about')).toEqual(['The default of How many?: {name+1d} counts from {name}, and only {today} can be counted from.']);
+  });
+});
+
+// The code a Create gives what it files (#409): what the editor can tell
+// is wrong before the server is asked.
+describe('a Create\'s code', () => {
+  it('says why a series cannot be continued, and nothing of one that can', () => {
+    expect(codeSeriesProblem({ type: 'code128', like: 'WM-0001' })).toBe('');
+    expect(codeSeriesProblem({ type: 'qr', like: ' 7 ' })).toBe('');
+    expect(codeSeriesProblem({ type: 'code128', like: '' })).toBe('give an example of the series, such as WM-0001');
+    expect(codeSeriesProblem({ type: 'code128', like: '   ' })).toBe('give an example of the series, such as WM-0001');
+    expect(codeSeriesProblem({ type: 'code128', like: 'WM-' })).toBe('“WM-” does not end in a number, so nothing comes after it');
+    expect(codeSeriesProblem({ type: 'code128', like: 'ODD' })).toBe('“ODD” does not end in a number, so nothing comes after it');
+    expect(codeSeriesProblem({ type: 'nfc', like: '04:A2:3B:1C' })).toBe('nfc codes do not run in series, so there is no next one');
+    expect(codeSeriesProblem({ type: '', like: 'WM-0001' })).toBe('choose the type of code');
+  });
+
+  const filing = (code?: { type: string; like: string }): Definition => ({
+    version: 2,
+    category_ids: ['short'],
+    steps: [
+      { id: 'set', kind: 'set_fields', fields: [{ field: 'owner', value: '{user}' }] },
+      { id: 'file', kind: 'create', name: 'Board', code },
+      { id: 'done', kind: 'done' },
+    ],
+  });
+  it('stops a flow being saved, beside its Create, and lets one written well through', () => {
+    expect(checkFlow(filing(), shop)).toEqual([]);
+    expect(checkFlow(filing({ type: 'code128', like: 'WM-0001' }), shop)).toEqual([]);
+    expect(problemsOf(checkFlow(filing({ type: 'code128', like: 'WM-' }), shop), 'file')).toEqual(['Its code: “WM-” does not end in a number, so nothing comes after it.']);
+    expect(problemsOf(checkFlow(filing({ type: 'nfc', like: '04:A2' }), shop), 'file')).toEqual(['Its code: nfc codes do not run in series, so there is no next one.']);
   });
 });

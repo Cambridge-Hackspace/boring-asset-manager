@@ -814,6 +814,15 @@ type AssetGeneratorKey struct {
 	AssignedCode  string `json:"assigned_code"`
 }
 
+// NextCode asks for the next code of a series as an asset is created: a
+// code of GeneratorType one more than the highest with Like's prefix, with
+// its zero-padding, or Like itself when none has that prefix yet. After
+// WM-0041 comes WM-0042, however high the HS- codes go.
+type NextCode struct {
+	GeneratorType string `json:"generator_type"`
+	Like          string `json:"like"`
+}
+
 // AssetWithDetails represents an aggregate view of an asset with its relations.
 type AssetWithDetails struct {
 	Asset           Asset               `json:"asset"`

@@ -49,8 +49,9 @@ const flow: Flow = {
   },
 };
 
-function api(save: (body: unknown) => unknown, f: Flow = flow) {
+function api(save: (body: unknown) => unknown, f: Flow = flow, more: Parameters<typeof fakeApi>[0] = {}) {
   return fakeApi({
+    ...more,
     'GET /categories': () => ({
       categories: [
         { id: 'short', name: 'Short boards', color_hex: '#15803d' },
@@ -458,6 +459,61 @@ describe('FlowEditor', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Remove Short boards' }));
     const none = await screen.findByText(/This flow has no categories yet/);
     expect(within(none).getByRole('link', { name: 'Files into, or takes from' }).getAttribute('href')).toBe('#flow-categories-label');
+  });
+
+  it('gives what Create files the next code of a series, and says what that would be now (#409)', async () => {
+    const { sent, fetchMock } = api(() => ({ flow }), flow, {
+      'GET /generators': () => ({
+        generators: [
+          { type: 'qr', name: 'QR Code', printable: true },
+          { type: 'code128', name: 'Code 128', printable: true },
+          { type: 'nfc', name: 'NFC tag', printable: false },
+        ],
+      }),
+      'GET /generators/code128/next-code': () => ({ code: 'WM-0042' }),
+      'GET /generators/qr/next-code': () => ({ status: 400, body: { error: 'No next code: the series like "WM-0001" has run out' } }),
+    });
+    const asked = () => fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => u.includes('/next-code'));
+    render(FlowEditor, { params: { slug: 'leave' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '4. Create' }));
+    // Not given one, it asks nothing of the server.
+    expect(screen.queryByLabelText('In the series of')).toBeNull();
+    expect(sent.some((r) => r.path === '/generators')).toBe(false);
+
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Give it a code, the next of a series' }));
+    const like = screen.getByLabelText('In the series of') as HTMLInputElement;
+    const hint = () => document.getElementById(like.getAttribute('aria-describedby')!)!.textContent;
+    expect(hint()).toBe('An example of the series, such as WM-0001. Its letters and zero-padding are kept, and each thing filed is given the next number.');
+    // The types of code that run in series: not an NFC tag's serial number.
+    const kind = screen.getByLabelText('Its code is a') as HTMLSelectElement;
+    await vi.waitFor(() => expect([...kind.options].map((o) => o.textContent)).toEqual(['QR Code', 'Code 128']));
+    expect(kind.value).toBe('code128');
+
+    // An example that ends in no number is said so at once, and not asked about.
+    await fireEvent.input(like, { target: { value: 'WM-' } });
+    expect(hint()).toBe('“WM-” does not end in a number, so nothing comes after it.');
+    await new Promise((r) => setTimeout(r, 400));
+    expect(asked()).toEqual([]);
+
+    await fireEvent.input(like, { target: { value: 'WM-0001' } });
+    await vi.waitFor(() => expect(hint()).toBe('The next thing filed would be WM-0042.'));
+    expect(asked()).toEqual(['/api/v1/generators/code128/next-code?like=WM-0001']);
+
+    // What the server refuses is said in its words.
+    await fireEvent.change(kind, { target: { value: 'qr' } });
+    await vi.waitFor(() => expect(hint()).toBe('No next code: the series like "WM-0001" has run out'));
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Save flow' }));
+    await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
+    const saved = () => (sent.filter((r) => r.method === 'PUT').at(-1)!.body as { definition: Flow['definition'] }).definition.steps[3]!;
+    expect(saved().code).toEqual({ type: 'qr', like: 'WM-0001' });
+
+    // Unticked, it files with no code, as before.
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Give it a code, the next of a series' }));
+    expect(screen.queryByLabelText('In the series of')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Save flow' }));
+    await vi.waitFor(() => expect(sent.filter((r) => r.method === 'PUT')).toHaveLength(2));
+    expect(saved().code).toBeUndefined();
   });
 
   it('says it saved a new flow, once it opens at its address', async () => {

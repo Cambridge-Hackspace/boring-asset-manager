@@ -606,6 +606,11 @@ func (f *flowRunner) create(st *store.FlowRunState, step *flows.Step, placeCode 
 		return refuseStep("Its name came out empty: give the details its name is made from")
 	}
 	body := CreateAssetRequest{Name: name, CategoryIDs: []string{st.Values[flows.ValueCategoryID]}, FieldValues: map[string]string{}, Confirm: step.Confirm}
+	if c := step.Code; c != nil {
+		// Taken as the asset is filed, by the endpoint, so two runs filing
+		// at once never share a code and a filing that fails takes none.
+		body.NextCodes = []models.NextCode{{GeneratorType: c.Type, Like: c.Like}}
+	}
 	for k, v := range st.Fields {
 		if v != "" {
 			body.FieldValues[k] = v
@@ -635,7 +640,11 @@ func (f *flowRunner) create(st *store.FlowRunState, step *flows.Step, placeCode 
 		}
 	}
 	advanceProgress(st, step)
-	f.said(st, step, "Filed %s in %s.", name, st.Values[flows.ValueCategory])
+	if step.Code != nil && st.Values[flows.ValueCode] != "" {
+		f.said(st, step, "Filed %s in %s, as %s.", name, st.Values[flows.ValueCategory], st.Values[flows.ValueCode])
+	} else {
+		f.said(st, step, "Filed %s in %s.", name, st.Values[flows.ValueCategory])
+	}
 	return f.place(st, step, made.Asset.Asset.ID, place)
 }
 

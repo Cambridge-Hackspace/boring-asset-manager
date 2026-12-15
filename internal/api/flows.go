@@ -489,7 +489,11 @@ func (f *flowRunner) coming(run *models.FlowRun) []string {
 		}
 		switch s.Kind {
 		case flows.KindCreate:
-			out = append(out, fmt.Sprintf("File %s in %s.", flows.Render(s.Name, v), v[flows.ValueCategory]))
+			if s.Code != nil {
+				out = append(out, fmt.Sprintf("File %s in %s, with the next code after %s.", flows.Render(s.Name, v), v[flows.ValueCategory], s.Code.Like))
+			} else {
+				out = append(out, fmt.Sprintf("File %s in %s.", flows.Render(s.Name, v), v[flows.ValueCategory]))
+			}
 		case flows.KindLabel:
 			switch {
 			case s.Label == nil || s.Label.Mode == flows.LabelShow:

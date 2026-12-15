@@ -81,6 +81,12 @@ export interface LinkFind {
   match?: { field: string; value: string } | null;
 }
 
+/** The series a Create continues: a type of code that runs in series, and an example of it. */
+export interface CodeSeries {
+  type: string;
+  like: string;
+}
+
 export interface Step {
   id: string;
   kind: StepKind;
@@ -100,6 +106,11 @@ export interface Step {
   location?: { mode: 'fixed' | 'scan'; asset_id?: string } | null;
   /** Create: file it as confirmed where its category uses review states (docs/review.md). */
   confirm?: boolean;
+  /**
+   * Create: give the new asset the next code of a series (#409), by the
+   * type of code and an example of the series, such as WM-0001.
+   */
+  code?: CodeSeries | null;
   label?: FlowLabel | null;
   changes?: Change[];
   /**

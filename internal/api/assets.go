@@ -20,7 +20,12 @@ type CreateAssetRequest struct {
 	Name          string                     `json:"name"`
 	CategoryIDs   []string                   `json:"category_ids,omitempty"`
 	GeneratorKeys []models.AssetGeneratorKey `json:"generator_keys,omitempty"`
-	FieldValues   map[string]string          `json:"field_values,omitempty"`
+	// NextCodes gives it the next code of each series named, by an example
+	// of the series: {"generator_type": "code128", "like": "WM-0001"}. Each
+	// is taken as the asset is created, so two created at once are never
+	// given the same one. A type is named once, here or in generator_keys.
+	NextCodes   []models.NextCode `json:"next_codes,omitempty"`
+	FieldValues map[string]string `json:"field_values,omitempty"`
 	// Stock counts the asset's stock by quantity; absent or null does not.
 	Stock *StockRequest `json:"stock,omitempty"`
 	// IconName is its own icon (docs/icons.md), one the build draws; absent or
@@ -363,7 +368,7 @@ func (s *Server) handleCreateAsset(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	asset, err := acting.CreateAssetWithPurchase(req.Name, req.CategoryIDs, req.GeneratorKeys, req.FieldValues, req.Stock.input(), req.IconName, purchase)
+	asset, err := acting.CreateAssetWithNextCodes(req.Name, req.CategoryIDs, req.GeneratorKeys, req.NextCodes, req.FieldValues, req.Stock.input(), req.IconName, purchase)
 	if errors.Is(err, store.ErrGeneratorCodeExists) {
 		writeJSONError(w, http.StatusConflict, err.Error())
 		return

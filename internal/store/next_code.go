@@ -1,11 +1,13 @@
 package store
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/generators"
+	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
 )
 
 // trailingNumber splits a code into what comes before its last run of
@@ -82,4 +84,53 @@ func nextCodeIn(q vendorQuerier, generatorType string, only *string) (string, er
 			return code, nil
 		}
 	}
+}
+
+// ErrNextCode is a next code that cannot be asked for: of a type that does
+// not run in series, or like a code that is no code of that type or does
+// not end in a number.
+var ErrNextCode = errors.New("no next code")
+
+// CheckNextCode says why the next code of a series cannot be asked for, if
+// it cannot: its type must run in series, and what it is like must be a
+// code of that type, ending in a number to count on from. It gives the
+// example as it is kept.
+func CheckNextCode(n models.NextCode) (models.NextCode, error) {
+	like, err := generators.CheckSeries(n.GeneratorType, n.Like)
+	if err != nil {
+		return n, fmt.Errorf("%w: %v", ErrNextCode, err)
+	}
+	n.Like = like
+	return n, nil
+}
+
+// PeekNextCode is the code an asset created now would be given for n: the
+// next of its series, or what it is like when the series has not begun.
+// It takes nothing: two who peek see the same code, and only creating an
+// asset takes one.
+func (s *Store) PeekNextCode(n models.NextCode) (string, error) {
+	n, err := CheckNextCode(n)
+	if err != nil {
+		return "", err
+	}
+	return nextOfSeries(storeQuerier{s}, n)
+}
+
+// nextOfSeries is the next code of n's series, read through q, or what n
+// is like when no code of its type has that prefix yet. n is checked.
+func nextOfSeries(q vendorQuerier, n models.NextCode) (string, error) {
+	m := trailingNumber.FindStringSubmatch(n.Like)
+	next, err := nextCodeIn(q, n.GeneratorType, &m[1])
+	if err != nil {
+		return "", err
+	}
+	if next == "" {
+		// The series starts here. Nothing has its prefix, so what it is
+		// like is not taken either.
+		return n.Like, nil
+	}
+	if err := generators.ValidateGeneratorCode(n.GeneratorType, next); err != nil {
+		return "", fmt.Errorf("%w: the series like %q has run out: %q is not a %s code: %v", ErrNextCode, n.Like, next, n.GeneratorType, err)
+	}
+	return next, nil
 }

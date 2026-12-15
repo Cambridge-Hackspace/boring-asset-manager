@@ -118,7 +118,8 @@ func flowTools() []tool {
 				return fmt.Sprintf("%d starters.", count(out, "starters"))
 			}),
 		define(&mcp.Tool{Name: "save_flow", Description: "Make a flow, or change one (only what is given). It is checked first: every category, field, template and printer it names must exist, " +
-			"templates may name only values set before them, and your person must hold every permission its steps use; refused, it says what stops it, by step.",
+			"templates may name only values set before them, and your person must hold every permission its steps use; refused, it says what stops it, by step. " +
+			"A create step may give what it files the next code of a series, with code: {type, like}, like being an example such as WM-0001.",
 			Annotations: changes("Save a flow", true)}, []string{"POST /api/v1/flows", "PUT /api/v1/flows/{slug}"}, manage,
 			func(ctx context.Context, e *env, in saveFlowIn) (reply[map[string]any], error) {
 				body := map[string]any{}

@@ -1,7 +1,9 @@
 package generators
 
 import (
+	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 )
 
@@ -29,6 +31,33 @@ func IsCodeType(t string) bool {
 // followed by the next: an NFC tag's serial number is fixed by its maker.
 func HasSeries(t string) bool {
 	return t != TypeNFC
+}
+
+// endsInNumber is a code with a number at its end to count on from.
+var endsInNumber = regexp.MustCompile(`[0-9]$`)
+
+// CheckSeries says why a series of codes cannot be continued, if it cannot,
+// from an example of it such as WM-0001 (#409): its type must run in
+// series, and the example must be a code of that type, ending in a number.
+// It gives the example as it is kept.
+func CheckSeries(genType, like string) (string, error) {
+	if !IsCodeType(genType) {
+		return like, fmt.Errorf("%q is no type of code", genType)
+	}
+	if !HasSeries(genType) {
+		return like, fmt.Errorf("%s codes do not run in series, so there is no next one", genType)
+	}
+	like = NormalizeCode(genType, like)
+	if like == "" {
+		return like, errors.New("give an example of the series, such as WM-0001")
+	}
+	if err := ValidateGeneratorCode(genType, like); err != nil {
+		return like, fmt.Errorf("%q is not a %s code: %v", like, genType, err)
+	}
+	if !endsInNumber.MatchString(like) {
+		return like, fmt.Errorf("%q does not end in a number, so nothing comes after it", like)
+	}
+	return like, nil
 }
 
 // NormalizeCode puts a code in the form it is stored and looked up in:
