@@ -130,7 +130,7 @@ Messages look like this:
 | A category restocked | "Restocked": a shorter, neutral embed |
 | An asset's stock | Links to `{base_url}/assets/{id}`, gives its quantity and threshold with their unit; amber, since an asset has no color of its own |
 | A change of condition | "Out of service" (red), "Needs maintenance" (amber) or "Working again" (neutral), with the note and who reported it |
-| An overdue loan | "Overdue" (amber), naming the borrower and the day it was due (UTC) |
+| An overdue loan | "Overdue" (amber), naming the borrower and the day it was due, in the space's [time zone](configuration.md#time-zone) |
 | A hook | For example "Identify: Drawer A3", triggered by whom (see [Hooks](hooks.md)) |
 | A channel turned off | "Notification channel turned off: Workshop hook" (red), saying why, and a link to the Notifications page |
 | Sign-ins held back | "Sign-ins held back: Ada" (red), for an account getting too many wrong passwords or codes, or "Sign-ins held back from 203.0.113.7", for an address; when it may sign in again, and a link to the Users page (see [Access](access.md#too-many-wrong-passwords)) |

@@ -104,13 +104,13 @@ func TestLoanRemindersAreSentOnTime(t *testing.T) {
 		}
 	}
 	got := mailer.subjects()
-	want := []string{"Drill is due back " + reminderDate(due), "Drill is overdue", "Drill is still overdue", "Drill is still overdue"}
+	want := []string{"Drill is due back " + reminderDate(due, time.UTC), "Drill is overdue", "Drill is still overdue", "Drill is still overdue"}
 	if strings.Join(got, " | ") != strings.Join(want, " | ") {
 		t.Fatalf("sent %q, want %q", got, want)
 	}
 	// What is borrowed, when it was due, who lent it, and the links.
 	first := mailer.sent[0]
-	for _, s := range []string{"You borrowed Drill from Stores", "due back " + reminderDate(due), "https://bam.example/scan/DRILL%201",
+	for _, s := range []string{"You borrowed Drill from Stores", "due back " + reminderDate(due, time.UTC), "https://bam.example/scan/DRILL%201",
 		"https://bam.example/assets/", "https://bam.example/account"} {
 		if !strings.Contains(first.Text, s) {
 			t.Errorf("the reminder lacks %q:\n%s", s, first.Text)

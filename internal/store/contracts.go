@@ -706,7 +706,7 @@ func (s *Store) RecordContractReminders(now time.Time, days int) (int, error) {
 	if days < 0 {
 		days = 0
 	}
-	today := now.UTC().Format(DateLayout)
+	today := now.In(s.Location()).Format(DateLayout)
 	rows, err := s.Query("SELECT id, end_date, auto_renews, notice_days FROM contracts WHERE end_date IS NOT NULL ORDER BY end_date, id")
 	if err != nil {
 		return 0, fmt.Errorf("finding contracts ending: %w", err)
