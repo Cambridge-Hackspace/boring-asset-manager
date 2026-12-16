@@ -24,6 +24,10 @@
   let adding = $state(false);
   let name = $state('');
   let asRelay = $state(false);
+  // The kiosk job as the machine is added (#423): its roles are chosen in
+  // the same form, and given once the machine is there.
+  let asKiosk = $state(false);
+  let newKioskRoles = $state<RoleAssignment[]>([]);
   let made = $state<MachineCode | null>(null);
   let copied = $state(false);
 
@@ -77,11 +81,25 @@
     event.preventDefault();
     error = status = '';
     try {
-      made = await request<MachineCode>('POST', '/machines', { name: name.trim(), jobs: { relay: asRelay } });
+      const added = await request<MachineCode>('POST', '/machines', { name: name.trim(), jobs: { relay: asRelay } });
+      // The kiosk job holds roles, so it is given as a token is made: by
+      // its own request, as this signed-in person. The machine is added
+      // either way, and its code is shown, since it is shown only once.
+      const kiosk = asKiosk && mayGiveKiosk ? { roles: newKioskRoles } : null;
+      made = added;
       copied = false;
       adding = false;
       name = '';
-      asRelay = false;
+      asRelay = asKiosk = false;
+      newKioskRoles = [];
+      if (kiosk) {
+        try {
+          await request('PUT', `/machines/${encodeURIComponent(added.machine.id)}/jobs`, { kiosk });
+          status = `${added.machine.name} is added, with the kiosk job.`;
+        } catch (err) {
+          error = `${added.machine.name} is added, but without the kiosk job: ${messageOf(err)} Give it from the machine's row below.`;
+        }
+      }
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -223,9 +241,24 @@
           A job can be given or taken away later. With none, the machine is paired and can do nothing.
         {/if}
       </p>
+      <label class="mt-3 flex items-center gap-2 text-sm">
+        <input type="checkbox" bind:checked={asKiosk} disabled={!mayGiveKiosk} aria-describedby="machine-kiosk-hint" /> Kiosk: run flows as itself, for whoever walks up to it
+      </label>
+      <p id="machine-kiosk-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+        {#if !mayGiveKiosk}
+          The kiosk job holds roles, as an API token does, so it is given by someone who may make API tokens (<code>users.manage</code>).
+        {:else}
+          Its roles decide what it may do, as an API token's do: give it only what its flows need.
+        {/if}
+      </p>
+      {#if asKiosk && mayGiveKiosk}
+        <div class="mt-3">
+          <RolePicker id="new-kiosk-roles" {roles} {scopes} bind:value={newKioskRoles} />
+        </div>
+      {/if}
     </fieldset>
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary">Add and make a code</button>
+      <button type="submit" class="btn-primary" disabled={asKiosk && mayGiveKiosk && newKioskRoles.length === 0}>Add and make a code</button>
       <button type="button" class="btn-secondary" onclick={() => (adding = false)}>Cancel</button>
     </div>
   </form>

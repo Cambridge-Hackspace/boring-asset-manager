@@ -74,6 +74,10 @@ A **kiosk** is a machine left in the space to run [flows](flows.md): a terminal 
 door, where anyone leaves a board with their name on it. It runs flows **as itself**. It is no
 person: nobody signs in at it, and it sits in no list of people.
 
+- **Given as the machine is added, or later.** The form that adds a machine offers the job with
+  its roles, to someone who may give it; the page adds the machine and then gives the job, by its
+  own request, so a machine is added, with its code, even where the job is then refused. Later, it
+  is given from the machine's row.
 - **Given with roles,** each in every scope or narrowed to some, as an API token holding roles is
   given them ([Access](access.md)). They decide what the kiosk may do, exactly as they would a
   token: give it only what its flows need, in the scopes they file into.
