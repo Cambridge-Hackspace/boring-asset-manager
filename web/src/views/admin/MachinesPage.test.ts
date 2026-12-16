@@ -216,6 +216,93 @@ describe('MachinesPage', () => {
     expect(within(row('wood-shop')).getAllByRole('cell')[3]!.textContent).toBe('No');
   });
 
+  it('gives the kiosk job as a machine is added, with its roles, and shows the code all the same (#423)', async () => {
+    session.permissions = ['settings.manage', 'users.manage'];
+    let machines: Machine[] = [];
+    const fresh: Machine = { ...base, id: 'm9', name: 'front-desk', paired: false, paired_at: null, seen_at: null, code_expires_at: soon };
+    const { sent } = fakeApi({
+      ...withRoles,
+      'GET /machines': () => listing(machines),
+      'POST /machines': () => {
+        machines = [fresh];
+        return { machine: fresh, code: 'ABCD-EFGH-JKMN-PQRS', expires_at: soon, command: 'bam join https://bam.example.org ABCD-EFGH-JKMN-PQRS' };
+      },
+      'PUT /machines/m9/jobs': (body) => {
+        const b = body as { kiosk: { roles: { role_id: string; scope_ids: string[] }[] } };
+        machines = [{ ...fresh, jobs: { relay: false, kiosk: { token_id: 't9', roles: b.kiosk.roles } } }];
+        return { machine: machines[0] };
+      },
+    });
+    render(MachinesPage, { params: {} });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Add machine' }));
+    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'front-desk' } });
+    const add = screen.getByRole('button', { name: 'Add and make a code' }) as HTMLButtonElement;
+    // Its roles are asked for only once the job is wanted.
+    expect(screen.queryByRole('checkbox', { name: 'Members' })).toBeNull();
+    expect(add.disabled).toBe(false);
+    await fireEvent.click(screen.getByRole('checkbox', { name: /^Kiosk: run flows as itself/ }));
+    // With no role it could do nothing: it cannot be added so.
+    expect(add.disabled).toBe(true);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Members' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'woodshop' }));
+    expect(add.disabled).toBe(false);
+    await fireEvent.click(add);
+    await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('front-desk is added, with the kiosk job.'));
+    // Added without the job, which is then given by its own request.
+    const changed = sent.filter((r) => r.method !== 'GET').map((r) => [r.method, r.path, r.body]);
+    expect(changed).toEqual([
+      ['POST', '/machines', { name: 'front-desk', jobs: { relay: false } }],
+      ['PUT', '/machines/m9/jobs', { kiosk: { roles: [{ role_id: 'r-members', scope_ids: ['s-wood'] }] } }],
+    ]);
+    expect((screen.getByLabelText('The command that pairs the machine') as HTMLInputElement).value).toBe('bam join https://bam.example.org ABCD-EFGH-JKMN-PQRS');
+    expect(within(row('front-desk')).getAllByRole('cell')[3]!.textContent).toBe('Members in woodshop');
+  });
+
+  it('adds the machine and shows its code where the kiosk job is then refused, saying so (#423)', async () => {
+    session.permissions = ['settings.manage', 'users.manage'];
+    const fresh: Machine = { ...base, id: 'm9', name: 'front-desk', paired: false, paired_at: null, seen_at: null, code_expires_at: soon };
+    let machines: Machine[] = [];
+    fakeApi({
+      ...withRoles,
+      'GET /machines': () => listing(machines),
+      'POST /machines': () => {
+        machines = [fresh];
+        return { machine: fresh, code: 'ABCD-EFGH-JKMN-PQRS', expires_at: soon, command: 'bam join https://bam.example.org ABCD-EFGH-JKMN-PQRS' };
+      },
+      'PUT /machines/m9/jobs': () => ({ status: 403, body: { error: 'Giving the kiosk job needs a signed-in person.' } }),
+    });
+    render(MachinesPage, { params: {} });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Add machine' }));
+    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'front-desk' } });
+    await fireEvent.click(screen.getByRole('checkbox', { name: /^Kiosk: run flows as itself/ }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Members' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Add and make a code' }));
+    expect(
+      await screen.findByText("front-desk is added, but without the kiosk job: Giving the kiosk job needs a signed-in person. Give it from the machine's row below."),
+    ).toBeTruthy();
+    // Its code is shown once, so it is shown now.
+    expect((screen.getByLabelText('The command that pairs the machine') as HTMLInputElement).value).toContain('ABCD-EFGH-JKMN-PQRS');
+    await screen.findByRole('cell', { name: 'front-desk' });
+    expect(within(row('front-desk')).getByRole('button', { name: 'Give the kiosk job' })).toBeTruthy();
+  });
+
+  it('says who gives the kiosk job, in the form that adds a machine, to someone who may not (#423)', async () => {
+    const { sent } = fakeApi({
+      ...withRoles,
+      'GET /machines': () => listing([]),
+      'POST /machines': () => ({ machine: { ...base, id: 'm9', name: 'front-desk' }, code: 'ABCD', expires_at: soon, command: 'bam join x ABCD' }),
+    });
+    render(MachinesPage, { params: {} });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Add machine' }));
+    const kiosk = screen.getByRole('checkbox', { name: /^Kiosk: run flows as itself/ }) as HTMLInputElement;
+    expect(kiosk.disabled).toBe(true);
+    expect(screen.getByText(/it is given by someone who may make API tokens/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'front-desk' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Add and make a code' }));
+    await screen.findByLabelText('The command that pairs the machine');
+    expect(sent.filter((r) => r.method === 'PUT')).toEqual([]);
+  });
+
   it('offers the kiosk job only to those who may make API tokens, and taking it away to anyone managing machines', async () => {
     const kiosk: Machine = { ...base, jobs: { relay: false, kiosk: { token_id: 't1', roles: [{ role_id: 'r-members', scope_ids: [] }] } } };
     const plain: Machine = { ...base, id: 'm2', name: 'press' };
