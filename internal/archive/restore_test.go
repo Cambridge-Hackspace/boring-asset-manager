@@ -60,9 +60,23 @@ func emptyStore(t *testing.T, dialect string) *store.Store {
 }
 
 // migratedStore is a database as bam migrate leaves it: not yet in use.
+// On SQLite it starts as a copy of one migrated once for the whole suite
+// (store.OpenMigratedSQLite), since running every migration is most of
+// what a test here costs under the race detector; Migrate then finds
+// nothing left to do. It is seeded afresh each time, as before.
 func migratedStore(t *testing.T, dialect string) *store.Store {
 	t.Helper()
-	st := emptyStore(t, dialect)
+	var st *store.Store
+	if dialect == "sqlite" {
+		copied, err := store.OpenMigratedSQLite(filepath.Join(t.TempDir(), "bam.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = copied.Close() })
+		st = copied
+	} else {
+		st = emptyStore(t, dialect)
+	}
 	if err := st.Migrate(); err != nil {
 		t.Fatal(err)
 	}

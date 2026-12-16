@@ -68,25 +68,42 @@ func schemaAt(t *testing.T, v int) map[string]map[string]bool {
 	if s, ok := schemas[v]; ok {
 		return s
 	}
-	st := emptyStore(t, "sqlite")
-	if err := migrations.MigrateTo(st.DB, st.Dialect, v); err != nil {
-		t.Fatal(err)
+	// One database is taken up through the versions, and read at each
+	// that is asked for from v on: migrating a new one from nothing for
+	// every version ran the early migrations dozens of times over. The
+	// migrations run one after another either way, so the schema at a
+	// version is the same.
+	asked := []int{v}
+	for _, o := range olderVersions() {
+		if o > v {
+			asked = append(asked, o)
+		}
 	}
-	s := map[string]map[string]bool{}
-	for _, name := range dbTables(t, st) {
-		rows, err := st.Query("SELECT * FROM " + name + " WHERE 1 = 0")
-		if err != nil {
+	sort.Ints(asked)
+	st := emptyStore(t, "sqlite")
+	for _, at := range asked {
+		if _, ok := schemas[at]; ok {
+			continue
+		}
+		if err := migrations.MigrateTo(st.DB, st.Dialect, at); err != nil {
 			t.Fatal(err)
 		}
-		cols, _ := rows.Columns()
-		rows.Close()
-		s[name] = map[string]bool{}
-		for _, c := range cols {
-			s[name][c] = true
+		s := map[string]map[string]bool{}
+		for _, name := range dbTables(t, st) {
+			rows, err := st.Query("SELECT * FROM " + name + " WHERE 1 = 0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			cols, _ := rows.Columns()
+			rows.Close()
+			s[name] = map[string]bool{}
+			for _, c := range cols {
+				s[name][c] = true
+			}
 		}
+		schemas[at] = s
 	}
-	schemas[v] = s
-	return s
+	return schemas[v]
 }
 
 // olderArchive rewrites an archive written now as one written at schema
@@ -202,6 +219,10 @@ func TestArchivesFromEveryOlderSchema(t *testing.T) {
 
 	for _, v := range olderVersions() {
 		t.Run(strconv.Itoa(v), func(t *testing.T) {
+			// Each version restores into its own databases and reads the
+			// two archives without changing them, so they run side by
+			// side.
+			t.Parallel()
 			old := olderArchive(t, now, v)
 			checked, err := Check(bytes.NewReader(old))
 			if err != nil {
