@@ -10,12 +10,26 @@ import (
 )
 
 // Screen is the terminal the kiosk draws on: one color, no mouse, and
-// only what the terminal says it can do. It is drawn a line at a time, so
-// a serial terminal, an emulator and a teletype all show it.
+// only what the terminal says it can do. Plain, it is drawn a line at a
+// time, so a serial terminal, an emulator and a teletype all show it.
+// Framed (#425), it fills the terminal: a bar across the top, the page in
+// a column in the middle, the question always on the same row near the
+// bottom, and a line of help under it.
 type Screen struct {
 	Out io.Writer
-	// Width and Height are its size, 80 by 24 when it does not say.
+	// Width and Height are the room a page has: plain, the terminal's
+	// size, 80 by 24 when it does not say; framed, the column the page
+	// is set in, and the terminal's rows.
 	Width, Height int
+	// Frame says it is drawn framed, which takes a terminal that places
+	// its cursor and reverses its colors as ANSI terminals do. Cols and
+	// Rows are then the terminal's own size.
+	Frame      bool
+	Cols, Rows int
+	// Measure, when given, is asked the terminal's size before each
+	// page is drawn, so a terminal that changes size is filled again
+	// from the next page. Zeros leave the size as it was.
+	Measure func() (cols, rows int)
 	// Clear is what clears it, as $TERM's terminfo has it; empty, a
 	// screen's worth of blank lines takes its place.
 	Clear string
@@ -24,22 +38,36 @@ type Screen struct {
 	ASCII bool
 }
 
-// NewScreen is the screen the environment describes: its size from
-// $COLUMNS and $LINES, what clears it from `tput clear`, which reads
-// $TERM's terminfo, and whether it shows more than ASCII from the locale.
-func NewScreen(out io.Writer) *Screen {
-	s := &Screen{Out: out, Width: 80, Height: 24}
+// widest is the widest column a framed page is set in: wider, a line is
+// too long to read across, so a wide terminal has margins instead.
+const widest = 96
+
+// NewScreen is the screen the environment describes: its size as the
+// terminal out is says it, or from $COLUMNS and $LINES; what clears it
+// from `tput clear`, which reads $TERM's terminfo; and whether it shows
+// more than ASCII from the locale. It is framed where what clears it is an
+// ANSI sequence, so the terminal places its cursor as one, unless plain
+// asks for a line at a time.
+func NewScreen(out io.Writer, plain bool) *Screen {
+	s := &Screen{Out: out}
+	cols, rows := 80, 24
 	if n := atoi(os.Getenv("COLUMNS")); n >= 20 {
-		s.Width = n
+		cols = n
 	}
 	if n := atoi(os.Getenv("LINES")); n >= 8 {
-		s.Height = n
+		rows = n
+	}
+	if c, r := terminalSize(out); c >= 20 && r >= 8 {
+		cols, rows = c, r
+		s.Measure = func() (int, int) { return terminalSize(out) }
 	}
 	if term := os.Getenv("TERM"); term != "" && term != "dumb" {
 		if clear, err := exec.Command("tput", "clear").Output(); err == nil {
 			s.Clear = string(clear)
 		}
 	}
+	s.Frame = framedBy(s.Clear, plain)
+	s.fit(cols, rows)
 	locale := os.Getenv("LC_ALL")
 	if locale == "" {
 		locale = os.Getenv("LC_CTYPE")
@@ -143,13 +171,38 @@ func wrap(text string, width, indent int) []string {
 	return lines
 }
 
+// framedBy reports whether a terminal cleared by clear is drawn framed:
+// where that is an ANSI sequence, so it places its cursor and reverses
+// its colors as one, and plain was not asked for.
+func framedBy(clear string, plain bool) bool {
+	return !plain && strings.Contains(clear, "\x1b[")
+}
+
+// fit sets the room a page has from the terminal's size. A terminal too
+// small to frame, under 40 columns or 12 rows, is drawn plain.
+func (s *Screen) fit(cols, rows int) {
+	if cols < 20 || rows < 8 {
+		return
+	}
+	s.Cols, s.Rows = cols, rows
+	s.Width, s.Height = cols, rows
+	if s.framed() {
+		s.Width = min(cols-4, widest)
+	}
+}
+
+// framed reports whether the screen is drawn framed at the size it has.
+func (s *Screen) framed() bool { return s.Frame && s.Cols >= 40 && s.Rows >= 12 }
+
 // page is a screen's worth of what to show: a heading, lines under it,
-// and what is asked on its last line.
+// and what is asked on its last line. foot is a line of help, shown at
+// the foot of a framed screen.
 type page struct {
 	head  string
 	right string
 	lines []string
 	ask   string
+	foot  string
 }
 
 // add adds text, wrapped to the screen.
@@ -185,6 +238,13 @@ func itoa(n int) string {
 // lines, and what it asks, with the cursor after it. What does not fit
 // above the question is cut at the bottom, saying how much.
 func (s *Screen) Draw(p page) {
+	if s.Measure != nil {
+		s.fit(s.Measure())
+	}
+	if s.framed() {
+		s.drawFramed(p)
+		return
+	}
 	var b strings.Builder
 	if s.Clear != "" {
 		b.WriteString(s.Clear)
@@ -218,4 +278,47 @@ func clip(line string, width int) string {
 		return line
 	}
 	return string([]rune(line)[:width])
+}
+
+// at places the cursor, rows and columns counted from 1.
+func at(row, col int) string { return "\x1b[" + itoa(row) + ";" + itoa(col) + "H" }
+
+// drawFramed fills the terminal with a page: its heading in a bar across
+// the top row, its lines in a column in the middle, what it asks on the
+// third row from the bottom, wherever the lines end, and its help on the
+// last. Each line is placed by row and column, and none reaches the last
+// column, so a terminal that wraps there is not pushed up a row. What does
+// not fit above the question is cut, saying how much.
+func (s *Screen) drawFramed(p page) {
+	var b strings.Builder
+	b.WriteString(s.Clear)
+	left := (s.Cols-s.Width)/2 + 1
+	// The bar: the heading at the column's left edge, what is on its
+	// right at the column's right edge, reversed from edge to edge.
+	head, right := s.text(p.head), s.text(p.right)
+	if gap := s.Width - utf8.RuneCountInString(head) - utf8.RuneCountInString(right); right != "" && gap >= 2 {
+		head += strings.Repeat(" ", gap) + right
+	}
+	head = clip(head, s.Width)
+	bar := strings.Repeat(" ", left-1) + head
+	bar += strings.Repeat(" ", s.Cols-1-utf8.RuneCountInString(bar))
+	b.WriteString(at(1, 1) + "\x1b[7m" + bar + "\x1b[0m")
+	// Rows 3 to Rows-4 are the page's; a blank row is above the question.
+	room := s.Rows - 6
+	lines := p.lines
+	if len(lines) > room && room > 1 {
+		more := len(lines) - (room - 1)
+		lines = append(append([]string{}, lines[:room-1]...), "... and "+itoa(more)+" more line(s)")
+	}
+	for i, l := range lines {
+		if i >= room {
+			break
+		}
+		b.WriteString(at(3+i, left) + s.text(clip(l, s.Width)))
+	}
+	if p.foot != "" {
+		b.WriteString(at(s.Rows, left) + s.text(clip(p.foot, s.Width)))
+	}
+	b.WriteString(at(s.Rows-2, left) + s.text(p.ask))
+	_, _ = io.WriteString(s.Out, b.String())
 }

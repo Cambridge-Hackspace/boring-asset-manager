@@ -349,6 +349,7 @@ func main() {
 		tokenEnv := kioskCmd.String("token-env", "", "Run flows as a person: the environment variable holding their API token, with BAM!'s address as the argument")
 		idle := kioskCmd.Duration("idle", time.Minute, "How long with nothing typed before a run is given up and the kiosk starts over")
 		exit := kioskCmd.Bool("exit", true, "Let Ctrl-C at the home screen leave the kiosk; false, for a machine that boots into it")
+		plain := kioskCmd.Bool("plain", false, "Draw a line at a time, as for a serial terminal, where the screen would otherwise be filled")
 		_ = kioskCmd.Parse(os.Args[2:])
 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM)
 		// Ctrl-C gives up what is under way, and is not the end of the
@@ -364,7 +365,7 @@ func main() {
 				}
 			}
 		}()
-		err := cli.KioskRun(ctx, cli.KioskOptions{State: *state, TokenEnv: *tokenEnv, URL: kioskCmd.Arg(0), Idle: *idle, Exit: *exit}, os.Stdin, os.Stdout, interrupt)
+		err := cli.KioskRun(ctx, cli.KioskOptions{State: *state, TokenEnv: *tokenEnv, URL: kioskCmd.Arg(0), Idle: *idle, Exit: *exit, Plain: *plain}, os.Stdin, os.Stdout, interrupt)
 		stop()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)

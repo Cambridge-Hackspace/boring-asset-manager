@@ -83,9 +83,24 @@ Each step is a screen. Its heading has the flow's name and how far along the run
 
 ## The screen
 
-- **80 columns by 24 rows, one color, no mouse.** It is drawn a line at a time and cleared between
-  screens, with what `tput clear` gives for `$TERM`; where that gives nothing, with a screen's
-  worth of blank lines. `$COLUMNS` and `$LINES` say when it is another size.
+One color, no mouse, and only what the terminal says it can do.
+
+- **It fills the terminal.** The flow's name and how far along the run is are in a bar across the
+  top. The page is set in a column in the middle, at most 96 characters wide, so a wide screen has
+  margins rather than long lines. What is asked is always on the third row from the bottom, with
+  the cursor after it, and a line of help is on the last row: BAM!'s address at the home screen,
+  and how to give a run up while one is under way.
+- **Its size is the terminal's own,** asked before each page, so a terminal that changes size is
+  filled again from the next page. Where the terminal does not say, `$COLUMNS` and `$LINES` do, and
+  where they do not, it is 80 by 24.
+- **For a bigger kiosk, use a bigger font.** A terminal's letters are the size its font makes them.
+  On a console at a panel's own resolution a 16 by 32 font makes about 85 columns by 24 rows, which
+  reads from a step back (on FreeBSD, `vidcontrol -f` on the kiosk's terminal).
+- **A terminal that cannot be filled is drawn a line at a time,** as every terminal was at
+  first: the heading over a rule, the page, and the question on the last line. That is a
+  terminal under 40 columns or 12 rows, or one that `tput clear` does not clear with an ANSI
+  sequence for its `$TERM`, such as a teletype, a `dumb` terminal or many serial ones; where it
+  clears with nothing at all, a screen's worth of blank lines does. `--plain` draws any terminal so.
 - **A page that does not fit** is cut above its question, saying how many lines are not shown.
 - **Text that is not ASCII** is shown as it is where the locale is UTF-8. Elsewhere letters are
   written without their marks, quotes and dashes plainly, and anything else as `?`.
@@ -99,6 +114,8 @@ bam kiosk --exit=false --idle 90s
 - `--exit=false` leaves no way out of the kiosk from its keyboard: Ctrl-C at the home screen does
   nothing, and only stopping the service ends it. Without it, Ctrl-C at the home screen leaves.
 - `--state <file>` names the pairing file, as `$BAM_MACHINE_STATE` does.
+- `--plain` draws a line at a time on a terminal that would otherwise be filled
+  ([The screen](#the-screen)).
 
 `packaging/linux/bam-kiosk.service` runs it on the first console, in place of a login prompt.
 `packaging/freebsd/bam-kiosk.ttys.example` shows the same for FreeBSD, for a console or a serial

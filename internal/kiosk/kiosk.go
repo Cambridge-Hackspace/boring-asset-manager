@@ -136,7 +136,7 @@ func (k *Kiosk) home(ctx context.Context) ([]Flow, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := page{head: "BAM!", right: k.name}
+	p := page{head: "BAM!", right: k.name, foot: k.Client.Base}
 	w := k.Screen.Width
 	var can []Flow
 	var cannot []listed
@@ -298,6 +298,9 @@ func (k *Kiosk) settle(view *RunView, err error) (*RunView, error) {
 	return view, nil
 }
 
+// footRun is the help at the foot of a run's pages, on a framed screen.
+const footRun = "Esc, then Enter, gives this up and starts over."
+
 // run is a run of a flow under way at the kiosk.
 type run struct {
 	k    *Kiosk
@@ -312,7 +315,7 @@ type run struct {
 // far along it is, the step's heading and text, and what was refused.
 func (r *run) page() page {
 	v, w := r.view, r.k.Screen.Width
-	p := page{head: r.name, right: r.k.name}
+	p := page{head: r.name, right: r.k.name, foot: footRun}
 	if v.Progress != nil && v.Progress.Of > 0 {
 		p.right = fmt.Sprintf("step %d of %d", v.Progress.Step, v.Progress.Of)
 	}
