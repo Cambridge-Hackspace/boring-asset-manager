@@ -419,6 +419,7 @@ Reading needs `assets.read`; changing needs `reports.manage`. See [Reports](repo
 | `report_pdf` | `assets.read` | The report as a PDF ([Reports](reports.md#pdf)), as an embedded file. |
 | `get_loan_reminder_settings`, `set_loan_reminder_settings` | `settings.manage` | Whether borrowers are emailed about their loans, and when ([Stock and lending](stock-and-lending.md#loan-reminders)). |
 | `get_review_settings` | `settings.manage` | Whether assistants' changes land as drafts, and how many days before a review date it is due ([Review states](review.md#review-dates)). Changing them is refused over MCP. |
+| `get_time_settings`, `set_time_settings` | `assets.read`, and `settings.manage` to set | The instance's time zone, which its dates are told in ([Time zone](configuration.md#time-zone)). |
 | `get_document_settings`, `set_document_settings` | `assets.read`, and `settings.manage` to set | The instance's name on PDFs, and their page size. |
 | `get_app_settings`, `set_app_settings` | none, and `settings.manage` to set | How BAM! looks installed on a phone: its name, colors and icon ([Installing](installing.md#on-a-phone)). What is not given is kept. |
 | `get_offline_settings`, `set_offline_settings` | `assets.read`, and `settings.manage` to set | Whether installed apps keep a copy to use offline, how often they refresh it, and whether thumbnails may be kept ([Installing](installing.md#offline)). What is not given is kept. |

@@ -577,15 +577,18 @@ func (s *Store) filingsDue() ([]filingDue, error) {
 }
 
 // pastDue reports whether a date to collect by, as a date field holds it
-// (2026-11-06), has passed by now: the day after it has begun, in UTC.
+// (2026-11-06), has passed by now: the day after it has begun, where now
+// is, which its callers make the instance's time zone (#424).
 func pastDue(due string, now time.Time) bool {
 	d, err := time.Parse("2006-01-02", strings.TrimSpace(due))
-	return err == nil && !now.UTC().Before(d.AddDate(0, 0, 1))
+	y, m, day := now.Date()
+	return err == nil && time.Date(y, m, day, 0, 0, 0, 0, time.UTC).After(d)
 }
 
 // OverdueFilings lists, for each flow with a date to collect by, by its
 // ID, what it filed that is past that date, oldest date first.
 func (s *Store) OverdueFilings(now time.Time) (map[string][]FlowOverdue, error) {
+	now = now.In(s.Location())
 	due, err := s.filingsDue()
 	if err != nil {
 		return nil, err
@@ -607,6 +610,7 @@ func (s *Store) OverdueFilings(now time.Time) (map[string][]FlowOverdue, error) 
 // did for any whose date has been moved on, so it is announced again if
 // that passes too. It returns how many it recorded.
 func (s *Store) RecordOverdueFilings(now time.Time) (int, error) {
+	now = now.In(s.Location())
 	due, err := s.filingsDue()
 	if err != nil {
 		return 0, err

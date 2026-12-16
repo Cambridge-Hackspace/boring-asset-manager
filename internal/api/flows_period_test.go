@@ -12,10 +12,12 @@ import (
 )
 
 // daysAround are the days a run begun during a test can call today: the
-// day the test started and, if midnight passed while it ran, the next.
+// day the test started and, if midnight passed while it ran, the next. A
+// day is told where started is: UTC for an instance given no time zone,
+// whatever zone the tests themselves run in (#424).
 func daysAround(started time.Time) []string {
 	out := []string{started.Format("2006-01-02")}
-	if now := time.Now().Format("2006-01-02"); now != out[0] {
+	if now := time.Now().In(started.Location()).Format("2006-01-02"); now != out[0] {
 		out = append(out, now)
 	}
 	return out
@@ -27,7 +29,7 @@ func daysAround(started time.Time) []string {
 func TestAFlowFilesWithADateCountedFromToday(t *testing.T) {
 	w := newWoodShop(t)
 	srv := w.srv
-	started := time.Now()
+	started := time.Now().UTC()
 	w.saveFlow(t, "leave", "Leave", flows.Definition{Version: flows.Version, CategoryIDs: []string{w.long.ID}, LeaveUntil: "until", Steps: []flows.Step{
 		{ID: "about", Kind: flows.KindForm, Questions: []flows.Question{
 			{Key: "name", Label: "What is it?", Required: true},
@@ -96,7 +98,7 @@ func TestAFlowFilesWithADateCountedFromToday(t *testing.T) {
 func TestRenewingMovesTheDateOfWhatWasFound(t *testing.T) {
 	w := newWoodShop(t)
 	srv, st := w.srv, w.srv.store
-	started := time.Now()
+	started := time.Now().UTC()
 	leave := w.starter(t, 0, w.long.ID)
 	leave.LeaveUntil = "until"
 	lf := w.saveFlow(t, "leave", "Leave something", leave)

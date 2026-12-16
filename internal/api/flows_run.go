@@ -200,7 +200,7 @@ func (f *flowRunner) startValues() flows.Values {
 		name = in.hook.Name
 	}
 	fc, _ := f.s.flowCategories()
-	return flows.Start(f.flow.Name, name, time.Now(), &f.flow.Definition, fc.name)
+	return flows.Start(f.flow.Name, name, time.Now().In(f.s.store.Location()), &f.flow.Definition, fc.name)
 }
 
 // firstFind is the flow's first step, if it is a Find: a flow that starts

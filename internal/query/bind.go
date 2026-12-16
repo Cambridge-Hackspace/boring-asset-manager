@@ -709,7 +709,8 @@ func parseDate(s string) (t time.Time, day bool, ok bool) {
 // dateRange reads a date to compare with: a day (2026-03-01), an instant,
 // today, now, or a time before or after now (-30d, +2w; h hours, d days,
 // w weeks, m months, y years). It is the stretch [from, to): a day
-// spans the day in UTC; anything else is one instant, but compared with =
+// spans the day in UTC, and today is the date where now is, which is the
+// instance's time zone; anything else is one instant, but compared with =
 // spans the day it falls in.
 func dateRange(v Value, now time.Time, op string) (from, to time.Time, err error) {
 	text := fold(v.Text)
@@ -720,7 +721,10 @@ func dateRange(v Value, now time.Time, op string) (from, to time.Time, err error
 	var at time.Time
 	switch {
 	case text == "today":
-		f, t := day(now.UTC())
+		// The day it is where now is: the instance's zone (#424), as its
+		// caller made it. Its span is that date's in UTC, as a date
+		// field's day is.
+		f, t := day(now)
 		return f, t, nil
 	case text == "now":
 		at = now.UTC()

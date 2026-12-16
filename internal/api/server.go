@@ -573,6 +573,8 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 	handle("PUT /api/v1/settings/offline", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleSetOfflineSettings)))
 	// Searching (docs/data-model.md#search): whether a search's one result
 	// opens straight away, read by those who search.
+	handle("GET /api/v1/settings/time", RequirePermission(rbac.PermAssetsRead)(http.HandlerFunc(s.handleTimeSettings)))
+	handle("PUT /api/v1/settings/time", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleSetTimeSettings)))
 	handle("GET /api/v1/settings/search", RequirePermission(rbac.PermAssetsRead)(http.HandlerFunc(s.handleSearchSettings)))
 	handle("PUT /api/v1/settings/search", RequirePermission(rbac.PermSettingsManage)(http.HandlerFunc(s.handleSetSearchSettings)))
 	// Saved searches (docs/data-model.md#saved-searches): each its

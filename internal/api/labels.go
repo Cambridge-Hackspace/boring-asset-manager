@@ -136,7 +136,7 @@ func (li *labelImages) LoadImage(id string) (image.Image, error) {
 
 // labelData gathers what bindings resolve against for one asset.
 func (s *Server) labelData(a *models.AssetWithDetails) labels.Data {
-	return bindingData(a, s.cfg.Server.BaseURL)
+	return bindingData(a, s.cfg.Server.BaseURL, s.store.Location())
 }
 
 // iconData is a resolved icon as a label draws it: its plain name, and
@@ -151,7 +151,7 @@ func iconData(ic *models.ResolvedIcon) labels.IconData {
 
 // bindingData gathers what bindings resolve against for one asset, on a
 // label or in a report.
-func bindingData(a *models.AssetWithDetails, baseURL string) labels.Data {
+func bindingData(a *models.AssetWithDetails, baseURL string, loc *time.Location) labels.Data {
 	codes := make(map[string]string, len(a.GeneratorKeys))
 	for _, gk := range a.GeneratorKeys {
 		codes[gk.GeneratorType] = gk.AssignedCode
@@ -201,7 +201,7 @@ func bindingData(a *models.AssetWithDetails, baseURL string) labels.Data {
 			d.Borrower = UnnamedUser
 		}
 		if l.DueAt != nil {
-			d.Due = l.DueAt.UTC().Format("2006-01-02")
+			d.Due = l.DueAt.In(loc).Format("2006-01-02")
 		}
 	}
 	// As the request may see them: shown has left out what it may not.
@@ -214,10 +214,10 @@ func bindingData(a *models.AssetWithDetails, baseURL string) labels.Data {
 	if rv := a.Review; rv != nil {
 		d.Review.State = reviewStateText(rv.State)
 		if rv.DueAt != nil {
-			d.Review.Due = rv.DueAt.UTC().Format("2006-01-02")
+			d.Review.Due = rv.DueAt.In(loc).Format("2006-01-02")
 		}
 		if rv.ConfirmedAt != nil {
-			d.Review.ConfirmedAt = rv.ConfirmedAt.UTC().Format("2006-01-02")
+			d.Review.ConfirmedAt = rv.ConfirmedAt.In(loc).Format("2006-01-02")
 		}
 		if by := rv.ConfirmedBy; by != nil {
 			d.Review.ConfirmedBy = by.Name

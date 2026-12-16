@@ -88,6 +88,7 @@ func (s *Server) handleAssetSheets(w http.ResponseWriter, r *http.Request) {
 // what happened to it lately.
 func (s *Server) drawSheet(r *http.Request, d *render.Document, a *models.AssetWithDetails, pics *picturer) error {
 	d.Heading(a.Asset.Name)
+	loc := s.store.Location()
 
 	// Its photo, its codes drawn, and its label.
 	var figs []render.Figure
@@ -125,9 +126,9 @@ func (s *Server) drawSheet(r *http.Request, d *render.Document, a *models.AssetW
 		add("Quantity", strings.TrimSpace(strconv.Itoa(st.Quantity)+" "+st.Unit))
 	}
 	add("Condition", conditionOf(a.Asset))
-	add("Loan", loanOf(a.Loan))
+	add("Loan", loanOf(a.Loan, loc))
 	if a.Asset.ArchivedAt != nil {
-		add("Archived", a.Asset.ArchivedAt.UTC().Format("2006-01-02"))
+		add("Archived", a.Asset.ArchivedAt.In(loc).Format("2006-01-02"))
 	}
 	var codes []string
 	for _, k := range a.GeneratorKeys {
@@ -173,7 +174,7 @@ func (s *Server) drawSheet(r *http.Request, d *render.Document, a *models.AssetW
 		for _, e := range events {
 			e = redactPriceChanges(redactEvent(e, track), prices)
 			group.Rows = append(group.Rows, render.TableRow{Cells: []string{
-				e.CreatedAt.UTC().Format("2006-01-02 15:04"), eventActor(e), eventText(e),
+				e.CreatedAt.In(loc).Format("2006-01-02 15:04"), eventActor(e), eventText(e),
 			}})
 		}
 		table.Groups = []render.TableGroup{group}
@@ -250,7 +251,7 @@ func conditionOf(a models.Asset) string {
 	return out
 }
 
-func loanOf(l *models.Loan) string {
+func loanOf(l *models.Loan, loc *time.Location) string {
 	if l == nil {
 		return ""
 	}
@@ -262,9 +263,9 @@ func loanOf(l *models.Loan) string {
 	if who != "" {
 		out += " to " + who
 	}
-	out += " on " + l.CheckedOutAt.UTC().Format("2006-01-02")
+	out += " on " + l.CheckedOutAt.In(loc).Format("2006-01-02")
 	if l.DueAt != nil {
-		out += ", due " + l.DueAt.UTC().Format("2006-01-02")
+		out += ", due " + l.DueAt.In(loc).Format("2006-01-02")
 	}
 	if l.Overdue {
 		out += " (overdue)"

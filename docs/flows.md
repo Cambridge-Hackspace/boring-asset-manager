@@ -117,7 +117,8 @@ the flows that can start from it, and the scan page offers them through the quic
 ### Left past its date
 
 A flow's `leave_until` names a date field its categories record, as a date to collect by. What the
-flow filed, while still active, is overdue the day after that date.
+flow filed, while still active, is overdue the day after that date, as that day begins in the
+instance's [time zone](configuration.md#time-zone).
 
 - It is listed under `overdue` for the flow, by `asset_id`, `name` and `until`, among the assets the
   requester may read.
@@ -212,7 +213,7 @@ templates, such as `{owner}: {what}`, and in defaults.
 
 | Value | Set by |
 | :--- | :--- |
-| `{today}`, `{now}`, `{user}` (who runs it), `{flow}` | Every run. At a kiosk, `{user}` is the kiosk's name, so a question that defaults to it is worth asking there. |
+| `{today}`, `{now}`, `{user}` (who runs it), `{flow}` | Every run. `{today}` and `{now}` are the day and time in the instance's [time zone](configuration.md#time-zone). At a kiosk, `{user}` is the kiosk's name, so a question that defaults to it is worth asking there. |
 | `{category}`, `{category_id}` | Choosing a category. Set from the start when the flow has only one category. |
 | Each question's key | A form, with its answer. |
 | Each field's key | A Set fields step, for each field it sets. |
@@ -235,7 +236,8 @@ without asking: when something is filed, and again when it is renewed.
   where it differs from a search: `until < +3m` there counts as the calendar does, running a day
   that does not exist on into the next month.
 - **It counts from the day the run began,** as `{today}` is that day. A run begun before midnight
-  and answered after it sets both from the same day.
+  and answered after it sets both from the same day. The day is the one in the instance's
+  [time zone](configuration.md#time-zone).
 - **Only `{today}` can be counted from.** `{until+1w}`, of an answer or a field, is refused when
   the flow is saved, as is a period that does not read, such as `{today+3x}`. Each refusal names
   the step and says how a period is written.

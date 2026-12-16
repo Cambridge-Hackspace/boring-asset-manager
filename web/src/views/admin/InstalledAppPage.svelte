@@ -13,6 +13,7 @@
   import { session } from '../../lib/session.svelte';
   import ErrorMessage from '../../components/ErrorMessage.svelte';
   import PageHeader from '../../components/PageHeader.svelte';
+  import TimeZoneSettings from './TimeZoneSettings.svelte';
 
   let { params: _params }: { params: Record<string, string> } = $props();
 
@@ -226,3 +227,5 @@
     </div>
   </form>
 {/if}
+
+<TimeZoneSettings />
