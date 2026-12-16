@@ -295,8 +295,9 @@ func (s *Store) RecordExpiringWarranties(now time.Time, days int) (int, error) {
 	if days < 0 {
 		return 0, nil
 	}
-	today := now.UTC().Format(DateLayout)
-	until := now.UTC().AddDate(0, 0, days).Format(DateLayout)
+	now = now.In(s.Location())
+	today := now.Format(DateLayout)
+	until := now.AddDate(0, 0, days).Format(DateLayout)
 	rows, err := s.Query(`SELECT p.asset_id, p.warranty_end FROM asset_purchases p
 		JOIN assets a ON a.id = p.asset_id
 		WHERE a.archived_at IS NULL AND p.warranty_end IS NOT NULL AND p.warranty_end >= ? AND p.warranty_end <= ?

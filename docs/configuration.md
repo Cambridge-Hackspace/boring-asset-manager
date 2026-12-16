@@ -308,12 +308,14 @@ What follows it:
 | What a flow filed being overdue ([Left past its date](flows.md#left-past-its-date)) | The day after its date begins in the zone. |
 | Dates on labels: `{{loan.due}}` and a review's dates ([Labels](labels.md)) | The day in the zone. |
 | An asset's sheet, and the line saying when a PDF was made ([Reports](reports.md#pdf)) | The zone's date and time; the PDF's line names the zone. |
+| The days and times a notification or a loan reminder names ([Notifications](notifications.md)) | The day in the zone; a time names the zone. Until a zone is set, an overdue loan's day says "(UTC)". |
+| The day a warranty or a contract is announced as ending ([Notifications](notifications.md)) | The zone's day. |
 
 What does not:
 
 - Times in the API, in exports and in the database stay instants, in UTC.
 - A day written out, `2026-03-01`, in a search or a date field is that calendar day wherever it is.
-- Notifications say the days and times they name in UTC, and say so.
+- A date written as a date, a warranty's end or a collect-by day, is said in a notification as it was written.
 - A report's weeks and months are counted in UTC.
 - A scheduled hook has its own `time_zone` ([Hooks](hooks.md)), UTC when it names none.
 

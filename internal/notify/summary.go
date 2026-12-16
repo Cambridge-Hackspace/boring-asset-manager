@@ -116,7 +116,12 @@ func summarize(n Notification, esc func(string) string) summary {
 		}
 		out.Description = "Lent to " + who
 		if p.DueAt != nil {
-			out.Description += ", due back " + p.DueAt.UTC().Format("2 January 2006") + " (UTC)"
+			// In the space's own zone a day needs no label; until one is
+			// set it is UTC's day, and says so.
+			out.Description += ", due back " + p.DueAt.In(n.zone()).Format("2 January 2006")
+			if n.zone().String() == "UTC" {
+				out.Description += " (UTC)"
+			}
 		}
 		out.Description += "."
 	case e.Kind == models.EventAuthThrottled && p.Throttle != nil:
@@ -126,7 +131,7 @@ func summarize(n Notification, esc func(string) string) summary {
 			out.URL = base + "/users"
 		}
 		out.Color = discordDanger
-		until := p.Throttle.Until.UTC().Format("15:04 on 2 January 2006") + " (UTC)"
+		until := p.Throttle.Until.In(n.zone()).Format("15:04 on 2 January 2006 (MST)")
 		if p.Throttle.User != nil {
 			out.Title = "Sign-ins held back: " + esc(truncate(p.Throttle.User.Display(), 200))
 			out.Description = "Too many wrong passwords or codes for their account. Signing in waits until " + until +
@@ -245,7 +250,7 @@ func summarize(n Notification, esc func(string) string) summary {
 		out.Title, out.Color = "Review due: "+name, discordWarning
 		out.Description = "It is due to be checked again."
 		if p.DueAt != nil {
-			out.Description = "It is due to be checked again by " + p.DueAt.UTC().Format("2 January 2006") + "."
+			out.Description = "It is due to be checked again by " + p.DueAt.In(n.zone()).Format("2 January 2006") + "."
 		}
 	case (e.Kind == models.EventContractExpiring || e.Kind == models.EventContractExpired) && p.Contract != nil:
 		out = contractSummary(e.Kind, p, base, esc)

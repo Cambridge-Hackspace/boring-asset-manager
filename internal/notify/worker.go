@@ -226,7 +226,7 @@ func (w *Worker) attempt(ctx context.Context, c store.Claim) store.Outcome {
 	var status int
 	var body string
 	sendCtx, cancel := context.WithTimeout(ctx, w.SendTimeout)
-	err := d.Send(sendCtx, c.Channel.Options, Notification{Event: c.Event, BaseURL: w.BaseURL, DeliveryID: c.Delivery.ID, Mailer: w.Mailer,
+	err := d.Send(sendCtx, c.Channel.Options, Notification{Event: c.Event, BaseURL: w.BaseURL, Location: w.Store.Location(), DeliveryID: c.Delivery.ID, Mailer: w.Mailer,
 		Recipients: func(roles []string) ([]string, error) { return w.Store.EmailRecipients(roles, c.Event, false) },
 		Report:     func(s int, b string) { status, body = s, redact(b, c.Channel.Options, d.Info()) }})
 	cancel()

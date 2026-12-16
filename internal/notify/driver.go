@@ -56,6 +56,11 @@ type Notification struct {
 	Event models.Event
 	// BaseURL is the server's public address, for links.
 	BaseURL string
+	// Location is the space's time zone (#424): the days and times a
+	// message names are said in it. Nil is UTC. A date that was written
+	// as a date, a warranty's end or a collect-by day, is no instant and
+	// is said as written.
+	Location *time.Location
 	// Test marks the message sent by a channel's test button.
 	Test bool
 	// DeliveryID names this delivery, the same at each attempt, so a
@@ -300,4 +305,12 @@ func MergeSecrets(update, stored models.NotificationChannel) map[string]string {
 		}
 	}
 	return merged
+}
+
+// zone is the time zone a notification's days and times are said in.
+func (n Notification) zone() *time.Location {
+	if n.Location == nil {
+		return time.UTC
+	}
+	return n.Location
 }
