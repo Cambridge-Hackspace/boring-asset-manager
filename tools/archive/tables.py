@@ -52,12 +52,13 @@ ORDER = [
     ('category_relation_types', 'KindCatalog'), ('category_scopes', 'KindCatalog'), ('category_attachments', 'KindCatalog'),
     ('vendors', 'KindCatalog'), ('vendor_contacts', 'KindCatalog'), ('vendor_scopes', 'KindCatalog'), ('vendor_attachments', 'KindCatalog'),
     ('category_vendors', 'KindCatalog'), ('category_catalog_entries', 'KindCatalog'), ('category_comments', 'KindCatalog'), ('category_implies', 'KindCatalog'),
-    ('contracts', 'KindCatalog'), ('contract_categories', 'KindCatalog'), ('contract_attachments', 'KindCatalog'), ('contract_notices', 'KindCatalog'),
+    ('contracts', 'KindCatalog'), ('contract_categories', 'KindCatalog'), ('contract_attachments', 'KindCatalog'),
+    ('term_imports', 'KindCatalog'), ('terms', 'KindCatalog'), ('term_links', 'KindCatalog'), ('contract_notices', 'KindCatalog'),
     ('templates', 'KindLabels'), ('images', 'KindLabels'), ('category_label_templates', 'KindLabels'),
     ('icon_palette', 'KindIcons'), ('icon_settings', 'KindIcons'), ('icon_library', 'KindIcons'), ('category_icons', 'KindIcons'),
     ('icon_revisions', 'KindIcons'), ('icon_param_bindings', 'KindIcons'), ('icon_text_bindings', 'KindIcons'),
     ('roles', 'KindPeople'), ('role_permissions', 'KindPeople'), ('role_permission_scopes', 'KindPeople'), ('users', 'KindPeople'),
-    ('user_roles', 'KindPeople'), ('user_role_scopes', 'KindPeople'), ('user_favorites', 'KindPeople'),
+    ('user_roles', 'KindPeople'), ('user_role_scopes', 'KindPeople'), ('user_favorites', 'KindPeople'), ('saved_searches', 'KindPeople'),
     ('comment_mentions', 'KindPeople'),
     ('assets', 'KindAssets'), ('asset_categories', 'KindAssets'), ('asset_field_values', 'KindAssets'), ('asset_field_people', 'KindAssets'), ('asset_generator_keys', 'KindAssets'),
     ('asset_links', 'KindAssets'), ('asset_placements', 'KindAssets'), ('asset_loans', 'KindAssets'), ('loan_reminders', 'KindAssets'), ('loan_comments', 'KindAssets'), ('asset_attachments', 'KindAssets'),
@@ -83,6 +84,7 @@ JSON = {
     'category_icons': {'draft_errors'}, 'icon_library': {'draft_errors'}, 'asset_actions': {'triggers', 'actions'},
     'auth_providers': {'settings', 'default_role_ids', 'allowed_domains', 'allowed_groups', 'mfa_amr', 'mfa_acr'}, 'auth_provider_rules': {'scope_ids'},
     'machines': {'allowlist'},
+    'terms': {'alt_labels'},
     'incoming_hooks': {'settings'},
     'assistant_guides': {'category_ids', 'link_type_ids', 'questions'}, 'assistant_conversations': {'progress'},
     'assistant_messages': {'content', 'context', 'raw'},
@@ -96,6 +98,8 @@ SECRET = {'users': ['password_hash', 'totp_secret'], 'notification_channels': ['
 BY_KEY = {'role_permissions', 'role_permission_scopes'}
 # Comments written above a table's entry.
 COMMENT = {
+    'term_imports': ['Related terms, which search expands through (docs/data-model.md#related-terms).'],
+    'saved_searches': ["Saved searches (docs/data-model.md#saved-searches), each its person's own."],
     'user_factors': ["Second factors' secrets are sealed with the configuration's key: an",
                      'instance with another key keeps them, but cannot use them.'],
     'auth_providers': ["Identity providers' secrets are sealed with the configuration's key,",
