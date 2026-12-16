@@ -229,7 +229,7 @@ func searchTexts(a *models.AssetWithDetails) []string {
 
 // searchEnv is what matching a query needs besides the assets.
 func (s *Server) searchEnv(r *http.Request) (*query.Env, error) {
-	env := &query.Env{Now: time.Now().UTC(), Categories: map[string]models.Category{}}
+	env := &query.Env{Now: time.Now().In(s.store.Location()), Categories: map[string]models.Category{}}
 	if u := CurrentUser(r.Context()); u != nil {
 		env.Me = u.ID
 		starred, err := s.store.FavoriteIDs(u.ID, store.FavoriteAsset)

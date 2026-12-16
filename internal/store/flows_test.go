@@ -295,6 +295,28 @@ func TestThingsLeftPastTheirDate(t *testing.T) {
 	if listed, _ := st.OverdueFilings(day("2026-11-14 00:00")); len(listed[f.ID]) != 0 {
 		t.Errorf("collected, still listed: %v", listed)
 	}
+
+	// The day is the space's (#424). Pine's date is 1 December; at 02:00
+	// UTC on the 2nd it is still the 1st in Chicago, so it is not overdue
+	// there, by the list or the sweep, until that zone's 2nd begins.
+	if listed, _ := st.OverdueFilings(day("2026-12-02 02:00")); len(listed[f.ID]) != 1 {
+		t.Fatalf("in UTC, at 02:00 on the 2nd: %v", listed)
+	}
+	if _, err := st.SetTimeZone("America/Chicago"); err != nil {
+		t.Fatal(err)
+	}
+	if listed, _ := st.OverdueFilings(day("2026-12-02 02:00")); len(listed[f.ID]) != 0 {
+		t.Errorf("in Chicago, at 02:00 UTC on the 2nd: %v", listed)
+	}
+	if n, _ := st.RecordOverdueFilings(day("2026-12-02 02:00")); n != 0 {
+		t.Errorf("announced %d overdue while it is still the 1st in the space", n)
+	}
+	if listed, _ := st.OverdueFilings(day("2026-12-02 06:00")); len(listed[f.ID]) != 1 {
+		t.Errorf("in Chicago, at 06:00 UTC on the 2nd, midnight there: %v", listed)
+	}
+	if n, _ := st.RecordOverdueFilings(day("2026-12-02 06:00")); n != 1 {
+		t.Errorf("announced %d overdue once the 2nd began in the space", n)
+	}
 }
 
 // Migration 045 offers flows on the built-in scan template, as seeded.

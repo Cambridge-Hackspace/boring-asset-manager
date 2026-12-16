@@ -749,7 +749,8 @@ Comparisons:
   quote inside. Quoted, `me` is only a name.
 - A word or a quoted phrase standing alone matches as plain words do, as typed:
   `"red box" AND condition = ok`. Write `name ~~ ...` to expand it.
-- Dates are a day (`2026-03-01`, the whole day in UTC), an instant (RFC 3339), `today`, `now`, or a
+- Dates are a day (`2026-03-01`, the whole day in UTC), an instant (RFC 3339), `today` (the day it
+  is in the instance's [time zone](configuration.md#time-zone)), `now`, or a
   time from now: `-30d`, `+2w`, with `h` hours, `d` days, `w` weeks, `m` months and `y` years. With
   `=`, a time from now means its day.
 - `ORDER BY key [ASC | DESC], ...` sorts by text, numbers, dates or the first category. Assets

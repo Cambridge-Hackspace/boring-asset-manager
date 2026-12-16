@@ -156,8 +156,8 @@ downloads. It is made on the server, for printing, insurance, audits, board meet
   portrait or landscape.
 - **Photos and label previews:** each row can have its asset's photo, and its label as its
   category's template draws it. Both are off unless asked for, and drawn for at most 500 rows.
-- **Every page is headed** with the instance's name, the document's title, and when it was made and
-  by whom, and numbered at its foot.
+- **Every page is headed** with the instance's name, the document's title, and when it was made, in
+  the instance's [time zone](configuration.md#time-zone), and by whom, and numbered at its foot.
 - **Tables break across pages,** repeating their heading row on each. A group's title is kept with
   its first rows, and repeated, as continued, on a page its rows run onto.
 

@@ -31,3 +31,5 @@ A new release is fetched in the background. **Reload to update** appears at the 
 Admins set them under **Admin › Installed app**: the name under its icon (the instance's name, unless another is given), an icon drawn from a logo, and the colors of the bar above it in light and dark. Phones that installed it pick a change up when they next check, which can take a day.
 
 The same page sets whether apps keep offline copies at all, how often they refresh them, and whether people may keep thumbnails in them.
+
+It also sets the instance's **time zone**: the zone the space is in, which the day a flow calls today, today in a search, and the dates on labels and documents are told in.

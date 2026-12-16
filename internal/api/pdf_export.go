@@ -70,7 +70,7 @@ func (s *Server) documentOptions(w http.ResponseWriter, r *http.Request, title s
 		writeServerError(w, err, "read the instance's name")
 		return documentRequest{}, false
 	}
-	made := "Made " + time.Now().UTC().Format("2006-01-02 15:04") + " UTC"
+	made := "Made " + time.Now().In(s.store.Location()).Format("2006-01-02 15:04 MST")
 	if u := CurrentUser(r.Context()); u != nil {
 		who := u.Name
 		if who == "" {

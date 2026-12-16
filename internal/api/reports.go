@@ -124,8 +124,9 @@ func (s *Server) runSpec(r *http.Request, spec *reports.Spec) (*reports.Result, 
 			return nil, err
 		}
 	}
+	loc := s.store.Location()
 	return spec.Run(kept, categories, func(a *models.AssetWithDetails) labels.Data {
-		d := bindingData(a, s.cfg.Server.BaseURL)
+		d := bindingData(a, s.cfg.Server.BaseURL, loc)
 		// A report filtering by a contract binds that one.
 		for _, c := range a.Contracts {
 			if f.Contract != "" && c.ID == f.Contract {
@@ -400,8 +401,9 @@ func (s *Server) runScan(r *http.Request, spec *reports.Spec, asset *models.Asse
 			return nil, err
 		}
 	}
+	loc := s.store.Location()
 	return spec.RunScan(shown, contents, func(a *models.AssetWithDetails) labels.Data {
-		d := bindingData(a, s.cfg.Server.BaseURL)
+		d := bindingData(a, s.cfg.Server.BaseURL, loc)
 		d.Links = counts[a.Asset.ID]
 		return d
 	}), nil

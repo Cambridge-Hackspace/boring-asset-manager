@@ -65,6 +65,11 @@ type loanReminderSettingsIn struct {
 	OverdueTimes int  `json:"overdue_times" jsonschema:"reminders once overdue, the day it is and weekly after, 0 to 52"`
 }
 
+// timeSettingsIn is the instance's time zone (#424).
+type timeSettingsIn struct {
+	TimeZone string `json:"time_zone" jsonschema:"a tz database name, such as America/Chicago; empty for UTC"`
+}
+
 // pdfReply is a PDF the API made, for the client to keep.
 func pdfReply(res Response, uri string) (reply[map[string]any], error) {
 	if res.Status != http.StatusOK {
@@ -150,6 +155,22 @@ func documentTools() []tool {
 			},
 			func(_ loanReminderSettingsIn, out map[string]any) string {
 				return fmt.Sprintf("Saved: reminders on: %v; %v days before; %v times overdue.", out["on"], out["days_before"], out["overdue_times"])
+			}),
+		simple(&mcp.Tool{Name: "get_time_settings", Description: "The instance's time zone, by its tz database name (UTC until one is set), and the date and time it is there. " +
+			"Dates BAM! works out are that zone's: a flow's {today}, a search's today, the day something left past its date is overdue, and the dates on labels and documents.",
+			Annotations: readOnly("Time settings")}, "GET /api/v1/settings/time", read,
+			func(none) (request, error) { return request{path: "/api/v1/settings/time"}, nil },
+			func(_ none, out map[string]any) string {
+				return fmt.Sprintf("%v, where it is %v.", out["time_zone"], out["now"])
+			}),
+		simple(&mcp.Tool{Name: "set_time_settings", Description: "Set the instance's time zone: the tz database name of the zone the space is in, such as America/Chicago or Europe/London, or empty for UTC. " +
+			"It changes which day flows, searches and overdue dates call today, from then on; nothing already filed changes.",
+			Annotations: changes("Set time settings", true)}, "PUT /api/v1/settings/time", []string{rbac.PermSettingsManage},
+			func(in timeSettingsIn) (request, error) {
+				return request{path: "/api/v1/settings/time", body: in}, nil
+			},
+			func(_ timeSettingsIn, out map[string]any) string {
+				return fmt.Sprintf("Saved: %v, where it is %v.", out["time_zone"], out["now"])
 			}),
 		simple(&mcp.Tool{Name: "get_document_settings", Description: "The instance's name, at the top of every page of a PDF, and the page size PDFs are made in unless asked otherwise.",
 			Annotations: readOnly("Document settings")}, "GET /api/v1/settings/documents", read,

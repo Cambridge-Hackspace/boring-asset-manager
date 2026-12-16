@@ -278,6 +278,51 @@ proxy. Addresses further left are whatever the client chose to send, and are ign
 A request from anywhere else comes from its own address, whatever its headers say, so a client
 cannot claim another address by sending them. Leave the list empty when BAM! is reached directly.
 
+## Time zone
+
+BAM! keeps and sends every time as an instant, and has no time zone of its own until it is given
+one. The **instance's time zone** is the zone the space is in, and the dates BAM! works out for
+people are told in it. It is a setting, not part of the configuration file: an admin sets it in the
+web app, and it takes effect at once.
+
+Under **Admin › Installed app › Time zone**, or `PUT /api/v1/settings/time` (`settings.manage`;
+`GET` with `assets.read`):
+
+```json
+{"time_zone": "America/Chicago"}
+```
+
+- `time_zone` is a name from the tz database, such as `America/Chicago` or `Europe/London`, or empty
+  for UTC, which is what an instance has until it is set. A name that is no zone is refused (`400`),
+  as is `Local`, which would be wherever the server happens to run. The zones are built into BAM!,
+  so the server needs no database of them.
+- The answer also carries `today` and `now`, the date and the time it is there, so whoever sets it
+  sees what it comes to.
+
+What follows it:
+
+| What | Becomes |
+| :--- | :--- |
+| A flow's `{today}` and `{now}`, and a date counted from today such as `{today+3m}` ([Flows](flows.md#values)) | The day and time in the zone when the run began. |
+| `today` in a search or query ([Queries](data-model.md#queries)) | That day. |
+| What a flow filed being overdue ([Left past its date](flows.md#left-past-its-date)) | The day after its date begins in the zone. |
+| Dates on labels: `{{loan.due}}` and a review's dates ([Labels](labels.md)) | The day in the zone. |
+| An asset's sheet, and the line saying when a PDF was made ([Reports](reports.md#pdf)) | The zone's date and time; the PDF's line names the zone. |
+
+What does not:
+
+- Times in the API, in exports and in the database stay instants, in UTC.
+- A day written out, `2026-03-01`, in a search or a date field is that calendar day wherever it is.
+- Notifications say the days and times they name in UTC, and say so.
+- A report's weeks and months are counted in UTC.
+- A scheduled hook has its own `time_zone` ([Hooks](hooks.md)), UTC when it names none.
+
+Changing the zone changes nothing already filed. A date a flow set yesterday is the date it set.
+
+**Before there was this setting** a flow's `{today}` was the day in the server's own zone, its `TZ`, and everything
+else was UTC's. An instance whose server ran in a zone other than UTC should set this to that zone
+when it upgrades, or its flows count from UTC's day.
+
 ## Where uploaded files are kept
 
 Attachments (photos among them), images' thumbnails and label images are files. They are kept through one interface,
