@@ -26,6 +26,9 @@ type KioskOptions struct {
 	// whether an interrupt at the home screen leaves the kiosk.
 	Idle time.Duration
 	Exit bool
+	// Plain draws a line at a time, as for a serial terminal or a
+	// teletype, where the screen would otherwise be filled (#425).
+	Plain bool
 }
 
 // KioskRun runs flows at this terminal (#413) until it goes away, ctx
@@ -51,7 +54,7 @@ func KioskRun(ctx context.Context, o KioskOptions, in io.Reader, out io.Writer, 
 	if err != nil && !errors.Is(err, kiosk.ErrUnreachable) {
 		return err
 	}
-	k := &kiosk.Kiosk{Client: client, Screen: kiosk.NewScreen(out), Input: kiosk.NewInput(in, interrupt),
+	k := &kiosk.Kiosk{Client: client, Screen: kiosk.NewScreen(out, o.Plain), Input: kiosk.NewInput(in, interrupt),
 		Options: kiosk.Options{Idle: o.Idle, Exit: o.Exit}}
 	return k.Run(ctx)
 }
