@@ -14,7 +14,7 @@
     follows = true,
     derive = keyFrom,
     what,
-    lead = 'Key:',
+    lead = '键：',
     format = (key: string) => key,
     warning = '',
     pattern,
@@ -76,9 +76,9 @@
     />
   {:else}
     <p class="flex flex-wrap items-center gap-x-1">
-      <span>{lead} {#if value}<code class="font-mono text-zinc-900 dark:text-zinc-100">{format(value)}</code>{:else}<em>made from the label</em>{/if}</span>
+      <span>{lead} {#if value}<code class="font-mono text-zinc-900 dark:text-zinc-100">{format(value)}</code>{:else}<em>由标签生成</em>{/if}</span>
       <span aria-hidden="true">·</span>
-      <button type="button" class="inline-flex min-h-11 min-w-11 cursor-pointer items-center underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100" aria-label="Change {what}" onclick={change}>Change</button>
+      <button type="button" class="inline-flex min-h-11 min-w-11 cursor-pointer items-center underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100" aria-label="更改{what}" onclick={change}>更改</button>
     </p>
   {/if}
   {#if warned}<p id="{id}-warning" class="mt-1 text-amber-900 dark:text-amber-200" role="note">{warning}</p>{/if}

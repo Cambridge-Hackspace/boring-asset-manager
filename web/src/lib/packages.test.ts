@@ -77,15 +77,15 @@ describe('what is needed', () => {
   it('marks what was not chosen and is needed, with what needs it', () => {
     const n = needed(plan);
     expect([...n.keys()]).toEqual(['field:f', 'hook:a']);
-    expect(neededBySaid(n.get('field:f')!)).toBe('Needed by Tools');
-    expect(neededBySaid(n.get('hook:a')!)).toBe('Needed by Tools, Lend a tool and Return a tool');
+    expect(neededBySaid(n.get('field:f')!)).toBe('Tools 需要它');
+    expect(neededBySaid(n.get('hook:a')!)).toBe('Tools、Lend a tool 和 Return a tool 需要它');
     expect(needed(null).size).toBe(0);
   });
 
   it('says what the package holds, in words', () => {
-    expect(planSummary(plan, false)).toBe('The package holds 4 things.');
+    expect(planSummary(plan, false)).toBe('包中包含 4 项内容。');
     const withAssets = { ...plan, assets: { assets: 1, photos: 3, links: 0, events: 0, unreadable: 2 } };
-    expect(planSummary(withAssets, true)).toBe('The package holds 4 things and 1 asset with 3 attachments. 2 assets you cannot see are left out.');
+    expect(planSummary(withAssets, true)).toBe('包中包含 4 项内容，以及 1 个资产（含 3 个附件）。另有 2 个资产你看不到，未包含在内。');
   });
 
   it('knows when nothing is chosen', () => {
@@ -107,11 +107,11 @@ describe('importing', () => {
   ];
   const plan = { items, assets: { assets: 1, photos: 0, links: 2 } } as unknown as ImportPlan;
 
-  it('names a kind with its article, and says what replacing does', () => {
-    expect(aKind('field')).toBe('a field');
-    expect(aKind('icon_library_file')).toBe('an icon library file');
-    expect(aKind('vendor')).toBe('a vendor');
-    expect(actionSaid({ kind: 'palette_token', id: 'sky', name: 'sky', action: 'replace' })).toBe('Replaces the one here');
+  it('names a kind, and says what replacing does', () => {
+    expect(aKind('field')).toBe('字段');
+    expect(aKind('icon_library_file')).toBe('图库文件');
+    expect(aKind('vendor')).toBe('供应商');
+    expect(actionSaid({ kind: 'palette_token', id: 'sky', name: 'sky', action: 'replace' })).toBe('已替换此处已有的');
   });
 
   it('lists what clashes, to choose for', () => {
@@ -120,8 +120,8 @@ describe('importing', () => {
   });
 
   it('says what it does with each thing, and with all of them', () => {
-    expect(items.map(actionSaid)).toEqual(['Created', 'Imported as a copy, serial_2', 'Uses Open (open), here already', 'Skipped']);
-    expect(importSummary(plan)).toBe('It creates 2 things (1 of them copies), uses 1 here already, skips 1, and brings 1 asset with 0 attachments and 2 links.');
+    expect(items.map(actionSaid)).toEqual(['已创建', '已作为副本导入：serial_2', '使用此处已有的 Open (open)', '已跳过']);
+    expect(importSummary(plan)).toBe('创建 2 项内容（其中 1 项为副本），使用此处已有的 1 项，跳过 1 项，并带入 1 个资产、0 个附件和 2 个链接。');
   });
 
   it('waits for a check, and gives its plan even when refused', async () => {

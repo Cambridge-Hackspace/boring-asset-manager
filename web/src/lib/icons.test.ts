@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxSource, copiedSource, extendingSource, iconGroup, iconOwner, iconParams, iconTextParams, isWrapper, parseWidths, shownIcon, splitDiags, suggestIconName, validIconName } from './icons';
+import { boxSource, copiedSource, extendingSource, iconGroup, iconLimits, iconOwner, iconParams, iconTextParams, isWrapper, parseWidths, shownIcon, splitDiags, suggestIconName, validIconName } from './icons';
 import type { Category, CategoryIcon } from './models';
 import { outline } from './isolex/syntax';
 
@@ -80,8 +80,17 @@ describe('the settings', () => {
   it('read stroke widths as typed', () => {
     expect(parseWidths('1.2, 1.5 2')).toEqual({ widths: [1.2, 1.5, 2] });
     expect(parseWidths('  ')).toEqual({ widths: [] });
-    expect(parseWidths('1.2, 0')).toEqual({ error: '0 is not a positive number' });
-    expect(parseWidths('thick')).toEqual({ error: 'thick is not a positive number' });
+    expect(parseWidths('1.2, 0')).toEqual({ error: '0 不是正数' });
+    expect(parseWidths('thick')).toEqual({ error: 'thick 不是正数' });
+  });
+  it('names the compiler limits it lets a lexicon set', () => {
+    expect(iconLimits.map((l) => [l.key, l.label])).toEqual([
+      ['shape-limit', '单个图标中的形状数'],
+      ['repeat-limit', '单个图标中的重复次数'],
+      ['insert-depth', '片段相互嵌套的深度'],
+      ['icon-limit', '图库中的图标数'],
+      ['expression-depth', '单个表达式的嵌套深度'],
+    ]);
   });
   it('know who owns an icon, a variant by its longest name', () => {
     const icons = [icon('a', 'switch'), icon('b', 'switch-poe')];

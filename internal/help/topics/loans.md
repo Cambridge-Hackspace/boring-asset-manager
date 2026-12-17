@@ -1,11 +1,11 @@
-# Lending
+# 借用与归还
 
-Assets in a category marked **lendable** can be lent out.
+被标记为 **可借出** 的分类中的资产可以借出。
 
-- With permission to borrow, choose **Borrow** on the asset's page or its scan page, saying when it is due back if you like. Bring it back with **Return**.
-- With permission to lend, you can lend to anyone, and check in any loan.
-- An asset counted by weight, such as a spool, can be checked in with how much is left.
+- 拥有借用权限时，可以在资产页面或其扫码页面选择 **借用**，并可选择填写预计归还时间。归还时选择 **归还**。
+- 拥有借出权限时，可以把资产借给任何人，也可以办理任何一条借出记录的归还。
+- 按重量计数的资产（例如一卷耗材）在归还时可以填写剩余数量。
 
-The **Loans** page lists loans, open and returned, and shows what is overdue. Borrowers' names, and who did what in an asset's history, show only to those allowed to see them; email addresses never show on asset pages.
+**借还** 页面会列出全部借出记录（进行中和已归还），并显示哪些已经逾期。只有获准查看相关人员的人才能看到借用人姓名，以及资产历史记录中的操作人；资产页面永远不会显示电子邮箱地址。
 
-If this BAM! sends loan reminders, set up under **Admin › Notifications**, borrowers are emailed before what they borrowed is due, the day it becomes overdue, and weekly after, with a link to return it. You can turn them off under **Email** on **Your account**.
+如果此 BAM! 发送借用提醒（可在 **管理 › 通知** 中设置），借用人会在所借物品到期前、逾期当天以及之后每周收到邮件，其中包含归还链接。你可以在 **你的账号** 的 **邮箱** 下关闭这些提醒。

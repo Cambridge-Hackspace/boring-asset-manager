@@ -37,7 +37,7 @@
     busy = true;
     try {
       await request('PUT', '/settings/purchase-orders', { prefix: prefix.trim(), padding: Number(padding) });
-      status = 'Saved.';
+      status = '已保存。';
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -47,24 +47,24 @@
 </script>
 
 <section class="card mb-6 max-w-3xl space-y-3" aria-labelledby="order-numbers-heading">
-  <h2 id="order-numbers-heading" class="text-lg font-semibold">Purchase order numbers</h2>
+  <h2 id="order-numbers-heading" class="text-lg font-semibold">采购订单编号</h2>
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    How orders’ numbers are shown, on their pages and PDFs, and given to the assets they bring. Changing it changes how every order is shown; assets received already keep the number they were given.
+    订单编号在订单页面和 PDF 中的显示方式，也会赋给它们带来的资产。更改后所有订单的显示方式都会改变；已接收的资产保留当时获得的编号。
   </p>
   <ErrorMessage {error} />
   <form class="flex flex-wrap items-end gap-3" onsubmit={save}>
     <div>
-      <label class="label" for="order-prefix">Prefix</label>
+      <label class="label" for="order-prefix">前缀</label>
       <input id="order-prefix" class="input font-mono" maxlength="16" aria-describedby="order-prefix-help" bind:value={prefix} />
     </div>
     <div class="w-32">
-      <label class="label" for="order-padding">Digits, at least</label>
+      <label class="label" for="order-padding">最少位数</label>
       <input id="order-padding" class="input" type="number" min="0" max="9" bind:value={padding} />
     </div>
-    <button type="submit" class="btn-secondary" disabled={busy}>Save</button>
+    <button type="submit" class="btn-secondary" disabled={busy}>保存</button>
     {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
   </form>
   <p id="order-prefix-help" class="text-xs text-zinc-600 dark:text-zinc-400">
-    Letters, digits, hyphens and underscores, or none. The twelfth order is <span class="font-mono">{numberingExample(prefix.trim(), Number(padding))}</span>.
+    可使用字母、数字、连字符和下划线，也可以留空。第十二个订单为 <span class="font-mono">{numberingExample(prefix.trim(), Number(padding))}</span>。
   </p>
 </section>

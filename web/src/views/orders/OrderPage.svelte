@@ -66,10 +66,10 @@
   );
 
   const tabs = [
-    { key: 'lines', label: 'Lines' },
-    { key: 'details', label: 'Details' },
-    { key: 'attachments', label: 'Attachments' },
-    { key: 'history', label: 'History' },
+    { key: 'lines', label: '明细' },
+    { key: 'details', label: '详情' },
+    { key: 'attachments', label: '附件' },
+    { key: 'history', label: '历史记录' },
   ];
   const tab = $derived(currentTab(router.search, tabs.map((t) => t.key)));
 
@@ -183,7 +183,7 @@
       const res = await request<{ order: PurchaseOrder }>('PUT', `/purchase-orders/${encodeURIComponent(id)}`, body());
       fill(res.order);
       editing = false;
-      saved = 'Saved.';
+      saved = '已保存。';
       await loadHistory().catch(() => {});
     } catch (err) {
       error = messageOf(err);
@@ -233,20 +233,20 @@
 {#if fromLow}
   <StartOrders />
 {:else}
-  <nav aria-label="Breadcrumb" class="mb-2 text-sm">
-    <a class="underline" href="/orders">Orders</a>
+  <nav aria-label="面包屑导航" class="mb-2 text-sm">
+    <a class="underline" href="/orders">采购单</a>
   </nav>
 
   <div class="mb-4">
-    <h1 class="text-3xl font-bold">{isNew ? 'New order' : (order?.reference ?? 'Order')}</h1>
+    <h1 class="text-3xl font-bold">{isNew ? '新建采购单' : (order?.reference ?? '采购单')}</h1>
     {#if order}
       <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        {stateLabel(order.state)}, to <a class="underline" href="/vendors/{encodeURIComponent(order.vendor_id)}">{order.vendor_name}</a>{order.ordered_on
-          ? `, ordered ${order.ordered_on}`
-          : ''}{order.expected_on && order.state !== 'received' ? `, expected ${order.expected_on}` : ''}{order.received_on
-          ? `, received ${order.received_on}`
-          : ''}.
-        {#if orderOverdue(order)}<span class="font-medium text-amber-900 dark:text-amber-200">Overdue.</span>{/if}
+        {stateLabel(order.state)}，供应商 <a class="underline" href="/vendors/{encodeURIComponent(order.vendor_id)}">{order.vendor_name}</a>{order.ordered_on
+          ? `，下单日期 ${order.ordered_on}`
+          : ''}{order.expected_on && order.state !== 'received' ? `，预计到货 ${order.expected_on}` : ''}{order.received_on
+          ? `，收货日期 ${order.received_on}`
+          : ''}。
+        {#if orderOverdue(order)}<span class="font-medium text-amber-900 dark:text-amber-200">已逾期。</span>{/if}
       </p>
     {/if}
   </div>
@@ -254,136 +254,136 @@
   {#if saved}<p class="mb-2 text-sm text-green-700 dark:text-green-400" role="status">{saved}</p>{/if}
 
   {#snippet orderForm()}
-    <form class="card max-w-4xl space-y-4" aria-label="The order" onsubmit={save}>
+    <form class="card max-w-4xl space-y-4" aria-label="采购单" onsubmit={save}>
       {#if !closed}
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class="label" for="order-vendor">Vendor</label>
+            <label class="label" for="order-vendor">供应商</label>
             <select id="order-vendor" class="input" required disabled={placed} bind:value={form.vendor_id} onchange={() => void loadCatalog(form.vendor_id)}>
-              <option value="">Choose a vendor</option>
+              <option value="">选择供应商</option>
               {#each vendors as v (v.id)}<option value={v.id}>{v.name}</option>{/each}
             </select>
           </div>
           {#if !pricesHidden}
             <div>
-              <label class="label" for="order-currency">Currency</label>
+              <label class="label" for="order-currency">货币</label>
               <input id="order-currency" class="input uppercase" maxlength="3" list="order-currencies" placeholder="GBP" disabled={placed && !!order?.currency} bind:value={form.currency} />
               <datalist id="order-currencies">{#each currencies as c (c)}<option value={c}></option>{/each}</datalist>
             </div>
           {/if}
           {#if placed}
             <div>
-              <label class="label" for="order-ordered">Ordered</label>
+              <label class="label" for="order-ordered">下单日期</label>
               <input id="order-ordered" class="input" type="date" bind:value={form.ordered_on} />
             </div>
           {/if}
           <div>
-            <label class="label" for="order-expected">Expected (optional)</label>
+            <label class="label" for="order-expected">预计到货日期（可选）</label>
             <input id="order-expected" class="input" type="date" bind:value={form.expected_on} />
           </div>
         </div>
         <div>
-          <label class="label" for="order-deliver">Deliver to</label>
-          <textarea id="order-deliver" class="input" rows="3" maxlength="1000" placeholder="The address it is delivered to; a new order starts with the last one’s" bind:value={form.deliver_to}></textarea>
+          <label class="label" for="order-deliver">送货地址</label>
+          <textarea id="order-deliver" class="input" rows="3" maxlength="1000" placeholder="货物送达的地址；新建采购单会沿用上一次的地址" bind:value={form.deliver_to}></textarea>
         </div>
       {/if}
       <div>
-        <label class="label" for="order-reference">Vendor’s reference (optional)</label>
-        <input id="order-reference" class="input font-mono" maxlength="255" placeholder="Their order or confirmation number" bind:value={form.vendor_reference} />
+        <label class="label" for="order-reference">供应商参考号（可选）</label>
+        <input id="order-reference" class="input font-mono" maxlength="255" placeholder="供应商的订单号或确认号" bind:value={form.vendor_reference} />
       </div>
       <div>
-        <label class="label" for="order-notes">Notes (optional)</label>
+        <label class="label" for="order-notes">备注（可选）</label>
         <textarea id="order-notes" class="input" rows="4" aria-describedby="order-notes-help" bind:value={form.notes}></textarea>
-        <p id="order-notes-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Printed on the order. Markdown: **bold**, *italics*, lists, and [links](https://example.org).</p>
+        <p id="order-notes-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">会打印在采购单上。支持 Markdown：**粗体**、*斜体*、列表和 [链接](https://example.org)。</p>
       </div>
 
       {#if !closed}
         <fieldset class="space-y-3">
-          <legend class="text-lg font-semibold">Lines</legend>
-          {#if pricesHidden}<p class="text-sm text-zinc-600 dark:text-zinc-400">Its prices are hidden from you, and stay as they are.</p>{/if}
+          <legend class="text-lg font-semibold">明细</legend>
+          {#if pricesHidden}<p class="text-sm text-zinc-600 dark:text-zinc-400">其价格对你隐藏，且保持不变。</p>{/if}
           {#if lines.length === 0}
-            <p class="text-sm text-zinc-600 dark:text-zinc-400">No lines yet.</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">还没有明细。</p>
           {/if}
           {#each lines as l, i (i)}
-            <div class="grid gap-2 border-b border-zinc-200 pb-3 sm:grid-cols-[1fr_2fr_5rem_6rem_5rem_6rem_auto] sm:items-end dark:border-zinc-800" role="group" aria-label="Line {i + 1}">
+            <div class="grid gap-2 border-b border-zinc-200 pb-3 sm:grid-cols-[1fr_2fr_5rem_6rem_5rem_6rem_auto] sm:items-end dark:border-zinc-800" role="group" aria-label="第 {i + 1} 行">
               <div>
-                <label class="label" for="line-{i}-part">Part number</label>
+                <label class="label" for="line-{i}-part">料号</label>
                 <input id="line-{i}-part" class="input font-mono" maxlength="255" bind:value={l.part_number} />
               </div>
               <div>
-                <label class="label" for="line-{i}-description">Description</label>
+                <label class="label" for="line-{i}-description">描述</label>
                 <input id="line-{i}-description" class="input" maxlength="2000" bind:value={l.description} />
-                {#if l.linked_name}<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">For {l.linked_name}{l.received ? `; ${l.received} come` : ''}</p>{/if}
+                {#if l.linked_name}<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">用于 {l.linked_name}{l.received ? `；已到 ${l.received} 包` : ''}</p>{/if}
               </div>
               <div>
-                <label class="label" for="line-{i}-pack">Pack</label>
+                <label class="label" for="line-{i}-pack">每包</label>
                 <input id="line-{i}-pack" class="input" type="number" min="1" value={l.pack_size ?? ''} oninput={(e) => (l.pack_size = e.currentTarget.value ? Number(e.currentTarget.value) : null)} />
               </div>
               <div>
-                <label class="label" for="line-{i}-unit">Of</label>
+                <label class="label" for="line-{i}-unit">单位</label>
                 <input id="line-{i}-unit" class="input" maxlength="64" bind:value={l.pack_unit} />
               </div>
               <div>
-                <label class="label" for="line-{i}-quantity">Packs</label>
+                <label class="label" for="line-{i}-quantity">包数</label>
                 <input id="line-{i}-quantity" class="input" type="number" min={Math.max(1, l.received)} max="1000000" required bind:value={l.quantity} />
               </div>
               {#if !pricesHidden}
                 <div>
-                  <label class="label" for="line-{i}-price">Price a pack</label>
+                  <label class="label" for="line-{i}-price">每包价格</label>
                   <input id="line-{i}-price" class="input" inputmode="decimal" placeholder="4.50" bind:value={l.unit_price} />
                 </div>
               {/if}
-              <button type="button" class="btn-secondary" disabled={l.received > 0} aria-label="Remove line {i + 1}" onclick={() => (lines = lines.filter((_, j) => j !== i))}>Remove</button>
+              <button type="button" class="btn-secondary" disabled={l.received > 0} aria-label="删除第 {i + 1} 行" onclick={() => (lines = lines.filter((_, j) => j !== i))}>删除</button>
             </div>
           {/each}
           <div class="flex flex-wrap items-end gap-2">
             {#if catalog.length}
               <div>
-                <label class="label" for="order-entry">From the vendor’s catalog</label>
+                <label class="label" for="order-entry">来自供应商的采购目录</label>
                 <select id="order-entry" class="input" bind:value={chosenEntry}>
-                  <option value="">Choose an entry</option>
+                  <option value="">选择条目</option>
                   {#each catalog as e (e.id)}
-                    <option value={e.id}>{entryName(e)}{e.description && e.part_number ? ` ${e.description}` : ''}{packText(e) ? ` (${packText(e)})` : ''}, for {e.linked_name}</option>
+                    <option value={e.id}>{entryName(e)}{e.description && e.part_number ? ` ${e.description}` : ''}{packText(e) ? ` (${packText(e)})` : ''}，用于 {e.linked_name}</option>
                   {/each}
                 </select>
               </div>
-              <button type="button" class="btn-secondary" disabled={!chosenEntry} onclick={addEntry}>Add from catalog</button>
+              <button type="button" class="btn-secondary" disabled={!chosenEntry} onclick={addEntry}>从目录添加</button>
             {/if}
-            <button type="button" class="btn-secondary" onclick={addLine}>Add a line</button>
+            <button type="button" class="btn-secondary" onclick={addLine}>添加明细行</button>
           </div>
         </fieldset>
       {/if}
 
       <div class="flex flex-wrap gap-2">
-        <button type="submit" class="btn-primary" disabled={busy}>{isNew ? 'Create draft' : 'Save'}</button>
-        {#if !isNew}<button type="button" class="btn-secondary" onclick={cancelEdit}>Cancel</button>{/if}
+        <button type="submit" class="btn-primary" disabled={busy}>{isNew ? '创建草稿' : '保存'}</button>
+        {#if !isNew}<button type="button" class="btn-secondary" onclick={cancelEdit}>取消</button>{/if}
       </div>
     </form>
   {/snippet}
 
   {#if loading}
-    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
   {:else if isNew}
     {#if session.can('vendors.manage')}{@render orderForm()}{/if}
   {:else if order}
     <div class="mb-4 flex flex-wrap gap-2">
       {#if order.can_manage && order.state === 'draft'}
-        <button type="button" class="btn-primary" disabled={busy || order.lines.length === 0} onclick={() => act('place', 'Placed with the vendor.')}>Place order</button>
+        <button type="button" class="btn-primary" disabled={busy || order.lines.length === 0} onclick={() => act('place', '已向供应商下单。')}>下单</button>
       {/if}
       {#if canReceive}
-        <a class="btn-primary" href="/orders/{encodeURIComponent(order.id)}/receive">Receive…</a>
+        <a class="btn-primary" href="/orders/{encodeURIComponent(order.id)}/receive">收货…</a>
       {/if}
       <a class="btn-secondary" href="/api/v1/purchase-orders/{encodeURIComponent(order.id)}/export.pdf" download>PDF</a>
       {#if order.can_manage && !editing}
-        <button type="button" class="btn-secondary" onclick={() => (editing = true)}>Edit</button>
+        <button type="button" class="btn-secondary" onclick={() => (editing = true)}>编辑</button>
       {/if}
       {#if order.can_manage && (order.state === 'ordered' || order.state === 'partly_received')}
-        <ConfirmButton label="Cancel order" question="Cancel this order? What came stays; the rest is not expected." onconfirm={() => act('cancel', 'Canceled.')} />
+        <ConfirmButton label="取消采购单" question="取消此采购单？已收到的保留，其余不再收货。" onconfirm={() => act('cancel', '已取消。')} />
       {/if}
       {#if order.can_manage}
         <ConfirmButton
-          label="Delete"
-          question={order.state === 'draft' ? 'Delete this draft?' : 'Delete this order, with its files? What it received stays received, and its history is lost.'}
+          label="删除"
+          question={order.state === 'draft' ? '删除此草稿？' : '删除此采购单及其文件？已收到的仍记为已收到，但历史记录会丢失。'}
           onconfirm={remove}
         />
       {/if}
@@ -392,24 +392,24 @@
     {#if editing && order.can_manage}
       {@render orderForm()}
     {:else}
-      <TabLinks label="Parts of this order" {tabs} />
+      <TabLinks label="采购单页面分区" {tabs} />
 
       <section class="mt-6 max-w-4xl" id="tab-lines" aria-labelledby="lines-heading" hidden={tab !== 'lines'}>
-        <h2 id="lines-heading" class="section-title mb-3">Lines</h2>
+        <h2 id="lines-heading" class="section-title mb-3">明细</h2>
         {#if order.lines.length === 0}
-          <p class="text-sm text-zinc-600 dark:text-zinc-400">No lines yet.</p>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">还没有明细。</p>
         {:else}
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm" aria-label="Lines">
+            <table class="w-full text-left text-sm" aria-label="明细">
               <thead>
                 <tr class="border-b border-zinc-300 dark:border-zinc-700">
-                  <th scope="col" class="py-2 pr-4 font-semibold">Line</th>
-                  <th scope="col" class="py-2 pr-4 font-semibold">For</th>
-                  <th scope="col" class="py-2 pr-4 font-semibold">Pack</th>
-                  <th scope="col" class="py-2 pr-4 font-semibold">Packs</th>
-                  <th scope="col" class="py-2 pr-4 font-semibold">Come</th>
-                  <th scope="col" class="py-2 pr-4 font-semibold">Price a pack</th>
-                  <th scope="col" class="py-2 font-semibold">Total</th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">明细行</th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">用于</th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">每包</th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">包数</th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">已到</th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">每包价格</th>
+                  <th scope="col" class="py-2 font-semibold">合计</th>
                 </tr>
               </thead>
               <tbody>
@@ -419,7 +419,7 @@
                     <td class="pr-4">
                       {#if l.asset_id}<a class="inline-flex min-h-11 items-center underline" href="/assets/{encodeURIComponent(l.asset_id)}">{l.linked_name}</a>
                       {:else if l.category_id}<a class="inline-flex min-h-11 items-center underline" href="/categories/{encodeURIComponent(l.category_id)}">{l.linked_name}</a>
-                      {:else}<span class="text-zinc-600 dark:text-zinc-400">Nothing kept</span>{/if}
+                      {:else}<span class="text-zinc-600 dark:text-zinc-400">不保留任何内容</span>{/if}
                     </td>
                     <td class="pr-4">{linePack(l)}</td>
                     <td class="pr-4">{l.quantity}</td>
@@ -432,7 +432,7 @@
               {#if order.total}
                 <tfoot>
                   <tr>
-                    <th scope="row" colspan="6" class="py-2 pr-4 text-right font-semibold">Total</th>
+                    <th scope="row" colspan="6" class="py-2 pr-4 text-right font-semibold">合计</th>
                     <td class="py-2 font-semibold">{moneyText(order.total, order.currency)}</td>
                   </tr>
                 </tfoot>
@@ -440,30 +440,30 @@
             </table>
           </div>
         {/if}
-        {#if order.prices_hidden}<p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Its prices are hidden from you.</p>{/if}
+        {#if order.prices_hidden}<p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">其价格对你隐藏。</p>{/if}
       </section>
 
       <section class="mt-6 max-w-2xl space-y-4" id="tab-details" aria-labelledby="details-heading" hidden={tab !== 'details'}>
-        <h2 id="details-heading" class="section-title">Details</h2>
+        <h2 id="details-heading" class="section-title">详情</h2>
         <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
-          <dt class="font-semibold">Vendor</dt>
+          <dt class="font-semibold">供应商</dt>
           <dd><a class="inline-flex min-h-11 items-center underline" href="/vendors/{encodeURIComponent(order.vendor_id)}">{order.vendor_name}</a></dd>
-          <dt class="font-semibold">State</dt>
+          <dt class="font-semibold">状态</dt>
           <dd>{stateLabel(order.state)}</dd>
-          <dt class="font-semibold">Vendor’s reference</dt>
-          <dd>{#if order.vendor_reference}<span class="font-mono">{order.vendor_reference}</span>{:else}<span class="text-zinc-600 dark:text-zinc-400">None</span>{/if}</dd>
-          <dt class="font-semibold">Ordered</dt>
-          <dd>{order.ordered_on || 'Not yet'}</dd>
-          <dt class="font-semibold">Expected</dt>
-          <dd>{order.expected_on || 'Not said'}</dd>
-          <dt class="font-semibold">Received</dt>
-          <dd>{order.received_on || 'Not yet'}</dd>
-          <dt class="font-semibold">Deliver to</dt>
-          <dd class="whitespace-pre-line">{order.deliver_to || 'Not said'}</dd>
+          <dt class="font-semibold">供应商参考号</dt>
+          <dd>{#if order.vendor_reference}<span class="font-mono">{order.vendor_reference}</span>{:else}<span class="text-zinc-600 dark:text-zinc-400">无</span>{/if}</dd>
+          <dt class="font-semibold">下单日期</dt>
+          <dd>{order.ordered_on || '尚未'}</dd>
+          <dt class="font-semibold">预计到货</dt>
+          <dd>{order.expected_on || '未说明'}</dd>
+          <dt class="font-semibold">收货日期</dt>
+          <dd>{order.received_on || '尚未'}</dd>
+          <dt class="font-semibold">送货地址</dt>
+          <dd class="whitespace-pre-line">{order.deliver_to || '未说明'}</dd>
         </dl>
         {#if order.notes.trim()}
           <section aria-labelledby="notes-heading">
-            <h3 id="notes-heading" class="mb-1 text-lg font-semibold">Notes</h3>
+            <h3 id="notes-heading" class="mb-1 text-lg font-semibold">备注</h3>
             <!-- Written by people, so rendered with everything escaped, and links only to the app, https or email (lib/markdown.ts). -->
             <div class="notes">
               <!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -478,9 +478,9 @@
       </div>
 
       <section class="mt-6 max-w-2xl" id="tab-history" aria-labelledby="history-heading" hidden={tab !== 'history'}>
-        <h2 id="history-heading" class="section-title mb-3">History</h2>
+        <h2 id="history-heading" class="section-title mb-3">历史记录</h2>
         {#if history.length === 0}
-          <p class="text-sm text-zinc-600 dark:text-zinc-400">No history yet.</p>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">还没有历史记录。</p>
         {:else}
           <ul class="space-y-2 text-sm">
             {#each history as e (e.id)}
@@ -501,7 +501,7 @@
             {/each}
           </ul>
           {#if olderHistory}
-            <button type="button" class="btn-secondary mt-3" onclick={showOlder}>Show older</button>
+            <button type="button" class="btn-secondary mt-3" onclick={showOlder}>显示更早</button>
           {/if}
         {/if}
       </section>

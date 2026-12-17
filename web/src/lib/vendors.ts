@@ -23,41 +23,41 @@ export interface VendorEvent {
 export function describeVendorEvent(e: VendorEvent): string {
   switch (e.kind) {
     case 'vendor.created':
-      return 'Created';
+      return '已创建';
     case 'vendor.edited':
-      return 'Edited';
+      return '已编辑';
     default:
       return e.kind;
   }
 }
 
-const detailLabels: Record<string, string> = { name: 'Name', website: 'Website', account_number: 'Account number', address: 'Address' };
+const detailLabels: Record<string, string> = { name: '名称', website: '网站', account_number: '账户编号', address: '地址' };
 
 /** One line of what a vendor's event changed. */
 export function describeVendorChange(c: VendorChange): string {
   switch (c.what) {
     case 'notes':
-      return 'Notes changed';
+      return '备注已更改';
     case 'contact':
-      if (!c.from) return `Contact added: ${c.to}`;
-      if (!c.to) return `Contact removed: ${c.from}`;
-      return `Contact: ${c.from} → ${c.to}`;
+      if (!c.from) return `已添加联系人：${c.to}`;
+      if (!c.to) return `已移除联系人：${c.from}`;
+      return `联系人：${c.from} → ${c.to}`;
     case 'scope':
-      return c.to ? `Put in the scope ${c.to}` : `Taken out of the scope ${c.from}`;
+      return c.to ? `已加入权限范围：${c.to}` : `已移出权限范围：${c.from}`;
     case 'catalog':
-      if (!c.from) return `Catalog entry added: ${c.to}`;
-      if (!c.to) return `Catalog entry removed: ${c.from}`;
-      if (c.from === c.to) return `Catalog entry changed: ${c.to}`;
-      return `Catalog entry: ${c.from} → ${c.to}`;
+      if (!c.from) return `已添加采购目录条目：${c.to}`;
+      if (!c.to) return `已移除采购目录条目：${c.from}`;
+      if (c.from === c.to) return `采购目录条目已更改：${c.to}`;
+      return `采购目录条目：${c.from} → ${c.to}`;
     case 'photo':
-      return c.to ? `Photo added: ${c.to}` : `Photo removed: ${c.from}`;
+      return c.to ? `已添加照片：${c.to}` : `已移除照片：${c.from}`;
     case 'attachment':
-      return c.to ? `Attachment added: ${c.to}` : `Attachment removed: ${c.from}`;
+      return c.to ? `已添加附件：${c.to}` : `已移除附件：${c.from}`;
     default: {
       const label = detailLabels[c.what] ?? c.what;
-      if (!c.from) return `${label}: ${c.to}`;
-      if (!c.to) return `${label}: ${c.from} removed`;
-      return `${label}: ${c.from} → ${c.to}`;
+      if (!c.from) return `${label}：${c.to}`;
+      if (!c.to) return `${label}：已移除 ${c.from}`;
+      return `${label}：${c.from} → ${c.to}`;
     }
   }
 }

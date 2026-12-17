@@ -12,7 +12,7 @@ describe('ConfirmButton', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(screen.getByRole('group', { name: 'Delete the drill?' })).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await fireEvent.click(screen.getByRole('button', { name: '取消' }));
     expect(onconfirm).not.toHaveBeenCalled();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));

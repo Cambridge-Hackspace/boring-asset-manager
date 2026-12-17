@@ -23,22 +23,22 @@ describe('FlowPreview', () => {
       ],
     };
     render(FlowPreview, { step, flowName: 'Leave something', categories: [] });
-    const preview = screen.getByRole('figure', { name: 'Preview, as a phone shows it' });
+    const preview = screen.getByRole('figure', { name: '手机显示效果预览' });
     const asked = [...preview.querySelectorAll('[data-question]')].map((q) => `${q.getAttribute('data-question')}: ${q.textContent?.replace(/\s+/g, ' ').trim()}`);
     expect(asked).toEqual([
       'text: What is it? *',
       'long_text: Anything else? Where it came from',
-      'number: How many? A number',
+      'number: How many? 数字',
       'date: Back by {today}',
-      'yes_no: Fragile? YesNo',
+      'yes_no: Fragile? 是否',
       'choice: Which wood? Oakpine',
-      'photo: A photo Take a photo, or choose one',
+      'photo: A photo 拍照或选择一张照片',
     ]);
   });
 
   it('says a Set fields step asks nothing', () => {
     render(FlowPreview, { step: { id: 'set', kind: 'set_fields', fields: [{ field: 'owner', value: '{user}' }] }, flowName: 'Leave', categories: [] });
-    expect(screen.getByText('Done as soon as it is reached; nothing is asked.')).toBeTruthy();
+    expect(screen.getByText('到达此步骤即完成，无需询问。')).toBeTruthy();
   });
 
   it('shows a Link step as a phone asks it, or says it asks nothing (#264)', () => {
@@ -55,12 +55,12 @@ describe('FlowPreview', () => {
       repeat: true,
     };
     const { unmount } = render(FlowPreview, { step, flowName: 'Add to a kit', categories: [], allCategories: [kits], relationTypes: types });
-    expect(screen.getByText('Search by name')).toBeTruthy();
-    expect(screen.getByText('Something to link to')).toBeTruthy();
-    expect(screen.getByText('Not listed? Add it to Kits')).toBeTruthy();
-    expect(screen.getByText('Then Add another, or Done.')).toBeTruthy();
+    expect(screen.getByText('按名称搜索')).toBeTruthy();
+    expect(screen.getByText('要关联的物品')).toBeTruthy();
+    expect(screen.getByText('不在列表中？添加到 Kits')).toBeTruthy();
+    expect(screen.getByText('之后可选择“再添加一个”或“完成”。')).toBeTruthy();
     unmount();
     render(FlowPreview, { step: { id: 'link', kind: 'link', relation_type: 'contains', assets: ['k1'] }, flowName: 'Add to a kit', categories: [], relationTypes: types });
-    expect(screen.getByText('Links it, contained in what you chose, asking nothing.')).toBeTruthy();
+    expect(screen.getByText('无需询问，直接将其关联为你所选物品的“contained in”关系。')).toBeTruthy();
   });
 });

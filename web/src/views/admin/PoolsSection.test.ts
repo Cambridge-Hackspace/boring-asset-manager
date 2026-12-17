@@ -37,18 +37,18 @@ describe('PoolsSection', () => {
       },
     });
     render(PoolsSection, { printers });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New pool' }));
-    const form = screen.getByRole('form', { name: 'New pool' });
-    await fireEvent.input(within(form).getByLabelText('Name'), { target: { value: 'Bench' } });
-    await fireEvent.input(within(form).getByLabelText('Labels in a batch'), { target: { value: '5' } });
-    expect((within(form).getByRole('button', { name: 'Save pool' }) as HTMLButtonElement).disabled).toBe(true);
+    await fireEvent.click(await screen.findByRole('button', { name: '新建打印机池' }));
+    const form = screen.getByRole('form', { name: '新建打印机池' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Bench' } });
+    await fireEvent.input(within(form).getByLabelText('每批标签数'), { target: { value: '5' } });
+    expect((within(form).getByRole('button', { name: '保存打印机池' }) as HTMLButtonElement).disabled).toBe(true);
     await fireEvent.click(within(form).getByRole('checkbox', { name: 'Front desk' }));
     await fireEvent.click(within(form).getByRole('checkbox', { name: 'Office' }));
     // The office printer is behind a spooler: it takes its share.
-    expect(within(form).getByText('Behind a spooler: takes its share')).toBeTruthy();
-    await fireEvent.input(within(form).getByLabelText('Office\'s share'), { target: { value: '2' } });
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save pool' }));
-    expect(await screen.findByText('Saved Bench.')).toBeTruthy();
+    expect(within(form).getByText('位于后台打印程序之后：按其份额分配')).toBeTruthy();
+    await fireEvent.input(within(form).getByLabelText('Office 的份额'), { target: { value: '2' } });
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存打印机池' }));
+    expect(await screen.findByText('已保存 Bench。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({
       name: 'Bench',
       batch_size: 5,
@@ -58,7 +58,7 @@ describe('PoolsSection', () => {
         { printer_id: 'p3', share: 2 },
       ],
     });
-    expect((await screen.findByRole('heading', { name: 'Bench' })).closest('article')!.textContent).toContain('Batches of 5: Front desk, Office (share 2)');
+    expect((await screen.findByRole('heading', { name: 'Bench' })).closest('article')!.textContent).toContain('每批 5 张标签：Front desk, Office（份额 2）');
   });
 
   it('edits and deletes a pool; others only see them', async () => {
@@ -73,20 +73,20 @@ describe('PoolsSection', () => {
     });
     render(PoolsSection, { printers });
     const card = (await screen.findByRole('heading', { name: 'Bench' })).closest('article')!;
-    expect(card.textContent).toContain('Batches of 10, fixed shares: Front desk (share 1)');
-    await fireEvent.click(within(card).getByRole('button', { name: 'Edit' }));
-    const form = screen.getByRole('form', { name: 'Edit Bench' });
-    expect((within(form).getByRole('checkbox', { name: 'Every printer takes a fixed share' }) as HTMLInputElement).checked).toBe(true);
+    expect(card.textContent).toContain('每批 10 张标签，固定份额：Front desk（份额 1）');
+    await fireEvent.click(within(card).getByRole('button', { name: '编辑' }));
+    const form = screen.getByRole('form', { name: '编辑 Bench' });
+    expect((within(form).getByRole('checkbox', { name: '每台打印机按固定份额分配' }) as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(within(form).getByRole('checkbox', { name: 'Back room' }));
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save pool' }));
-    expect(await screen.findByText('Saved Bench.')).toBeTruthy();
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存打印机池' }));
+    expect(await screen.findByText('已保存 Bench。')).toBeTruthy();
     expect((sent.find((r) => r.method === 'PUT')!.body as { members: unknown[] }).members).toEqual([
       { printer_id: 'p1', share: 1 },
       { printer_id: 'p2', share: 1 },
     ]);
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete Bench' }));
-    expect(await screen.findByText('No pools yet.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '删除' }));
+    await fireEvent.click(screen.getByRole('button', { name: '删除 Bench' }));
+    expect(await screen.findByText('尚无打印机池。')).toBeTruthy();
     cleanup();
 
     session.permissions = ['labels.print'];
@@ -94,6 +94,6 @@ describe('PoolsSection', () => {
     fakeApi({ 'GET /printer-pools': () => ({ pools }) });
     render(PoolsSection, { printers });
     await screen.findByRole('heading', { name: 'Bench' });
-    expect(screen.queryByRole('button', { name: /New pool|Edit|Delete/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /新建打印机池|编辑|删除/ })).toBeNull();
   });
 });

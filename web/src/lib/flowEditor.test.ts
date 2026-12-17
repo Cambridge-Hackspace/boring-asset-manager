@@ -52,29 +52,29 @@ describe('kindHelp', () => {
     expect(addableKinds).not.toContain('done');
     for (const k of addableKinds) {
       expect(kindLabels[k]).toBeTruthy();
-      expect(kindHelp[k]).toMatch(/^[A-Z].*\.$/);
+      expect(kindHelp[k]).toMatch(/^.+。$/);
     }
   });
 
   it('names every change Change can make (#172)', () => {
     const named: Record<ChangeKind, RegExp> = {
-      archive: /\barchives\b/i,
-      condition: /\bsets its condition\b/,
-      borrow: /\blends\b/,
-      return: /\breturns\b/,
-      place: /\bto a place\b/,
-      category: /\banother category\b/,
-      hook: /\btriggers a hook\b/,
-      confirm: /\bconfirms it\b/,
+      archive: /归档/,
+      condition: /设置其状态/,
+      borrow: /借出/,
+      return: /归还/,
+      place: /移到某个位置/,
+      category: /其他分类/,
+      hook: /触发钩子/,
+      confirm: /确认/,
     };
     for (const [kind, words] of Object.entries(named)) expect(kindHelp.change, kind).toMatch(words);
   });
 
   it('says a form asks its own questions, and Set fields where it sets them', () => {
-    expect(kindHelp.form).toContain('questions of its own');
-    expect(kindHelp.set_fields).toMatch(/answers or other values/);
-    expect(kindHelp.set_fields).toMatch(/new asset before Create/);
-    expect(kindHelp.set_fields).toMatch(/found or filed after/);
+    expect(kindHelp.form).toContain('自定义问题');
+    expect(kindHelp.set_fields).toContain('答案或其他值');
+    expect(kindHelp.set_fields).toContain('“创建”之前的新资产');
+    expect(kindHelp.set_fields).toContain('找到或归档的资产');
   });
 });
 
@@ -95,16 +95,16 @@ describe('checkFlow', () => {
       ],
     };
     expect(problemsOf(checkFlow(d), 'about')).toEqual([
-      'It needs a category: add Choose category before it, or give the flow only one.',
-      'This step has the same ID as another: remove it and add it again.',
-      'Choose at least one way to find: scan, search or list.',
+      '它需要一个分类：请在它之前添加“选择分类”，或让流程只使用一个分类。',
+      '此步骤的 ID 与其他步骤相同：请移除后重新添加。',
+      '请至少选择一种查找方式：扫描、搜索或列表。',
     ]);
-    expect(problemsOf(checkFlow(d), 'label')).toEqual(['It needs something found or made in an earlier step.', 'Choose the printer or pool it prints to.']);
-    expect(problemsOf(checkFlow(d), 'Bad Name')).toContain('Add at least one change.');
+    expect(problemsOf(checkFlow(d), 'label')).toEqual(['它需要前面步骤中找到或创建的资产。', '请选择打印所用的打印机或打印机池。']);
+    expect(problemsOf(checkFlow(d), 'Bad Name')).toContain('请至少添加一项变更。');
   });
   it('wants a category, and Done last', () => {
     const d: Definition = { version: 2, category_ids: [], steps: [{ id: 'confirm', kind: 'confirm' }] };
-    expect(problemsOf(checkFlow(d))).toEqual(['Choose at least one category to file into or take from.', 'A flow ends with a Done step.']);
+    expect(problemsOf(checkFlow(d))).toEqual(['请至少选择一个用于存入或取出的分类。', '流程必须以“完成”步骤结束。']);
   });
   it('lets one category stand for choosing', () => {
     expect(checkFlow({ ...leave, category_ids: ['short'], steps: leave.steps.slice(1) })).toEqual([]);
@@ -131,13 +131,13 @@ describe('checkFlow', () => {
       ],
     };
     expect(problemsOf(checkFlow(d), 'about')).toEqual([
-      'The question name is asked twice.',
-      'A question\'s key is lowercase letters, digits and _: “Bad”.',
-      'The question Bad needs a label.',
-      'Wood offers “oak” twice.',
-      'Each choice of Wood needs a value.',
-      'None needs choices to choose from.',
-      'The default of Fragile is yes or no.',
+      '问题 name 被询问了两次。',
+      '问题的键只能包含小写字母、数字和下划线 _：“Bad”。',
+      '问题 Bad 需要一个标签。',
+      '“Wood”重复提供了“oak”。',
+      '“Wood”的每个选项都需要一个值。',
+      '“None”需要提供选项。',
+      '“Fragile”的默认值只能是“是”或“否”。',
     ]);
   });
 });
@@ -176,8 +176,8 @@ describe('checkFlow, on Set fields', () => {
   });
   it('names the fields a category requires that nothing sets before Create', () => {
     expect(problemsOf(checkFlow(steps(), shop), 'file')).toEqual([
-      'Short boards requires Owner, which no Set fields step before it sets.',
-      'Long boards requires Owner, Until, which no Set fields step before it sets.',
+      'Short boards 需要 Owner，但之前的“设置字段”步骤没有设置。',
+      'Long boards 需要 Owner、Until，但之前的“设置字段”步骤没有设置。',
     ]);
     // A row shown on another condition counts for no category.
     const d = steps({ id: 'set', kind: 'set_fields', fields: [{ field: 'owner', value: '{user}' }, { field: 'until', value: '{today}' }], when: { value: 'name', op: 'set' } });
@@ -204,18 +204,18 @@ describe('checkFlow, on Set fields', () => {
       photo: '{name}',
     });
     expect(problemsOf(checkFlow(d, shop), 'set')).toEqual([
-      'The value of Owner names {later}, which no earlier step sets.',
-      'It sets Owner twice.',
-      'Choose the field each row sets.',
-      'No field the flow\'s categories record has the key “colour”.',
-      'Until: “soon” is not a date.',
-      'Grain: “teak” is not one of its choices.',
-      'Its photo is the answer to a photo question asked before it.',
+      'Owner 的值引用了 {later}，而前面的步骤都没有设置它。',
+      '它重复设置了 Owner。',
+      '请选择每一行要设置的字段。',
+      '流程的分类所记录的字段中没有键为“colour”的字段。',
+      'Until：“soon”不是日期。',
+      'Grain：“teak”不是它的选项之一。',
+      '它的照片必须是此前某个照片问题的答案。',
     ]);
     const nothing: Definition = { version: 2, category_ids: ['short'], steps: [{ id: 'set', kind: 'set_fields' }, { id: 'done', kind: 'done' }] };
     expect(problemsOf(checkFlow(nothing, shop), 'set')).toEqual([
-      'It sets fields on nothing: put it before a Create, or after a Find or Create.',
-      'Add at least one field to set.',
+      '它没有把字段设置到任何资产：请放到“创建”之前，或“查找”或“创建”之后。',
+      '请至少添加一个要设置的字段。',
     ]);
   });
 });
@@ -239,8 +239,8 @@ describe('setsOn', () => {
 
 describe('values that suit', () => {
   it('an answer suits its question', () => {
-    expect(answerProblem({ key: 'n', label: 'N', type: 'number' }, 'two')).toBe('is a number');
-    expect(answerProblem({ key: 'd', label: 'D', type: 'date' }, '2026-02-30')).toBe('is a date, as 2026-10-30');
+    expect(answerProblem({ key: 'n', label: 'N', type: 'number' }, 'two')).toBe('必须是数字');
+    expect(answerProblem({ key: 'd', label: 'D', type: 'date' }, '2026-02-30')).toBe('必须是日期，例如 2026-10-30');
     expect(answerProblem({ key: 'd', label: 'D', type: 'date' }, '2026-10-30')).toBe('');
     expect(answerProblem({ key: 'c', label: 'C', type: 'choice', options: [{ value: 'a' }] }, 'a')).toBe('');
     expect(answerProblem({ key: 't', label: 'T' }, 'anything')).toBe('');
@@ -249,7 +249,7 @@ describe('values that suit', () => {
     expect(fieldValueProblem(shop.fields[1]!, '2026-10-30')).toBe('');
     expect(fieldValueProblem(shop.fields[2]!, 'oak')).toBe('');
     expect(fieldValueProblem({ id: 'n', key: 'n', label: 'N', validation_type: 'number' } as Field, '3.5')).toBe('');
-    expect(fieldValueProblem({ id: 'w', key: 'w', label: 'W', validation_type: 'url' } as Field, 'example')).toBe('is not a full address');
+    expect(fieldValueProblem({ id: 'w', key: 'w', label: 'W', validation_type: 'url' } as Field, 'example')).toBe('不是完整地址');
   });
 });
 
@@ -262,7 +262,7 @@ describe('steps', () => {
     expect(addStep(steps, 'set_fields').at(-2)).toEqual({ id: 'set', kind: 'set_fields', fields: [] });
   });
   it('starts a form asking for what it is, by {name}', () => {
-    expect(newStep('form', []).questions).toEqual([{ key: 'name', label: 'What is it?', type: 'text', required: true }]);
+    expect(newStep('form', []).questions).toEqual([{ key: 'name', label: '它是什么？', type: 'text', required: true }]);
   });
   it('keeps the IDs steps have, and gives one to any without its own (#171)', () => {
     const steps: Step[] = [
@@ -353,13 +353,13 @@ describe('valuesBefore', () => {
   it('starts with the values every run has, and says where each value comes from', () => {
     const got = valuesBefore(leave, 3, [{ key: 'owner', label: 'Owner' }], { long: 'Long boards' });
     expect(got.slice(0, 4).map((v) => [v.key, v.from])).toEqual([
-      ['today', 'Every run'],
-      ['now', 'Every run'],
-      ['user', 'Every run'],
-      ['flow', 'Every run'],
+      ['today', '每次运行'],
+      ['now', '每次运行'],
+      ['user', '每次运行'],
+      ['flow', '每次运行'],
     ]);
-    expect(got.find((v) => v.key === 'name')).toMatchObject({ label: 'What is it?', from: 'Form' });
-    expect(got.find((v) => v.key === 'owner')).toMatchObject({ label: 'Owner', from: 'Create' });
+    expect(got.find((v) => v.key === 'name')).toMatchObject({ label: 'What is it?', from: '表单' });
+    expect(got.find((v) => v.key === 'owner')).toMatchObject({ label: 'Owner', from: '创建' });
     // Its own values are not before it.
     expect(valuesBefore(leave, 1).map((v) => v.key)).not.toContain('name');
   });
@@ -386,11 +386,11 @@ describe('valuesBefore', () => {
     };
     const got = valuesBefore(d, 2, [], { long: 'Long boards' });
     const wood = got.find((v) => v.key === 'wood')!;
-    expect(wood.from).toBe('Form: Long boards');
-    expect(wood.note).toBe('Empty when Form: Long boards is skipped: it is shown only when {category_id} is “Long boards”.');
+    expect(wood.from).toBe('表单：Long boards');
+    expect(wood.note).toBe('当表单：Long boards被跳过时为空：它的显示条件是 {category_id} 是“Long boards”。');
     expect(wood.input).toEqual({ kind: 'choices', options: [{ value: 'oak', label: 'Oak' }, { value: 'pine', label: 'pine' }] });
     expect(got.find((v) => v.key === 'until')!.input).toEqual({ kind: 'date' });
-    expect(got.find((v) => v.key === 'waxed')!.input).toEqual({ kind: 'choices', options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }] });
+    expect(got.find((v) => v.key === 'waxed')!.input).toEqual({ kind: 'choices', options: [{ value: 'yes', label: '是' }, { value: 'no', label: '否' }] });
     expect(got.find((v) => v.key === 'category_id')!.input).toEqual({ kind: 'category' });
     expect(got.find((v) => v.key === 'category_id')!.note).toBeUndefined();
   });
@@ -402,7 +402,7 @@ describe('valuesBefore', () => {
     expect(suggest(got, 'o').map((v) => v.key)).toEqual(['today', 'today+3m', 'now', 'flow', 'category', 'category_id']);
     expect(suggest(got, 'tod', '2026-11-30').map((v) => [v.key, v.note])).toEqual([
       ['today', undefined],
-      ['today+3m', 'Three months from today, 2027-02-28 now. Change the number and the unit: d days, w weeks, m months, y years; - counts back.'],
+      ['today+3m', '从今天起三个月是 2027-02-28。可更改数字和单位：d 表示天、w 表示周、m 表示月、y 表示年；- 表示往前算。'],
     ]);
     // It is no value of its own: only where today is offered, and never
     // among the values a step can name.
@@ -421,7 +421,7 @@ describe('Link', () => {
 
   it('is offered after Create, and says what it does', () => {
     expect(addableKinds.slice(addableKinds.indexOf('create'), addableKinds.indexOf('create') + 2)).toEqual(['create', 'link']);
-    expect(kindHelp.link).toMatch(/^Links it to other assets/);
+    expect(kindHelp.link).toMatch(/^将它关联到其他资产/);
   });
 
   it('starts finding with every way, required, one at a time', () => {
@@ -439,7 +439,7 @@ describe('Link', () => {
   it('passes when whole, and sets {linked} for the steps after it', () => {
     const d = flowOf(find, { id: 'link', kind: 'link', relation_type: 'contains', find: { find_by: ['list'], match: { field: 'kit', value: '{code}' } } });
     expect(checkFlow(d)).toEqual([]);
-    expect(valuesBefore(d, 2).find((v) => v.key === 'linked')).toMatchObject({ label: 'What it linked to', from: 'Link' });
+    expect(valuesBefore(d, 2).find((v) => v.key === 'linked')).toMatchObject({ label: '关联到的资产', from: '关联' });
     expect(valuesBefore(d, 1).map((v) => v.key)).not.toContain('linked');
   });
 
@@ -451,13 +451,13 @@ describe('Link', () => {
       { id: 'both', kind: 'link', relation_type: 'contains', assets: ['kit'], find: { find_by: [] } },
       { id: 'new', kind: 'link', relation_type: 'contains', find: { find_by: ['list'], match: { field: 'kit', value: '{later}' } }, allow_create: true },
     );
-    expect(problemsOf(checkFlow(d), 'early')).toEqual(['It needs something found or made in an earlier step.']);
-    expect(problemsOf(checkFlow(d), 'none')).toEqual(['Choose how it links.', 'Choose what it links to: what they find, or assets you name.']);
+    expect(problemsOf(checkFlow(d), 'early')).toEqual(['它需要前面步骤中找到或创建的资产。']);
+    expect(problemsOf(checkFlow(d), 'none')).toEqual(['请选择它如何关联。', '请选择关联对象：由运行者查找的资产，或你指定的资产。']);
     expect(problemsOf(checkFlow(d), 'both')).toEqual([
-      'It links to what they find, or to assets you name, not both.',
-      'Choose at least one way to find: scan, search or list.',
+      '它只能关联查找到的资产或你指定的资产，不能两者同时指定。',
+      '请至少选择一种查找方式：扫描、搜索或列表。',
     ]);
-    expect(problemsOf(checkFlow(d), 'new')).toEqual(['Its match names {later}, which no earlier step sets.', 'Choose the category something new goes in.']);
+    expect(problemsOf(checkFlow(d), 'new')).toEqual(['它的匹配引用了 {later}，而前面的步骤都没有设置它。', '请选择新资产要归入的分类。']);
   });
 
   it('counts as using a value its match names', () => {
@@ -498,9 +498,9 @@ describe('dates counted from today', () => {
   }
 
   it('says what is wrong, in the words saving uses', () => {
-    expect(periodProblems('{today+3x}')).toEqual([`{today+3x} is not a date counted from today: after today comes ${period}`]);
-    expect(periodProblems('{until+3m}')).toEqual(['{until+3m} counts from {until}, and only {today} can be counted from']);
-    expect(period).toBe('a sign, a whole number and d, w, m or y, such as {today+3m}');
+    expect(periodProblems('{today+3x}')).toEqual([`{today+3x} 不是从今天起算的日期：从今天起算的写法应为${period}`]);
+    expect(periodProblems('{until+3m}')).toEqual(['{until+3m} 不能从 {until} 起算，只有 {today} 可以起算']);
+    expect(period).toBe('一个正负号、一个整数和 d、w、m 或 y，例如 {today+3m}');
   });
 
   const flow = (def: string | undefined, ...rows: { field: string; value: string }[]): Definition => ({
@@ -517,16 +517,16 @@ describe('dates counted from today', () => {
   it('takes one put into a date field, and refuses one put where a date does not go', () => {
     expect(checkFlow(flow(undefined), shop)).toEqual([]);
     expect(problemsOf(checkFlow(flow(undefined, { field: 'grain', value: '{today+3m}' }), shop), 'set')).toEqual([
-      'Grain cannot be {today+3m}, which is a date: a date is not one of its choices.',
+      'Grain 不能设为 {today+3m}（这是一个日期）：日期不是它的选项之一。',
     ]);
-    expect(problemsOf(checkFlow(flow('{today+3m}'), shop), 'about')).toEqual(['The default of How many? is a date, {today+3m}, and its answer is a number.']);
+    expect(problemsOf(checkFlow(flow('{today+3m}'), shop), 'about')).toEqual(['“How many?”的默认值是日期 {today+3m}，而该问题的答案必须是数字。']);
   });
 
   it('refuses a period that does not read, and one counted from another value, as saving does', () => {
     expect(problemsOf(checkFlow(flow(undefined, { field: 'grain', value: '{today+3x}' }), shop), 'set')).toEqual([
-      `The value of Grain: {today+3x} is not a date counted from today: after today comes ${period}.`,
+      `Grain 的值：{today+3x} 不是从今天起算的日期：从今天起算的写法应为${period}。`,
     ]);
-    expect(problemsOf(checkFlow(flow('{name+1d}'), shop), 'about')).toEqual(['The default of How many?: {name+1d} counts from {name}, and only {today} can be counted from.']);
+    expect(problemsOf(checkFlow(flow('{name+1d}'), shop), 'about')).toEqual(['“How many?”的默认值：{name+1d} 不能从 {name} 起算，只有 {today} 可以起算。']);
   });
 });
 
@@ -536,12 +536,12 @@ describe('a Create\'s code', () => {
   it('says why a series cannot be continued, and nothing of one that can', () => {
     expect(codeSeriesProblem({ type: 'code128', like: 'WM-0001' })).toBe('');
     expect(codeSeriesProblem({ type: 'qr', like: ' 7 ' })).toBe('');
-    expect(codeSeriesProblem({ type: 'code128', like: '' })).toBe('give an example of the series, such as WM-0001');
-    expect(codeSeriesProblem({ type: 'code128', like: '   ' })).toBe('give an example of the series, such as WM-0001');
-    expect(codeSeriesProblem({ type: 'code128', like: 'WM-' })).toBe('“WM-” does not end in a number, so nothing comes after it');
-    expect(codeSeriesProblem({ type: 'code128', like: 'ODD' })).toBe('“ODD” does not end in a number, so nothing comes after it');
-    expect(codeSeriesProblem({ type: 'nfc', like: '04:A2:3B:1C' })).toBe('nfc codes do not run in series, so there is no next one');
-    expect(codeSeriesProblem({ type: '', like: 'WM-0001' })).toBe('choose the type of code');
+    expect(codeSeriesProblem({ type: 'code128', like: '' })).toBe('请给出序列的示例，例如 WM-0001');
+    expect(codeSeriesProblem({ type: 'code128', like: '   ' })).toBe('请给出序列的示例，例如 WM-0001');
+    expect(codeSeriesProblem({ type: 'code128', like: 'WM-' })).toBe('“WM-”不以数字结尾，所以无法续号');
+    expect(codeSeriesProblem({ type: 'code128', like: 'ODD' })).toBe('“ODD”不以数字结尾，所以无法续号');
+    expect(codeSeriesProblem({ type: 'nfc', like: '04:A2:3B:1C' })).toBe('NFC 编号不能连续编号，所以没有下一个编号');
+    expect(codeSeriesProblem({ type: '', like: 'WM-0001' })).toBe('请选择编号类型');
   });
 
   const filing = (code?: { type: string; like: string }): Definition => ({
@@ -556,7 +556,7 @@ describe('a Create\'s code', () => {
   it('stops a flow being saved, beside its Create, and lets one written well through', () => {
     expect(checkFlow(filing(), shop)).toEqual([]);
     expect(checkFlow(filing({ type: 'code128', like: 'WM-0001' }), shop)).toEqual([]);
-    expect(problemsOf(checkFlow(filing({ type: 'code128', like: 'WM-' }), shop), 'file')).toEqual(['Its code: “WM-” does not end in a number, so nothing comes after it.']);
-    expect(problemsOf(checkFlow(filing({ type: 'nfc', like: '04:A2' }), shop), 'file')).toEqual(['Its code: nfc codes do not run in series, so there is no next one.']);
+    expect(problemsOf(checkFlow(filing({ type: 'code128', like: 'WM-' }), shop), 'file')).toEqual(['它的编号：“WM-”不以数字结尾，所以无法续号。']);
+    expect(problemsOf(checkFlow(filing({ type: 'nfc', like: '04:A2' }), shop), 'file')).toEqual(['它的编号：NFC 编号不能连续编号，所以没有下一个编号。']);
   });
 });

@@ -7,7 +7,7 @@
   import { entryHref, entryPrice, preferredByThing } from '../lib/catalog';
   import { onOrderByThing, onOrderText } from '../lib/orders';
   import { favorites } from '../lib/favorites.svelte';
-  import { navSections, type NavLink } from '../lib/nav';
+  import { navGroupLabel, navSections, type NavLink } from '../lib/nav';
   import { navigate } from '../lib/router.svelte';
   import { scanTarget } from '../lib/scan';
   import { isSearchKey, searchHref } from '../lib/search';
@@ -44,11 +44,11 @@
   const reviewLines = $derived(
     toReview
       ? [
-          { n: toReview.overdue, label: 'reviews overdue', href: '/assets?review=overdue' },
-          { n: toReview.due, label: 'reviews due', href: '/assets?review=due' },
-          { n: toReview.proposals, label: 'with assistant changes to accept or reject', href: '/assets?review=proposed' },
-          { n: toReview.drafts, label: 'drafts to confirm', href: '/assets?review=draft' },
-          { n: toReview.to_verify, label: 'confirmed, to verify', href: '/assets?review=confirmed' },
+          { n: toReview.overdue, label: '审核已逾期', href: '/assets?review=overdue' },
+          { n: toReview.due, label: '审核到期', href: '/assets?review=due' },
+          { n: toReview.proposals, label: '有助理修改待接受或拒绝', href: '/assets?review=proposed' },
+          { n: toReview.drafts, label: '草稿待确认', href: '/assets?review=draft' },
+          { n: toReview.to_verify, label: '已确认，待复核', href: '/assets?review=confirmed' },
         ].filter((l) => l.n > 0)
       : [],
   );
@@ -60,10 +60,10 @@
   // The person's favorites (docs/favorites.md), by kind, each by name;
   // archived assets are left out.
   const favoriteKinds: { kind: FavoriteKind; label: string }[] = [
-    { kind: 'asset', label: 'Assets' },
-    { kind: 'category', label: 'Categories' },
-    { kind: 'report', label: 'Reports' },
-    { kind: 'flow', label: 'Flows' },
+    { kind: 'asset', label: '资产' },
+    { kind: 'category', label: '分类' },
+    { kind: 'report', label: '报表' },
+    { kind: 'flow', label: '流程' },
   ];
   let favoritesRead = $state(false);
   const starred = $derived(
@@ -160,29 +160,29 @@
 
 <div class="space-y-8">
   <div>
-    <h1 class="text-3xl font-bold tracking-tight">Welcome</h1>
-    <p class="mt-1 text-zinc-600 dark:text-zinc-400">Signed in as {session.user ? displayName(session.user) : ''}.</p>
+    <h1 class="text-3xl font-bold tracking-tight">欢迎</h1>
+    <p class="mt-1 text-zinc-600 dark:text-zinc-400">已登录：{session.user ? displayName(session.user) : ''}。</p>
   </div>
 
   <ErrorMessage {error} />
   {#if session.canAny('users.manage', 'settings.manage')}<SetupChecklist />{/if}
   {#if session.can('assets.read')}
-    <form class="flex max-w-2xl flex-wrap items-end gap-3" role="search" aria-label="Search assets" onsubmit={search}>
+    <form class="flex max-w-2xl flex-wrap items-end gap-3" role="search" aria-label="搜索资产" onsubmit={search}>
       <div class="min-w-60 grow">
-        <label class="label" for="home-search">Search</label>
-        <input id="home-search" class="input text-base" type="search" autocomplete="off" placeholder="Name, code, or where it is" aria-keyshortcuts="/" bind:value={words} bind:this={searchField} />
+        <label class="label" for="home-search">搜索</label>
+        <input id="home-search" class="input text-base" type="search" autocomplete="off" placeholder="名称、编号或存放位置" aria-keyshortcuts="/" bind:value={words} bind:this={searchField} />
       </div>
-      <button type="submit" class="btn-secondary">Search</button>
+      <button type="submit" class="btn-secondary">搜索</button>
     </form>
   {/if}
   {#if session.can('assets.scan')}
     <form class="flex max-w-2xl flex-wrap items-end gap-3" role="search" onsubmit={lookUp}>
       <div class="min-w-60 grow">
-        <label class="label" for="home-code">Look up a code</label>
+        <label class="label" for="home-code">按编号查找</label>
         <input id="home-code" class="input font-mono text-base" autocomplete="off" placeholder="HS-100" bind:value={code} />
       </div>
-      <button type="submit" class="btn-primary" disabled={!code.trim()}>Look up</button>
-      <a class="btn-secondary" href="/scan">Scan with the camera</a>
+      <button type="submit" class="btn-primary" disabled={!code.trim()}>查找</button>
+      <a class="btn-secondary" href="/scan">用摄像头扫码</a>
     </form>
   {/if}
 
@@ -191,9 +191,9 @@
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {#if favoritesRead}
         <section class="card" aria-labelledby="favorites-heading">
-          <h2 id="favorites-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">Favorites</span></h2>
+          <h2 id="favorites-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">收藏</span></h2>
           {#if starred.length === 0}
-            <p class="text-sm text-zinc-600 dark:text-zinc-400">Star an asset, category, report or flow on its page to find it here.</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">在资产、分类、报表或流程的页面上点星标，它们就会出现在这里。</p>
           {:else}
             <div class="space-y-3">
               {#each starred as group (group.kind)}
@@ -213,25 +213,25 @@
       {/if}
       {#if low}
         <section class="card" aria-labelledby="low-heading">
-          <h2 id="low-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">Running low</span></h2>
+          <h2 id="low-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">库存偏低</span></h2>
           {#if (low.length || lowAssets.length) && session.can('vendors.manage')}
-            <p class="mb-2"><a class="inline-flex min-h-11 items-center font-medium underline" href="/orders/new?from=running-low">Start orders…</a></p>
+            <p class="mb-2"><a class="inline-flex min-h-11 items-center font-medium underline" href="/orders/new?from=running-low">开始采购…</a></p>
           {/if}
           {#if low.length === 0 && lowAssets.length === 0}
-            <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing is running low.</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">没有库存偏低的物品。</p>
           {:else}
             <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700">
               <!-- The phone's shopping list (#214) does not exist yet; when it does, it shows each preferred catalog entry, what is on order, and each category's vendors and reorder links, as this does. -->
               {#snippet entry(e: CatalogEntry, what: string)}
                 {@const r = entryHref(e, vendors.get(e.vendor_id))}
                 <p class="flex w-full flex-wrap items-center gap-x-2 text-zinc-600 dark:text-zinc-400" data-preferred-entry>
-                  <span>Preferred: <a class="inline-flex min-h-11 items-center underline" href="/vendors/{encodeURIComponent(e.vendor_id)}">{e.vendor_name}</a></span>
+                  <span>首选：<a class="inline-flex min-h-11 items-center underline" href="/vendors/{encodeURIComponent(e.vendor_id)}">{e.vendor_name}</a></span>
                   {#if e.part_number}<span class="font-mono">{e.part_number}</span>{/if}
                   {#if entryPrice(e)}<span>{entryPrice(e)}</span>{/if}
                   {#if r.external}
-                    <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} rel="noopener noreferrer" target="_blank" aria-label="Reorder part {e.part_number || e.description} of {what} from {e.vendor_name}">Reorder</a>
+                    <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} rel="noopener noreferrer" target="_blank" aria-label="向 {e.vendor_name} 重新订购 {what} 的 {e.part_number || e.description}">重新订购</a>
                   {:else}
-                    <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} aria-label="Reorder part {e.part_number || e.description} of {what} from {e.vendor_name}">Reorder</a>
+                    <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} aria-label="向 {e.vendor_name} 重新订购 {what} 的 {e.part_number || e.description}">重新订购</a>
                   {/if}
                 </p>
               {/snippet}
@@ -247,15 +247,15 @@
                   {@render ordered(c.id)}
                   {#if best}{@render entry(best, c.name)}{/if}
                   {#if from.length}
-                    <ul class="w-full pb-2 text-zinc-600 dark:text-zinc-400" aria-label="Vendors of {c.name}">
+                    <ul class="w-full pb-2 text-zinc-600 dark:text-zinc-400" aria-label="{c.name} 的供应商">
                       {#each from as v (v.id)}
                         {@const r = reorderHref(v)}
                         <li class="flex flex-wrap items-center gap-x-2">
                           <a class="inline-flex min-h-11 items-center underline" href="/vendors/{encodeURIComponent(v.id)}">{v.name}</a>
                           {#if r.external}
-                            <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} rel="noopener noreferrer" target="_blank" aria-label="Reorder {c.name} from {v.name}">Reorder</a>
+                            <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} rel="noopener noreferrer" target="_blank" aria-label="向 {v.name} 重新订购 {c.name}">重新订购</a>
                           {:else}
-                            <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} aria-label="Reorder {c.name} from {v.name}">Reorder</a>
+                            <a class="inline-flex min-h-11 items-center font-medium underline" href={r.href} aria-label="向 {v.name} 重新订购 {c.name}">重新订购</a>
                           {/if}
                         </li>
                       {/each}
@@ -277,17 +277,17 @@
       {/if}
       {#if reviewLines.length}
         <section class="card" aria-labelledby="review-heading">
-          <h2 id="review-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">To review</span></h2>
+          <h2 id="review-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">待审核</span></h2>
           <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700">
             {#each reviewLines as l (l.href)}
-              <li><a class="flex min-h-11 items-center gap-2 underline" href={l.href}><span class="font-mono font-semibold">{l.n}</span> {l.n === 1 ? l.label.replace(/^reviews/, 'review') : l.label}</a></li>
+              <li><a class="flex min-h-11 items-center gap-2 underline" href={l.href}><span class="font-mono font-semibold">{l.n}</span> {l.label}</a></li>
             {/each}
           </ul>
         </section>
       {/if}
       {#if attention.length}
         <section class="card" aria-labelledby="attention-heading">
-          <h2 id="attention-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">Needs attention</span></h2>
+          <h2 id="attention-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">需要关注</span></h2>
           <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700">
             {#each attention as a (a.asset.id)}
               <li class="flex flex-wrap items-center gap-x-2 py-1">
@@ -301,12 +301,12 @@
       {/if}
       {#if due.length}
         <section class="card" aria-labelledby="due-heading">
-          <h2 id="due-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">Due back this week</span></h2>
+          <h2 id="due-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">本周到期归还</span></h2>
           <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700">
             {#each due as l (l.id)}
               <li class="flex items-center justify-between gap-3">
                 <a class="inline-flex min-h-11 items-center underline" href="/assets/{encodeURIComponent(l.asset_id)}">{l.asset_name}</a>
-                <span class="font-mono text-xs {l.overdue ? 'font-semibold text-red-700 dark:text-red-400' : 'text-zinc-600 dark:text-zinc-400'}">{l.overdue ? 'Overdue' : l.due_at ? dueDate(l.due_at) : ''}</span>
+                <span class="font-mono text-xs {l.overdue ? 'font-semibold text-red-700 dark:text-red-400' : 'text-zinc-600 dark:text-zinc-400'}">{l.overdue ? '已逾期' : l.due_at ? dueDate(l.due_at) : ''}</span>
               </li>
             {/each}
           </ul>
@@ -327,12 +327,12 @@
     {#each sections as section (section.group ?? '')}
       {#if section.group}
         <section aria-labelledby="nav-{section.group.toLowerCase()}-heading">
-          <h2 id="nav-{section.group.toLowerCase()}-heading" class="mb-1 text-lg font-bold">{section.group}</h2>
+          <h2 id="nav-{section.group.toLowerCase()}-heading" class="mb-1 text-lg font-bold">{navGroupLabel(section.group)}</h2>
           {@render links(section.links)}
         </section>
       {:else}
         <div>
-          <h2 class="mb-1 text-lg font-bold">Everyday</h2>
+          <h2 class="mb-1 text-lg font-bold">日常</h2>
           {@render links(section.links)}
         </div>
       {/if}

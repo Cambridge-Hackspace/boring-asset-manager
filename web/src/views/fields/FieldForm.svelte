@@ -11,12 +11,12 @@
   let { field, onsaved, oncancel }: { field?: Field; onsaved: (f: Field) => void; oncancel: () => void } = $props();
 
   const typeLabels: Record<FieldType, string> = {
-    text: 'Text',
-    number: 'Number',
-    date: 'Date',
-    url: 'Web address',
-    select: 'Choice from a list',
-    person: 'People',
+    text: '文本',
+    number: '数字',
+    date: '日期',
+    url: '网址',
+    select: '从列表中选择',
+    person: '人员',
   };
 
   // Copied from the field once: the form edits its own state.
@@ -73,14 +73,14 @@
 </script>
 
 <form class="card space-y-4" onsubmit={save}>
-  <h2 class="text-lg font-semibold">{initial ? `Edit “${initial.label}”` : 'New field'}</h2>
+  <h2 class="text-lg font-semibold">{initial ? `编辑“${initial.label}”` : '新建字段'}</h2>
   <div class="grid gap-4 sm:grid-cols-3">
     <div>
-      <label class="label" for="{idPrefix}-label">Label</label>
+      <label class="label" for="{idPrefix}-label">标签</label>
       <input id="{idPrefix}-label" class="input" required bind:value={label} />
     </div>
     <div>
-      <label class="label" for="{idPrefix}-key">Key</label>
+      <label class="label" for="{idPrefix}-key">键</label>
       <input
         id="{idPrefix}-key"
         class="input font-mono"
@@ -92,11 +92,11 @@
         oninput={() => (keyEdited = true)}
       />
       <p id="{idPrefix}-key-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-        {initial ? 'Keys cannot change once created.' : 'Lowercase letters, digits and underscores. Used in label bindings.'}
+        {initial ? '字段创建后无法更改键。' : '小写字母、数字和下划线。用于标签绑定。'}
       </p>
     </div>
     <div>
-      <label class="label" for="{idPrefix}-type">Type</label>
+      <label class="label" for="{idPrefix}-type">类型</label>
       <select id="{idPrefix}-type" class="input" bind:value={type}>
         {#each fieldTypes as t (t)}
           <option value={t}>{typeLabels[t]}</option>
@@ -107,33 +107,33 @@
 
   {#if type === 'select'}
     <fieldset class="space-y-2">
-      <legend class="label">Choices</legend>
+      <legend class="label">选项</legend>
       {#each choices as c, i (c.n)}
         <div class="flex flex-wrap items-start gap-2">
           <div class="flex-1">
-            <label class="sr-only" for="{idPrefix}-choice-{c.n}-label">Choice {i + 1}</label>
-            <input id="{idPrefix}-choice-{c.n}-label" class="input" placeholder="Label" bind:value={c.label} />
+            <label class="sr-only" for="{idPrefix}-choice-{c.n}-label">选项 {i + 1}</label>
+            <input id="{idPrefix}-choice-{c.n}-label" class="input" placeholder="标签" bind:value={c.label} />
             <DerivedKey
               id="{idPrefix}-choice-{c.n}-value"
               bind:value={c.value}
               from={c.label}
               follows={!c.stored}
               derive={valueFrom}
-              what="value of choice {i + 1}"
-              lead="Stored as"
-              warning={c.stored ? 'Assets that hold the old value keep it, and it will match no choice.' : ''}
+              what="选项 {i + 1} 的值"
+              lead="存储为"
+              warning={c.stored ? '仍保留旧值的资产会继续保留该值，它将不再匹配任何选项。' : ''}
               maxlength={255}
             />
           </div>
-          <button type="button" class="btn-secondary" aria-label="Remove choice {i + 1}" onclick={() => choices.splice(i, 1)}>Remove</button>
+          <button type="button" class="btn-secondary" aria-label="删除选项 {i + 1}" onclick={() => choices.splice(i, 1)}>删除</button>
         </div>
       {/each}
-      {#each shared as v (v)}<p class="error-text text-sm">Two choices are stored as <span class="font-mono">{v}</span>: change one.</p>{/each}
-      <button type="button" class="btn-secondary" onclick={() => choices.push(choice({ label: '', value: '' }, false))}>Add choice</button>
+      {#each shared as v (v)}<p class="error-text text-sm">两个选项都存储为 <span class="font-mono">{v}</span>：请修改其中一个。</p>{/each}
+      <button type="button" class="btn-secondary" onclick={() => choices.push(choice({ label: '', value: '' }, false))}>添加选项</button>
       <div class="max-w-xs">
-        <label class="label" for="{idPrefix}-default">Default</label>
+        <label class="label" for="{idPrefix}-default">默认值</label>
         <select id="{idPrefix}-default" class="input" bind:value={defaultChoice}>
-          <option value="">None</option>
+          <option value="">无</option>
           {#each choices.filter((c) => c.value) as c (c.n)}
             <option value={c.value}>{c.label || c.value}</option>
           {/each}
@@ -144,16 +144,16 @@
 
   {#if type === 'person'}
     <fieldset class="space-y-2">
-      <legend class="label">People</legend>
+      <legend class="label">人员</legend>
       <label class="flex items-start gap-2">
         <input type="checkbox" class="mt-1" bind:checked={multiple} />
-        <span>Several people <span class="block text-xs text-zinc-600 dark:text-zinc-400">Off, it names one person.</span></span>
+        <span>可多人 <span class="block text-xs text-zinc-600 dark:text-zinc-400">未勾选时只记录一个人。</span></span>
       </label>
       <label class="flex items-start gap-2">
         <input type="checkbox" class="mt-1" bind:checked={isPublic} />
         <span
-          >Public <span class="block text-xs text-zinc-600 dark:text-zinc-400"
-            >Names show to anyone who can read the asset, signed out too, as for “Ask about this”. Off, only those who see who.</span
+          >公开 <span class="block text-xs text-zinc-600 dark:text-zinc-400"
+            >姓名会显示给所有能查看该资产的人，包括未登录用户，就像“询问此资产”字段一样。未勾选时，只有能看到该人员的人才能看到姓名。</span
           ></span
         >
       </label>
@@ -162,7 +162,7 @@
 
   <ErrorMessage {error} />
   <div class="flex gap-2">
-    <button type="submit" class="btn-primary" disabled={busy}>{initial ? 'Save' : 'Create field'}</button>
-    <button type="button" class="btn-secondary" onclick={oncancel}>Cancel</button>
+    <button type="submit" class="btn-primary" disabled={busy}>{initial ? '保存' : '创建字段'}</button>
+    <button type="button" class="btn-secondary" onclick={oncancel}>取消</button>
   </div>
 </form>

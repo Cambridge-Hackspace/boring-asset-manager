@@ -29,22 +29,22 @@ describe('RelationsPage', () => {
     });
     render(RelationsPage, { params: {} });
     const card = (await screen.findByRole('heading', { name: 'contains / contained in' })).closest('li')!;
-    expect(card.textContent).toContain('4 links');
-    expect(within(card).queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(card.textContent).toContain('4 条关联');
+    expect(within(card).queryByRole('button', { name: '删除' })).toBeNull();
 
-    await fireEvent.click(within(card).getByRole('button', { name: 'Edit contains' }));
-    expect((screen.getByRole('checkbox', { name: /Reads the same both ways/ }) as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByText('Links use it, so only its names, and whether it is followed, can change.')).toBeTruthy();
+    await fireEvent.click(within(card).getByRole('button', { name: '编辑 contains' }));
+    expect((screen.getByRole('checkbox', { name: /双向读法相同/ }) as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText('已有链接使用它，因此只能更改它的名称，以及是否沿其追踪。')).toBeTruthy();
     // Whether it is followed changes while links use it.
-    expect((screen.getByRole('checkbox', { name: /Follow its links through several hops/ }) as HTMLInputElement).disabled).toBe(false);
-    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect((screen.getByRole('checkbox', { name: /沿其链接追踪多个层级/ }) as HTMLInputElement).disabled).toBe(false);
+    await fireEvent.click(screen.getByRole('button', { name: '取消' }));
 
-    await fireEvent.click(screen.getByRole('button', { name: 'New relation' }));
-    await fireEvent.input(screen.getByLabelText('Name, from the first asset'), { target: { value: 'pairs with' } });
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Reads the same both ways/ }));
-    expect((screen.getByLabelText('Name, from the second') as HTMLInputElement).disabled).toBe(true);
-    await fireEvent.click(screen.getByRole('button', { name: 'Create relation' }));
-    await screen.findByText('Saved pairs with.');
+    await fireEvent.click(screen.getByRole('button', { name: '新建关联' }));
+    await fireEvent.input(screen.getByLabelText('名称（从第一个资产看）'), { target: { value: 'pairs with' } });
+    await fireEvent.click(screen.getByRole('checkbox', { name: /双向读法相同/ }));
+    expect((screen.getByLabelText('名称（从第二个看）') as HTMLInputElement).disabled).toBe(true);
+    await fireEvent.click(screen.getByRole('button', { name: '创建关联' }));
+    await screen.findByText('已保存 pairs with。');
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({
       name: 'pairs with', inverse_name: 'pairs with', is_symmetric: true, is_single: false, is_location: false, is_followed: false,
     });
@@ -61,14 +61,14 @@ describe('RelationsPage', () => {
     });
     render(RelationsPage, { params: {} });
     await screen.findByRole('heading', { name: 'contains / contained in' });
-    await fireEvent.click(screen.getByRole('button', { name: 'New relation' }));
-    await fireEvent.input(screen.getByLabelText('Name, from the first asset'), { target: { value: 'powered by' } });
-    await fireEvent.input(screen.getByLabelText('Name, from the second'), { target: { value: 'powers' } });
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Follow its links through several hops/ }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Create relation' }));
-    await screen.findByText('Saved powered by.');
+    await fireEvent.click(screen.getByRole('button', { name: '新建关联' }));
+    await fireEvent.input(screen.getByLabelText('名称（从第一个资产看）'), { target: { value: 'powered by' } });
+    await fireEvent.input(screen.getByLabelText('名称（从第二个看）'), { target: { value: 'powers' } });
+    await fireEvent.click(screen.getByRole('checkbox', { name: /沿其链接追踪多个层级/ }));
+    await fireEvent.click(screen.getByRole('button', { name: '创建关联' }));
+    await screen.findByText('已保存 powered by。');
     expect((sent.find((r) => r.method === 'POST')!.body as { is_followed: boolean }).is_followed).toBe(true);
     const card = (await screen.findByRole('heading', { name: 'powered by / powers' })).closest('li')!;
-    expect(card.textContent).toContain('Followed through several hops');
+    expect(card.textContent).toContain('在图谱和报表中沿多个层级追踪');
   });
 });

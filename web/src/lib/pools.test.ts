@@ -23,12 +23,12 @@ describe('pools', () => {
   });
 
   it('says where else to look, here first, by where each place is, leaving out empty places', () => {
-    expect(whereElse(pool, 'here')).toBe('140 pcs here, 300 pcs in laser bay, 5 pcs in Loose box');
+    expect(whereElse(pool, 'here')).toBe('此处 140 pcs，laser bay：300 pcs，Loose box：5 pcs');
   });
 
   it('reads a pool\'s line with its total and threshold', () => {
-    expect(poolLine('M5 bolts', pool)).toBe('M5 bolts: 440 pcs (threshold 200 pcs)');
-    expect(poolLine('PPE', { total: 3, unit: '', low_stock_threshold: null })).toBe('PPE: 3');
+    expect(poolLine('M5 bolts', pool)).toBe('M5 bolts：440 pcs（阈值 200 pcs）');
+    expect(poolLine('PPE', { total: 3, unit: '', low_stock_threshold: null })).toBe('PPE：3');
   });
 
   it('lists the other places once, for moving stock', () => {

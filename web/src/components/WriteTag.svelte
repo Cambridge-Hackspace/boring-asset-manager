@@ -74,49 +74,49 @@
       await navigator.clipboard.writeText(link);
       copied = true;
     } catch {
-      error = 'Couldn’t copy it. Select the link and copy it instead.';
+      error = '复制失败。请选中链接后手动复制。';
     }
   }
 </script>
 
 {#if !open}
-  <button type="button" class="btn-secondary" onclick={start}>Write tag</button>
+  <button type="button" class="btn-secondary" onclick={start}>写入标签</button>
 {:else}
   <section class="card" aria-labelledby="write-tag-heading">
-    <h2 id="write-tag-heading" class="mb-2 text-lg font-semibold">Write an NFC tag</h2>
+    <h2 id="write-tag-heading" class="mb-2 text-lg font-semibold">写入 NFC 标签</h2>
     {#if NFC}
       {#if step === 'writing'}
-        <p role="status" class="mb-2 text-sm">Hold a blank tag against the back of the phone…</p>
-        <button type="button" class="btn-secondary" onclick={cancel}>Stop</button>
+        <p role="status" class="mb-2 text-sm">将空白标签贴在手机背面…</p>
+        <button type="button" class="btn-secondary" onclick={cancel}>停止</button>
       {:else if step === 'locking'}
-        <p role="status" class="mb-2 text-sm">Hold the tag against the phone again to lock it…</p>
-        <button type="button" class="btn-secondary" onclick={cancel}>Stop</button>
+        <p role="status" class="mb-2 text-sm">再次将标签贴近手机以锁定…</p>
+        <button type="button" class="btn-secondary" onclick={cancel}>停止</button>
       {:else if step === 'written' || step === 'locked'}
         <p role="status" class="mb-2 text-sm text-green-700 dark:text-green-400">
-          {step === 'locked' ? 'Locked. The tag holds' : 'Written. The tag holds'} <span class="break-all">{link}</span>, and a phone held to it opens this asset’s scan page.
+          {step === 'locked' ? '已锁定。标签中保存了' : '已写入。标签中保存了'} <span class="break-all">{link}</span>，手机贴近即可打开此资产的扫码页。
         </p>
         {#if step === 'written'}
-          <p class="mb-2 text-sm">Lock it so that it can’t be written over. Locking can’t be undone: the tag can never be written again.</p>
+          <p class="mb-2 text-sm">锁定后标签将无法再被写入。锁定不可撤销：此标签以后永远不能再写入。</p>
           <div class="flex flex-wrap gap-2">
-            <ConfirmButton label="Lock the tag" question="Lock it for good? It can never be written again." onconfirm={lock} />
-            <button type="button" class="btn-secondary" onclick={write}>Write another</button>
+            <ConfirmButton label="锁定标签" question="确定永久锁定？此标签以后不能再写入。" onconfirm={lock} />
+            <button type="button" class="btn-secondary" onclick={write}>再写一个</button>
           </div>
         {/if}
       {:else}
-        <button type="button" class="btn-primary" onclick={write}>Try again</button>
+        <button type="button" class="btn-primary" onclick={write}>重试</button>
       {/if}
     {:else}
-      <p class="mb-2 text-sm">This browser can’t write NFC tags; Chrome on Android can. Copy the link below into an app that writes tags, such as NFC Tools, as a link (URL) record.</p>
+      <p class="mb-2 text-sm">此浏览器无法写入 NFC 标签；Android 上的 Chrome 可以。请将下方链接复制到可写标签的应用（如 NFC Tools）中，作为链接（URL）记录写入。</p>
       <div class="flex flex-wrap items-center gap-2">
-        <input class="input min-w-0 flex-1" readonly value={link} aria-label="The link to write" onfocus={(e) => e.currentTarget.select()} />
-        <button type="button" class="btn-secondary" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+        <input class="input min-w-0 flex-1" readonly value={link} aria-label="要写入的链接" onfocus={(e) => e.currentTarget.select()} />
+        <button type="button" class="btn-secondary" onclick={copy}>{copied ? '已复制' : '复制'}</button>
       </div>
     {/if}
     <ErrorMessage {error} />
     <p class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-      The tag holds this server’s address, as its QR codes do: if the address changes, write the tag again.
-      <a class="underline" href="/help/nfc">About NFC tags</a>
+      标签中保存的是本服务器地址，与二维码相同：地址变更后需要重新写入标签。
+      <a class="underline" href="/help/nfc">关于 NFC 标签</a>
     </p>
-    <p class="mt-2"><button type="button" class="btn-secondary" onclick={close}>Done</button></p>
+    <p class="mt-2"><button type="button" class="btn-secondary" onclick={close}>完成</button></p>
   </section>
 {/if}

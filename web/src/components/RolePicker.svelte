@@ -10,7 +10,7 @@
     scopes,
     value = $bindable(),
     id,
-    legend = 'Roles',
+    legend = '角色',
   }: { roles: Role[]; scopes: Scope[]; value: RoleAssignment[]; id: string; legend?: string } = $props();
 
   const held = (roleId: string) => value.find((a) => a.role_id === roleId);
@@ -42,7 +42,7 @@
       </label>
       {#if a && scopes.length}
         <fieldset class="mb-2 ml-6" aria-describedby="{id}-{r.id}-where">
-          <legend class="text-xs text-zinc-600 dark:text-zinc-400">Only in these scopes</legend>
+          <legend class="text-xs text-zinc-600 dark:text-zinc-400">仅在这些范围</legend>
           <div class="flex flex-wrap gap-x-4">
             {#each scopes as s (s.id)}
               <label class="inline-flex items-center gap-1 text-sm">
@@ -53,11 +53,11 @@
           </div>
           <p id="{id}-{r.id}-where" class="text-xs text-zinc-600 dark:text-zinc-400">
             {#if a.scope_ids.length === 0}
-              None ticked: in every scope its permissions name.
+              未勾选：在其权限覆盖的所有范围内生效。
             {:else if leftOut(r, a)}
-              Leaves out: {leftOut(r, a)}.
+              不包含：{leftOut(r, a)}。
             {:else}
-              Its asset permissions, in these scopes only.
+              仅在这些范围内生效其资产权限。
             {/if}
           </p>
         </fieldset>

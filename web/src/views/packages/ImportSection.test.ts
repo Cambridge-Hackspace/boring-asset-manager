@@ -68,13 +68,13 @@ describe('ImportSection', () => {
     const onimported = vi.fn();
     render(ImportSection, { tree, onimported });
     await choosePackage();
-    expect(screen.getByTestId('import-plan').textContent).toMatch(/the package Workshop 1\.0, by Hackspace/);
-    expect(screen.getByTestId('import-plan').textContent).toMatch(/creates 2 things \(1 of them copies\), and brings 2 assets with 1 attachment/);
+    expect(screen.getByTestId('import-plan').textContent).toMatch(/包 Workshop 1\.0，作者 Hackspace/);
+    expect(screen.getByTestId('import-plan').textContent).toMatch(/创建 2 项内容（其中 1 项为副本），并带入 2 个资产、1 个附件和 0 个链接。/);
 
     // what clashes is chosen for, the default chosen
-    const choice = screen.getByRole('combobox', { name: 'What to do with the field Serial (serial)' }) as HTMLSelectElement;
+    const choice = screen.getByRole('combobox', { name: '如何处理 字段 Serial (serial)' }) as HTMLSelectElement;
     expect(choice.value).toBe('copy');
-    expect([...choice.options].map((o) => o.textContent)).toEqual(['Use the one here', 'Import as a copy', 'Skip']);
+    expect([...choice.options].map((o) => o.textContent)).toEqual(['使用此处已有的', '作为副本导入', '跳过']);
     expect((screen.getByTestId('import') as HTMLButtonElement).disabled).toBe(false);
 
     // changing what is asked checks again before importing
@@ -93,7 +93,7 @@ describe('ImportSection', () => {
       choices: { 'field:f1': 'existing' },
       fingerprint: 'fp1',
     });
-    expect(screen.getByTestId('imported').textContent).toMatch(/Imported the package Workshop 1\.0 under Bench/);
+    expect(screen.getByTestId('imported').textContent).toMatch(/已导入包 Workshop 1\.0，位于 Bench 下/);
     expect(onimported).toHaveBeenCalled();
   });
 
@@ -102,8 +102,8 @@ describe('ImportSection', () => {
     server(planWith({ items: [{ kind: 'vendor', id: 'v2', name: 'Zed Supplies', action: 'create' }, vendor] }));
     render(ImportSection, { tree });
     await choosePackage();
-    expect(screen.getByTestId('import-plan').textContent).toMatch(/Zed Supplies, a vendor: Created\./);
-    const choice = screen.getByRole('combobox', { name: 'What to do with the vendor Acme' }) as HTMLSelectElement;
+    expect(screen.getByTestId('import-plan').textContent).toMatch(/Zed Supplies，供应商：已创建。/);
+    const choice = screen.getByRole('combobox', { name: '如何处理 供应商 Acme' }) as HTMLSelectElement;
     expect(choice.value).toBe('existing');
   });
 
@@ -111,7 +111,7 @@ describe('ImportSection', () => {
     server(planWith({ missing: ['flows.manage'], problems: ['flow "Lend" triggers the hook "open", which is skipped'] }));
     render(ImportSection, { tree });
     await choosePackage();
-    expect(screen.getByTestId('import-missing').textContent).toMatch(/permissions you do not have: flows\.manage/);
+    expect(screen.getByTestId('import-missing').textContent).toMatch(/需要你没有的权限：flows\.manage/);
     expect(screen.getByTestId('import-problems').textContent).toMatch(/which is skipped/);
     expect((screen.getByTestId('import') as HTMLButtonElement).disabled).toBe(true);
   });
@@ -131,8 +131,8 @@ describe('ImportSection', () => {
     render(ImportSection, { tree });
     await choosePackage();
     expect(screen.queryByTestId('anchor')).toBeNull();
-    expect(screen.getByTestId('import-plan').textContent).toMatch(/the icon set My shapes:\s+It creates 1 thing, replaces 1\./);
-    expect(screen.getByTestId('import-items').textContent).toMatch(/shared\/crates\.ilx, an icon library file: Replaces the one here/);
+    expect(screen.getByTestId('import-plan').textContent).toMatch(/导入图标集 My shapes：\s*创建 1 项内容，替换 1 项。/);
+    expect(screen.getByTestId('import-items').textContent).toMatch(/shared\/crates\.ilx，图库文件：已替换此处已有的/);
     await fireEvent.click(screen.getByTestId('import'));
     await waitFor(() => expect(screen.getByTestId('imported')).toBeTruthy());
     expect(sent.find((r) => r.method === 'POST' && r.path === '/import')!.body).toEqual({ upload_id: 'u1', anchor: '', choices: {}, fingerprint: 'fp1' });

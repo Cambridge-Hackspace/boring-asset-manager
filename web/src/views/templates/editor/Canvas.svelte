@@ -249,17 +249,17 @@
   let readoutSize = $state<[number, number]>([0, 0]);
 
   const toolNames: Record<Exclude<Tool, 'select'>, string> = {
-    text: 'a text box',
-    code: 'a code',
-    image: 'an image',
-    icon: 'an icon',
-    rectangle: 'a rectangle',
-    ellipse: 'an ellipse',
-    line: 'a line',
-    polygon: 'a polygon',
-    path: 'a path',
-    pen: 'a path',
-    measure: 'a measurement',
+    text: '文本框',
+    code: '码',
+    image: '图片',
+    icon: '图标',
+    rectangle: '矩形',
+    ellipse: '椭圆',
+    line: '直线',
+    polygon: '多边形',
+    path: '路径',
+    pen: '路径',
+    measure: '测量结果',
   };
 
   // What the status bar says can be done now.
@@ -267,30 +267,30 @@
   $effect(() => {
     const g = gesture;
     const tool = editor.tool;
-    if (g?.kind === 'pan' || spaceHeld) editor.hint = 'Moving the view.';
-    else if (g?.kind === 'move') editor.hint = 'Moving. Shift: along one axis, off the grid. Esc: put it back.';
-    else if (g?.kind === 'resize' || g?.kind === 'scale') editor.hint = 'Resizing. Shift: keep proportions, off the grid. Ctrl: from the center. Esc: put it back.';
-    else if (g?.kind === 'rotate') editor.hint = `Turning. Ctrl: 15° steps.${editor.snapAngles ? ' Snaps to 45° near one; Shift: freely.' : ''} Esc: put it back.`;
-    else if (g?.kind === 'band') editor.hint = 'Selecting. Left to right: what the box covers. Right to left: what it touches. Shift: add to the selection.';
+    if (g?.kind === 'pan' || spaceHeld) editor.hint = '正在移动视图。';
+    else if (g?.kind === 'move') editor.hint = '正在移动。Shift：沿单轴移动，不吸附网格。Esc：恢复原位。';
+    else if (g?.kind === 'resize' || g?.kind === 'scale') editor.hint = '正在调整大小。Shift：保持比例，不吸附网格。Ctrl：从中心调整。Esc：恢复原位。';
+    else if (g?.kind === 'rotate') editor.hint = `正在旋转。Ctrl：以 15° 为步长。${editor.snapAngles ? ' 靠近 45° 时吸附；Shift：自由旋转。' : ''} Esc：恢复原位。`;
+    else if (g?.kind === 'band') editor.hint = '正在选择。从左向右：选择框覆盖的元素。从右向左：选择框接触的元素。Shift：添加到选择。';
     else if (g?.kind === 'draw')
-      editor.hint = `Drawing ${toolNames[tool as Exclude<Tool, 'select'>] ?? 'a shape'}. Shift: ${tool === 'line' ? 'in 15° steps' : 'square'}. Ctrl: from the center. Alt: move it. Esc: stop.`;
+      editor.hint = `正在绘制${toolNames[tool as Exclude<Tool, 'select'>] ?? '形状'}。Shift：${tool === 'line' ? '以 15° 为步长' : '正方形'}。Ctrl：从中心开始。Alt：移动它。Esc：停止。`;
     else if (tool === 'pen')
       editor.hint = pen.length
-        ? 'Click: the next point. Drag: pull out its handles (Alt: one only). Right-click: take back the last. Double-click or Enter: finish. Click the first point: close it. Esc: stop.'
-        : 'Click to place the first point; drag to pull out its handles.';
-    else if (tool === 'measure') editor.hint = measured ? `Measured: ${measurement(measured)}.` : 'Drag between two points to measure. Nothing is added.';
+        ? '单击：放置下一点。拖动：拉出控制柄（Alt：仅一个）。右键：撤回上一点。双击或 Enter：完成。单击第一个点：闭合。Esc：停止。'
+        : '单击放置第一个点；拖动拉出控制柄。';
+    else if (tool === 'measure') editor.hint = measured ? `测量结果：${measurement(measured)}。` : '在两点之间拖动以测量。不会添加任何内容。';
     else if (editor.editingText !== null)
-      editor.hint = 'Typing. Fields go in braces, such as {{asset.name}}. Esc or a click elsewhere: done; left empty, it comes off.';
+      editor.hint = '正在输入。字段放在花括号中，例如 {{asset.name}}。Esc 或在其他位置单击：完成；留空则移除。';
     else if (editor.editingPoints !== null)
-      editor.hint = 'Drag a point or a handle (Alt: the one handle only). Double-click the outline: add a point. Shift+click a point: sharp or smooth. Delete: remove it. Esc: done.';
+      editor.hint = '拖动节点或控制柄（Alt：仅调节一个控制柄）。双击轮廓：添加节点。Shift+单击节点：切换尖角或平滑。Delete：移除。Esc：完成。';
     else if (tool === 'polygon')
-      editor.hint = points.length ? 'Click to place the next point. Double-click or Enter: finish. Click the first point: close it. Esc: stop.' : 'Click to place the first point.';
-    else if (tool !== 'select') editor.hint = `Drag to draw ${toolNames[tool]}, or click to place one. Esc: back to selecting.`;
-    else if (over === 'rotate') editor.hint = 'Drag to turn. Ctrl: 15° steps.';
-    else if (over === 'handle') editor.hint = 'Drag to resize. Shift: keep proportions. Ctrl: from the center. Ctrl+click: numbers given at this point.';
+      editor.hint = points.length ? '单击放置下一点。双击或 Enter：完成。单击第一个点：闭合。Esc：停止。' : '单击放置第一个点。';
+    else if (tool !== 'select') editor.hint = `拖动以绘制${toolNames[tool]}，或单击放置。Esc：返回选择。`;
+    else if (over === 'rotate') editor.hint = '拖动以旋转。Ctrl：以 15° 为步长。';
+    else if (over === 'handle') editor.hint = '拖动以调整大小。Shift：保持比例。Ctrl：从中心调整。Ctrl+单击：数值以此点为基准。';
     else if (editor.selected.length)
-      editor.hint = 'Drag to move. Shift+click: add or remove. Ctrl+click: the one beneath. Right-click: more. Arrow keys: move (Shift: ten steps, Alt: a tenth).';
-    else editor.hint = 'Click an element to select it. Drag on the label to select with a box. Shift+click: select several.';
+      editor.hint = '拖动以移动。Shift+单击：添加或取消选择。Ctrl+单击：选择下方元素。右键：更多操作。方向键：移动（Shift：十步，Alt：十分之一步）。';
+    else editor.hint = '单击元素即可选中。在标签上拖动可框选。Shift+单击：选择多个。';
   });
 
   function capture(event: PointerEvent) {
@@ -440,7 +440,7 @@
     if (!g.moved) {
       if (Math.abs(p.clientX - g.x0) + Math.abs(p.clientY - g.y0) < 3) return;
       g.moved = true;
-      editor.begin({ move: 'Move', resize: 'Resize', scale: 'Resize', rotate: 'Turn' }[g.kind]);
+      editor.begin({ move: '移动', resize: '调整大小', scale: '调整大小', rotate: '旋转' }[g.kind]);
     }
     const ctrl = p.ctrlKey || p.metaKey;
     // Shift frees it from the grid, as from any snapping.
@@ -541,13 +541,13 @@
     if (d.index < 0) {
       if (d.at === null) return;
       list.push(d.at);
-      editor.setGuides({ ...doc.guides, [d.axis]: list }, 'Add a guide');
+      editor.setGuides({ ...doc.guides, [d.axis]: list }, '添加参考线');
     } else if (d.at === null) {
       list.splice(d.index, 1);
-      editor.setGuides({ ...doc.guides, [d.axis]: list }, 'Remove a guide');
+      editor.setGuides({ ...doc.guides, [d.axis]: list }, '移除参考线');
     } else {
       list[d.index] = d.at;
-      editor.setGuides({ ...doc.guides, [d.axis]: list }, 'Move a guide');
+      editor.setGuides({ ...doc.guides, [d.axis]: list }, '移动参考线');
     }
   }
 
@@ -663,7 +663,7 @@
     if (g?.kind === 'draw' && draft) {
       if (editor.tool === 'line') {
         const angle = Math.round(((((-Math.atan2(draft.b[1] - draft.a[1], draft.b[0] - draft.a[0]) * 180) / Math.PI) % 360) + 360) % 360);
-        return `${f2(Math.hypot(draft.w, draft.h))} ${doc.units} at ${angle}°`;
+        return `${f2(Math.hypot(draft.w, draft.h))} ${doc.units}，${angle}°`;
       }
       return `${f2(draft.w)} × ${f2(draft.h)} ${doc.units}`;
     }
@@ -711,7 +711,7 @@
     if (editor.clipboard && editor.paste(editor.clipboard)) return;
     try {
       const text = await navigator.clipboard.readText();
-      if (/<svg[\s>]/.test(text)) onfile(new File([text], 'the clipboard', { type: 'image/svg+xml' }));
+      if (/<svg[\s>]/.test(text)) onfile(new File([text], '剪贴板', { type: 'image/svg+xml' }));
       else editor.paste(text);
     } catch {
       // The system clipboard cannot be read here: Ctrl+V can.
@@ -725,32 +725,32 @@
     const locked = !none && editor.selected.every((i) => doc.elements[i]?.locked);
     return [
       ...(editor.selected.length === 1 && editable(doc.elements[editor.selected[0]!])
-        ? [{ label: 'Edit points', run: () => (editor.editingPoints = editor.selected[0]!) }, 'separator' as const]
+        ? [{ label: '编辑节点', run: () => (editor.editingPoints = editor.selected[0]!) }, 'separator' as const]
         : []),
-      { label: 'Bring to front', run: () => editor.restack('front'), disabled: none },
-      { label: 'Bring forward', run: () => editor.restack('forward'), disabled: none },
-      { label: 'Send backward', run: () => editor.restack('backward'), disabled: none },
-      { label: 'Send to back', run: () => editor.restack('back'), disabled: none },
+      { label: '置于顶层', run: () => editor.restack('front'), disabled: none },
+      { label: '上移一层', run: () => editor.restack('forward'), disabled: none },
+      { label: '下移一层', run: () => editor.restack('backward'), disabled: none },
+      { label: '置于底层', run: () => editor.restack('back'), disabled: none },
       'separator',
-      grouped ? { label: 'Ungroup', run: () => editor.ungroup() } : { label: 'Group', run: () => editor.group(), disabled: editor.selected.length < 2 },
+      grouped ? { label: '取消编组', run: () => editor.ungroup() } : { label: '编组', run: () => editor.group(), disabled: editor.selected.length < 2 },
       'separator',
-      { label: 'Turn 90° left', run: () => editor.turn(-90), disabled: none },
-      { label: 'Turn 90° right', run: () => editor.turn(90), disabled: none },
-      { label: 'Flip across', run: () => editor.flip(true), disabled: none },
-      { label: 'Flip down', run: () => editor.flip(false), disabled: none },
+      { label: '向左旋转 90°', run: () => editor.turn(-90), disabled: none },
+      { label: '向右旋转 90°', run: () => editor.turn(90), disabled: none },
+      { label: '水平翻转', run: () => editor.flip(true), disabled: none },
+      { label: '垂直翻转', run: () => editor.flip(false), disabled: none },
       'separator',
-      { label: locked ? 'Unlock' : 'Lock', run: () => editor.lockSelected(), disabled: none },
+      { label: locked ? '解锁' : '锁定', run: () => editor.lockSelected(), disabled: none },
       'separator',
       {
-        label: 'Copy',
+        label: '复制',
         run: () => {
           const text = editor.copy();
           void navigator.clipboard?.writeText(text).catch(() => {});
         },
         disabled: none,
       },
-      { label: 'Paste', run: () => void pasteFromMenu() },
-      { label: 'Delete', run: () => editor.remove(), disabled: none },
+      { label: '粘贴', run: () => void pasteFromMenu() },
+      { label: '删除', run: () => editor.remove(), disabled: none },
     ];
   });
 
@@ -824,7 +824,7 @@
     const dy = m.to[1] - m.from[1];
     const f = (v: number) => (doc.units === 'in' ? v.toFixed(3) : v.toFixed(2));
     const angle = Math.round(((((-Math.atan2(dy, dx) * 180) / Math.PI) % 360) + 360) % 360 * 10) / 10;
-    return `${f(Math.hypot(dx, dy))} ${doc.units} at ${angle}°, ${f(Math.abs(dx))} across, ${f(Math.abs(dy))} down`;
+    return `${f(Math.hypot(dx, dy))} ${doc.units}，${angle}°，横向 ${f(Math.abs(dx))}，纵向 ${f(Math.abs(dy))}`;
   };
 
   // Editing points: entered by a double-click on a selected polygon or path,
@@ -1111,11 +1111,11 @@
     style="left:{ox}px;top:{oy}px;width:{doc.width * scale}px;height:{doc.height * scale}px"
   >
     {#if frame}
-      <div role="img" aria-label="Label preview" class="pointer-events-none absolute inset-0">
+      <div role="img" aria-label="标签预览" class="pointer-events-none absolute inset-0">
         <canvas bind:this={frameCanvas} class="h-full w-full" style:image-rendering={crisp ? 'pixelated' : 'auto'} width={frame.width} height={frame.height}></canvas>
       </div>
     {:else if previewURL}
-      <img src={previewURL} alt="Label preview" class="pointer-events-none absolute inset-0 h-full w-full transition-opacity" class:opacity-40={previewStale} draggable="false" />
+      <img src={previewURL} alt="标签预览" class="pointer-events-none absolute inset-0 h-full w-full transition-opacity" class:opacity-40={previewStale} draggable="false" />
     {/if}
     {#each unprinted as r, i (i)}
       <div aria-hidden="true" class="unprinted pointer-events-none absolute" style={boxStyle(r)}></div>
@@ -1160,7 +1160,7 @@
         class:locked={e.locked || editor.hidden.includes(i)}
         class:passive={editor.tool !== 'select'}
         style={hitStyle(e)}
-        aria-label={describeElement(e, i) + (e.locked ? ', locked' : '') + (editor.hidden.includes(i) ? ', hidden' : '')}
+        aria-label={describeElement(e, i) + (e.locked ? '，已锁定' : '') + (editor.hidden.includes(i) ? '，已隐藏' : '')}
         aria-pressed={editor.selected.includes(i)}
         tabindex={e.locked || editor.hidden.includes(i) ? -1 : 0}
         onpointerdown={(ev) => downOnElement(ev, i)}
@@ -1366,7 +1366,7 @@
 </div>
 
 {#if menu}
-  <ContextMenu x={menu.x} y={menu.y} label="Selection" items={menuItems} onclose={() => (menu = null)} />
+  <ContextMenu x={menu.x} y={menu.y} label="选择" items={menuItems} onclose={() => (menu = null)} />
 {/if}
 
 <style>

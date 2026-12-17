@@ -24,16 +24,16 @@
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-  <a class="inline-flex min-h-11 items-center text-sm underline" href="/assistant-settings">Back to the assistant</a>
-  <button type="button" class="btn-primary" onclick={() => window.print()}>Print</button>
+  <a class="inline-flex min-h-11 items-center text-sm underline" href="/assistant-settings">返回助理</a>
+  <button type="button" class="btn-primary" onclick={() => window.print()}>打印</button>
 </div>
 <ErrorMessage {error} />
 
 {#if guide}
   <article class="mx-auto max-w-xl space-y-6 rounded-lg border border-zinc-300 bg-white p-8 text-center text-zinc-900 print:border-0">
     <h1 class="text-4xl font-bold">{guide.name}</h1>
-    <img class="mx-auto w-72 max-w-full" src="/api/v1/assistant/guides/{encodeURIComponent(guide.slug)}/qr.svg" alt="QR code opening {guide.name}" />
-    <p class="text-2xl">Scan to start, with the assistant.</p>
+    <img class="mx-auto w-72 max-w-full" src="/api/v1/assistant/guides/{encodeURIComponent(guide.slug)}/qr.svg" alt="打开 {guide.name} 的二维码" />
+    <p class="text-2xl">扫码即可与助理开始。</p>
     <p class="font-mono text-sm break-all">{address}</p>
   </article>
 {/if}

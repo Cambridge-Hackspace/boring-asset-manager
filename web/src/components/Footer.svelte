@@ -11,9 +11,9 @@
   let failed = $state('');
 
   const themes: { value: Theme; label: string }[] = [
-    { value: 'light', label: 'Light' },
-    { value: 'system', label: 'System' },
-    { value: 'dark', label: 'Dark' },
+    { value: 'light', label: '浅色' },
+    { value: 'system', label: '跟随系统' },
+    { value: 'dark', label: '深色' },
   ];
 
   onMount(async () => {
@@ -29,7 +29,7 @@
     try {
       await appearance.choose(theme, !!session.user);
     } catch {
-      failed = 'Not saved to your profile; it holds in this browser.';
+      failed = '未保存到你的个人资料；仅在此浏览器生效。';
     }
   }
 </script>
@@ -39,7 +39,7 @@
     {#if build?.href}<a class="inline-flex min-h-11 items-center text-highlight underline underline-offset-4" href={build.href} rel="noopener" target="_blank">{build.text}</a>{:else if build}<span>{build.text}</span>{:else}<span></span>{/if}
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       {#if failed}<span role="status">{failed}</span>{/if}
-      <div role="group" aria-label="Appearance" class="inline-flex overflow-hidden rounded border-2 border-zinc-100 dark:border-zinc-300">
+      <div role="group" aria-label="外观" class="inline-flex overflow-hidden rounded border-2 border-zinc-100 dark:border-zinc-300">
         {#each themes as t (t.value)}
           <button
             type="button"

@@ -1,32 +1,32 @@
-# Your account
+# 你的账号
 
-On **Your account** you can change the name others see, and your password. Changing your password signs you out everywhere else.
+在 **你的账号** 页面，你可以修改其他人看到的姓名，以及自己的密码。更改密码会让你在其他所有设备上退出登录。
 
-What you can do depends on your roles, listed on the same page with what each permission lets you do. A page you may not open says what it needs. If you forget your password, choose **Forgot password** on the sign-in page, where this BAM! offers it, and follow the link emailed to you; otherwise whoever manages users can set a new one for you. After several wrong passwords, signing in makes you wait a little before trying again, and says how long. Under **Email**, you can stop email that notification channels send to your roles from reaching you, stop reminders of what you borrow, and stop emails when a comment mentions you. Under **Searching**, you can choose whether a search that finds exactly one thing opens it straight away, or follow what your space chooses.
+你能做什么取决于你的角色；同一页面会列出你的角色，以及每项权限允许你执行的操作。无法访问的页面会说明需要什么权限。如果你忘记了密码，且当前 BAM! 提供该功能，请在登录页面选择 **忘记密码**，然后按邮件中的链接操作；否则，可以请管理用户的人为你设置新密码。连续输错几次密码后，再次登录前需要稍等片刻，页面会说明需要等待多久。在 **邮箱** 下，你可以停止接收通知渠道发送给你所属角色的邮件、停止接收借用物品的提醒，以及停止接收评论提及你的邮件。在 **搜索** 下，你可以选择搜索恰好找到一个结果时是否立即打开它，也可以遵循所在空间的设置。
 
-## Two-factor sign-in
+## 两步验证登录
 
-Under **Two-factor sign-in**, you can ask for a second factor as well as your password, so your password alone is not enough: a passkey, or a code from an authenticator app.
+在 **两步验证** 下，你可以要求登录时除了密码还要提供第二重验证，这样仅凭密码不足以登录：可以使用通行密钥，或使用验证器应用中的验证码。
 
-- **A passkey** is a security key, such as a YubiKey, or your phone's or computer's screen lock. Choose **Add a passkey**, give it a name, and touch the key or unlock the device when your browser asks. You can add several. Signing in then offers **Use a passkey** after your password. A passkey works only at the address it was added at: if this BAM! moves to another, add yours again.
-- **An app** on your phone, such as Aegis, Google Authenticator or 1Password: choose **Set up an authenticator app**, scan the QR code with the app, and enter the code it shows. Signing in then asks for the app's code after your password. Each code works once.
+- **通行密钥**是一种安全密钥，例如 YubiKey，也可以使用手机或电脑的屏幕锁。选择 **添加通行密钥**，为它命名，然后在浏览器提示时触碰密钥或解锁设备。你可以添加多个通行密钥。之后登录时，输入密码后会提供 **使用通行密钥** 选项。通行密钥只能在添加它的地址上使用：如果此 BAM! 迁移到其他地址，请重新添加。
+- 手机上的**验证器应用**，例如 Aegis、Google Authenticator 或 1Password：选择 **设置验证器应用**，用应用扫描二维码，再输入它显示的验证码。之后登录时，输入密码后会要求输入该应用中的验证码。每个验证码只能使用一次。
 
-Setting up the first shows ten **recovery codes**, once. Download or print them, and keep them somewhere safe, apart from your phone and keys. If you lose your second factor, choose **Use a recovery code** when signing in and enter one: each works once. The page shows how many you have left and warns when you are running low; **Make new recovery codes** replaces them all, given a current second factor. Using one is recorded, and emails you when this BAM! sends email.
+设置第一个第二重验证方式时，会一次性显示十个 **恢复码**。请下载或打印它们，并将其保存在安全的地方，与手机和密钥分开。如果你丢失了第二重验证方式，请在登录时选择 **使用恢复码** 并输入一个恢复码：每个恢复码只能使用一次。页面会显示你还剩多少个恢复码，并在数量不多时提醒你；在提供当前第二重验证后，选择 **生成新的恢复码** 会替换掉全部旧恢复码。使用恢复码会被记录下来，此外，如果此 BAM! 已配置发送邮件，还会通过邮件通知你。
 
-To remove a factor, choose **Remove…** beside it and give your password and a current second factor: a code from the app, or a passkey. If you lose your second factors and your recovery codes, ask whoever manages users to remove them: you can then sign in with your password and set one up again. Where this BAM! offers it, the second step of signing in can instead email you a link that removes them.
+如需移除某个验证方式，请点击它旁边的 **移除…**，然后提供你的密码和当前可用的第二重验证：验证器应用中的验证码或通行密钥。如果你丢失了所有第二重验证方式和恢复码，请让管理用户的人为你移除：之后你便可以仅用密码登录，并重新设置第二重验证。如果此 BAM! 提供该功能，登录的第二步也可以改为向你发送一封包含移除链接的邮件。
 
-You are emailed when your password changes, and when a second factor is added or removed, so that a change you did not make does not go unseen.
+密码更改后，以及添加或移除第二重验证方式后，你都会收到邮件通知，这样未经你本人操作的更改不会被忽视。
 
-Some roles require two-factor sign-in, the **admin** role among them. If you hold one and have no second factor, signing in asks you to set one up before anything else opens, and your last one cannot be removed.
+有些角色要求启用两步验证登录，其中包括 **admin** 角色。如果你拥有这样的角色但尚未设置第二重验证，登录时会先要求你完成设置，之后其他内容才会开放；并且最后一个第二重验证方式无法移除。
 
-## Signing in elsewhere
+## 其他登录方式
 
-If BAM! has sign-in buttons for an identity provider your space runs, such as your organization's Google or Microsoft account, **Signing in elsewhere** lists the ones linked to your account. **Link** one to sign in through it from then on: you sign in there, and come back here. **Unlink** stops it, as long as you keep another way to sign in.
+如果 BAM! 为你所在空间运行的某个身份提供商提供了登录按钮，例如组织使用的 Google 或 Microsoft 账号，那么 **其他登录方式** 会列出已关联到你账号的服务。选择 **关联** 关联其中一个后，之后就可以通过它登录：你在该服务中登录，再返回这里。只要你还保留另一种登录方式，就可以选择 **取消关联** 将其移除。
 
-## Assistants
+## 助手
 
-An assistant, such as Claude, can work with BAM! for you over MCP: find things, add them, lend and return them, print labels. Under **Assistants** on Your account, choose **New assistant**, name it, and copy what it needs to connect: the token is shown only once. The assistant acts as you, with whatever you may do at the time, and what it changes is recorded as yours. It cannot change your password or make tokens.
+诸如 Claude 之类的助手可以通过 MCP 代你使用 BAM!：查找物品、添加物品、借出和归还物品、打印标签。在“你的账号”的 **助理** 下，选择 **新建助理**，为其命名，然后复制连接所需的信息：令牌只会显示一次。助手以你的身份行事，并受你当时拥有的权限限制；它所做的更改会记录在你名下。它不能更改你的密码或创建令牌。
 
-Revoke an assistant there when you stop using it. [Assistants](/help/assistants) says more. Whoever manages users can revoke it too, on [API tokens](/tokens), and an assistant stops when your account is turned off.
+不再使用某个助手时，请在那里撤销它。[助手](/help/assistants)提供了更多说明。管理用户的人也可以在 [API 令牌](/tokens) 页面撤销它；账号被停用时，所有助手也会停止工作。
 
-An assistant that can sign in, such as Claude, needs no token copied: give it the server's address and it asks you to sign in to BAM! and approve it, on a page that says what it will be able to do. It is then listed under **Assistants** like any other, renewing itself while you use it, until you revoke it.
+支持登录的助手，例如 Claude，不需要复制令牌：只需向它提供服务器的地址，它就会请你登录 BAM! 并批准授权，授权页面会说明它将能够执行哪些操作。之后它会像其他助手一样列在 **助手** 下，并在你使用期间自动续期，直到你撤销它。

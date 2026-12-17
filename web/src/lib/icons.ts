@@ -100,7 +100,7 @@ const quote = (s: string) => '"' + s.replace(/\\/gu, '\\\\').replace(/"/gu, '\\"
 
 /** A source that draws an icon extending another, changing nothing yet. */
 export function extendingSource(name: string, parent: string): string {
-  return `icon ${quote(name)} {\n  extends ${quote(parent)}\n  // replace a part, or add one, to make it this category's own\n}\n`;
+  return `icon ${quote(name)} {\n  extends ${quote(parent)}\n  // 替换某个部分或添加新部分，使其成为此分类专属的图标\n}\n`;
 }
 
 /** A source to start from: one box. */
@@ -133,7 +133,7 @@ export function parseWidths(text: string): { widths: number[] } | { error: strin
   const widths: number[] = [];
   for (const p of parts) {
     const n = Number(p);
-    if (!Number.isFinite(n) || n <= 0) return { error: `${p} is not a positive number` };
+    if (!Number.isFinite(n) || n <= 0) return { error: `${p} 不是正数` };
     widths.push(n);
   }
   return { widths };
@@ -141,11 +141,11 @@ export function parseWidths(text: string): { widths: number[] } | { error: strin
 
 /** The compiler's limits a lexicon may set (isolex SPEC §9), with its defaults. */
 export const iconLimits = [
-  { key: 'shape-limit', label: 'Shapes in one icon', default: 100_000 },
-  { key: 'repeat-limit', label: 'Repetitions in one icon', default: 1_000_000 },
-  { key: 'insert-depth', label: 'Fragments inserted within each other', default: 32 },
-  { key: 'icon-limit', label: 'Icons in the lexicon', default: 100_000 },
-  { key: 'expression-depth', label: 'Nesting of one expression', default: 256 },
+  { key: 'shape-limit', label: '单个图标中的形状数', default: 100_000 },
+  { key: 'repeat-limit', label: '单个图标中的重复次数', default: 1_000_000 },
+  { key: 'insert-depth', label: '片段相互嵌套的深度', default: 32 },
+  { key: 'icon-limit', label: '图库中的图标数', default: 100_000 },
+  { key: 'expression-depth', label: '单个表达式的嵌套深度', default: 256 },
 ] as const;
 
 /** Who owns an icon of the build: the category whose icon it is, or a

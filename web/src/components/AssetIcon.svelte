@@ -23,7 +23,7 @@
     void iconset.load();
   });
   const drawn = $derived(iconset.forAsset(icon));
-  const said = $derived(label && icon?.missing ? `${label}: no icon is drawn by the name ${icon.name}` : label);
+  const said = $derived(label && icon?.missing ? `${label}：没有名为 ${icon.name} 的图标可绘制` : label);
 </script>
 
 {#if drawn}<IsoIcon icon={drawn} {height} label={said} categoryColor={icon?.color ?? ''} />{/if}

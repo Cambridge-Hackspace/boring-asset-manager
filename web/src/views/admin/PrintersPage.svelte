@@ -108,7 +108,7 @@
         asset_ids: [testAsset.asset.id],
         copies: 1,
       });
-      testStatus = `Sent ${res.labels} label to ${p.name}.`;
+      testStatus = `已向 ${p.name} 发送 ${res.labels} 张标签。`;
       testWarnings = res.warnings ?? [];
     } catch (err) {
       testError = messageOf(err);
@@ -117,14 +117,14 @@
 
   const connLabel = (p: Printer) =>
     p.connection.type === 'browser'
-      ? `from a browser, over its Bluetooth${p.connection.address ? `: ${p.connection.address}` : ''}`
-      : `${p.connection.type}: ${p.connection.address}${p.connection.relay ? `, through relay ${p.connection.relay}` : ''}`;
+      ? `通过浏览器自身的蓝牙${p.connection.address ? `：${p.connection.address}` : ''}`
+      : `${p.connection.type}：${p.connection.address}${p.connection.relay ? `，通过中继 ${p.connection.relay}` : ''}`;
 </script>
 
-<PageHeader title="Printers" lede="The label printers BAM! sends to, the stock loaded in each, and pools that share labels among several.">
+<PageHeader title="打印机" lede="BAM! 向其发送标签的标签打印机、每台打印机当前装载的标签纸，以及在多台打印机之间共享标签的打印机池。">
   {#snippet actions()}
     {#if canManage && editing !== 'new'}
-      <button type="button" class="btn-primary" onclick={() => (editing = 'new')} disabled={!drivers.length}>New printer</button>
+      <button type="button" class="btn-primary" onclick={() => (editing = 'new')} disabled={!drivers.length}>新建打印机</button>
     {/if}
   {/snippet}
 </PageHeader>
@@ -135,9 +135,9 @@
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading printers…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载打印机…</p>
 {:else if printers.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No printers yet.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">尚无打印机。</p>
 {:else}
   <ul class="space-y-3">
     {#each printers as p (p.id)}
@@ -154,10 +154,10 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <!-- A browser's printer is printed to from an asset's labels, in the browser at it. -->
-                {#if canPrint && p.connection.type !== 'browser'}<button type="button" class="btn-secondary" onclick={() => startTest(p)}>Test print</button>{/if}
+                {#if canPrint && p.connection.type !== 'browser'}<button type="button" class="btn-secondary" onclick={() => startTest(p)}>试打印</button>{/if}
                 {#if canManage}
-                  <button type="button" class="btn-secondary" aria-label="Edit {p.name}" onclick={() => (editing = p.id)}>Edit</button>
-                  <ConfirmButton label="Delete" question="Remove “{p.name}”?" onconfirm={() => remove(p)} />
+                  <button type="button" class="btn-secondary" aria-label="编辑 {p.name}" onclick={() => (editing = p.id)}>编辑</button>
+                  <ConfirmButton label="删除" question="移除“{p.name}”？" onconfirm={() => remove(p)} />
                 {/if}
               </div>
             </div>
@@ -166,19 +166,19 @@
               <div class="space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                 <div class="flex flex-wrap items-end gap-2">
                   <div>
-                    <label class="label" for="test-template-{p.id}">Template</label>
+                    <label class="label" for="test-template-{p.id}">模板</label>
                     <select id="test-template-{p.id}" class="input" bind:value={testTemplate}>
                       {#each templates as t (t.id)}
-                        <option value={t.id} disabled={!takes(p, t)}>{t.name}{takes(p, t) ? '' : ' (does not fit its roll)'}</option>
+                        <option value={t.id} disabled={!takes(p, t)}>{t.name}{takes(p, t) ? '' : '（不适用于其卷材）'}</option>
                       {/each}
                     </select>
                   </div>
                   <form class="flex items-end gap-2" role="search" onsubmit={findAssets}>
                     <div>
-                      <label class="label" for="test-asset-{p.id}">Asset</label>
-                      <input id="test-asset-{p.id}" class="input" type="search" placeholder="Name or code" bind:value={assetQuery} />
+                      <label class="label" for="test-asset-{p.id}">资产</label>
+                      <input id="test-asset-{p.id}" class="input" type="search" placeholder="名称或代码" bind:value={assetQuery} />
                     </div>
-                    <button type="submit" class="btn-secondary">Find</button>
+                    <button type="submit" class="btn-secondary">查找</button>
                   </form>
                 </div>
                 {#if assetResults.length}
@@ -188,13 +188,13 @@
                     {/each}
                   </ul>
                 {/if}
-                {#if testAsset}<p class="text-sm">Printing the label for <strong>{testAsset.asset.name}</strong>.</p>{/if}
-                <button type="button" class="btn-primary" disabled={!testAsset || !testTemplate} onclick={() => testPrint(p)}>Print test label</button>
+                {#if testAsset}<p class="text-sm">正在为 <strong>{testAsset.asset.name}</strong> 打印标签。</p>{/if}
+                <button type="button" class="btn-primary" disabled={!testAsset || !testTemplate} onclick={() => testPrint(p)}>打印测试标签</button>
                 {#if templates.length && !templates.some((t) => takes(p, t))}
-                  <p class="text-sm text-amber-900 dark:text-amber-200">No template fits the roll loaded in {p.name}.</p>
+                  <p class="text-sm text-amber-900 dark:text-amber-200">没有适用于 {p.name} 当前装载卷材的模板。</p>
                 {/if}
                 {#if testStatus}<p class="text-sm text-green-700 dark:text-green-400" role="status">{testStatus}</p>{/if}
-                <FitWarnings warnings={testWarnings} label="Printed, with warnings" />
+                <FitWarnings warnings={testWarnings} label="已打印，但有警告" />
                 <ErrorMessage error={testError} />
               </div>
             {/if}

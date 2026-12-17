@@ -1,51 +1,51 @@
-# Importing and exporting
+# 导入与导出
 
-**Export CSV** on the asset list downloads the assets shown, one per row, with their categories, codes, fields, stock and links. Open it in a spreadsheet, change it, and bring it back with **Import CSV**.
+资产列表上的 **导出 CSV** 会下载当前显示的资产，每行一项，包含分类、编号、字段、库存和链接。用电子表格软件打开并修改后，再通过 **导入 CSV** 导入回来。
 
-**Export Excel** downloads them as an Excel workbook instead: an *All* sheet with every asset, then a sheet per category with that category's fields. Numbers and dates are typed, so they sort and add up in the spreadsheet. Any sheet imports again.
+**导出 Excel** 则将其下载为 Excel 工作簿：一个包含所有资产的 *All* 工作表，以及每个分类一个工作表，带有该分类的字段。数字和日期会保留类型，因此可以在电子表格中排序和求和。任何工作表都可以再次导入。
 
-**PDF…** downloads the assets shown as a printable table instead, of the columns you choose, with each asset's photo and label if you ask.
+**PDF…** 则将显示的资产下载为可打印的表格，列可以自行选择；如有需要，还可以包含每项资产的照片和标签。
 
-## Importing
+## 导入
 
-1. Choose the file. BAM! suggests where each column goes; check each one, or choose *Ignore this column*.
-2. BAM! checks every row before anything is written, and lists any problem with its line.
-3. **Import** writes every row, or, if anything changed meanwhile, none.
+1. 选择文件。BAM! 会建议每一列的去向；请逐列检查，或选择 *忽略此列*。
+2. 在写入任何内容之前，BAM! 会检查每一行，并列出所有问题及其行号。
+3. **导入** 会写入每一行；如果期间有任何内容发生变化，则一行也不写入。
 
-Rows with an ID update that asset, and blank cells leave its values alone; rows without one create assets. Categories must already exist.
+带 ID 的行会更新对应资产，空单元格会保留原值；没有 ID 的行会创建资产。分类必须已经存在。
 
-## Several files
+## 多个文件
 
-Choose or drop up to 20 files together. Each has its own mapping and check, and is imported on its own, in the order listed; **Up** and **Down** change it. A file that links to assets another one creates goes after it: its check says so, and it is checked again as it is imported. If a file is refused, the ones after it are not imported, and the page says which were. A file with the same columns as one you imported before starts from the mapping you used then.
+可以一次选择或拖入最多 20 个文件。每个文件都有各自的映射和检查，并按列表顺序独立导入；**上移** 和 **下移** 可调整顺序。链接到另一个文件所创建资产的文件应排在它后面：检查时会提示这一点，并在导入时再次检查。如果某个文件被拒绝，其后的文件都不会导入，页面会说明哪些文件已导入。与之前导入过的文件列相同的新文件，会沿用当时使用的映射。
 
-## Excel workbooks
+## Excel 工作簿
 
-An Excel workbook (.xlsx) imports a sheet at a time: each sheet is listed as "Workbook › Sheet", with its own mapping and check, and **Remove** leaves one out. The first row with anything in it is the header row. Only values are read: a formula imports the value it shows, numbers as they show, dates as dates such as 2024-03-05, and TRUE and FALSE as true and false. Older .xls workbooks and .ods spreadsheets are not taken: save them as .xlsx or CSV first.
+Excel 工作簿（.xlsx）按工作表逐个导入：每个工作表会列为“工作簿 › 工作表”，各自有独立的映射和检查，可用 **移除** 排除某个工作表。第一个有内容的行是表头行。只读取值：公式会导入其显示结果，数字按显示结果导入，日期按日期导入（例如 2024-03-05），TRUE 和 FALSE 分别作为真和假。不支持较旧的 .xls 工作簿和 .ods 电子表格：请先另存为 .xlsx 或 CSV。
 
-## Links
+## 链接
 
-The **links** column holds entries such as `contained_in:Bin A3;used_with:Drill`. Assets are named by name, or by ID or code where a name is shared. An import adds and moves links; tick **Also remove links that no row states** to remove the rest, so an edited export comes back exactly.
+**links** 列保存诸如 `contained_in:Bin A3;used_with:Drill` 的条目。资产用名称指定；名称重复时可用 ID 或编号。导入会添加和移动链接；勾选 **同时移除没有任何行声明的链接** 可移除其余链接，这样编辑过的导出文件就能原样恢复。
 
-## Packages
+## 数据包
 
-**Admin › Import & export** (with the *settings.manage* permission) packages part of BAM! to share with another: categories, the fields, hooks, link types, templates, reports, flows and icons they use, and their assets if you like.
+**管理 › 导入与导出**（需要 *settings.manage* 权限）可以将 BAM! 的一部分打包，以便与另一个实例共享：分类，以及它们使用的字段、钩子、关联类型、模板、报表、流程和图标；如你需要，还可以包含资产。
 
-1. Tick what to share. Ticking a category ticks those under it.
-2. What your choice needs is ticked for you, marked *Needed by…*. It stays ticked until you untick what needs it.
-3. Anything that stays behind, such as a printer a flow prints to, is listed with why.
-4. Give the package a name, and **Export**. Your browser saves it, however large.
+1. 勾选要分享的内容。勾选一个分类会同时勾选其下的分类。
+2. 你的选择所依赖的内容会自动勾选，并标记为 *被…需要*。在取消勾选依赖它的内容之前，它会一直保持勾选。
+3. 任何未被包含的内容（例如流程要打印到的打印机）都会列出，并说明原因。
+4. 为数据包命名，然后选择 **导出**。无论多大，浏览器都会保存它。
 
-A package never holds people, passwords or printers, and holds only what you can see.
+数据包绝不包含人员、密码或打印机，且只包含你有权查看的内容。
 
-### Importing a package
+### 导入数据包
 
-**Choose a package or backup** on the same page. It is uploaded and checked, and nothing changes until you **Import** it.
+在同一页面选择 **选择数据包或备份**。文件会上传并检查，在你选择 **导入** 之前不会发生任何更改。
 
-1. Choose the category its top categories go under, or the top level.
-2. What it holds that is here already is listed, with what to do with each: **Use the one here**, **Import as a copy** (renamed, with everything in the package that names it changed to match) or **Skip**. What is the same is used as it is; what differs is copied.
-3. If you change either, **Check it with these choices**, so that what you import is what you see.
-4. **Import**. Everything comes in new, so the same package can be imported twice, under different categories.
+1. 选择它的顶层分类要放入的分类，或选择顶层。
+2. 会列出数据包中已有且此处也存在的内容，以及每项的处理方式：**使用此处的版本**、**作为副本导入**（重命名，并将数据包中所有引用它的内容一并改名）或 **跳过**。相同的内容按原样使用，不同的内容则复制。
+3. 如果更改了任一选择，请选择 **按这些选择检查**，以确保导入的内容与显示的一致。
+4. **导入**。所有内容都会作为新条目导入，因此同一个数据包可以在不同分类下导入两次。
 
-An icon set, a zip of an isolex library folder such as **Export as a zip** on the Icons page or isolex studio makes, imports the same way: it replaces the icons and palette colors it changes, and leaves the rest alone.
+图标集（包含 isolex 图库文件夹的 zip 包，例如通过图标页面的 **导出为 zip 压缩包** 或 isolex studio 生成）也以相同方式导入：它会替换所更改的图标和调色板颜色，其余内容保持不变。
 
-From a backup, choose which kinds to merge. People, settings, passwords and sessions never come in this way. What it needs that you may not do, such as adding flows without *flows.manage*, is said before anything changes.
+从备份恢复时，请选择要合并的内容类型。人员、设置、密码和会话绝不会通过这种方式导入。如果你缺少所需权限（例如没有 *flows.manage* 却要添加流程），系统会在任何更改发生前说明。

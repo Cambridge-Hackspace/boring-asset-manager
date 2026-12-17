@@ -16,16 +16,16 @@ describe('person fields', () => {
 
   it('names people as the viewer sees them, marking those who left or have no account', () => {
     expect(personLabel({ id: 'a', name: 'Ada' })).toBe('Ada');
-    expect(personLabel({ id: 'b', name: 'Bob', inactive: true })).toBe('Bob (no longer active)');
-    expect(personLabel({ id: 'c', name: 'Cy', no_account: true })).toBe('Cy (no account)');
+    expect(personLabel({ id: 'b', name: 'Bob', inactive: true })).toBe('Bob（已不再活跃）');
+    expect(personLabel({ id: 'c', name: 'Cy', no_account: true })).toBe('Cy（无账号）');
     expect(fieldPeople(asset, 'trained')).toEqual({ people: [asset.people.c, asset.people.a], hidden: 2 });
   });
 
   it('says someone is set without saying who', () => {
-    expect(fieldPeopleText(asset, 'keeper')).toBe('Bob (no longer active)');
-    expect(fieldPeopleText(asset, 'trained')).toBe('Cy (no account), Ada, 2 others');
-    expect(fieldPeopleText(asset, 'ask')).toBe('Someone');
-    expect(fieldPeopleText({ ...asset, hidden_people: { ask: 3 } }, 'ask')).toBe('3 people');
+    expect(fieldPeopleText(asset, 'keeper')).toBe('Bob（已不再活跃）');
+    expect(fieldPeopleText(asset, 'trained')).toBe('Cy（无账号）, Ada, 另外 2 位');
+    expect(fieldPeopleText(asset, 'ask')).toBe('一位');
+    expect(fieldPeopleText({ ...asset, hidden_people: { ask: 3 } }, 'ask')).toBe('3 位');
   });
 
   it('offers those whose names hold what is typed, those starting with it first', () => {

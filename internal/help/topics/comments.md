@@ -1,36 +1,36 @@
-# Comments
+# 评论
 
-**Comments** are notes anyone allowed can leave on an **asset**, a **category**, a **loan** or something a **flow filed**: "the left motor makes a noise above 50%", "don't lend this to first-timers", or "ordered a replacement belt".
+**评论**是任何获准的人都可以在**资产**、**分类**、**借出记录**或**流程归档的内容**上留下的备注：“左侧电机在超过 50% 时会发出噪音”“不要把这条借给新手”或“已订购替换皮带”。
 
-## Where they are
+## 评论在哪里
 
-- **An asset's** are on its page, under **Comments**. After its own come those on its categories, and on their parent categories, nearest first, each marked with the category it is on. Click the category's name to see the comment on the category's page. Tick **Only this asset's** to hide the rest.
-- **A category's** are on its **Comments** tab, followed by its parent categories' in the same way.
-- **A loan's** are in the **Loan** box on the asset's page, while it is lent: what was lent with it, or what state it went out in.
-- **A filing's** are under **Filed by flows** on the asset's page, one list for each flow that filed it.
+- **资产的评论**显示在其页面的 **评论** 下。资产自身的评论之后，是它所属分类及其上级分类的评论，由近及远排列，每条都标明所在分类。点击分类名称可查看该分类页面上的评论。勾选 **仅看此资产的** 可隐藏其余评论。
+- **分类的评论**在其 **评论** 标签页中，之后以相同方式列出其上级分类的评论。
+- **借出记录的评论**在资产借出期间显示于资产页面的 **借出记录** 区域中：例如随资产一起借出的物品，或借出时的状态。
+- **归档记录的评论**在资产页面的 **由流程归档** 下，每个归档过它的流程各有一个列表。
 
-## Writing one
+## 撰写评论
 
-Comments are written in Markdown: `**bold**`, `*italics*`, `# headings`, lists, tables, `` `code` ``, links, and task lists (`- [ ] to do`, `- [x] done`). **Preview** shows how it will look. HTML you type is left out, and so is anything that could run in someone's browser.
+评论使用 Markdown 撰写：`**bold**`、`*italics*`、`# headings`、列表、表格、`` `code` ``、链接和任务列表（`- [ ] to do`、`- [x] done`）。**预览** 会显示渲染后的效果。你输入的 HTML 会被忽略，任何可能在他人浏览器中运行的内容也会被忽略。
 
-**Attach a file** while writing to put it on the asset or category, with a link to it in the comment where your cursor is; an image shows in the comment. A loan's or a filing's files go on its asset. Images from other sites show as links, so that the site never learns who read the comment.
+撰写评论时选择 **添加附件**，即可将文件放到资产或分类上，并在光标处的评论中加入指向它的链接；图片会直接显示在评论中。借出记录或归档记录的附件会放到对应的资产上。来自其他站点的图片只会显示为链接，这样该站点永远不会知道谁读过这条评论。
 
-## Mentioning someone
+## 提及某人
 
-Type **@** and the start of someone's name, then pick them from the list (click, or use the arrow keys and **Enter**), to mention them. Only people who can see what you are commenting on are offered. They are emailed once, with a link to the comment, unless they have turned that off under [Your account](/help/account); editing the comment emails only the people you add. A mention always shows the person's name as it is now, even if they are renamed. To people who cannot see who changed assets, it reads **@someone**.
+输入 **@** 和某人名字的开头，然后从列表中选择（点击，或使用方向键并按 **Enter**），即可提及对方。列表只会提供能查看你所评论内容的人。系统会向他们发送一次邮件，其中包含评论链接，除非他们已在[你的账号](/help/account)中关闭该功能；编辑评论时，只会给新提及的人发邮件。提及始终显示对方当前的姓名，即使对方改过名。对于无法查看资产由谁更改的人，只显示为 **@某人**。
 
-## Editing and deleting
+## 编辑和删除
 
-- You can **edit** your own comments. An edited one says *(edited)*.
-- You can **delete** your own, and moderators anyone's. A deleted one leaves *Deleted by …* in its place.
-- What a comment said before each edit, and before it was deleted, stays in the asset's history.
+- 你可以**编辑**自己的评论。编辑过的评论会标注 *(已编辑)*。
+- 你可以**删除**自己的评论，拥有评论管理权限的人可以删除任何人的评论。删除后会留下 *由 … 删除* 的标记。
+- 每次编辑前以及删除前的评论内容，都会保留在资产的历史记录中。
 
-## Who can see and write them
+## 谁可以查看和撰写评论
 
-You see the comments on whatever you can see: an asset's, its loans' and its filings' if you can see the asset, and a category's if you can see the catalog. Who wrote each shows to those who can see who changed assets.
+只要你能看到某个内容，就能看到它的评论：能看到资产，就能看到该资产、其借出记录和归档记录的评论；能看到分类目录，就能看到分类的评论。只有能查看资产修改者的人，才能看到每条评论的作者。
 
-Writing takes the **Write comments** permission, and deleting other people's the **Moderate comments** permission. Both can be given in some scopes only, for the things in those scopes. See [People and permissions](/help/people).
+撰写评论需要 **写评论** 权限，删除他人的评论需要 **管理评论** 权限。这两项权限都可以只在某些范围内授予，此时仅适用于这些范围内的内容。参见[人员与权限](/help/people)。
 
-## Finding them
+## 查找评论
 
-The **Assets** search also finds assets by the words in their comments, and their loans' and filings'. Notification channels can send each new comment as it is written: see [Notifications](/help/notifications).
+**资产** 的搜索也会根据评论、借出记录和归档记录中的文字查找资产。通知渠道可以在每条新评论发布时发送它：参见[通知](/help/notifications)。

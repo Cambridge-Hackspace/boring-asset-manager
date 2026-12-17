@@ -1,19 +1,19 @@
-# Relays
+# 中继
 
-A **relay** is BAM itself, run on a small machine on a local network, such as a Raspberry Pi beside a label printer. It lets a BAM hosted elsewhere reach printers and devices on that network. The relay dials out to BAM, so nothing on the local network has to be opened to the internet.
+**中继**是在本地网络的一台小型机器上运行的 BAM!，例如标签打印机旁的 Raspberry Pi。它让托管在别处的 BAM! 能够访问该网络中的打印机和设备。中继会主动连接 BAM!，因此本地网络上不需要向互联网开放任何端口。
 
-**Relays**, under Admin, lists each relay: whether it is online, and since when, its version, the address it last connected from, what it may reach, and when its certificate expires. Relays need `[auth] secret_key` in BAM's configuration, which keeps their keys safe.
+管理下的 **中继** 会列出每个中继：是否在线以及从何时开始在线、版本、上次连接时的来源地址、它可以访问什么，以及证书何时过期。中继需要在 BAM! 的配置中设置 `[auth] secret_key`，用于保护它的密钥。
 
-A relay is a [machine](/help/machines) with the relay job: a machine paired another way becomes a relay when it is given the job under **Machines**, without pairing again, and every relay is listed there too.
+中继是拥有中继任务的[机器](/help/machines)：通过其他方式配对的机器，在 **机器** 下被授予中继任务后会成为中继，无需重新配对；每个中继也会列在那里。
 
-**Add relay** names a relay and gives a code that pairs it once, within the hour, with the command to run on the relay's machine: `bam relay join` followed by BAM's address and the code. The relay makes its own key there, which never leaves it, and is given a certificate and a credential of its own. A relay renews its certificate by itself, every week, while it is paired.
+**添加中继** 会为中继命名，并生成一个只能在一小时内使用一次的配对码，以及在运行中继的机器上执行的命令：`bam relay join` 后接 BAM! 的地址和配对码。中继会在本地自行生成一把永远不会离开它的密钥，并获发自己的证书和凭据。只要保持配对，中继会每周自行续期证书。
 
-**New code** pairs a relay again, as on a new machine. **Revoke** stops a relay at once: its connections close and it can no longer renew. Its name stays taken until its last certificate expires. A relay that never paired is simply removed.
+**新配对码**会让中继重新配对，如同新机器一样。**撤销**会立即使中继停止工作：连接关闭，并且无法再续期。它的名称会一直被占用，直到最后一张证书过期。从未配对过的中继会被直接移除。
 
-Once paired, the relay runs as `bam relay`, as a service beside its printers. It reaches only what its own **allowlist** names, in its own configuration: printers by address, range or name, IPP queues, Windows printers, device paths and Bluetooth printers. BAM cannot widen it. The relay renews its certificate by itself, a few days before it expires.
+配对后，中继以 `bam relay` 方式作为打印机旁的服务运行。它只能访问自身配置中**允许列表**列出的内容：按地址、地址范围或名称指定的打印机、IPP 队列、Windows 打印机、设备路径和 Bluetooth 打印机。BAM! 无法扩大该范围。中继会在证书到期前几天自行续期证书。
 
-A printer is reached through a relay by choosing it under **Reached through** on the **Printers** page; its address is then on the relay's network. BAM still prepares each label, and the relay only passes it to the printer. A relay that is offline fails the job, and its labels wait in the print queue until it is back. **Relays** lists the printers each relay serves, and how each one's last job went.
+要让打印机经由中继访问，请在 **打印机** 页面的 **通过以下方式访问** 下选择该中继；之后打印机地址位于中继所在的网络中。标签仍由 BAM! 准备，中继只负责将其传给打印机。中继离线时任务会失败，其标签会留在打印队列中，直到中继恢复。**中继** 会列出每个中继服务的打印机，以及每台打印机上一个任务的结果。
 
-**Rotate the mesh root** replaces the key that issues relays' certificates. Every relay is then unpaired, and pairs again with a new code.
+**轮换网状网络根密钥**会替换签发中继证书的密钥。之后每个中继都会解除配对，需要用新的配对码重新配对。
 
-Notification channels can announce a relay going offline, and coming online again ([Notifications](/help/notifications)).
+通知渠道可以宣布中继离线以及重新上线（[通知](/help/notifications)）。

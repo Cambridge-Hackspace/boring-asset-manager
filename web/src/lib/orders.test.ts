@@ -29,7 +29,7 @@ const order = (over: Partial<PurchaseOrder> = {}): PurchaseOrder => ({
 
 describe('orders', () => {
   it('names states, and says when an order is overdue', () => {
-    expect(stateLabel('partly_received')).toBe('Partly received');
+    expect(stateLabel('partly_received')).toBe('部分收货');
     expect(orderOverdue(order({ expected_on: '2026-11-05' }), '2026-11-08')).toBe(true);
     expect(orderOverdue(order({ expected_on: '2026-11-09' }), '2026-11-08')).toBe(false);
     expect(orderOverdue(order({ state: 'received', expected_on: '2026-11-05' }), '2026-11-08')).toBe(false);
@@ -44,12 +44,12 @@ describe('orders', () => {
     expect(lineRequests(drafts, true)[0]).not.toHaveProperty('unit_price');
     const form = orderRequest(o);
     expect(orderProblem(form, drafts)).toBe('');
-    expect(orderProblem({ ...form, vendor_id: '' }, drafts)).toBe('Choose the vendor it is to.');
-    expect(orderProblem(form, [{ ...drafts[0]!, quantity: 0 }])).toMatch(/1 to 1000000/);
-    expect(orderProblem(form, [{ ...drafts[0]!, quantity: 1, received: 2 }])).toMatch(/cannot order fewer/);
-    expect(orderProblem(form, [{ ...drafts[0]!, unit_price: '£4' }])).toMatch(/without a currency symbol/);
-    expect(orderProblem({ ...form, currency: '' }, drafts)).toMatch(/currency/);
-    expect(orderProblem(form, [{ ...drafts[0]!, part_number: '', description: ' ' }])).toMatch(/part number or a description/);
+    expect(orderProblem({ ...form, vendor_id: '' }, drafts)).toBe('请选择该订单的供应商。');
+    expect(orderProblem(form, [{ ...drafts[0]!, quantity: 0 }])).toMatch(/1 到 1000000/);
+    expect(orderProblem(form, [{ ...drafts[0]!, quantity: 1, received: 2 }])).toMatch(/不能订购更少/);
+    expect(orderProblem(form, [{ ...drafts[0]!, unit_price: '£4' }])).toMatch(/不要带货币符号/);
+    expect(orderProblem({ ...form, currency: '' }, drafts)).toMatch(/货币代码/);
+    expect(orderProblem(form, [{ ...drafts[0]!, part_number: '', description: ' ' }])).toMatch(/零件号或描述/);
   });
 
   it('starts a receipt with all that is to come, and keeps its defaults following the packs', () => {
@@ -67,9 +67,9 @@ describe('orders', () => {
       ['l2', 2, '', '2'],
       ['l3', 1, '', '1'],
     ]);
-    expect(receiptEffect(drafts[0]!, 'pcs')).toBe('Adds 200 pcs to Bin 3.');
-    expect(receiptEffect(drafts[1]!)).toBe('Makes 2 assets in Filament.');
-    expect(receiptEffect(drafts[2]!)).toBe('Counted in; nothing is kept for it.');
+    expect(receiptEffect(drafts[0]!, 'pcs')).toBe('增加 200 pcs 到 Bin 3。');
+    expect(receiptEffect(drafts[1]!)).toBe('在 Filament 中生成 2 项资产。');
+    expect(receiptEffect(drafts[2]!)).toBe('仅计入其中，不会保留任何资产。');
     const one = followQuantity(drafts[0]!, 1);
     expect([one.quantity, one.restock]).toEqual([1, '100']);
     // A restock typed by hand stays as typed.
@@ -84,15 +84,15 @@ describe('orders', () => {
   });
 
   it('says what changed, what came, and what is on order', () => {
-    expect(describeOrderChange({ what: 'line', to: '3 × M5-100 M5 bolts (100 pcs)' })).toBe('Line added: 3 × M5-100 M5 bolts (100 pcs)');
-    expect(describeOrderChange({ what: 'price', label: 'M5-100', from: '4.50 GBP', to: '4.25 GBP' })).toBe('Price of M5-100: 4.50 GBP → 4.25 GBP');
-    expect(describeOrderChange({ what: 'expected_on', to: '2026-12-01' })).toBe('Expected: 2026-12-01');
+    expect(describeOrderChange({ what: 'line', to: '3 × M5-100 M5 bolts (100 pcs)' })).toBe('添加条目：3 × M5-100 M5 bolts (100 pcs)');
+    expect(describeOrderChange({ what: 'price', label: 'M5-100', from: '4.50 GBP', to: '4.25 GBP' })).toBe('价格（M5-100）：4.50 GBP → 4.25 GBP');
+    expect(describeOrderChange({ what: 'expected_on', to: '2026-12-01' })).toBe('预计到货：2026-12-01');
     expect(
       describeReceipt({
         id: 'e', kind: 'purchase_order.received', created_at: '',
         payload: { order_lines: [{ line_id: 'l1', part_number: 'M5-100', quantity: 2, restocked: 200 }, { line_id: 'l2', description: 'PLA', quantity: 1, assets: [{ id: 'a', name: 'Spool' }] }] },
       }),
-    ).toEqual(['2 × M5-100: restocked by 200', '1 × PLA: made Spool']);
+    ).toEqual(['2 × M5-100：已补货 200', '1 × PLA：生成 Spool']);
     const older = order({ id: 'o1', number: 1, lines: [line({ asset_id: 'a1' })] });
     const newer = order({ id: 'o2', number: 2, reference: 'PO-0002', state: 'draft', lines: [line({ asset_id: 'a1' }), line({ category_id: 'c1' })] });
     const done = order({ id: 'o3', number: 3, state: 'received', lines: [line({ category_id: 'c2' })] });
@@ -100,8 +100,8 @@ describe('orders', () => {
     expect(by.get('a1')?.id).toBe('o1');
     expect(by.get('c1')?.id).toBe('o2');
     expect(by.has('c2')).toBe(false);
-    expect(onOrderText(newer)).toBe('In draft PO-0002');
-    expect(onOrderText(older)).toBe('On order: PO-0001');
+    expect(onOrderText(newer)).toBe('草稿 PO-0002');
+    expect(onOrderText(older)).toBe('已下单：PO-0001');
   });
 
   it('shows and checks how numbers are shown', () => {
@@ -109,8 +109,8 @@ describe('orders', () => {
     expect(numberingExample('', 0)).toBe('12');
     expect(numberingProblem('PO-', 4)).toBe('');
     expect(numberingProblem('', 0)).toBe('');
-    expect(numberingProblem('PO/', 4)).toMatch(/letters/);
+    expect(numberingProblem('PO/', 4)).toMatch(/字母/);
     expect(numberingProblem('P'.repeat(17), 4)).toMatch(/16/);
-    expect(numberingProblem('PO-', 10)).toMatch(/0 to 9/);
+    expect(numberingProblem('PO-', 10)).toMatch(/0 到 9/);
   });
 });

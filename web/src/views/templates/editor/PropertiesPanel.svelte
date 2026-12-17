@@ -73,9 +73,13 @@
 
   // The inks offered: the printer's, and the one an element has if the
   // printer lacks it, said to print black there; every ink with none chosen.
-  const inkTitle = (ink: Ink) => (editor.palette && !paletteInks(editor.palette).includes(ink) ? `${inkName(ink)} (prints black here)` : inkName(ink));
+  const inkLabels: Record<string, string> = {
+    black: '黑色', white: '白色', red: '红色', yellow: '黄色', green: '绿色', blue: '蓝色', orange: '橙色',
+  };
+  const inkLabel = (ink: string) => inkLabels[ink] ?? inkName(ink);
+  const inkTitle = (ink: Ink) => (editor.palette && !paletteInks(editor.palette).includes(ink) ? `${inkLabel(ink)}（此处按黑色打印）` : inkLabel(ink));
   const inks = (current: string | undefined, white = true): [Ink, string][] => offeredInks(editor.palette, current, white).map((i) => [i, inkTitle(i)]);
-  const paints = (current: string | undefined): [Paint, string][] => [...inks(current), ['none', 'None']];
+  const paints = (current: string | undefined): [Paint, string][] => [...inks(current), ['none', '无']];
   function setStroke(paint: Paint) {
     if (!e) return;
     let next = withProp(e, 'stroke', paint);
@@ -103,7 +107,7 @@
     return values.some((v) => v !== values[0]);
   });
   const fmt = (v: number) => String(Math.round(v * (doc.units === 'in' ? 1000 : 100)) / (doc.units === 'in' ? 1000 : 100));
-  const standardText = (side: Side) => (layout?.standard ? `${fmt(layout.standard[side])} standard` : 'Standard');
+  const standardText = (side: Side) => (layout?.standard ? `${fmt(layout.standard[side])} 标准` : '标准');
   /** What was left over beyond the padding, where the box is not a whole number of modules, said in words. */
   const leftover = $derived.by(() => {
     if (!layout?.padding) return '';
@@ -112,8 +116,8 @@
     const down = extra[0]! + extra[2]!;
     const tiny = doc.units === 'in' ? 0.0005 : 0.01;
     if (across < tiny && down < tiny) return '';
-    const parts = [across >= tiny ? `${fmt(across)} ${doc.units} across` : '', down >= tiny ? `${fmt(down)} ${doc.units} down` : ''].filter(Boolean);
-    return `${parts.join(' and ')} left over: the code's squares are whole printer dots, so it does not fill the box exactly. Placed as Across and Down say.`;
+    const parts = [across >= tiny ? `横向 ${fmt(across)} ${doc.units}` : '', down >= tiny ? `纵向 ${fmt(down)} ${doc.units}` : ''].filter(Boolean);
+    return `${parts.join('，')} 为剩余空间：码的方块必须是整数个打印点，因此无法恰好填满此框。按“水平”和“垂直”设置放置。`;
   });
 
   const generator = $derived(generators.find((g) => g.type === e?.generator_type));
@@ -121,7 +125,8 @@
     editor.selected.length > 1 && editor.selected.every((i) => doc.elements[i]?.group && doc.elements[i]?.group === doc.elements[editor.selected[0]!]?.group),
   );
   const layout = $derived(index >= 0 ? codeLayouts[index] : undefined);
-  const sideNames: Record<Side, string> = { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' };
+  const sideNames: Record<Side, string> = { top: '上方', right: '右侧', bottom: '下方', left: '左侧' };
+  const sideWords: Record<Side, string> = { top: '上方', right: '右侧', bottom: '下方', left: '左侧' };
   const row = 'grid grid-cols-2 gap-x-2 gap-y-1';
 </script>
 
@@ -129,7 +134,7 @@
   <div class="space-y-3">
     <div class="flex items-center justify-between gap-2">
       <p class="font-medium">{describeElement(e, index)}</p>
-      <button type="button" class="icon-btn" aria-label="Remove it" title="Remove it" onclick={() => editor.remove()}><Icon name="trash" size={16} /></button>
+      <button type="button" class="icon-btn" aria-label="删除元素" title="删除元素" onclick={() => editor.remove()}><Icon name="trash" size={16} /></button>
     </div>
     {#if problemsFor(index).length}
       <div role="alert">
@@ -140,25 +145,25 @@
     {/if}
 
     <!-- Any element mirrors in its box, as Krita and Inkscape flip a selection. -->
-    <div class="flex items-center gap-1" role="group" aria-label="Mirrored">
-      <span class="mr-auto text-xs text-zinc-600 dark:text-zinc-400">Mirrored</span>
-      <button type="button" class="btn-sm" aria-pressed={mirrored.across} title="Mirror it in its box, left for right" onclick={() => setMirror(!mirrored.across, mirrored.down)}>Left for right</button>
-      <button type="button" class="btn-sm" aria-pressed={mirrored.down} title="Mirror it in its box, top for bottom" onclick={() => setMirror(mirrored.across, !mirrored.down)}>Top for bottom</button>
+    <div class="flex items-center gap-1" role="group" aria-label="镜像">
+      <span class="mr-auto text-xs text-zinc-600 dark:text-zinc-400">镜像</span>
+      <button type="button" class="btn-sm" aria-pressed={mirrored.across} title="在框内左右镜像" onclick={() => setMirror(!mirrored.across, mirrored.down)}>左右镜像</button>
+      <button type="button" class="btn-sm" aria-pressed={mirrored.down} title="在框内上下镜像" onclick={() => setMirror(mirrored.across, !mirrored.down)}>上下镜像</button>
     </div>
     {#if e.type === 'generator' && e.mirror}
-      <p class="text-xs text-amber-900 dark:text-amber-200" data-mirrored-code>Mirrored, it does not scan from the side the label is read from.</p>
+      <p class="text-xs text-amber-900 dark:text-amber-200" data-mirrored-code>镜像后，从标签阅读的一侧扫描将无法识别。</p>
     {/if}
 
     {#if e.type === 'text' || e.type === 'generator'}
       <div>
-        <label class="mb-0.5 block text-xs text-zinc-600 dark:text-zinc-400" for={id('binding')}>Content</label>
+        <label class="mb-0.5 block text-xs text-zinc-600 dark:text-zinc-400" for={id('binding')}>内容</label>
         <input
           id={id('binding')}
           class="input-sm font-mono"
           list={id('placeholders')}
           value={e.content_binding ?? ''}
           placeholder={e.type === 'generator' ? `{{asset.code.${e.generator_type}}}` : ''}
-          title="Text with placeholders such as {'{{asset.name}}'}"
+          title="可包含占位符的文本，例如 {'{{asset.name}}'}"
           onchange={(ev) => set('content_binding', ev.currentTarget.value)}
         />
         <datalist id={id('placeholders')}>
@@ -166,8 +171,8 @@
         </datalist>
         {#if !opensAPage(e)}
           <p class="mt-1 text-xs text-amber-900 dark:text-amber-200">
-            A phone that scans this sees {e.content_binding ? 'its text' : 'the code'}, not a page.
-            <button type="button" class="underline" onclick={() => set('content_binding', SCAN_URL)}>Use the scan link</button>
+            扫描它的手机看到的是{e.content_binding ? '其文本' : '码'}，而不是页面。
+            <button type="button" class="underline" onclick={() => set('content_binding', SCAN_URL)}>使用扫描链接</button>
           </p>
         {/if}
       </div>
@@ -175,66 +180,66 @@
 
     {#if e.type === 'text'}
       <div class={row}>
-        <NumberField id={id('size')} label="Size" value={e.font_size} min={1} step={0.5} unit="pt" onchange={(n) => set('font_size', n)} />
-        <NumberField id={id('min')} label="Least" title="The smallest it shrinks to, to fit" value={e.min_font_size} min={1} step={0.5} unit="pt" onchange={(n) => set('min_font_size', n)} />
+        <NumberField id={id('size')} label="字号" value={e.font_size} min={1} step={0.5} unit="pt" onchange={(n) => set('font_size', n)} />
+        <NumberField id={id('min')} label="最小" title="缩小到适配时的最小字号" value={e.min_font_size} min={1} step={0.5} unit="pt" onchange={(n) => set('min_font_size', n)} />
         <label class="flex items-center gap-1 text-xs" for={id('family')}>
-          <span class="text-zinc-600 dark:text-zinc-400">Font</span>
+          <span class="text-zinc-600 dark:text-zinc-400">字体</span>
           <select id={id('family')} class="input-sm" value={e.font_family ?? 'sans'} onchange={(ev) => set('font_family', ev.currentTarget.value as 'sans' | 'mono')}>
-            <option value="sans">Sans</option>
-            <option value="mono">Monospace</option>
+            <option value="sans">无衬线</option>
+            <option value="mono">等宽</option>
           </select>
         </label>
         <label class="flex items-center gap-1 text-xs" for={id('align')}>
-          <span class="text-zinc-600 dark:text-zinc-400">Align</span>
+          <span class="text-zinc-600 dark:text-zinc-400">对齐</span>
           <select id={id('align')} class="input-sm" value={e.align ?? 'left'} onchange={(ev) => set('align', ev.currentTarget.value as 'left' | 'center' | 'right')}>
-            <option value="left">Left</option>
-            <option value="center">Center</option>
-            <option value="right">Right</option>
+            <option value="left">左对齐</option>
+            <option value="center">居中</option>
+            <option value="right">右对齐</option>
           </select>
         </label>
-        <Swatches label="Color" name={id('color')} value={e.fill ?? 'black'} options={inks(e.fill)} onchange={(v) => update(withProp(e, 'fill', v === 'black' ? undefined : v))} />
+        <Swatches label="颜色" name={id('color')} value={e.fill ?? 'black'} options={inks(e.fill)} onchange={(v) => update(withProp(e, 'fill', v === 'black' ? undefined : v))} />
         <label class="flex items-center gap-1 text-xs" for={id('fit')}>
-          <span class="text-zinc-600 dark:text-zinc-400">Fit</span>
+          <span class="text-zinc-600 dark:text-zinc-400">适配</span>
           <select
             id={id('fit')}
             class="input-sm"
             value={e.fit ?? 'shrink'}
             onchange={(ev) => update(ev.currentTarget.value === 'fill' ? withProp(e, 'fit', 'fill') : withProp(withProp(e, 'fit', undefined), 'max_font_size', undefined))}
           >
-            <option value="shrink">Shrink to fit</option>
-            <option value="fill">Fill the box</option>
+            <option value="shrink">缩小以适应</option>
+            <option value="fill">填满文本框</option>
           </select>
         </label>
         {#if e.fit === 'fill'}
-          <NumberField id={id('max')} label="Most" title="The largest it grows to, filling its box" value={e.max_font_size ?? 200} min={1} max={200} step={0.5} unit="pt" onchange={(n) => update(withProp(e, 'max_font_size', n >= 200 ? undefined : n))} />
+          <NumberField id={id('max')} label="最大" title="填满文本框时放大到的最大字号" value={e.max_font_size ?? 200} min={1} max={200} step={0.5} unit="pt" onchange={(n) => update(withProp(e, 'max_font_size', n >= 200 ? undefined : n))} />
         {/if}
         <div class="flex items-center gap-3 text-xs">
-          <label class="flex items-center gap-1"><input type="checkbox" checked={e.font_weight === 'bold'} onchange={(ev) => set('font_weight', ev.currentTarget.checked ? 'bold' : 'normal')} /> Bold</label>
-          <label class="flex items-center gap-1"><input type="checkbox" checked={e.wrap ?? false} onchange={(ev) => set('wrap', ev.currentTarget.checked)} /> Wrap</label>
+          <label class="flex items-center gap-1"><input type="checkbox" checked={e.font_weight === 'bold'} onchange={(ev) => set('font_weight', ev.currentTarget.checked ? 'bold' : 'normal')} /> 粗体</label>
+          <label class="flex items-center gap-1"><input type="checkbox" checked={e.wrap ?? false} onchange={(ev) => set('wrap', ev.currentTarget.checked)} /> 换行</label>
         </div>
       </div>
     {:else if e.type === 'generator'}
       <div class="space-y-2">
         <label class="flex items-center gap-1 text-xs" for={id('gen')}>
-          <span class="text-zinc-600 dark:text-zinc-400">Code type</span>
+          <span class="text-zinc-600 dark:text-zinc-400">码类型</span>
           <select id={id('gen')} class="input-sm" value={e.generator_type} onchange={(ev) => setGeneratorType(ev.currentTarget.value)}>
             {#each generators as g (g.type)}<option value={g.type}>{g.name}</option>{/each}
           </select>
         </label>
-        <Swatches label="Color" name={id('code-color')} value={e.fill ?? 'black'} options={inks(e.fill, false)} onchange={(v) => update(withProp(e, 'fill', v === 'black' ? undefined : v))} />
+        <Swatches label="颜色" name={id('code-color')} value={e.fill ?? 'black'} options={inks(e.fill, false)} onchange={(v) => update(withProp(e, 'fill', v === 'black' ? undefined : v))} />
         <!-- Padding, as Figma's and the CSS box model's: the space kept clear inside the code's box. -->
         <fieldset class="space-y-1">
           <legend class="flex w-full items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
-            Padding
+            内边距
             <span class="flex gap-1">
               <button
                 type="button"
                 class="btn-sm"
                 aria-pressed={eachSide}
-                title="Set each side on its own"
-                onclick={() => (separate = !eachSide)}>Each side</button
+                title="分别设置每一边"
+                onclick={() => (separate = !eachSide)}>分别设置</button
               >
-              <button type="button" class="btn-sm" disabled={!e.margin && e.quiet_zone === undefined} title="The space the code's standard asks for, each side" onclick={() => update(withPadding(e, [...sides], undefined))}>Standard</button>
+              <button type="button" class="btn-sm" disabled={!e.margin && e.quiet_zone === undefined} title="码标准要求的每侧留白" onclick={() => update(withPadding(e, [...sides], undefined))}>标准</button>
             </span>
           </legend>
           {#if eachSide}
@@ -247,7 +252,7 @@
                     class="input-sm"
                     inputmode="decimal"
                     placeholder={standardText(side)}
-                    title="In {doc.units}; empty is the code's standard quiet zone"
+                    title="单位：{doc.units}；留空则使用码的标准静区"
                     value={paddingOf(e, side, layout) ?? ''}
                     onchange={(ev) => setPadding([side], ev.currentTarget.value)}
                   />
@@ -256,13 +261,13 @@
             </div>
           {:else}
             <label class="flex items-center gap-1 text-xs" for={id('padding')}>
-              <span class="text-zinc-600 dark:text-zinc-400">All sides</span>
+              <span class="text-zinc-600 dark:text-zinc-400">所有边</span>
               <input
                 id={id('padding')}
                 class="input-sm"
                 inputmode="decimal"
                 placeholder={standardText('left')}
-                title="In {doc.units}; empty is the code's standard quiet zone"
+                title="单位：{doc.units}；留空则使用码的标准静区"
                 value={paddingOf(e, 'left', layout) ?? ''}
                 onchange={(ev) => setPadding(e.generator_type === 'code128' && !e.margin ? ['left', 'right'] : [...sides], ev.currentTarget.value)}
               />
@@ -275,45 +280,45 @@
           {#if layout?.narrow?.length}
             {@const n = layout.narrow}
             <p class="text-xs text-amber-900 dark:text-amber-200" role="status">
-              Less than the code's standard quiet zone on its {n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]}: some scanners need it.
+              码的标准静区在{n.map((side) => sideWords[side]).join('、')}不足：部分扫描器需要足够的静区。
             </p>
           {/if}
         </fieldset>
         <div class={row}>
           <label class="flex items-center gap-1 text-xs" for={id('code-align')}>
-            <span class="text-zinc-600 dark:text-zinc-400">Across</span>
+            <span class="text-zinc-600 dark:text-zinc-400">水平</span>
             <select id={id('code-align')} class="input-sm" value={e.align ?? 'center'} onchange={(ev) => update(withProp(e, 'align', ev.currentTarget.value === 'center' ? undefined : (ev.currentTarget.value as 'left' | 'right')))}>
-              <option value="left">Left</option>
-              <option value="center">Center</option>
-              <option value="right">Right</option>
+              <option value="left">左对齐</option>
+              <option value="center">居中</option>
+              <option value="right">右对齐</option>
             </select>
           </label>
           <label class="flex items-center gap-1 text-xs" for={id('code-valign')}>
-            <span class="text-zinc-600 dark:text-zinc-400">Down</span>
+            <span class="text-zinc-600 dark:text-zinc-400">垂直</span>
             <select
               id={id('code-valign')}
               class="input-sm"
               value={e.vertical_align ?? 'middle'}
               onchange={(ev) => update(withProp(e, 'vertical_align', ev.currentTarget.value === 'middle' ? undefined : (ev.currentTarget.value as 'top' | 'bottom')))}
             >
-              <option value="top">Top</option>
-              <option value="middle">Middle</option>
-              <option value="bottom">Bottom</option>
+              <option value="top">靠上</option>
+              <option value="middle">居中</option>
+              <option value="bottom">靠下</option>
             </select>
           </label>
           {#if generator?.error_correction_levels.length}
             <label class="flex items-center gap-1 text-xs" for={id('ecc')}>
-              <span class="text-zinc-600 dark:text-zinc-400">Error correction</span>
+              <span class="text-zinc-600 dark:text-zinc-400">纠错级别</span>
               <select id={id('ecc')} class="input-sm" value={e.error_correction ?? ''} onchange={(ev) => set('error_correction', ev.currentTarget.value || undefined)}>
-                <option value="">Default ({generator.error_correction_levels[0]})</option>
+                <option value="">默认（{generator.error_correction_levels[0]}）</option>
                 {#each generator.error_correction_levels as l (l)}<option value={l}>{l}</option>{/each}
               </select>
             </label>
           {/if}
           <NumberField
             id={id('module')}
-            label="Least module"
-            title="The smallest module, in millimeters, for the scanners in use; 0.3 mm suits most phones"
+            label="最小模块"
+            title="模块的最小尺寸（毫米），以适配在用的扫描器；0.3 mm 适合大多数手机"
             value={e.min_module_mm}
             min={0}
             max={5}
@@ -326,15 +331,15 @@
     {:else if e.type === 'shape'}
       {@const fillable = e.shape !== 'line' && !(e.shape === 'polygon' && e.closed === false)}
       <div class={row}>
-        <Swatches label="Stroke" name={id('stroke')} value={e.stroke ?? 'black'} options={paints(e.stroke)} onchange={setStroke} />
+        <Swatches label="描边" name={id('stroke')} value={e.stroke ?? 'black'} options={paints(e.stroke)} onchange={setStroke} />
         {#if e.stroke !== 'none'}
-          <NumberField id={id('stroke-width')} label="Width" title="Stroke width" value={e.stroke_width} min={0} unit={doc.units} onchange={(n) => update(withProp(e, 'stroke_width', n || undefined))} />
+          <NumberField id={id('stroke-width')} label="宽度" title="描边宽度" value={e.stroke_width} min={0} unit={doc.units} onchange={(n) => update(withProp(e, 'stroke_width', n || undefined))} />
         {/if}
         {#if fillable}
-          <Swatches label="Fill" name={id('fill')} value={e.fill ?? 'none'} options={paints(e.fill)} onchange={(v) => update(withProp(e, 'fill', v))} />
+          <Swatches label="填充" name={id('fill')} value={e.fill ?? 'none'} options={paints(e.fill)} onchange={(v) => update(withProp(e, 'fill', v))} />
         {/if}
         {#if e.shape === 'rectangle'}
-          <NumberField id={id('radius')} label="Corners" title="Corner radius" value={e.corner_radius ?? 0} min={0} unit={doc.units} onchange={(n) => update(withProp(e, 'corner_radius', n || undefined))} />
+          <NumberField id={id('radius')} label="圆角" title="圆角半径" value={e.corner_radius ?? 0} min={0} unit={doc.units} onchange={(n) => update(withProp(e, 'corner_radius', n || undefined))} />
         {:else if e.shape === 'polygon'}
           <label class="flex items-center gap-1 text-xs">
             <input
@@ -344,22 +349,22 @@
                 // An open polygon has no inside to fill.
                 update(ev.currentTarget.checked ? withProp(e, 'closed', undefined) : { ...withProp(e, 'closed', false), fill: 'none' });
               }}
-            /> Closed
+            /> 闭合
           </label>
         {/if}
-        <label class="flex items-center gap-1 text-xs" title="A laser cuts along this shape's edge after engraving, rather than engraving it; other printers draw it as it is">
-          <input type="checkbox" checked={!!e.cut} onchange={(ev) => update(withProp(e, 'cut', ev.currentTarget.checked || undefined))} /> Cut
+        <label class="flex items-center gap-1 text-xs" title="激光会在雕刻后沿此形状边缘切割，而非雕刻该形状；其他打印机按原样绘制">
+          <input type="checkbox" checked={!!e.cut} onchange={(ev) => update(withProp(e, 'cut', ev.currentTarget.checked || undefined))} /> 切割
         </label>
       </div>
       {#if e.stroke === 'none' && (e.fill ?? 'none') === 'none'}
-        <p class="error-text text-xs" role="alert">With no stroke and no fill, it draws nothing.</p>
+        <p class="error-text text-xs" role="alert">既无描边也无填充时，不会绘制任何内容。</p>
       {:else if hairline(e, doc)}
-        <p class="text-xs text-amber-900 dark:text-amber-200" role="status">Its stroke is thinner than one printer dot at {doc.dpi} DPI, so it prints one dot wide.</p>
+        <p class="text-xs text-amber-900 dark:text-amber-200" role="status">其描边比 {doc.dpi} DPI 下的一个打印点还细，因此会按一个打印点宽打印。</p>
       {/if}
     {:else if e.type === 'icon'}
       {@const own = e.icon === ICON_OF_ASSET}
       <fieldset class="space-y-1 text-xs">
-        <legend class="text-zinc-600 dark:text-zinc-400">Draws</legend>
+        <legend class="text-zinc-600 dark:text-zinc-400">绘制</legend>
         <label class="flex items-center gap-1">
           <input
             type="radio"
@@ -369,20 +374,20 @@
               pickingIcon = false;
               set('icon', ICON_OF_ASSET);
             }}
-          /> Each asset's icon
+          /> 各资产的图标
         </label>
         <label class="flex items-center gap-1">
-          <input type="radio" name={id('icon-of')} checked={!own} onchange={() => (pickingIcon = true)} /> One icon{#if !own}: <span class="font-mono">{e.icon}</span>{/if}
+          <input type="radio" name={id('icon-of')} checked={!own} onchange={() => (pickingIcon = true)} /> 单一图标{#if !own}：<span class="font-mono">{e.icon}</span>{/if}
         </label>
-        {#if !own && !pickingIcon}<button type="button" class="underline" onclick={() => (pickingIcon = true)}>Choose another…</button>{/if}
+        {#if !own && !pickingIcon}<button type="button" class="underline" onclick={() => (pickingIcon = true)}>选择其他…</button>{/if}
       </fieldset>
       {#if own}
-        <label class="flex items-start gap-1 text-xs" title="A label outlives the state it was printed in">
+        <label class="flex items-start gap-1 text-xs" title="标签会比打印时的状态留存更久">
           <input type="checkbox" class="mt-0.5" checked={!!e.state} onchange={(ev) => update(withProp(e, 'state', ev.currentTarget.checked || undefined))} />
-          <span>Show the asset's state, as it is when printed</span>
+          <span>显示资产在打印时的状态</span>
         </label>
         <label class="flex flex-col text-xs">
-          <span class="text-zinc-600 dark:text-zinc-400">Rendition</span>
+          <span class="text-zinc-600 dark:text-zinc-400">图标版本</span>
           <select
             id={id('rendition')}
             class="input-sm"
@@ -390,10 +395,10 @@
             aria-describedby={id('rendition-help')}
             onchange={(ev) => update(withProp(e, 'rendition', ev.currentTarget.value === 'screen' ? 'screen' : undefined))}
           >
-            <option value="label">Its label icon</option>
-            <option value="screen">Its screen icon</option>
+            <option value="label">其标签图标</option>
+            <option value="screen">其屏幕图标</option>
           </select>
-          <span id={id('rendition-help')} class="mt-0.5 text-zinc-600 dark:text-zinc-400">An asset with no label icon prints its screen icon.</span>
+          <span id={id('rendition-help')} class="mt-0.5 text-zinc-600 dark:text-zinc-400">没有标签图标的资产会打印其屏幕图标。</span>
         </label>
       {/if}
       {#if pickingIcon}
@@ -409,22 +414,22 @@
       {/if}
       <div class={row}>
         <label class="flex flex-col text-xs">
-          <span class="text-zinc-600 dark:text-zinc-400">Shading</span>
+          <span class="text-zinc-600 dark:text-zinc-400">着色方式</span>
           <select id={id('shading')} class="input-sm" value={e.shading ?? 'shaded'} onchange={(ev) => update(withProp(e, 'shading', ev.currentTarget.value === 'outline' ? 'outline' : undefined))}>
-            <option value="shaded">Shaded, its faces in grays</option>
-            <option value="outline">As an outline</option>
+            <option value="shaded">阴影，其表面呈现灰度</option>
+            <option value="outline">以轮廓线显示</option>
           </select>
         </label>
         <label class="flex flex-col text-xs">
-          <span class="text-zinc-600 dark:text-zinc-400">Align</span>
+          <span class="text-zinc-600 dark:text-zinc-400">对齐</span>
           <select id={id('icon-align')} class="input-sm" value={e.align ?? 'center'} onchange={(ev) => update(withProp(e, 'align', ev.currentTarget.value === 'center' ? undefined : (ev.currentTarget.value as 'left' | 'right')))}>
-            <option value="left">Left</option>
-            <option value="center">Center</option>
-            <option value="right">Right</option>
+            <option value="left">左对齐</option>
+            <option value="center">居中</option>
+            <option value="right">右对齐</option>
           </select>
         </label>
       </div>
-      {#if own}<p class="text-xs text-zinc-600 dark:text-zinc-400">An asset with no icon leaves its box blank; with no asset, a question mark stands in.</p>{/if}
+      {#if own}<p class="text-xs text-zinc-600 dark:text-zinc-400">资产没有图标时，其位置留空；没有资产时，则显示问号。</p>{/if}
     {:else}
       <ImagePicker value={e.image_id ?? ''} onpick={(imageId) => set('image_id', imageId)} />
     {/if}
@@ -435,20 +440,20 @@
   </div>
 {:else if editor.selected.length > 1}
   <div class="space-y-2">
-    <p class="font-medium">{grouped ? `Group ${doc.elements[editor.selected[0]!]!.group}` : `${editor.selected.length} elements`}</p>
+    <p class="font-medium">{grouped ? `分组 ${doc.elements[editor.selected[0]!]!.group}` : `${editor.selected.length} 个元素`}</p>
     <div class="flex flex-wrap gap-1">
       {#if grouped}
-        <button type="button" class="btn-sm" onclick={() => editor.ungroup()}>Ungroup</button>
+        <button type="button" class="btn-sm" onclick={() => editor.ungroup()}>取消编组</button>
       {:else}
-        <button type="button" class="btn-sm" onclick={() => editor.group()}>Group</button>
+        <button type="button" class="btn-sm" onclick={() => editor.group()}>编组</button>
       {/if}
-      <button type="button" class="icon-btn" aria-label="Turn them 90° left" title="Turn them 90° left" onclick={() => editor.turn(-90)}><Icon name="turnLeft" size={16} /></button>
-      <button type="button" class="icon-btn" aria-label="Turn them 90° right" title="Turn them 90° right" onclick={() => editor.turn(90)}><Icon name="turnRight" size={16} /></button>
-      <button type="button" class="icon-btn" aria-label="Flip them across" title="Flip them across" onclick={() => editor.flip(true)}><Icon name="flipAcross" size={16} /></button>
-      <button type="button" class="icon-btn" aria-label="Flip them down" title="Flip them down" onclick={() => editor.flip(false)}><Icon name="flipDown" size={16} /></button>
-      <button type="button" class="icon-btn" aria-label="Remove them" title="Remove them" onclick={() => editor.remove()}><Icon name="trash" size={16} /></button>
+      <button type="button" class="icon-btn" aria-label="将它们向左旋转 90°" title="将它们向左旋转 90°" onclick={() => editor.turn(-90)}><Icon name="turnLeft" size={16} /></button>
+      <button type="button" class="icon-btn" aria-label="将它们向右旋转 90°" title="将它们向右旋转 90°" onclick={() => editor.turn(90)}><Icon name="turnRight" size={16} /></button>
+      <button type="button" class="icon-btn" aria-label="将它们左右翻转" title="将它们左右翻转" onclick={() => editor.flip(true)}><Icon name="flipAcross" size={16} /></button>
+      <button type="button" class="icon-btn" aria-label="将它们上下翻转" title="将它们上下翻转" onclick={() => editor.flip(false)}><Icon name="flipDown" size={16} /></button>
+      <button type="button" class="icon-btn" aria-label="删除所选元素" title="删除所选元素" onclick={() => editor.remove()}><Icon name="trash" size={16} /></button>
     </div>
   </div>
 {:else}
-  <p class="text-xs text-zinc-600 dark:text-zinc-400">Nothing selected. Choose a tool on the left to add to the label, or click what is on it.</p>
+  <p class="text-xs text-zinc-600 dark:text-zinc-400">未选择任何内容。使用左侧工具向标签添加内容，或点击标签上的元素。</p>
 {/if}

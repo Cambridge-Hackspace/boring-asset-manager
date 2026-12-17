@@ -21,35 +21,35 @@
   }: { printer?: Printer; drivers: DriverInfo[]; stock?: LabelStock[]; relays?: string[]; onsaved: () => void; oncancel: () => void } = $props();
 
   const connectionHelp: Record<PrinterConnection['type'], string> = {
-    tcp: 'The printer’s IP address or host name (port 9100 if none is given): a network printer, or a print server such as p910nd.',
-    device: 'A device path on the BAM server, such as /dev/usb/lp0. It must be allowed in the server’s [printers] devices setting.',
-    ipp: 'An IPP queue URI, such as ipp://cups.lan/printers/labels. The queue must be raw.',
-    windows: 'A Windows printer name or \\\\host\\share. Only when BAM runs on Windows.',
-    ble: 'The printer’s Bluetooth address, such as 7C:2F:80:A1:B2:C3. It must be allowed in the server’s [printers] bluetooth setting, and the server needs Bluetooth (BlueZ, on Linux).',
+    tcp: '打印机的 IP 地址或主机名（未指定端口时使用 9100）：网络打印机，或 p910nd 之类的打印服务器。',
+    device: 'BAM 服务器上的设备路径，例如 /dev/usb/lp0。必须在服务器的 [printers] devices 设置中允许该路径。',
+    ipp: 'IPP 队列 URI，例如 ipp://cups.lan/printers/labels。该队列必须为 raw 模式。',
+    windows: 'Windows 打印机名称或 \\\\host\\share。仅当 BAM 在 Windows 上运行时使用。',
+    ble: '打印机的蓝牙地址，例如 7C:2F:80:A1:B2:C3。必须在服务器的 [printers] bluetooth 设置中允许该地址，并且服务器需要蓝牙（Linux 上为 BlueZ）。',
     browser:
-      'Printed to from a browser with Web Bluetooth, such as Chrome on Android or a computer, over the browser’s own Bluetooth: whoever prints picks the printer then. The server needs no Bluetooth, and the spool cannot print to it.',
-    openepaperlink: 'The access point, such as 192.168.1.50, then ?tag= and the tag’s MAC address, such as 192.168.1.50?tag=0000021E3D6F1234.',
-    pull: 'The display fetches its image from BAM!, with a token made under Displays.',
-    webhook: 'The webhook channel BAM! posts the image through, set up under Notifications.',
+      '通过支持 Web Bluetooth 的浏览器（例如 Android 或计算机上的 Chrome）经由浏览器自身的蓝牙进行打印：届时由打印的人选择打印机。服务器不需要蓝牙，后台打印程序无法向它打印。',
+    openepaperlink: '接入点，例如 192.168.1.50，然后是 ?tag= 和标签的 MAC 地址，例如 192.168.1.50?tag=0000021E3D6F1234。',
+    pull: '显示屏使用在“显示屏”下创建的令牌，从 BAM! 获取图像。',
+    webhook: 'BAM! 用于发布图像的 webhook 渠道，在“通知”下设置。',
     paperlesspaper:
-      'The paper’s ID, the 24 characters at the end of its address in paperlesspaper’s web app, such as 65a1f0c2e4b3d5a6b7c8d9e0. paperlesspaper’s API key is set under Displays.',
+      '纸张的 ID，即其地址在 paperlesspaper Web 应用中末尾的 24 个字符，例如 65a1f0c2e4b3d5a6b7c8d9e0。paperlesspaper 的 API 密钥在“显示屏”下设置。',
     solum:
-      'The label’s code, from its back, such as 04507B0AC391, then optionally ?page= and its page, 1 to 10. It must be in the store set under Displays, with SoluM’s account.',
+      '标签背面的代码，例如 04507B0AC391，然后可选地加上 ?page= 及其页码（1 到 10）。它必须属于在“显示屏”下设置的门店，并使用 SoluM 账户。',
   };
 
   // Connection types as the form offers them.
   const connectionNames: Record<PrinterConnection['type'], string> = {
-    tcp: 'Network (most label printers)',
-    device: 'Device on the BAM server',
-    ipp: 'IPP / CUPS queue',
-    windows: 'Windows printer',
+    tcp: '网络（大多数标签打印机）',
+    device: 'BAM 服务器上的设备',
+    ipp: 'IPP / CUPS 队列',
+    windows: 'Windows 打印机',
     ble: 'Bluetooth LE',
-    browser: 'A browser’s Bluetooth',
-    openepaperlink: 'OpenEPaperLink access point',
-    pull: 'The display fetches it',
+    browser: '浏览器的蓝牙',
+    openepaperlink: 'OpenEPaperLink 接入点',
+    pull: '由显示屏获取',
     webhook: 'Webhook',
-    paperlesspaper: 'paperlesspaper’s cloud',
-    solum: 'SoluM’s AIMS',
+    paperlesspaper: 'paperlesspaper 云端',
+    solum: 'SoluM AIMS',
   };
   const printerConnections: PrinterConnection['type'][] = ['tcp', 'device', 'ipp', 'windows', 'ble', 'browser'];
 
@@ -184,14 +184,14 @@
 </script>
 
 <form class="card space-y-4" onsubmit={save}>
-  <h2 class="text-lg font-semibold">{initial ? `Edit “${initial.name}”` : 'New printer'}</h2>
+  <h2 class="text-lg font-semibold">{initial ? `编辑“${initial.name}”` : '新建打印机'}</h2>
   <div class="grid gap-4 sm:grid-cols-2">
     <div>
-      <label class="label" for="{pid}-name">Name</label>
+      <label class="label" for="{pid}-name">名称</label>
       <input id="{pid}-name" class="input" required bind:value={name} />
     </div>
     <div>
-      <label class="label" for="{pid}-model">{info?.display ? 'Display model' : 'Printer model'}</label>
+      <label class="label" for="{pid}-model">{info?.display ? '显示屏型号' : '打印机型号'}</label>
       <select id="{pid}-model" class="input" value="{driver}|{model}" onchange={(e) => chooseModel(e.currentTarget.value)}>
         {#each drivers as d (d.driver)}
           <optgroup label={driverName(d.driver)}>
@@ -202,17 +202,17 @@
     </div>
     {#if info?.one_shot}
       <p class="text-sm text-zinc-600 dark:text-zinc-400 sm:self-end">
-        A laser has no roll: each job names its material and workpiece.{area ? ` Its work area is ${area.work_width_mm} × ${area.work_height_mm} mm.` : ''}
+        激光机没有卷材：每个任务都会指定其材料和工件。{area ? ` 其工作区域为 ${area.work_width_mm} × ${area.work_height_mm} mm。` : ''}
       </p>
     {:else}
     <div>
-      <label class="label" for="{pid}-media">{info?.display ? 'Screen' : 'Roll loaded'}</label>
+      <label class="label" for="{pid}-media">{info?.display ? '屏幕' : '已装载卷材'}</label>
       <select id="{pid}-media" class="input" aria-describedby="{pid}-media-help" bind:value={media}>
         {#if customStock.length}
-          <optgroup label="Built-in rolls">
+          <optgroup label="内置卷材">
             {#each builtIn as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
           </optgroup>
-          <optgroup label="Custom stock">
+          <optgroup label="自定义标签纸">
             {#each customStock as s (s.id)}<option value={s.id}>{s.name} ({describeStock(s)})</option>{/each}
           </optgroup>
         {:else}
@@ -221,18 +221,18 @@
       </select>
       <p id="{pid}-media-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
         {#if info?.display}
-          A display’s screen is a label of its size: templates of that size show on it.
+          显示屏的屏幕是一张与其尺寸对应的标签：该尺寸的模板会显示在其上。
         {:else}
-          The labels in it now: die-cut rolls hold pre-cut labels, continuous ones are cut to length.
+          当前装载的标签：模切卷材装有预先切好的标签，连续卷材则按长度裁切。
         {/if}
         {#if info?.display}
           <!-- Nothing more to say of a screen. -->
         {:else if !info?.custom_stock}
-          This driver takes only its own rolls.
+          此驱动仅支持其自带的卷材。
         {:else if customChosen && info.custom_stock.note}
           {info.custom_stock.note}
         {:else}
-          Or custom stock up to {info.custom_stock.max_width_mm[model] ?? '?'} mm wide, added under Label stock.
+          或者使用宽度不超过 {info.custom_stock.max_width_mm[model] ?? '?'} mm 的自定义标签纸，可在“标签纸”下添加。
         {/if}
       </p>
     </div>
@@ -240,29 +240,29 @@
   </div>
 
   <fieldset class="grid gap-4 sm:grid-cols-[auto_1fr]">
-    <legend class="label">Connection</legend>
+    <legend class="label">连接</legend>
     <div>
-      <label class="text-xs" for="{pid}-conn">Type</label>
+      <label class="text-xs" for="{pid}-conn">类型</label>
       <select id="{pid}-conn" class="input" bind:value={connType}>
         {#each connections as c (c)}<option value={c}>{connectionNames[c]}</option>{/each}
       </select>
     </div>
     <div>
       {#if connType === 'webhook'}
-        <label class="text-xs" for="{pid}-address">Webhook channel</label>
+        <label class="text-xs" for="{pid}-address">Webhook 渠道</label>
         <select id="{pid}-address" class="input" required aria-describedby="{pid}-address-help" bind:value={address}>
-          <option value="" disabled>Choose a channel</option>
-          {#each channels ?? [] as c (c.id)}<option value={c.id}>{c.name}{c.enabled ? '' : ' (off)'}</option>{/each}
+          <option value="" disabled>选择渠道</option>
+          {#each channels ?? [] as c (c.id)}<option value={c.id}>{c.name}{c.enabled ? '' : '（已关闭）'}</option>{/each}
         </select>
         <p id="{pid}-address-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{connectionHelp[connType]}</p>
       {:else if needsAddress}
-        <label class="text-xs" for="{pid}-address">{connType === 'pull' ? 'MAC address' : connType === 'paperlesspaper' ? 'Paper ID' : connType === 'solum' ? 'Label code' : 'Address'}</label>
+        <label class="text-xs" for="{pid}-address">{connType === 'pull' ? 'MAC 地址' : connType === 'paperlesspaper' ? '纸张 ID' : connType === 'solum' ? '标签代码' : '地址'}</label>
         <input id="{pid}-address" class="input font-mono" required aria-describedby="{pid}-address-help" bind:value={address} />
         <p id="{pid}-address-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
           {#if relay && relayable}
-            On {relay}’s network: the relay’s own allowlist decides whether it may reach it.
+            在 {relay} 的网络上：由中继自己的允许列表决定是否可以访问它。
           {:else if connType === 'pull'}
-            The TRMNL’s MAC address, such as AA:BB:CC:DD:EE:FF, which it gives when it sets itself up.
+            TRMNL 的 MAC 地址，例如 AA:BB:CC:DD:EE:FF，它会在自行设置时提供该地址。
           {:else}
             {connectionHelp[connType]}
           {/if}
@@ -274,41 +274,41 @@
     {#if connType === 'ble' || connType === 'browser'}
       <div class="grid gap-4 sm:col-span-2 sm:grid-cols-3">
         <div>
-          <label class="text-xs" for="{pid}-ble-service">Service</label>
-          <input id="{pid}-ble-service" class="input font-mono" aria-describedby="{pid}-ble-help" placeholder={info?.ble?.service ?? 'Required'} bind:value={ble.service} />
+          <label class="text-xs" for="{pid}-ble-service">服务</label>
+          <input id="{pid}-ble-service" class="input font-mono" aria-describedby="{pid}-ble-help" placeholder={info?.ble?.service ?? '必填'} bind:value={ble.service} />
         </div>
         <div>
-          <label class="text-xs" for="{pid}-ble-write">Write characteristic</label>
-          <input id="{pid}-ble-write" class="input font-mono" aria-describedby="{pid}-ble-help" placeholder={info?.ble?.write ?? 'Required'} bind:value={ble.write} />
+          <label class="text-xs" for="{pid}-ble-write">写入特征</label>
+          <input id="{pid}-ble-write" class="input font-mono" aria-describedby="{pid}-ble-help" placeholder={info?.ble?.write ?? '必填'} bind:value={ble.write} />
         </div>
         <div>
-          <label class="text-xs" for="{pid}-ble-notify">Notify characteristic</label>
-          <input id="{pid}-ble-notify" class="input font-mono" aria-describedby="{pid}-ble-help" placeholder={info?.ble ? (info.ble.notify ?? 'None') : 'Optional'} bind:value={ble.notify} />
+          <label class="text-xs" for="{pid}-ble-notify">通知特征</label>
+          <input id="{pid}-ble-notify" class="input font-mono" aria-describedby="{pid}-ble-help" placeholder={info?.ble ? (info.ble.notify ?? '无') : '可选'} bind:value={ble.notify} />
         </div>
         {#if connType === 'browser'}
           <div>
-            <label class="text-xs" for="{pid}-ble-chunk">Bytes per write</label>
+            <label class="text-xs" for="{pid}-ble-chunk">每次写入的字节数</label>
             <input id="{pid}-ble-chunk" class="input" inputmode="numeric" pattern="[0-9]*" aria-describedby="{pid}-chunk-help" placeholder="20" bind:value={ble.chunk} />
             <p id="{pid}-chunk-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-              A browser cannot learn how much its link to the printer carries, so it writes 20 bytes at a time, which every link takes. Raise it, up to 512, if the printer takes more.
+              浏览器无法获知其到打印机的连接能承载多少数据，因此每次写入 20 字节，任何连接都能接受。如果打印机可以接受更多，可将其提高，最高 512。
             </p>
           </div>
         {/if}
         <p id="{pid}-ble-help" class="text-xs text-zinc-600 sm:col-span-3 dark:text-zinc-400">
           {#if info?.ble}
-            UUIDs, such as fff0 or 0000fff0-0000-1000-8000-00805f9b34fb. Leave them blank for the driver’s own.
+            UUID，例如 fff0 或 0000fff0-0000-1000-8000-00805f9b34fb。留空则使用驱动自带的 UUID。
           {:else}
-            UUIDs, such as fff0 or 0000fff0-0000-1000-8000-00805f9b34fb, from the printer’s documentation: this driver has none of its own.
+            UUID，例如 fff0 或 0000fff0-0000-1000-8000-00805f9b34fb，请参见打印机的文档：此驱动没有自带 UUID。
           {/if}
         </p>
       </div>
     {/if}
     {#if relayChoices.length && relayable}
       <div class="sm:col-span-2">
-        <label class="text-xs" for="{pid}-relay">Reached through</label>
+        <label class="text-xs" for="{pid}-relay">通过以下方式访问</label>
         <select id="{pid}-relay" class="input" bind:value={relay}>
-          <option value="">This server</option>
-          {#each relayChoices as r (r)}<option value={r}>Relay {r}</option>{/each}
+          <option value="">此服务器</option>
+          {#each relayChoices as r (r)}<option value={r}>中继 {r}</option>{/each}
         </select>
       </div>
     {/if}
@@ -316,7 +316,7 @@
 
   {#if info?.options?.length}
     <fieldset class="grid gap-4 sm:grid-cols-2">
-      <legend class="label">Options</legend>
+      <legend class="label">选项</legend>
       {#each info.options as opt (opt.name)}
         {@const oid = `${pid}-opt-${opt.name}`}
         <div>
@@ -344,15 +344,15 @@
                   else options[opt.name] = e.currentTarget.value;
                 }}
               >
-                {#if opt.default === null || opt.default === undefined}<option value="">Printer default</option>{/if}
-                {#each opt.values as v (v)}<option value={v}>{optionValueLabel(v)}{v === opt.default ? ' (default)' : ''}</option>{/each}
+                {#if opt.default === null || opt.default === undefined}<option value="">打印机默认值</option>{/if}
+                {#each opt.values as v (v)}<option value={v}>{optionValueLabel(v)}{v === opt.default ? '（默认）' : ''}</option>{/each}
               </select>
             {:else}
               <input
                 id={oid}
                 class="input"
                 type={opt.type === 'int' ? 'number' : 'text'}
-                placeholder={opt.default === null || opt.default === undefined ? 'Printer default' : String(opt.default)}
+                placeholder={opt.default === null || opt.default === undefined ? '打印机默认值' : String(opt.default)}
                 aria-describedby="{oid}-help"
                 value={String(options[opt.name] ?? '')}
                 oninput={(e) => (options[opt.name] = e.currentTarget.value)}
@@ -368,17 +368,17 @@
   <ErrorMessage {error} />
   {#if affects.length}
     <div class="space-y-2 rounded-md border border-amber-300 p-3 dark:border-amber-700" role="group" aria-labelledby="{pid}-affects">
-      <p id="{pid}-affects" class="text-sm font-medium">Saving this change would affect:</p>
+      <p id="{pid}-affects" class="text-sm font-medium">保存此更改将影响：</p>
       <ul class="list-disc space-y-1 pl-5 text-sm text-amber-900 dark:text-amber-200">
         {#each affects as a (a)}<li>{a}</li>{/each}
       </ul>
     </div>
   {/if}
   <div class="flex gap-2">
-    <button type="submit" class="btn-primary" disabled={busy}>{initial ? (affects.length ? 'Save anyway' : 'Save') : 'Create printer'}</button>
+    <button type="submit" class="btn-primary" disabled={busy}>{initial ? (affects.length ? '仍然保存' : '保存') : '创建打印机'}</button>
     {#if affects.length}
-      <button type="button" class="btn-secondary" onclick={() => (affects = [])}>Keep editing</button>
+      <button type="button" class="btn-secondary" onclick={() => (affects = [])}>继续编辑</button>
     {/if}
-    <button type="button" class="btn-secondary" onclick={oncancel}>Cancel</button>
+    <button type="button" class="btn-secondary" onclick={oncancel}>取消</button>
   </div>
 </form>

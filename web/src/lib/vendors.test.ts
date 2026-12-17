@@ -8,25 +8,25 @@ const vendor = (over: Partial<Vendor> = {}): Vendor => ({
 
 describe('vendor history', () => {
   it('says what an event was', () => {
-    expect(describeVendorEvent({ id: 'e', kind: 'vendor.created', created_at: '', payload: {} })).toBe('Created');
-    expect(describeVendorEvent({ id: 'e', kind: 'vendor.edited', created_at: '', payload: {} })).toBe('Edited');
+    expect(describeVendorEvent({ id: 'e', kind: 'vendor.created', created_at: '', payload: {} })).toBe('已创建');
+    expect(describeVendorEvent({ id: 'e', kind: 'vendor.edited', created_at: '', payload: {} })).toBe('已编辑');
   });
 
   it('says what each change was', () => {
-    expect(describeVendorChange({ what: 'name', to: 'Acme' })).toBe('Name: Acme');
-    expect(describeVendorChange({ what: 'account_number', from: 'A1', to: 'A2' })).toBe('Account number: A1 → A2');
-    expect(describeVendorChange({ what: 'website', from: 'https://acme.example' })).toBe('Website: https://acme.example removed');
-    expect(describeVendorChange({ what: 'notes' })).toBe('Notes changed');
-    expect(describeVendorChange({ what: 'contact', key: 'c1', to: 'Ada (sales)' })).toBe('Contact added: Ada (sales)');
-    expect(describeVendorChange({ what: 'contact', key: 'c1', from: 'Ada (sales)', to: 'Ada (support)' })).toBe('Contact: Ada (sales) → Ada (support)');
-    expect(describeVendorChange({ what: 'contact', key: 'c1', from: 'Ada (sales)' })).toBe('Contact removed: Ada (sales)');
-    expect(describeVendorChange({ what: 'scope', to: 'workshop' })).toBe('Put in the scope workshop');
-    expect(describeVendorChange({ what: 'scope', from: 'workshop' })).toBe('Taken out of the scope workshop');
-    expect(describeVendorChange({ what: 'attachment', to: 'Price list' })).toBe('Attachment added: Price list');
-    expect(describeVendorChange({ what: 'catalog', to: 'SC-100 (Screws)' })).toBe('Catalog entry added: SC-100 (Screws)');
-    expect(describeVendorChange({ what: 'catalog', from: 'SC-100 (Screws)', to: 'SC-100 (Screws)' })).toBe('Catalog entry changed: SC-100 (Screws)');
-    expect(describeVendorChange({ what: 'catalog', from: 'SC-100 (Screws)', to: 'SC-200 (Screws)' })).toBe('Catalog entry: SC-100 (Screws) → SC-200 (Screws)');
-    expect(describeVendorChange({ what: 'catalog', from: 'SC-100 (Screws)' })).toBe('Catalog entry removed: SC-100 (Screws)');
+    expect(describeVendorChange({ what: 'name', to: 'Acme' })).toBe('名称：Acme');
+    expect(describeVendorChange({ what: 'account_number', from: 'A1', to: 'A2' })).toBe('账户编号：A1 → A2');
+    expect(describeVendorChange({ what: 'website', from: 'https://acme.example' })).toBe('网站：已移除 https://acme.example');
+    expect(describeVendorChange({ what: 'notes' })).toBe('备注已更改');
+    expect(describeVendorChange({ what: 'contact', key: 'c1', to: 'Ada (sales)' })).toBe('已添加联系人：Ada (sales)');
+    expect(describeVendorChange({ what: 'contact', key: 'c1', from: 'Ada (sales)', to: 'Ada (support)' })).toBe('联系人：Ada (sales) → Ada (support)');
+    expect(describeVendorChange({ what: 'contact', key: 'c1', from: 'Ada (sales)' })).toBe('已移除联系人：Ada (sales)');
+    expect(describeVendorChange({ what: 'scope', to: 'workshop' })).toBe('已加入权限范围：workshop');
+    expect(describeVendorChange({ what: 'scope', from: 'workshop' })).toBe('已移出权限范围：workshop');
+    expect(describeVendorChange({ what: 'attachment', to: 'Price list' })).toBe('已添加附件：Price list');
+    expect(describeVendorChange({ what: 'catalog', to: 'SC-100 (Screws)' })).toBe('已添加采购目录条目：SC-100 (Screws)');
+    expect(describeVendorChange({ what: 'catalog', from: 'SC-100 (Screws)', to: 'SC-100 (Screws)' })).toBe('采购目录条目已更改：SC-100 (Screws)');
+    expect(describeVendorChange({ what: 'catalog', from: 'SC-100 (Screws)', to: 'SC-200 (Screws)' })).toBe('采购目录条目：SC-100 (Screws) → SC-200 (Screws)');
+    expect(describeVendorChange({ what: 'catalog', from: 'SC-100 (Screws)' })).toBe('已移除采购目录条目：SC-100 (Screws)');
   });
 });
 

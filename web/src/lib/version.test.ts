@@ -11,8 +11,8 @@ describe('describeBuild', () => {
   });
 
   it('calls anything else a development build, with its commit', () => {
-    expect(describeBuild({ version: 'dev', commit: '633e7d2a1b2c', modified: true })).toEqual({ text: 'BAM! development build (633e7d2a1b2c, modified)' });
-    expect(describeBuild({ version: 'dev' })).toEqual({ text: 'BAM! development build' });
-    expect(describeBuild({ version: 'v0.2.0-3-g633e7d2', commit: '633e7d2a1b2c' })).toEqual({ text: 'BAM! development build v0.2.0-3-g633e7d2 (633e7d2a1b2c)' });
+    expect(describeBuild({ version: 'dev', commit: '633e7d2a1b2c', modified: true })).toEqual({ text: 'BAM! 开发版本（633e7d2a1b2c，已修改）' });
+    expect(describeBuild({ version: 'dev' })).toEqual({ text: 'BAM! 开发版本' });
+    expect(describeBuild({ version: 'v0.2.0-3-g633e7d2', commit: '633e7d2a1b2c' })).toEqual({ text: 'BAM! 开发版本 v0.2.0-3-g633e7d2（633e7d2a1b2c）' });
   });
 });

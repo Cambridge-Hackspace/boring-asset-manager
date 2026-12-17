@@ -46,7 +46,7 @@
   function explain(err: unknown): string {
     const msg = messageOf(err);
     return msg.includes('anti-lockout')
-      ? 'Refused: at least one active user must keep the Manage users permission, and this change would remove the last one.'
+      ? '已拒绝：至少必须保留一名拥有“管理用户”权限的活动用户，而此更改将移除最后一名。'
       : msg;
   }
 
@@ -70,7 +70,7 @@
     try {
       if (editing) await request('PUT', `/roles/${encodeURIComponent(editing)}`, draft);
       else await request('POST', '/roles', draft);
-      status = editing ? `Saved ${draft.name.trim()}.` : `Created ${draft.name.trim()}.`;
+      status = editing ? `已保存 ${draft.name.trim()}。` : `已创建 ${draft.name.trim()}。`;
       editing = null;
       await load();
     } catch (err) {
@@ -84,7 +84,7 @@
     error = status = '';
     try {
       await request('PUT', `/roles/${encodeURIComponent(role.id)}/two-factor`, { required });
-      status = required ? `${role.name} requires two-factor sign-in.` : `${role.name} no longer requires two-factor sign-in.`;
+      status = required ? `${role.name} 要求双因素登录。` : `${role.name} 不再要求双因素登录。`;
       await load();
     } catch (err) {
       error = explain(err);
@@ -95,7 +95,7 @@
     error = status = '';
     try {
       await request('DELETE', `/roles/${encodeURIComponent(role.id)}`);
-      status = `Deleted ${role.name}.`;
+      status = `已删除 ${role.name}。`;
       if (editing === role.id) editing = null;
       await load();
     } catch (err) {
@@ -103,7 +103,7 @@
     }
   }
 
-  const holders = (n: number) => (n === 1 ? '1 user' : `${n} users`);
+  const holders = (n: number) => (n === 1 ? '1 位用户' : `${n} 位用户`);
 
   // Scopes matter once there is one besides the default.
   const scoped = $derived(scopes.length > 1);
@@ -140,7 +140,7 @@
     try {
       if (id) await request('PUT', `/scopes/${encodeURIComponent(id)}`, { name });
       else await request('POST', '/scopes', { name });
-      status = id ? `Renamed the scope to ${name}.` : `Created the scope ${name}.`;
+      status = id ? `已将范围重命名为 ${name}。` : `已创建范围 ${name}。`;
       renaming = null;
       newScope = '';
       await load();
@@ -153,7 +153,7 @@
     error = status = '';
     try {
       await request('DELETE', `/scopes/${encodeURIComponent(scope.id)}`);
-      status = `Deleted the scope ${scope.name}.`;
+      status = `已删除范围 ${scope.name}。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -163,9 +163,9 @@
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 </script>
 
-<PageHeader title="Roles" lede="A role is a set of permissions. People hold any number of roles and may do everything any of them allows.">
+<PageHeader title="角色" lede="角色是一组权限。人员可以拥有任意数量的角色，并可执行其中任何角色允许的所有操作。">
   {#snippet actions()}
-    {#if editing === null}<button type="button" class="btn-primary" onclick={() => start()}>New role</button>{/if}
+    {#if editing === null}<button type="button" class="btn-primary" onclick={() => start()}>新建角色</button>{/if}
   {/snippet}
 </PageHeader>
 <ErrorMessage {error} />
@@ -173,14 +173,14 @@
 
 {#if editing !== null}
   <form class="card mb-6 max-w-2xl space-y-4" onsubmit={save}>
-    <h2 class="text-lg font-semibold">{editing ? 'Edit role' : 'New role'}</h2>
+    <h2 class="text-lg font-semibold">{editing ? '编辑角色' : '新建角色'}</h2>
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <label class="label" for="role-name">Name</label>
+        <label class="label" for="role-name">名称</label>
         <input id="role-name" class="input" required maxlength="64" readonly={editingPublic} bind:value={draft.name} />
       </div>
       <div>
-        <label class="label" for="role-description">Description (optional)</label>
+        <label class="label" for="role-description">描述（可选）</label>
         <input id="role-description" class="input" maxlength="255" bind:value={draft.description} />
       </div>
     </div>
@@ -188,18 +188,17 @@
       <label class="flex items-start gap-2 text-sm">
         <input type="checkbox" class="mt-1" bind:checked={draft.requires_two_factor} />
         <span>
-          <span class="font-medium">Requires two-factor sign-in</span>
+          <span class="font-medium">要求双因素登录</span>
           <span class="text-zinc-600 dark:text-zinc-400">
-            — whoever holds it signs in with a second factor; someone without one sets one up at their next sign-in, before
-            anything else.
+            — 持有该角色的人登录时必须使用第二因素；尚未设置的人需在下次登录时先设置第二因素，才能进行其他操作。
           </span>
         </span>
       </label>
     {/if}
     <fieldset class="space-y-2">
-      <legend class="label">Permissions</legend>
+      <legend class="label">权限</legend>
       {#if editingPublic}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">Everyone holds this role, signed in or not, so it may only look.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">无论是否登录，每个人都拥有此角色，因此它只能查看。</p>
       {/if}
       {#each offered as p (p.key)}
         {@const held = heldIn(draft.permissions, p.key)}
@@ -217,19 +216,19 @@
             <div class="mt-1 ml-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <select
                 class="input w-auto"
-                aria-label="Where: {p.label}"
+                aria-label="适用范围：{p.label}"
                 value={held === 'all' ? 'all' : 'some'}
                 onchange={(e) => choose(p.key, e.currentTarget.value)}
               >
-                <option value="all">In every scope</option>
-                <option value="some">Only in…</option>
+                <option value="all">所有范围</option>
+                <option value="some">仅在…</option>
               </select>
               {#if held !== 'all'}
                 {#each scopes as s (s.id)}
                   <label class="flex items-center gap-1">
                     <input
                       type="checkbox"
-                      aria-label="{p.label} in {s.name}"
+                      aria-label="{s.name} 中的 {p.label}"
                       checked={held.includes(s.name)}
                       onchange={(e) => toggleScope(p.key, s.name, e.currentTarget.checked)}
                     />
@@ -243,14 +242,14 @@
       {/each}
     </fieldset>
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary">{editing ? 'Save role' : 'Create role'}</button>
-      <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
+      <button type="submit" class="btn-primary">{editing ? '保存角色' : '创建角色'}</button>
+      <button type="button" class="btn-secondary" onclick={() => (editing = null)}>取消</button>
     </div>
   </form>
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading roles…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载角色…</p>
 {:else}
   <ul class="space-y-3">
     {#each roles as r (r.id)}
@@ -259,31 +258,31 @@
           <div>
             <h2 class="font-semibold">{r.name}</h2>
             {#if r.description}<p class="text-sm text-zinc-600 dark:text-zinc-400">{r.description}</p>{/if}
-            <p class="text-sm">{r.public ? 'Held by everyone, signed in or not.' : `Held by ${holders(r.user_count)}.`}</p>
-            {#if r.requires_two_factor}<p class="text-sm font-medium">Requires two-factor sign-in.</p>{/if}
+            <p class="text-sm">{r.public ? '无论是否登录，每个人都拥有此角色。' : `由 ${holders(r.user_count)} 持有。`}</p>
+            {#if r.requires_two_factor}<p class="text-sm font-medium">要求双因素登录。</p>{/if}
           </div>
           {#if r.protected}
             <span class="inline-flex flex-col items-end gap-2">
-              <p class="text-sm text-zinc-600 dark:text-zinc-400">Built in: always has every permission.</p>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400">内置：始终拥有所有权限。</p>
               {#if r.requires_two_factor}
                 <ConfirmButton
-                  label="Stop requiring two-factor sign-in"
-                  question="Let admins sign in with a password alone? Whoever has their password then has every permission. This is recorded in history."
+                  label="停止要求双因素登录"
+                  question="让管理员仅凭密码登录？任何知道其密码的人届时将拥有所有权限。此操作会记录在历史中。"
                   onconfirm={() => requireTwoFactor(r, false)}
                 />
               {:else}
-                <button type="button" class="btn-secondary" onclick={() => requireTwoFactor(r, true)}>Require two-factor sign-in</button>
+                <button type="button" class="btn-secondary" onclick={() => requireTwoFactor(r, true)}>要求双因素登录</button>
               {/if}
             </span>
           {:else}
             <span class="inline-flex flex-wrap gap-2">
-              <button type="button" class="btn-secondary" aria-label="Edit {r.name}" onclick={() => start(r)}>Edit</button>
+              <button type="button" class="btn-secondary" aria-label="编辑 {r.name}" onclick={() => start(r)}>编辑</button>
               {#if !r.public}
                 <ConfirmButton
-                  label="Delete"
+                  label="删除"
                   question={r.user_count
-                    ? `Delete ${r.name}? ${holders(r.user_count)} will lose what it allows.`
-                    : `Delete ${r.name}?`}
+                    ? `删除 ${r.name}？${holders(r.user_count)}将失去该角色允许的所有权限。`
+                    : `删除 ${r.name}？`}
                   onconfirm={() => remove(r)}
                 />
               {/if}
@@ -291,7 +290,7 @@
           {/if}
         </div>
         <p class="mt-2 text-sm">
-          {r.protected ? 'Every permission' : r.permissions.map(describeKey).join(', ') || 'No permissions'}
+          {r.protected ? '所有权限' : r.permissions.map(describeKey).join('、') || '无权限'}
         </p>
       </li>
     {/each}
@@ -299,17 +298,16 @@
 {/if}
 
 <section class="mt-8 max-w-2xl" aria-labelledby="scopes-heading">
-  <h2 id="scopes-heading" class="mb-2 text-xl font-semibold">Scopes</h2>
+  <h2 id="scopes-heading" class="mb-2 text-xl font-semibold">范围</h2>
   <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-    A scope is a label on categories, passed down to their subcategories. A role can hold asset permissions in some
-    scopes only, and then acts on the assets in those. Assets in no other scope are in <span class="font-mono">default</span>.
+    范围是分类上的标签，会传递给其子分类。角色可以仅在部分范围中拥有资产权限，此时它只作用于这些范围内的资产。不属于其他范围的资产位于 <span class="font-mono">default</span> 中。
   </p>
   <form class="mb-4 flex flex-wrap items-end gap-2" onsubmit={(e) => saveScope(e)}>
     <div>
-      <label class="label" for="new-scope">New scope</label>
-      <input id="new-scope" class="input" required maxlength="64" placeholder="such as workshop" bind:value={newScope} />
+      <label class="label" for="new-scope">新建范围</label>
+      <input id="new-scope" class="input" required maxlength="64" placeholder="例如 workshop" bind:value={newScope} />
     </div>
-    <button type="submit" class="btn-secondary">Create scope</button>
+    <button type="submit" class="btn-secondary">创建范围</button>
   </form>
   <ul class="space-y-2">
     {#each scopes as s (s.id)}
@@ -317,29 +315,29 @@
         {#if renaming === s.id}
           <form class="flex flex-wrap items-end gap-2" onsubmit={(e) => saveScope(e, s.id)}>
             <div>
-              <label class="label" for="scope-{s.id}">Name</label>
+              <label class="label" for="scope-{s.id}">名称</label>
               <input id="scope-{s.id}" class="input" required maxlength="64" bind:value={scopeName} />
             </div>
-            <button type="submit" class="btn-primary">Rename</button>
-            <button type="button" class="btn-secondary" onclick={() => (renaming = null)}>Cancel</button>
+            <button type="submit" class="btn-primary">重命名</button>
+            <button type="button" class="btn-secondary" onclick={() => (renaming = null)}>取消</button>
           </form>
         {:else}
           <div>
             <h3 class="font-mono font-semibold">{s.name}</h3>
             <p class="text-sm text-zinc-600 dark:text-zinc-400">
               {s.name === 'public'
-                ? `Built in: what everyone, signed in or not, may see. Put it on categories to make their assets public. On ${count(s.category_count, 'category', 'categories')}${s.vendor_count ? ` and ${count(s.vendor_count, 'vendor', 'vendors')}` : ''}.`
+                ? `内置：所有人（无论是否登录）都可查看的内容。将其用于分类可使分类中的资产公开。应用于 ${count(s.category_count, '个分类', '个分类')}${s.vendor_count ? ` 和 ${count(s.vendor_count, '个供应商', '个供应商')}` : ''}。`
                 : s.reserved
-                ? 'Built in: assets in no other scope.'
-                : `On ${count(s.category_count, 'category', 'categories')}${s.vendor_count ? ` and ${count(s.vendor_count, 'vendor', 'vendors')}` : ''}; used by ${count(s.role_count, 'role', 'roles')}${s.assignment_count ? `; given to people and tokens in it ${count(s.assignment_count, 'time', 'times')}` : ''}.`}
+                ? '内置：未归入其他范围的资产。'
+                : `应用于 ${count(s.category_count, '个分类', '个分类')}${s.vendor_count ? ` 和 ${count(s.vendor_count, '个供应商', '个供应商')}` : ''}；被 ${count(s.role_count, '个角色', '个角色')} 使用${s.assignment_count ? `；已在此范围内授予人员和令牌 ${count(s.assignment_count, '次', '次')}` : ''}。`}
             </p>
           </div>
           {#if !s.reserved}
             <span class="inline-flex flex-wrap gap-2">
-              <button type="button" class="btn-secondary" aria-label="Rename {s.name}" onclick={() => ((renaming = s.id), (scopeName = s.name))}>
-                Rename
+              <button type="button" class="btn-secondary" aria-label="重命名 {s.name}" onclick={() => ((renaming = s.id), (scopeName = s.name))}>
+                重命名
               </button>
-              <ConfirmButton label="Delete scope" question="Delete the scope {s.name}?" onconfirm={() => removeScope(s)} />
+              <ConfirmButton label="删除范围" question="删除范围 {s.name}？" onconfirm={() => removeScope(s)} />
             </span>
           {/if}
         {/if}

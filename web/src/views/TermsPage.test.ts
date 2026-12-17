@@ -35,23 +35,23 @@ describe('TermsPage', () => {
     });
     render(TermsPage, { params: {} });
     const flex = (await screen.findByRole('heading', { name: 'Flexible filament' })).closest('li')!;
-    expect(flex.textContent).toContain('Added by Ada through Claude Desktop.');
+    expect(flex.textContent).toContain('由 Ada 经由 Claude Desktop 添加.');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'New term' }));
+    await fireEvent.click(screen.getByRole('button', { name: '新建术语' }));
     // One primary action at a time.
-    expect(screen.queryByRole('button', { name: 'New term' })).toBeNull();
-    await fireEvent.input(screen.getByLabelText('Preferred label'), { target: { value: 'TPU' } });
-    await fireEvent.input(screen.getByLabelText('Other names, one per line'), { target: { value: 'thermoplastic polyurethane\nNinjaflex' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add term' }));
-    await screen.findByText('Added TPU. Link it to other terms below.');
+    expect(screen.queryByRole('button', { name: '新建术语' })).toBeNull();
+    await fireEvent.input(screen.getByLabelText('首选名称'), { target: { value: 'TPU' } });
+    await fireEvent.input(screen.getByLabelText('其他名称，每行一个'), { target: { value: 'thermoplastic polyurethane\nNinjaflex' } });
+    await fireEvent.click(screen.getByRole('button', { name: '添加术语' }));
+    await screen.findByText('已添加 TPU。请在下方将其与其他术语关联。');
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ label: 'TPU', alt_labels: ['thermoplastic polyurethane', 'Ninjaflex'], note: '' });
 
-    await fireEvent.change(screen.getByLabelText('Add one of the broader terms'), { target: { value: 'flex' } });
-    const broader = screen.getByRole('heading', { name: 'Broader terms' }).parentElement!;
-    await fireEvent.click(within(broader).getByRole('button', { name: 'Link' }));
-    await screen.findByRole('button', { name: 'Unlink Flexible filament from broader terms' });
+    await fireEvent.change(screen.getByLabelText('添加一项上位词'), { target: { value: 'flex' } });
+    const broader = screen.getByRole('heading', { name: '上位词' }).parentElement!;
+    await fireEvent.click(within(broader).getByRole('button', { name: '关联' }));
+    await screen.findByRole('button', { name: '从上位词中移除 Flexible filament' });
     const card = (await screen.findAllByRole('heading', { name: 'Flexible filament' })).map((h) => h.closest('li')).find(Boolean)!;
-    expect(card.textContent).toContain('Finds TPU.');
+    expect(card.textContent).toContain('搜索它会找到 TPU。');
   });
 
   it('shows what a search would find, and removes an import as one', async () => {
@@ -68,17 +68,17 @@ describe('TermsPage', () => {
       },
     });
     render(TermsPage, { params: {} });
-    expect((await screen.findByRole('heading', { name: 'TPU' })).closest('li')!.textContent).toContain('From the import Filament words.');
+    expect((await screen.findByRole('heading', { name: 'TPU' })).closest('li')!.textContent).toContain('来自导入项“Filament words”.');
 
-    await fireEvent.input(screen.getByLabelText('Words'), { target: { value: 'flexible filament' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'See what it finds' }));
+    await fireEvent.input(screen.getByLabelText('词语'), { target: { value: 'flexible filament' } });
+    await fireEvent.click(screen.getByRole('button', { name: '查看搜索结果' }));
     expect((await screen.findByTestId('expansion')).textContent).toContain('TPU, narrower than Flexible filament');
-    expect(screen.getByText('Suggests: TPE.')).toBeTruthy();
+    expect(screen.getByText('建议：TPE。')).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Remove import' }));
-    await fireEvent.click(await screen.findByRole('button', { name: 'Remove import' }));
-    await screen.findByText('Removed the import Filament words.');
-    expect(await screen.findByText('No terms yet.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '移除导入项' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '移除导入项' }));
+    await screen.findByText('已移除导入项 Filament words。');
+    expect(await screen.findByText('还没有术语。')).toBeTruthy();
   });
 
   describe('seeding from WordNet', () => {
@@ -108,19 +108,19 @@ describe('TermsPage', () => {
       });
       render(TermsPage, { params: {} });
       const kept1 = await screen.findByTestId('wordnet-kept');
-      expect(kept1.textContent).toContain('seeding downloads it once (16 MB) from https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz');
+      expect(kept1.textContent).toContain('尚未保存在此服务器上：初始化时会从 https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz 下载一次（16 MB）。');
       // Only an admin sets where it comes from.
-      expect(screen.queryByLabelText('Download it from')).toBeNull();
+      expect(screen.queryByLabelText('下载地址')).toBeNull();
       expect(screen.getByText('WordNet 3.1 Copyright 2011 by Princeton University.')).toBeTruthy();
 
       // The three most used, to start with.
-      expect((screen.getByLabelText('Meanings of each word') as HTMLSelectElement).value).toBe('3');
-      await fireEvent.change(screen.getByLabelText('Meanings of each word'), { target: { value: '2' } });
-      await fireEvent.click(screen.getByRole('button', { name: 'Seed from WordNet' }));
-      await screen.findByText('Seeded 12 terms and 4 links from WordNet 3.1.');
+      expect((screen.getByLabelText('每个词的词义数量') as HTMLSelectElement).value).toBe('3');
+      await fireEvent.change(screen.getByLabelText('每个词的词义数量'), { target: { value: '2' } });
+      await fireEvent.click(screen.getByRole('button', { name: '从 WordNet 初始化' }));
+      await screen.findByText('已从 WordNet 3.1 导入 12 个术语和 4 条关联。');
       expect(sent.find((r) => r.path === '/terms/wordnet/seed')!.body).toEqual({ senses: 2 });
-      await vi.waitFor(() => expect(screen.getByTestId('wordnet-kept').textContent).toContain('Kept on this server.'));
-      expect(screen.queryByLabelText('Or upload it')).toBeNull();
+      await vi.waitFor(() => expect(screen.getByTestId('wordnet-kept').textContent).toContain('已保存在此服务器上。'));
+      expect(screen.queryByLabelText('或者上传文件')).toBeNull();
       expect(await screen.findByText('WordNet 3.1')).toBeTruthy();
     });
 
@@ -131,8 +131,8 @@ describe('TermsPage', () => {
         'POST /terms/wordnet/seed': () => ({ import: null, downloaded: false, message: 'Nothing new: every term WordNet has for these names is here already' }),
       });
       render(TermsPage, { params: {} });
-      await fireEvent.click(await screen.findByRole('button', { name: 'Seed from WordNet' }));
-      expect(await screen.findByText('Nothing new: every term WordNet has for these names is here already.')).toBeTruthy();
+      await fireEvent.click(await screen.findByRole('button', { name: '从 WordNet 初始化' }));
+      expect(await screen.findByText('Nothing new: every term WordNet has for these names is here already')).toBeTruthy();
     });
 
     it('lets an admin point it at a mirror, and anyone who manages terms upload it', async () => {
@@ -148,21 +148,21 @@ describe('TermsPage', () => {
         'PUT /terms/wordnet/file': () => status({ cached: true }),
       });
       render(TermsPage, { params: {} });
-      await fireEvent.input(await screen.findByLabelText('Download it from'), { target: { value: ' http://mirror.lan/wn.tar.gz ' } });
-      await fireEvent.click(screen.getByRole('button', { name: 'Save address' }));
-      await screen.findByText('WordNet is downloaded from http://mirror.lan/wn.tar.gz.');
+      await fireEvent.input(await screen.findByLabelText('下载地址'), { target: { value: ' http://mirror.lan/wn.tar.gz ' } });
+      await fireEvent.click(screen.getByRole('button', { name: '保存地址' }));
+      await screen.findByText('WordNet 的下载地址为 http://mirror.lan/wn.tar.gz。');
       expect(sent.find((r) => r.method === 'PUT' && r.path === '/terms/wordnet')!.body).toEqual({ source_url: 'http://mirror.lan/wn.tar.gz' });
 
       const file = new File([new Uint8Array([0x1f, 0x8b])], 'wn3.1.dict.tar.gz');
-      await fireEvent.change(screen.getByLabelText('Or upload it'), { target: { files: [file] } });
-      await fireEvent.click(screen.getByRole('button', { name: 'Upload WordNet' }));
-      await screen.findByText('WordNet 3.1 is kept on this server.');
+      await fireEvent.change(screen.getByLabelText('或者上传文件'), { target: { files: [file] } });
+      await fireEvent.click(screen.getByRole('button', { name: '上传 WordNet' }));
+      await screen.findByText('WordNet 3.1 已保存在此服务器上。');
     });
 
     it("says so in its place when its status can't be read", async () => {
       fakeApi({ 'GET /terms': () => ({ terms: [], links: [], imports: [] }) });
       render(TermsPage, { params: {} });
-      expect(await screen.findByText(/Seeding from WordNet isn't available/)).toBeTruthy();
+      expect(await screen.findByText(/无法从 WordNet 初始化/)).toBeTruthy();
       expect(screen.queryByRole('alert')).toBeNull();
     });
   });

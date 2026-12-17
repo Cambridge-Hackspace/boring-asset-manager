@@ -36,24 +36,24 @@ describe('HooksPage', () => {
       },
     });
     render(HooksPage, { params: {} });
-    expect(await screen.findByText('No hooks yet.')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'New hook' }));
-    const form = screen.getByRole('form', { name: 'New hook' });
-    await fireEvent.input(within(form).getByLabelText('Label'), { target: { value: 'Identify' } });
+    expect(await screen.findByText('还没有钩子。')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '新建钩子' }));
+    const form = screen.getByRole('form', { name: '新建钩子' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Identify' } });
     // Its key is made from its label.
     expect(within(form).getByText('identify')).toBeTruthy();
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save hook' }));
-    expect(await screen.findByText('Saved Identify.')).toBeTruthy();
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存钩子' }));
+    expect(await screen.findByText('已保存 Identify。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ key: 'identify', label: 'Identify', confirm: '', triggers: button, actions: [] });
 
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Identify' }));
-    await fireEvent.input(screen.getByLabelText('Ask first (optional)'), { target: { value: 'Light it up?' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save hook' }));
-    expect(await screen.findByText('Asks: Light it up?')).toBeTruthy();
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑 Identify' }));
+    await fireEvent.input(screen.getByLabelText('先询问（可选）'), { target: { value: 'Light it up?' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '保存钩子' }));
+    expect(await screen.findByText('会询问：Light it up?')).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete Identify' }));
-    expect(await screen.findByText('No hooks yet.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '删除' }));
+    await fireEvent.click(screen.getByRole('button', { name: '删除 Identify' }));
+    expect(await screen.findByText('还没有钩子。')).toBeTruthy();
   });
 
   it("makes a new hook's key from its label, until it is changed (#171)", async () => {
@@ -63,16 +63,16 @@ describe('HooksPage', () => {
       'POST /hooks': (b) => ({ status: 201, body: { hook: { ...identify, ...(b as object) } } }),
     });
     render(HooksPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New hook' }));
-    const form = screen.getByRole('form', { name: 'New hook' });
-    await fireEvent.input(within(form).getByLabelText('Label'), { target: { value: 'Light its drawer' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '新建钩子' }));
+    const form = screen.getByRole('form', { name: '新建钩子' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Light its drawer' } });
     expect(within(form).getByText('light_its_drawer')).toBeTruthy();
     // Nothing listens for a new hook yet: nothing to warn of.
-    await fireEvent.click(within(form).getByRole('button', { name: 'Change key devices listen for' }));
+    await fireEvent.click(within(form).getByRole('button', { name: '更改设备监听的键' }));
     expect(within(form).queryByRole('note')).toBeNull();
-    await fireEvent.input(within(form).getByLabelText('Key devices listen for'), { target: { value: 'light' } });
-    await fireEvent.input(within(form).getByLabelText('Label'), { target: { value: 'Light up its drawer' } });
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save hook' }));
+    await fireEvent.input(within(form).getByLabelText('设备监听的键'), { target: { value: 'light' } });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Light up its drawer' } });
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存钩子' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'POST')).toBe(true));
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ key: 'light', label: 'Light up its drawer', confirm: '', triggers: button, actions: [] });
   });
@@ -84,14 +84,14 @@ describe('HooksPage', () => {
       'PUT /hooks/h1': (b) => ({ hook: { ...identify, ...(b as object) } }),
     });
     render(HooksPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Identify' }));
-    const form = screen.getByRole('form', { name: 'Edit Identify' });
-    await fireEvent.input(within(form).getByLabelText('Label'), { target: { value: 'Find it' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑 Identify' }));
+    const form = screen.getByRole('form', { name: '编辑 Identify' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Find it' } });
     expect(within(form).getByText('identify')).toBeTruthy();
     expect(within(form).queryByRole('note')).toBeNull();
-    await fireEvent.click(within(form).getByRole('button', { name: 'Change key devices listen for' }));
-    expect(within(form).getByRole('note').textContent).toBe('Devices, and flows that trigger it, know this hook as identify: change them too, or they stop hearing it.');
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save hook' }));
+    await fireEvent.click(within(form).getByRole('button', { name: '更改设备监听的键' }));
+    expect(within(form).getByRole('note').textContent).toBe('设备和触发它的流程会以 identify 来识别这个钩子：请一并更改它们，否则它们将无法再收到它。');
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存钩子' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ key: 'identify', label: 'Find it', confirm: '', triggers: button, actions: [] });
   });
@@ -103,23 +103,23 @@ describe('HooksPage', () => {
       'POST /hooks': (b) => ({ status: 201, body: { hook: { ...identify, ...(b as object) } } }),
     });
     render(HooksPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New hook' }));
-    const form = screen.getByRole('form', { name: 'New hook' });
-    await fireEvent.input(within(form).getByLabelText('Label'), { target: { value: 'Light the drawer' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '新建钩子' }));
+    const form = screen.getByRole('form', { name: '新建钩子' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Light the drawer' } });
     // No button: it fires by itself.
-    await fireEvent.click(within(form).getByRole('checkbox', { name: 'A button people press on assets' }));
-    await fireEvent.click(within(form).getByRole('button', { name: 'Add events' }));
-    await fireEvent.click(within(form).getByRole('checkbox', { name: 'Lent' }));
-    await fireEvent.click(within(form).getByRole('checkbox', { name: 'Returned' }));
+    await fireEvent.click(within(form).getByRole('checkbox', { name: '有人在资产上按下的按钮' }));
+    await fireEvent.click(within(form).getByRole('button', { name: '添加事件' }));
+    await fireEvent.click(within(form).getByRole('checkbox', { name: '已借出' }));
+    await fireEvent.click(within(form).getByRole('checkbox', { name: '已归还' }));
     await within(form).findByRole('option', { name: 'LED' });
-    await fireEvent.change(within(form).getByLabelText('Only when'), { target: { value: 'condition' } });
-    await fireEvent.change(within(form).getByLabelText('is'), { target: { value: 'ok' } });
-    await fireEvent.input(within(form).getByLabelText('At most once every (minutes)'), { target: { value: '5' } });
-    await fireEvent.click(within(form).getByRole('button', { name: 'Add a schedule' }));
-    await fireEvent.input(within(form).getByLabelText('When'), { target: { value: '30 8 * * 1-5' } });
-    await fireEvent.input(within(form).getByLabelText('Time zone'), { target: { value: 'Europe/London' } });
-    await fireEvent.change(within(form).getByLabelText('Loans'), { target: { value: 'overdue' } });
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save hook' }));
+    await fireEvent.change(within(form).getByLabelText('仅当'), { target: { value: 'condition' } });
+    await fireEvent.change(within(form).getByLabelText('为'), { target: { value: 'ok' } });
+    await fireEvent.input(within(form).getByLabelText('最短触发间隔（分钟）'), { target: { value: '5' } });
+    await fireEvent.click(within(form).getByRole('button', { name: '添加定时计划' }));
+    await fireEvent.input(within(form).getByLabelText('时间'), { target: { value: '30 8 * * 1-5' } });
+    await fireEvent.input(within(form).getByLabelText('时区'), { target: { value: 'Europe/London' } });
+    await fireEvent.change(within(form).getByLabelText('借用状态'), { target: { value: 'overdue' } });
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存钩子' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'POST')).toBe(true));
     expect((sent.find((r) => r.method === 'POST')!.body as { triggers: unknown }).triggers).toEqual([
       { type: 'event', kinds: ['asset.checked_out', 'asset.checked_in'], condition: { field: 'condition', equals: 'ok' }, interval_seconds: 300 },
@@ -130,12 +130,12 @@ describe('HooksPage', () => {
   it('will not save a hook nothing fires', async () => {
     const { sent } = fakeApi({ 'GET /hooks': () => ({ hooks: [] }), 'GET /fields': () => ({ fields: [] }) });
     render(HooksPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New hook' }));
-    const form = screen.getByRole('form', { name: 'New hook' });
-    await fireEvent.input(within(form).getByLabelText('Label'), { target: { value: 'Nothing' } });
-    await fireEvent.click(within(form).getByRole('checkbox', { name: 'A button people press on assets' }));
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save hook' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('Choose what fires it');
+    await fireEvent.click(await screen.findByRole('button', { name: '新建钩子' }));
+    const form = screen.getByRole('form', { name: '新建钩子' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Nothing' } });
+    await fireEvent.click(within(form).getByRole('checkbox', { name: '有人在资产上按下的按钮' }));
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存钩子' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('请选择触发方式');
     expect(sent.some((r) => r.method === 'POST')).toBe(false);
   });
   it('refreshes displays when it fires, if ticked, and keeps that when edited', async () => {
@@ -149,14 +149,14 @@ describe('HooksPage', () => {
       },
     });
     render(HooksPage, { params: {} });
-    expect(await screen.findByText('Refreshes displays')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Edit Identify' }));
-    const box = screen.getByLabelText('Refresh displays') as HTMLInputElement;
+    expect(await screen.findByText('刷新显示屏')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '编辑 Identify' }));
+    const box = screen.getByLabelText('刷新显示屏') as HTMLInputElement;
     expect(box.checked).toBe(true);
     await fireEvent.click(box);
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save hook' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存钩子' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     expect((sent.find((r) => r.method === 'PUT')!.body as { actions: string[] }).actions).toEqual([]);
-    await vi.waitFor(() => expect(screen.queryByText('Refreshes displays')).toBeNull());
+    await vi.waitFor(() => expect(screen.queryByText('刷新显示屏')).toBeNull());
   });
 });

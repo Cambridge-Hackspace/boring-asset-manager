@@ -21,8 +21,8 @@ const release = /^v\d+\.\d+\.\d+(-(?!\d+-g[0-9a-f]+$)[0-9A-Za-z.-]+)?$/;
  */
 export function describeBuild(info: BuildInfo): { text: string; href?: string } {
   if (release.test(info.version)) return { text: `BAM! ${info.version}`, href: releasesUrl + encodeURIComponent(info.version) };
-  let text = 'BAM! development build';
+  let text = 'BAM! 开发版本';
   if (info.version && info.version !== 'dev') text += ` ${info.version}`;
-  if (info.commit) text += ` (${info.commit}${info.modified ? ', modified' : ''})`;
+  if (info.commit) text += `（${info.commit}${info.modified ? '，已修改' : ''}）`;
   return { text };
 }

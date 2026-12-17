@@ -21,17 +21,17 @@ describe('HookButtons', () => {
     });
     render(HookButtons, { assetId: 'a1', hooks });
     await fireEvent.click(screen.getByRole('button', { name: 'Identify' }));
-    expect(await screen.findByText('Identify: sent.')).toBeTruthy();
+    expect(await screen.findByText('Identify：已发送。')).toBeTruthy();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Open drawer' }));
     expect(screen.getByRole('group', { name: 'Open the drawer?' })).toBeTruthy();
     expect(sent.length).toBe(1);
-    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await fireEvent.click(screen.getByRole('button', { name: '取消' }));
     expect(screen.queryByRole('group')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Open drawer' }));
     expect(document.activeElement?.textContent).toBe('Open drawer');
     await fireEvent.click(document.activeElement as HTMLElement);
-    expect(await screen.findByText('Open drawer: sent.')).toBeTruthy();
+    expect(await screen.findByText('Open drawer：已发送。')).toBeTruthy();
     expect(sent.map((r) => r.path)).toEqual(['/assets/a1/hooks/identify', '/assets/a1/hooks/open-drawer']);
   });
 
@@ -52,19 +52,19 @@ describe('HookButtons', () => {
       });
       render(HookButtons, { assetId: 'a1', hooks });
       await fireEvent.click(screen.getByRole('button', { name: 'Identify' }));
-      await screen.findByText('Identify: sent.');
+      await screen.findByText('Identify：已发送。');
       replies = [
         { id: 'r1', event_id: 'e1', name: 'Cabinet A', token: true, ok: true, message: 'Lit drawer A3', created_at: '' },
         { id: 'r2', event_id: 'e1', name: 'Cabinet B', token: true, ok: false, message: '', created_at: '' },
       ];
       await vi.advanceTimersByTimeAsync(1100);
-      expect(await screen.findByText('Cabinet A: Lit drawer A3')).toBeTruthy();
-      expect(screen.getByText('Cabinet B: failed')).toBeTruthy();
+      expect(await screen.findByText('Cabinet A：Lit drawer A3')).toBeTruthy();
+      expect(screen.getByText('Cabinet B：失败')).toBeTruthy();
 
       replies = [];
       await fireEvent.click(screen.getByRole('button', { name: 'Identify' }));
       await vi.advanceTimersByTimeAsync(9000);
-      expect(await screen.findByText('Identify: sent; nothing answered.')).toBeTruthy();
+      expect(await screen.findByText('Identify：已发送，没有回应。')).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }

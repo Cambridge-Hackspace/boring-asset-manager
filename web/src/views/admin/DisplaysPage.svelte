@@ -63,15 +63,15 @@
   function reached(d: DisplayView): string {
     switch (d.connection.type) {
       case 'pull':
-        return d.driver === 'trmnl' ? `Fetches its image, as TRMNL ${d.connection.address}` : 'Fetches its image';
+        return d.driver === 'trmnl' ? `通过 TRMNL ${d.connection.address} 获取其图像` : '获取其图像';
       case 'paperlesspaper':
-        return `Pushed through paperlesspaper’s cloud, to paper ${d.connection.address}`;
+        return `通过 paperlesspaper 的云端推送至纸张 ${d.connection.address}`;
       case 'webhook':
-        return 'Pushed through a webhook channel';
+        return '通过 Webhook 渠道推送';
       case 'solum':
-        return `Pushed through SoluM’s AIMS, to label ${d.connection.address}`;
+        return `通过 SoluM 的 AIMS 推送至标签 ${d.connection.address}`;
       case 'openepaperlink':
-        return `Pushed to the access point at ${d.connection.address}${d.connection.relay ? `, through relay ${d.connection.relay}` : ''}`;
+        return `推送至接入点 ${d.connection.address}${d.connection.relay ? `，通过中继 ${d.connection.relay}` : ''}`;
     }
     return d.connection.type;
   }
@@ -79,16 +79,16 @@
   /** What a display shows, and since when. */
   function showing(d: DisplayView): string {
     const s = d.shown;
-    if (!s?.shown_at) return 'Shown nothing yet';
-    const what = s.asset_name ? `${s.asset_name}, with ${s.template_name || 'a deleted template'}` : 'A test label';
-    return `${what}, since ${moment(s.shown_at)}`;
+    if (!s?.shown_at) return '尚未显示任何内容';
+    const what = s.asset_name ? `${s.asset_name}，使用 ${s.template_name || '已删除的模板'}` : '测试标签';
+    return `${what}，自 ${moment(s.shown_at)} 起`;
   }
 
   async function refresh(d: DisplayView) {
     error = status = '';
     try {
       await request('POST', `/displays/${encodeURIComponent(d.id)}/refresh`);
-      status = `${d.name} will be refreshed through the print queue.`;
+      status = `${d.name} 将通过打印队列刷新。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -114,7 +114,7 @@
     error = status = '';
     try {
       await request('DELETE', `/displays/${encodeURIComponent(d.id)}/tokens/${encodeURIComponent(t.id)}`);
-      status = `Revoked ${t.name}: ${d.name} can no longer fetch its image with it.`;
+      status = `已撤销 ${t.name}：${d.name} 无法再使用它获取图像。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -127,7 +127,7 @@
       await navigator.clipboard.writeText(made.username ? made.secret : made.url);
       copied = true;
     } catch {
-      error = 'Could not copy; select the address and copy it by hand.';
+      error = '无法复制；请选中地址并手动复制。';
     }
   }
 
@@ -151,18 +151,18 @@
         ...(password || clear === 'password' ? { solum_password: password } : {}),
       });
       paperlessKey = solumPassword = '';
-      status = clear === 'key' ? 'Cleared paperlesspaper’s API key.' : clear === 'password' ? 'Cleared SoluM’s password.' : 'Saved the display settings.';
+      status = clear === 'key' ? '已清除 paperlesspaper 的 API 密钥。' : clear === 'password' ? '已清除 SoluM 的密码。' : '已保存显示屏设置。';
     } catch (err) {
       error = messageOf(err);
     }
   }
 </script>
 
-<PageHeader title="Displays">
+<PageHeader title="显示屏">
   {#snippet lede()}
-    E-paper displays show a label template as a printed label does, but can change. They are printers: add one under
-    <a class="underline" href="/printers">Printers</a>, and print an asset’s label to it. A hook can refresh it when the asset changes
-    (<a class="underline" href="/help/displays">Displays</a>).
+    电子纸显示屏像打印出的标签一样显示标签模板，但内容可以变化。它们属于打印机：在
+    <a class="underline" href="/printers">打印机</a> 下添加一个，并将资产的标签打印到它上面。当资产发生变化时，钩子可以刷新它
+    （<a class="underline" href="/help/displays">显示屏</a>）。
   {/snippet}
 </PageHeader>
 <ErrorMessage {error} />
@@ -170,37 +170,37 @@
 
 {#if made}
   <section class="card mb-6 max-w-2xl space-y-2 border-amber-400" aria-labelledby="token-heading">
-    <h2 id="token-heading" class="text-lg font-semibold">{made.name}, for {made.display}</h2>
+    <h2 id="token-heading" class="text-lg font-semibold">{made.name}，用于 {made.display}</h2>
     {#if made.username}
       <p class="text-sm">
-        In the frame’s settings, give it this address to fetch its image from, with HTTP authentication: user name <code>{made.username}</code>, and
-        this token as the password. The token is shown once: anyone who has it can see what the display shows.
+        在相框的设置中，将以下地址填入以供其获取图像，并使用 HTTP 身份验证：用户名 <code>{made.username}</code>，密码为此令牌。
+        令牌仅显示一次：任何持有它的人都能看到该显示屏显示的内容。
       </p>
-      <label class="label" for="token-url">Address</label>
+      <label class="label" for="token-url">地址</label>
       <input id="token-url" class="input font-mono" readonly value={made.url} onfocus={(e) => e.currentTarget.select()} />
       {#if made.url.length > 128}
-        <p class="text-sm text-amber-700 dark:text-amber-400">The frame takes an address of at most 128 characters, and this one is {made.url.length}.</p>
+        <p class="text-sm text-amber-700 dark:text-amber-400">相框最多接受 128 个字符的地址，而此地址长度为 {made.url.length}。</p>
       {/if}
-      <label class="label" for="token-secret">Password</label>
+      <label class="label" for="token-secret">密码</label>
       <input id="token-secret" class="input font-mono" readonly value={made.secret} onfocus={(e) => e.currentTarget.select()} />
     {:else}
       <p class="text-sm">
-        Give the display this address to fetch its image from. The token in it is shown once: anyone who has it can see what the display shows.
+        请向显示屏提供此地址以获取其图像。其中的令牌仅显示一次：任何持有它的人都能看到该显示屏显示的内容。
       </p>
-      <label class="sr-only" for="token-url">The address the display fetches its image from</label>
+      <label class="sr-only" for="token-url">显示屏获取图像所用的地址</label>
       <input id="token-url" class="input font-mono" readonly value={made.url} onfocus={(e) => e.currentTarget.select()} />
     {/if}
     <div class="flex gap-2">
-      <button type="button" class="btn-secondary" onclick={copy}>{copied ? 'Copied' : made.username ? 'Copy the password' : 'Copy'}</button>
-      <button type="button" class="btn-secondary" onclick={() => (made = null)}>Done</button>
+      <button type="button" class="btn-secondary" onclick={copy}>{copied ? '已复制' : made.username ? '复制密码' : '复制'}</button>
+      <button type="button" class="btn-secondary" onclick={() => (made = null)}>完成</button>
     </div>
   </section>
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading displays…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载显示屏…</p>
 {:else if displays.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No displays yet. Add one under <a class="underline" href="/printers">Printers</a>, with a display’s model.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">尚无显示屏。请在 <a class="underline" href="/printers">打印机</a> 下，使用显示屏型号添加一个。</p>
 {:else}
   <ul class="space-y-3">
     {#each displays as d (d.id)}
@@ -211,32 +211,32 @@
               <h2 id="display-{d.id}" class="font-semibold">{d.name}</h2>
               <p class="text-sm text-zinc-600 dark:text-zinc-400">{d.model} ({driverName(d.driver)}). {reached(d)}.</p>
               <p class="text-sm">{showing(d)}.</p>
-              {#if d.shown?.refresh_at}<p class="text-sm text-zinc-600 dark:text-zinc-400">A refresh is due at {moment(d.shown.refresh_at)}.</p>{/if}
+              {#if d.shown?.refresh_at}<p class="text-sm text-zinc-600 dark:text-zinc-400">刷新计划于 {moment(d.shown.refresh_at)} 进行。</p>{/if}
               {#if d.connection.type === 'pull'}
                 <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                  {d.shown?.fetched_at ? `Last fetched its image at ${moment(d.shown.fetched_at)}` : 'Has not fetched its image yet'}; asks again every {d.refresh_seconds} seconds.
+                  {d.shown?.fetched_at ? `上次获取图像于 ${moment(d.shown.fetched_at)}` : '尚未获取其图像'}；每 {d.refresh_seconds} 秒再次请求。
                 </p>
               {/if}
             </div>
             {#if canPrint && d.shown?.asset_id}
-              <button type="button" class="btn-secondary" aria-label="Refresh {d.name} now" onclick={() => refresh(d)}>Refresh now</button>
+              <button type="button" class="btn-secondary" aria-label="立即刷新 {d.name}" onclick={() => refresh(d)}>立即刷新</button>
             {/if}
           </div>
 
           {#if canManage && d.connection.type === 'pull'}
             <div class="space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-              <h3 class="text-sm font-semibold">Tokens</h3>
+              <h3 class="text-sm font-semibold">令牌</h3>
               {#if d.driver === 'trmnl'}
-                <p class="text-xs text-zinc-600 dark:text-zinc-400">A TRMNL takes its own token when it sets itself up. Revoke its tokens to set it up again.</p>
+                <p class="text-xs text-zinc-600 dark:text-zinc-400">TRMNL 在自行设置时会获取自己的令牌。撤销其令牌即可重新设置。</p>
               {/if}
               {#if (tokens[d.id] ?? []).length === 0}
-                <p class="text-sm text-zinc-600 dark:text-zinc-400">None yet: the display cannot fetch its image.</p>
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">尚无令牌：显示屏无法获取图像。</p>
               {:else}
                 <ul class="space-y-1 text-sm">
                   {#each tokens[d.id] ?? [] as t (t.id)}
                     <li class="flex flex-wrap items-center justify-between gap-2">
-                      <span>{t.name}, made {moment(t.created_at)}{t.last_used_at ? `, last used ${moment(t.last_used_at)}` : ', not used yet'}</span>
-                      <ConfirmButton label="Revoke" confirmLabel="Revoke {t.name}" question="Revoke this token? The display can no longer fetch its image with it." onconfirm={() => revoke(d, t)} />
+                      <span>{t.name}，创建于 {moment(t.created_at)}{t.last_used_at ? `，上次使用于 ${moment(t.last_used_at)}` : '，尚未使用'}</span>
+                      <ConfirmButton label="撤销" confirmLabel="撤销 {t.name}" question="撤销此令牌？显示屏将无法再使用它获取图像。" onconfirm={() => revoke(d, t)} />
                     </li>
                   {/each}
                 </ul>
@@ -244,10 +244,10 @@
               {#if d.driver !== 'trmnl'}
                 <form class="flex flex-wrap items-end gap-2" onsubmit={(e) => makeToken(e, d)}>
                   <div>
-                    <label class="label" for="token-name-{d.id}">Token name</label>
+                    <label class="label" for="token-name-{d.id}">令牌名称</label>
                     <input id="token-name-{d.id}" class="input" maxlength="255" placeholder={d.name} bind:value={tokenNames[d.id]} />
                   </div>
-                  <button type="submit" class="btn-secondary">Make a token</button>
+                  <button type="submit" class="btn-secondary">创建令牌</button>
                 </form>
               {/if}
             </div>
@@ -260,86 +260,86 @@
 
 {#if settings && canManage}
   <form class="card mt-6 max-w-2xl space-y-4" onsubmit={saveSettings} aria-labelledby="display-settings-heading">
-    <h2 id="display-settings-heading" class="text-lg font-semibold">Keeping displays current</h2>
+    <h2 id="display-settings-heading" class="text-lg font-semibold">保持显示屏最新</h2>
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <label class="label" for="refresh-window">Wait for the rest of a burst (seconds)</label>
+        <label class="label" for="refresh-window">等待同批其余变更（秒）</label>
         <input id="refresh-window" class="input" type="number" min="0" max="3600" step="1" required aria-describedby="refresh-window-help" bind:value={settings.refresh_window_seconds} />
         <p id="refresh-window-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          A refresh waits this long after the first change, so a burst of changes is one refresh. E-paper is slow, and some tags limit refreshes.
+          刷新会在首次变更后等待这么久，因此一连串变更只触发一次刷新。电子纸较慢，并且部分标签会限制刷新次数。
         </p>
       </div>
       <div>
-        <label class="label" for="pull-refresh">Displays that fetch ask again every (seconds)</label>
+        <label class="label" for="pull-refresh">主动获取的显示屏重新请求的间隔（秒）</label>
         <input id="pull-refresh" class="input" type="number" min="60" max="86400" step="1" required aria-describedby="pull-refresh-help" bind:value={settings.pull_refresh_seconds} />
-        <p id="pull-refresh-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Unless a display’s own options say otherwise.</p>
+        <p id="pull-refresh-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">除非显示屏自身的选项另有规定。</p>
       </div>
     </div>
     <fieldset class="space-y-4">
-      <legend class="text-sm font-semibold">paperlesspaper’s cloud</legend>
-      <p class="text-xs text-zinc-600 dark:text-zinc-400">For OpenPaper frames pushed through paperlesspaper’s cloud. Make the API key under your account in paperlesspaper’s web app.</p>
+      <legend class="text-sm font-semibold">paperlesspaper 云端</legend>
+      <p class="text-xs text-zinc-600 dark:text-zinc-400">适用于通过 paperlesspaper 云端推送的 OpenPaper 相框。请在 paperlesspaper Web 应用中的账户下创建 API 密钥。</p>
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="label" for="paperless-base">API address</label>
+          <label class="label" for="paperless-base">API 地址</label>
           <input id="paperless-base" class="input font-mono" type="url" required bind:value={settings.paperlesspaper_base_url} />
         </div>
         <div>
-          <label class="label" for="paperless-key">API key</label>
+          <label class="label" for="paperless-key">API 密钥</label>
           <input
             id="paperless-key"
             class="input font-mono"
             type="password"
             autocomplete="off"
             aria-describedby="paperless-key-help"
-            placeholder={settings.paperlesspaper_api_key_set ? 'Set: type a new one to replace it' : 'Not set'}
+            placeholder={settings.paperlesspaper_api_key_set ? '已设置：输入新值以替换' : '未设置'}
             bind:value={paperlessKey}
           />
-          <p id="paperless-key-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Kept sealed with the server’s secret key, and never shown again.</p>
+          <p id="paperless-key-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">使用服务器的密钥加密保存，之后不会再次显示。</p>
         </div>
       </div>
     </fieldset>
     <fieldset class="space-y-4">
-      <legend class="text-sm font-semibold">SoluM’s AIMS</legend>
-      <p class="text-xs text-zinc-600 dark:text-zinc-400">For SoluM shelf labels, pushed through your AIMS account: the company and store its labels are in, and who signs in.</p>
+      <legend class="text-sm font-semibold">SoluM 的 AIMS</legend>
+      <p class="text-xs text-zinc-600 dark:text-zinc-400">适用于通过您的 AIMS 账户推送的 SoluM 货架标签：标签所在的公司和门店，以及登录者。</p>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="sm:col-span-2">
-          <label class="label" for="solum-base">AIMS address</label>
+          <label class="label" for="solum-base">AIMS 地址</label>
           <input id="solum-base" class="input font-mono" type="url" required bind:value={settings.solum_base_url} />
         </div>
         <div>
-          <label class="label" for="solum-company">Company code</label>
+          <label class="label" for="solum-company">公司代码</label>
           <input id="solum-company" class="input font-mono" maxlength="255" bind:value={settings.solum_company} />
         </div>
         <div>
-          <label class="label" for="solum-store">Store code</label>
+          <label class="label" for="solum-store">门店代码</label>
           <input id="solum-store" class="input font-mono" maxlength="255" bind:value={settings.solum_store} />
         </div>
         <div>
-          <label class="label" for="solum-username">AIMS username</label>
+          <label class="label" for="solum-username">AIMS 用户名</label>
           <input id="solum-username" class="input" maxlength="255" autocomplete="off" bind:value={settings.solum_username} />
         </div>
         <div>
-          <label class="label" for="solum-password">AIMS password</label>
+          <label class="label" for="solum-password">AIMS 密码</label>
           <input
             id="solum-password"
             class="input"
             type="password"
             autocomplete="new-password"
             aria-describedby="solum-password-help"
-            placeholder={settings.solum_password_set ? 'Set: type a new one to replace it' : 'Not set'}
+            placeholder={settings.solum_password_set ? '已设置：输入新值以替换' : '未设置'}
             bind:value={solumPassword}
           />
-          <p id="solum-password-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Kept sealed with the server’s secret key, and never shown again.</p>
+          <p id="solum-password-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">使用服务器的密钥加密保存，之后不会再次显示。</p>
         </div>
       </div>
     </fieldset>
     <div class="flex flex-wrap gap-2">
-      <button type="submit" class="btn-primary">Save</button>
+      <button type="submit" class="btn-primary">保存</button>
       {#if settings.paperlesspaper_api_key_set}
-        <button type="button" class="btn-secondary" onclick={(e) => saveSettings(e as unknown as SubmitEvent, 'key')}>Clear paperlesspaper’s API key</button>
+        <button type="button" class="btn-secondary" onclick={(e) => saveSettings(e as unknown as SubmitEvent, 'key')}>清除 paperlesspaper 的 API 密钥</button>
       {/if}
       {#if settings.solum_password_set}
-        <button type="button" class="btn-secondary" onclick={(e) => saveSettings(e as unknown as SubmitEvent, 'password')}>Clear SoluM’s password</button>
+        <button type="button" class="btn-secondary" onclick={(e) => saveSettings(e as unknown as SubmitEvent, 'password')}>清除 SoluM 的密码</button>
       {/if}
     </div>
   </form>

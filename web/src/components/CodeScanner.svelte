@@ -8,8 +8,8 @@
 
   let {
     onfound,
-    label = 'Scan with the camera',
-    unsupported = 'This browser cannot read codes with the camera; type the code, or use a scanner that types it.',
+    label = '用摄像头扫码',
+    unsupported = '此浏览器无法用摄像头读取编号；请手动输入，或使用会输入编号的扫码枪。',
   }: { onfound: (text: string) => void; label?: string; unsupported?: string } = $props();
 
   const canScan = Boolean(navigator.mediaDevices?.getUserMedia);
@@ -41,7 +41,7 @@
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     } catch {
       stop();
-      cameraError = 'The camera could not be opened. Allow this site to use it, or type the code instead.';
+      cameraError = '无法打开摄像头。请允许此站点使用摄像头，或改为手动输入编号。';
       return;
     }
     let detector: Detector;
@@ -52,7 +52,7 @@
       detector = new DetectorType({ formats: formats.length ? formats : [...supported] });
     } catch {
       stop();
-      cameraError = 'The code reader could not be loaded. Try again with a connection, or type the code instead.';
+      cameraError = '无法加载扫码器。请联网后重试，或改为手动输入编号。';
       return;
     }
     if (!stream) return;
@@ -64,7 +64,7 @@
       await video.play();
     } catch {
       stop();
-      cameraError = 'The camera could not be opened. Allow this site to use it, or type the code instead.';
+      cameraError = '无法打开摄像头。请允许此站点使用摄像头，或改为手动输入编号。';
       return;
     }
     const look = async () => {
@@ -97,9 +97,9 @@
     {#if scanning}
       <!-- svelte-ignore a11y_media_has_caption -->
       <video bind:this={video} class="w-full rounded bg-black" playsinline muted></video>
-      <button type="button" class="btn-secondary" onclick={stop}>Stop</button>
+      <button type="button" class="btn-secondary" onclick={stop}>停止</button>
     {:else}
-      <button type="button" class="btn-secondary" onclick={start} disabled={starting}>{starting ? 'Starting the camera…' : label}</button>
+      <button type="button" class="btn-secondary" onclick={start} disabled={starting}>{starting ? '正在启动摄像头…' : label}</button>
     {/if}
     {#if cameraError}<p class="error-text">{cameraError}</p>{/if}
   </div>

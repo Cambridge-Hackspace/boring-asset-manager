@@ -62,19 +62,19 @@
 
   /** Where a machine stands: waiting to pair, paired and when last heard from, or revoked. */
   function standing(m: Machine): string {
-    if (m.revoked_at) return `Revoked ${day(m.revoked_at)}${m.held_until ? `; its name is free after ${day(m.held_until)}` : ''}`;
+    if (m.revoked_at) return `已于 ${day(m.revoked_at)} 撤销${m.held_until ? `；其名称在 ${day(m.held_until)} 后可重新使用` : ''}`;
     if (!m.paired) {
-      if (m.code_expires_at && new Date(m.code_expires_at) > new Date()) return `Waiting to pair, with a code that works until ${moment(m.code_expires_at)}`;
-      return 'Waiting to pair; its code has expired';
+      if (m.code_expires_at && new Date(m.code_expires_at) > new Date()) return `等待配对，配对的代码有效期至 ${moment(m.code_expires_at)}`;
+      return '等待配对；其代码已过期';
     }
-    return m.seen_at ? `Paired; last heard from ${moment(m.seen_at)}` : `Paired ${day(m.paired_at)}`;
+    return m.seen_at ? `已配对；上次联系时间 ${moment(m.seen_at)}` : `已于 ${day(m.paired_at)} 配对`;
   }
 
   /** What its relay job is doing, for a machine that holds it. */
   function relaying(m: Machine): string {
-    if (!m.jobs.relay) return 'No';
-    if (!m.paired || m.revoked_at) return 'Yes';
-    return m.online ? 'Yes, online' : 'Yes, not linked';
+    if (!m.jobs.relay) return '否';
+    if (!m.paired || m.revoked_at) return '是';
+    return m.online ? '是，在线' : '是，未连接';
   }
 
   async function add(event: SubmitEvent) {
@@ -95,9 +95,9 @@
       if (kiosk) {
         try {
           await request('PUT', `/machines/${encodeURIComponent(added.machine.id)}/jobs`, { kiosk });
-          status = `${added.machine.name} is added, with the kiosk job.`;
+          status = `${added.machine.name} 已添加，并已配置自助终端任务。`;
         } catch (err) {
-          error = `${added.machine.name} is added, but without the kiosk job: ${messageOf(err)} Give it from the machine's row below.`;
+          error = `${added.machine.name} 已添加，但未配置自助终端任务：${messageOf(err)} 请在下方该机器的行中授予此任务。`;
         }
       }
       await load();
@@ -119,8 +119,8 @@
 
   /** What its kiosk job lets it do: its roles, each in every scope or narrowed to some. */
   function kiosk(m: Machine): string {
-    if (!m.jobs.kiosk) return 'No';
-    return m.jobs.kiosk.roles.map((a) => describeAssignment(roleName(a.role_id), a.scope_ids.map(scopeName))).join('; ') || 'Yes, with no role';
+    if (!m.jobs.kiosk) return '否';
+    return m.jobs.kiosk.roles.map((a) => describeAssignment(roleName(a.role_id), a.scope_ids.map(scopeName))).join('；') || '是，但无角色';
   }
 
   function startKiosk(m: Machine) {
@@ -137,7 +137,7 @@
     error = status = '';
     try {
       await request('PUT', `/machines/${encodeURIComponent(m.id)}/jobs`, { kiosk: { roles: kioskRoles } });
-      status = m.jobs.kiosk ? `Changed what ${m.name} may do as a kiosk.` : `${m.name} has the kiosk job.`;
+      status = m.jobs.kiosk ? `已更改 ${m.name} 作为自助终端可执行的操作。` : `${m.name} 已获得自助终端任务。`;
       kioskOf = null;
       await load();
     } catch (err) {
@@ -149,7 +149,7 @@
     error = status = '';
     try {
       await request('PUT', `/machines/${encodeURIComponent(m.id)}/jobs`, { kiosk: null });
-      status = `${m.name} no longer has the kiosk job.`;
+      status = `${m.name} 不再拥有自助终端任务。`;
       if (kioskOf?.id === m.id) kioskOf = null;
       await load();
     } catch (err) {
@@ -161,7 +161,7 @@
     error = status = '';
     try {
       await request('PUT', `/machines/${encodeURIComponent(m.id)}/jobs`, { relay: on });
-      status = on ? `${m.name} has the relay job.` : `${m.name} no longer has the relay job.`;
+      status = on ? `${m.name} 已获得中继任务。` : `${m.name} 不再拥有中继任务。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -172,7 +172,7 @@
     error = status = '';
     try {
       await request('DELETE', `/machines/${encodeURIComponent(m.id)}`);
-      status = m.paired ? `Revoked ${m.name}.` : `Removed ${m.name}.`;
+      status = m.paired ? `已撤销 ${m.name}。` : `已移除 ${m.name}。`;
       if (made?.machine.id === m.id) made = null;
       if (kioskOf?.id === m.id) kioskOf = null;
       await load();
@@ -187,18 +187,17 @@
       await navigator.clipboard.writeText(made.command);
       copied = true;
     } catch {
-      error = 'Could not copy; select the command and copy it by hand.';
+      error = '无法复制；请选中该命令并手动复制。';
     }
   }
 </script>
 
-<PageHeader title="Machines">
+<PageHeader title="机器">
   {#snippet lede()}
-    A machine is a computer in the space that does a job for BAM!, such as one beside a label printer. It pairs once, with a code, and is then given its
-    jobs here, each apart from pairing (<a class="underline" href="/help/machines">Machines</a>).
+    机器是此空间中的一台计算机，为 BAM! 执行任务，例如标签打印机旁的电脑。它通过代码配对一次，之后可在此为它分配任务，无需重新配对（<a class="underline" href="/help/machines">机器</a>）。
   {/snippet}
   {#snippet actions()}
-    {#if !adding}<button type="button" class="btn-primary" onclick={() => ((adding = true), (made = null))}>Add machine</button>{/if}
+    {#if !adding}<button type="button" class="btn-primary" onclick={() => ((adding = true), (made = null))}>添加机器</button>{/if}
   {/snippet}
 </PageHeader>
 <ErrorMessage {error} />
@@ -206,49 +205,49 @@
 
 {#if made}
   <section class="card mb-6 max-w-2xl space-y-2 border-amber-400" aria-labelledby="code-heading">
-    <h2 id="code-heading" class="text-lg font-semibold">Pair {made.machine.name}</h2>
+    <h2 id="code-heading" class="text-lg font-semibold">配对 {made.machine.name}</h2>
     <p class="text-sm">
-      On the machine, run this command before {moment(made.expires_at)}. The code works once, and will not be shown again.
+      请在 {moment(made.expires_at)} 之前在该机器上运行此命令。该代码只能使用一次，且不会再次显示。
     </p>
-    <label class="sr-only" for="machine-command">The command that pairs the machine</label>
+    <label class="sr-only" for="machine-command">用于配对机器的命令</label>
     <input id="machine-command" class="input font-mono" readonly value={made.command} onfocus={(e) => e.currentTarget.select()} />
     <div class="flex gap-2">
-      <button type="button" class="btn-secondary" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-      <button type="button" class="btn-secondary" onclick={() => (made = null)}>Done</button>
+      <button type="button" class="btn-secondary" onclick={copy}>{copied ? '已复制' : '复制'}</button>
+      <button type="button" class="btn-secondary" onclick={() => (made = null)}>完成</button>
     </div>
   </section>
 {/if}
 
 {#if adding}
   <form class="card mb-6 max-w-2xl space-y-4" onsubmit={add}>
-    <h2 class="text-lg font-semibold">New machine</h2>
+    <h2 class="text-lg font-semibold">新建机器</h2>
     <div>
-      <label class="label" for="machine-name">Name</label>
+      <label class="label" for="machine-name">名称</label>
       <input id="machine-name" class="input" required maxlength="63" placeholder="wood-shop" aria-describedby="machine-name-hint" bind:value={name} />
-      <p id="machine-name-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Lowercase letters, digits and hyphens. History and printers name it by this.</p>
+      <p id="machine-name-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">仅限小写字母、数字和连字符。历史和打印机会以此名称称呼它。</p>
     </div>
     <fieldset>
-      <legend class="label">Its jobs</legend>
+      <legend class="label">它的任务</legend>
       <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" bind:checked={asRelay} disabled={!list?.secret_key} aria-describedby="machine-relay-hint" /> Relay: reach printers and devices on its network
+        <input type="checkbox" bind:checked={asRelay} disabled={!list?.secret_key} aria-describedby="machine-relay-hint" /> 中继：访问其所在网络中的打印机和设备
       </label>
       <p id="machine-relay-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
         {#if list && !list.secret_key}
-          The relay job needs <code>[auth] secret_key</code> in BAM!'s configuration.
+          中继任务需要在 BAM! 配置中设置 <code>[auth] secret_key</code>。
         {:else if list && !list.relays}
-          Relays are off on this server, so it will not link until <code>websocket</code> or <code>bonemesh</code> is turned on under <code>[relay]</code>.
+          此服务器已关闭中继，因此在 <code>[relay]</code> 下启用 <code>websocket</code> 或 <code>bonemesh</code> 之前，它不会连接。
         {:else}
-          A job can be given or taken away later. With none, the machine is paired and can do nothing.
+          任务可以随时授予或收回。若没有任何任务，机器虽已配对，但无法执行任何操作。
         {/if}
       </p>
       <label class="mt-3 flex items-center gap-2 text-sm">
-        <input type="checkbox" bind:checked={asKiosk} disabled={!mayGiveKiosk} aria-describedby="machine-kiosk-hint" /> Kiosk: run flows as itself, for whoever walks up to it
+        <input type="checkbox" bind:checked={asKiosk} disabled={!mayGiveKiosk} aria-describedby="machine-kiosk-hint" /> 自助终端：以自身身份为走到它面前的任何人运行流程
       </label>
       <p id="machine-kiosk-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
         {#if !mayGiveKiosk}
-          The kiosk job holds roles, as an API token does, so it is given by someone who may make API tokens (<code>users.manage</code>).
+          自助终端任务像 API 令牌一样拥有角色，因此需由可创建 API 令牌的人（<code>users.manage</code>）授予。
         {:else}
-          Its roles decide what it may do, as an API token's do: give it only what its flows need.
+          其角色决定它可以做什么，与 API 令牌相同：只授予其流程所需的最小权限。
         {/if}
       </p>
       {#if asKiosk && mayGiveKiosk}
@@ -258,43 +257,42 @@
       {/if}
     </fieldset>
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary" disabled={asKiosk && mayGiveKiosk && newKioskRoles.length === 0}>Add and make a code</button>
-      <button type="button" class="btn-secondary" onclick={() => (adding = false)}>Cancel</button>
+      <button type="submit" class="btn-primary" disabled={asKiosk && mayGiveKiosk && newKioskRoles.length === 0}>添加并生成代码</button>
+      <button type="button" class="btn-secondary" onclick={() => (adding = false)}>取消</button>
     </div>
   </form>
 {/if}
 
 {#if kioskOf}
   <form class="card mb-6 max-w-2xl space-y-4" onsubmit={saveKiosk} aria-labelledby="kiosk-heading">
-    <h2 id="kiosk-heading" class="text-lg font-semibold">{kioskOf.jobs.kiosk ? `What ${kioskOf.name} may do as a kiosk` : `Give ${kioskOf.name} the kiosk job`}</h2>
+    <h2 id="kiosk-heading" class="text-lg font-semibold">{kioskOf.jobs.kiosk ? `${kioskOf.name} 作为自助终端可执行的操作` : `为 ${kioskOf.name} 授予自助终端任务`}</h2>
     <p class="text-sm">
-      A kiosk runs flows as itself, for whoever walks up to it. Its roles decide what it may do, as an API token's do: give it only what its flows need,
-      narrowed to the scopes they file into (<a class="underline" href="/help/machines">Machines</a>).
+      自助终端以自身身份为走到它面前的任何人运行流程。其角色决定它可以做什么，与 API 令牌相同：只授予其流程所需的最小权限，并缩小到这些流程归档时所用范围（<a class="underline" href="/help/machines">机器</a>）。
     </p>
     <RolePicker id="kiosk-roles" {roles} {scopes} bind:value={kioskRoles} />
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary" disabled={kioskRoles.length === 0}>{kioskOf.jobs.kiosk ? 'Save its roles' : 'Give the kiosk job'}</button>
-      <button type="button" class="btn-secondary" onclick={() => (kioskOf = null)}>Cancel</button>
+      <button type="submit" class="btn-primary" disabled={kioskRoles.length === 0}>{kioskOf.jobs.kiosk ? '保存其角色' : '授予自助终端任务'}</button>
+      <button type="button" class="btn-secondary" onclick={() => (kioskOf = null)}>取消</button>
     </div>
   </form>
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading machines…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载机器…</p>
 {:else if list && list.machines.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No machines yet.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">尚无机器。</p>
 {:else if list}
   <div class="overflow-x-auto">
     <table class="w-full text-left text-sm" use:stack>
       <thead class="border-b border-zinc-300 dark:border-zinc-700">
         <tr>
-          <th scope="col" class="py-2 pr-4">Name</th>
-          <th scope="col" class="py-2 pr-4">Status</th>
-          <th scope="col" class="py-2 pr-4">Relay</th>
-          <th scope="col" class="py-2 pr-4">Kiosk</th>
-          <th scope="col" class="py-2 pr-4">Version</th>
-          <th scope="col" class="py-2 pr-4">Address</th>
-          <th scope="col" class="py-2"><span class="sr-only">Actions</span></th>
+          <th scope="col" class="py-2 pr-4">名称</th>
+          <th scope="col" class="py-2 pr-4">状态</th>
+          <th scope="col" class="py-2 pr-4">中继</th>
+          <th scope="col" class="py-2 pr-4">自助终端</th>
+          <th scope="col" class="py-2 pr-4">版本</th>
+          <th scope="col" class="py-2 pr-4">地址</th>
+          <th scope="col" class="py-2"><span class="sr-only">操作</span></th>
         </tr>
       </thead>
       <tbody>
@@ -311,30 +309,30 @@
                 <div class="flex justify-end gap-2">
                   {#if m.jobs.relay}
                     <ConfirmButton
-                      label="Take the relay job away"
-                      confirmLabel="Take away"
-                      question="Take the relay job from {m.name}? It stops reaching printers at once, and stays paired."
+                      label="收回中继任务"
+                      confirmLabel="收回"
+                      question="从 {m.name} 收回中继任务？它将立即无法访问打印机，但仍保持配对。"
                       onconfirm={() => setRelay(m, false)}
                     />
                   {:else if list.secret_key}
-                    <button type="button" class="btn-secondary" onclick={() => setRelay(m, true)}>Give the relay job</button>
+                    <button type="button" class="btn-secondary" onclick={() => setRelay(m, true)}>授予中继任务</button>
                   {/if}
                   {#if m.jobs.kiosk}
-                    {#if mayGiveKiosk}<button type="button" class="btn-secondary" onclick={() => startKiosk(m)}>Change its kiosk roles</button>{/if}
+                    {#if mayGiveKiosk}<button type="button" class="btn-secondary" onclick={() => startKiosk(m)}>更改自助终端角色</button>{/if}
                     <ConfirmButton
-                      label="Take the kiosk job away"
-                      confirmLabel="Take away"
-                      question="Take the kiosk job from {m.name}? It may run nothing at once, and stays paired."
+                      label="收回自助终端任务"
+                      confirmLabel="收回"
+                      question="从 {m.name} 收回自助终端任务？它将立即无法运行任何内容，但仍保持配对。"
                       onconfirm={() => takeKiosk(m)}
                     />
                   {:else if mayGiveKiosk}
-                    <button type="button" class="btn-secondary" onclick={() => startKiosk(m)}>Give the kiosk job</button>
+                    <button type="button" class="btn-secondary" onclick={() => startKiosk(m)}>授予自助终端任务</button>
                   {/if}
-                  <button type="button" class="btn-secondary" onclick={() => newCode(m)}>New code</button>
+                  <button type="button" class="btn-secondary" onclick={() => newCode(m)}>新代码</button>
                   {#if m.paired}
-                    <ConfirmButton label="Revoke" question="Revoke {m.name}? Every job it has ends at once." onconfirm={() => revoke(m)} />
+                    <ConfirmButton label="撤销" question="撤销 {m.name}？它的所有任务将立即终止。" onconfirm={() => revoke(m)} />
                   {:else}
-                    <ConfirmButton label="Remove" question="Remove {m.name}? Its code stops working." onconfirm={() => revoke(m)} />
+                    <ConfirmButton label="移除" question="移除 {m.name}？其代码将失效。" onconfirm={() => revoke(m)} />
                   {/if}
                 </div>
               {/if}

@@ -162,19 +162,19 @@ export function amount(quantity: number, unit: string | undefined): string {
 
 /** What fired a hook, as "… fired" ends, by the kind of event (docs/hooks.md). */
 const hookCauses: Record<string, string> = {
-  'asset.created': 'as it was added',
-  'asset.edited': 'as it was edited',
-  'asset.restored': 'as it was restored',
-  'asset.quantity_changed': 'as its quantity changed',
-  'asset.running_low': 'as it ran low',
-  'asset.restocked': 'as it was restocked',
-  'asset.condition_changed': 'as its condition changed',
-  'asset.checked_out': 'as it was lent',
-  'asset.checked_in': 'as it was returned',
-  'asset.overdue': 'as its loan became overdue',
-  'asset.flow_overdue': 'as it passed its date',
-  'asset.label_printed': 'as its label was printed',
-  'asset.review_due': 'as its review fell due',
+  'asset.created': '在添加时',
+  'asset.edited': '在编辑时',
+  'asset.restored': '在恢复时',
+  'asset.quantity_changed': '在数量变化时',
+  'asset.running_low': '在库存偏低时',
+  'asset.restocked': '在补货时',
+  'asset.condition_changed': '在状态变化时',
+  'asset.checked_out': '在借出时',
+  'asset.checked_in': '在归还时',
+  'asset.overdue': '在借出逾期时',
+  'asset.flow_overdue': '在超过日期时',
+  'asset.label_printed': '在打印标签时',
+  'asset.review_due': '在审核到期时',
 };
 
 /** What an event in an asset's history says, without who did it. */
@@ -183,67 +183,67 @@ export function describeEvent(e: AssetEvent): string {
   const of = (n: number | undefined) => amount(n ?? 0, p.unit);
   switch (e.kind) {
     case 'asset.quantity_changed':
-      if (p.change === undefined) return `Started counting at ${of(p.quantity)}`;
+      if (p.change === undefined) return `开始计数：${of(p.quantity)}`;
       if (p.move) {
         return p.change < 0
-          ? `Moved ${of(-p.change)} to ${p.move.to.name}; ${of(p.quantity)} left`
-          : `Moved ${of(p.change)} here from ${p.move.from.name}; ${of(p.quantity)} now`;
+          ? `已将 ${of(-p.change)} 移到 ${p.move.to.name}；剩余 ${of(p.quantity)}`
+          : `已从 ${p.move.from.name} 移入 ${of(p.change)}；现有 ${of(p.quantity)}`;
       }
-      if (p.change < 0) return `Used ${of(-p.change)}; ${of(p.quantity)} left`;
-      return `Added ${of(p.change)}; ${of(p.quantity)} now`;
+      if (p.change < 0) return `已领用 ${of(-p.change)}；剩余 ${of(p.quantity)}`;
+      return `已增加 ${of(p.change)}；现有 ${of(p.quantity)}`;
     case 'asset.running_low':
-      return p.trigger === 'threshold' ? `Running low: below the threshold of ${of(p.threshold)}` : 'Marked running low';
+      return p.trigger === 'threshold' ? `库存偏低：低于阈值 ${of(p.threshold)}` : '已标记为库存偏低';
     case 'asset.restocked':
-      return p.trigger === 'threshold' ? `Restocked: back to the threshold of ${of(p.threshold)} or more` : 'Marked restocked';
+      return p.trigger === 'threshold' ? `已补货：恢复到阈值 ${of(p.threshold)} 或以上` : '已标记为已补货';
     case 'asset.created':
-      return p.trigger === 'import' ? 'Created by an import' : 'Created';
+      return p.trigger === 'import' ? '由导入创建' : '已创建';
     case 'asset.edited':
       // A merge of people says so (docs/data-model.md#person-fields).
       if (p.note) return p.note.replace(/\.$/, '');
-      return p.trigger === 'import' ? 'Edited by an import' : 'Edited';
+      return p.trigger === 'import' ? '由导入编辑' : '已编辑';
     case 'asset.archived':
-      return 'Archived';
+      return '已归档';
     case 'asset.restored':
-      return 'Restored';
+      return '已恢复';
     case 'asset.condition_changed': {
       const to = p.changes?.[0]?.to;
-      const said = p.note ? `: “${p.note}”` : '';
-      if (to === 'out_of_service') return `Reported out of service${said}`;
-      if (to === 'needs_maintenance') return `Reported as needing maintenance${said}`;
-      return 'Marked as working';
+      const said = p.note ? `：“${p.note}”` : '';
+      if (to === 'out_of_service') return `已报告：已停用${said}`;
+      if (to === 'needs_maintenance') return `已报告：需要维修${said}`;
+      return '已标记为正常';
     }
     case 'asset.checked_out': {
-      const due = p.due_at ? `, due back ${dueDate(p.due_at)}` : '';
-      return `Lent to ${p.borrower ? personName(p.borrower) : 'someone'}${due}`;
+      const due = p.due_at ? `，归还日期为 ${dueDate(p.due_at)}` : '';
+      return `已借给 ${p.borrower ? personName(p.borrower) : '某人'}${due}`;
     }
     case 'asset.checked_in':
-      return `Returned by ${p.borrower ? personName(p.borrower) : 'someone'}`;
+      return `已由 ${p.borrower ? personName(p.borrower) : '某人'} 归还`;
     case 'asset.overdue':
-      return `Overdue: ${p.borrower ? personName(p.borrower) : 'the borrower'} was due to bring it back ${p.due_at ? dueDate(p.due_at) : ''}`.trim();
+      return `已逾期：${p.borrower ? personName(p.borrower) : '借用人'} 应于 ${p.due_at ? dueDate(p.due_at) : ''} 归还`.trim();
     case 'asset.hook': {
-      const label = p.hook?.label ?? 'A hook';
-      if (p.hook?.trigger === 'schedule') return `${label} fired on its schedule`;
-      if (p.hook?.trigger === 'event') return `${label} fired ${hookCauses[p.hook.cause?.kind ?? ''] ?? 'by an event'}`;
-      return `${label} triggered`;
+      const label = p.hook?.label ?? '钩子';
+      if (p.hook?.trigger === 'schedule') return `${label} 按计划触发`;
+      if (p.hook?.trigger === 'event') return `${label} 已触发（${hookCauses[p.hook.cause?.kind ?? ''] ?? '由事件触发'}）`;
+      return `${label} 已触发`;
     }
     case 'comment.added':
-      return `${commentOn(p.comment)}: “${clipped(p.comment?.text ?? '')}”`;
+      return `${commentOn(p.comment)}：“${clipped(p.comment?.text ?? '')}”`;
     case 'comment.edited':
-      return `Comment edited${commentWhere(p.comment)}`;
+      return `评论文本已编辑${commentWhere(p.comment)}`;
     case 'comment.deleted':
-      return `Comment deleted${commentWhere(p.comment)}`;
+      return `评论已删除${commentWhere(p.comment)}`;
     case 'asset.review_changed':
     case 'asset.review_due':
       return describeReviewEvent(e);
     case 'warranty.expiring':
       // The day it ends, as written: a date, not a moment.
-      return p.due_at ? `Warranty ending on ${p.due_at.slice(0, 10)}` : 'Warranty ending';
+      return p.due_at ? `保修将于 ${p.due_at.slice(0, 10)} 到期` : '保修即将到期';
     case 'asset.label_printed': {
       const l = p.label;
-      if (!l) return 'Label printed';
-      const what = l.copies === 1 ? 'its label' : `${l.copies} labels`;
-      if (l.material) return `Engraved its label on ${l.material} with ${l.printer} (${l.template})`;
-      return l.download ? `Downloaded ${what} (${l.template})` : `Printed ${what} on ${l.printer} (${l.template})`;
+      if (!l) return '已打印标签';
+      const what = l.copies === 1 ? '其标签' : `${l.copies} 个标签`;
+      if (l.material) return `已用 ${l.printer} 将标签雕刻在 ${l.material} 上（${l.template}）`;
+      return l.download ? `已下载${what}（${l.template}）` : `已用 ${l.printer} 打印${what}（${l.template}）`;
     }
     default:
       return e.kind;
@@ -252,14 +252,14 @@ export function describeEvent(e: AssetEvent): string {
 
 /** What a comment event's comment was on, as its history says. */
 function commentOn(c: AssetEvent['payload']['comment']): string {
-  if (c?.on === 'loan') return 'Commented on its loan';
-  if (c?.on === 'filing') return `Commented on its filing${c.flow ? ` by ${c.flow.name}` : ''}`;
-  return 'Commented';
+  if (c?.on === 'loan') return '评论了其借出记录';
+  if (c?.on === 'filing') return `评论了其归档记录${c.flow ? `（${c.flow.name}）` : ''}`;
+  return '评论';
 }
 
 function commentWhere(c: AssetEvent['payload']['comment']): string {
-  if (c?.on === 'loan') return ' on its loan';
-  if (c?.on === 'filing') return ` on its filing${c.flow ? ` by ${c.flow.name}` : ''}`;
+  if (c?.on === 'loan') return '（借出记录）';
+  if (c?.on === 'filing') return `（归档记录${c.flow ? `：${c.flow.name}` : ''}）`;
   return '';
 }
 
@@ -273,75 +273,131 @@ function clipped(text: string): string {
 export function describeChange(c: AssetChange, kind: string): string {
   switch (c.what) {
     case 'category':
-      return c.to ? `Added to ${c.to}` : `Removed from ${c.from}`;
+      return c.to ? `已加入 ${c.to}` : `已从 ${c.from} 移除`;
     case 'stock':
-      return c.to ? 'Started counting stock' : 'Stopped counting stock';
+      return c.to ? '开始统计库存' : '停止统计库存';
     case 'code':
-      if (kind === 'asset.archived') return `Released ${c.label ?? c.key} ${c.from}`;
+      if (kind === 'asset.archived') return `已释放 ${codeTypeLabel(c.key ?? '', c.label ?? c.key)} ${c.from}`;
       if (kind === 'asset.restored') {
-        return c.to ? `Got back ${c.label ?? c.key} ${c.to}` : `Not given back ${c.label ?? c.key} ${c.from}: another asset has it`;
+        const name = codeTypeLabel(c.key ?? '', c.label ?? c.key);
+        return c.to ? `已取回 ${name} ${c.to}` : `未取回 ${name} ${c.from}：已被其他资产占用`;
       }
-      return fromTo(c.label ?? c.key ?? 'Code', c);
+      return fromTo(codeTypeLabel(c.key ?? '', c.label ?? c.key ?? '编号'), c);
     case 'field':
     case 'person':
-      return fromTo(c.label ?? c.key ?? 'Field', c);
+      return fromTo(c.label ?? c.key ?? '字段', c);
     case 'unit':
-      return fromTo('Unit', c);
+      return fromTo('单位', c);
     case 'threshold':
-      return fromTo('Low-stock threshold', c);
+      return fromTo('低库存阈值', c);
     case 'photo':
-      return c.to ? `Photo added: ${c.to}` : `Photo removed: ${c.from}`;
+      return c.to ? `已添加照片：${c.to}` : `已移除照片：${c.from}`;
     case 'attachment':
-      return c.to ? `Attachment added: ${c.to}` : `Attachment removed: ${c.from}`;
+      return c.to ? `已添加附件：${c.to}` : `已移除附件：${c.from}`;
     case 'comment':
       // Its text before: an edit's earlier version, or what a deleted one said.
-      return c.to ? `Was “${clipped(c.from ?? '')}”, now “${clipped(c.to)}”` : `It said “${clipped(c.from ?? '')}”`;
+      return c.to ? `原为“${clipped(c.from ?? '')}”，现为“${clipped(c.to)}”` : `原内容为“${clipped(c.from ?? '')}”`;
     case 'icon':
-      if (!c.to) return `Own icon ${c.from} dropped: drawn with its categories' again`;
-      return fromTo('Own icon', c);
+      if (!c.to) return `已移除自有图标 ${c.from}：恢复使用其分类的图标`;
+      return fromTo('自有图标', c);
     case 'place':
-      if (!c.to) return `Put back with the rest in ${c.label}`;
-      return c.from ? `Moved in ${c.label}: ${c.from} → ${c.to}` : `Placed in ${c.label} at ${c.to}`;
+      if (!c.to) return `已放回 ${c.label} 的其余位置`;
+      return c.from ? `在 ${c.label} 中移动：${c.from} → ${c.to}` : `已放入 ${c.label}：${c.to}`;
     case 'link': {
-      const label = c.label ?? 'linked to';
-      return c.to ? `${capitalized(label)} ${c.to}` : `No longer ${label} ${c.from}`;
+      const label = relationLabel(c.label ?? '关联到');
+      return c.to ? `${label}：${c.to}` : `不再${label}：${c.from}`;
     }
     case 'vendor':
-      return fromTo('Vendor', c);
+      return fromTo('供应商', c);
     case 'order_date':
-      return fromTo('Ordered', c);
+      return fromTo('下单日期', c);
     case 'received_date':
-      return fromTo('Received', c);
+      return fromTo('到货日期', c);
     case 'price':
-      return fromTo('Price', c);
+      return fromTo('价格', c);
     case 'order_number':
-      return fromTo('Order number', c);
+      return fromTo('订单号', c);
     case 'warranty_end':
-      return fromTo('Warranty ends', c);
+      return fromTo('保修截止', c);
     case 'invoice':
-      return c.to ? `Invoice: ${c.to}` : `No longer the invoice: ${c.from}`;
+      return c.to ? `发票：${c.to}` : `已移除发票：${c.from}`;
     case 'condition':
-      return `Was ${conditionLabel((c.from ?? 'ok') as Condition).toLowerCase()}`;
+      return `状态从「${conditionLabel((c.from ?? 'ok') as Condition)}」改为「${conditionLabel((c.to ?? 'ok') as Condition)}」`;
     default:
-      return fromTo('Name', c);
+      return fromTo('名称', c);
   }
 }
 
 function fromTo(label: string, c: AssetChange): string {
-  if (!c.from) return `${label}: ${c.to}`;
-  if (!c.to) return `${label}: ${c.from} removed`;
-  return `${label}: ${c.from} → ${c.to}`;
+  if (!c.from) return `${label}：${c.to}`;
+  if (!c.to) return `${label}：已移除 ${c.from}`;
+  return `${label}：${c.from} → ${c.to}`;
+}
+
+/** How a code generator reads, by its type or the API's English name. */
+export function codeTypeLabel(typeOrName: string, fallback?: string): string {
+  switch (typeOrName) {
+    case 'qr':
+    case 'QR Code':
+      return '二维码';
+    case 'micro_qr':
+    case 'Micro QR Code':
+      return '微型二维码';
+    case 'code128':
+    case 'Code 128':
+      return 'Code 128';
+    default:
+      return fallback ?? (typeOrName || '编号');
+  }
+}
+
+/** The code rules sentence, in Chinese for the generator types the server describes. */
+export function codeRulesLabel(type: string, rules: string): string {
+  switch (type) {
+    case 'qr':
+      return '任意文本，最多 2953 字节。';
+    case 'micro_qr':
+      return '最多 35 位数字，或最多 21 个字符，只能使用 0-9、A-Z、空格和 $%*+-./:。';
+    case 'code128':
+      return '最多 80 个可打印 ASCII 字符。';
+    case 'nfc':
+      return '贴在资产上的 NFC 标签序列号，4、7 或 10 字节的十六进制，例如 04:A2:3B:1C:5D:80:00。';
+    default:
+      return rules;
+  }
+}
+
+/** How a default relation type reads from either end. */
+export function relationLabel(name: string): string {
+  switch (name) {
+    case 'contains':
+      return '包含';
+    case 'contained in':
+      return '包含于';
+    case 'depends on':
+      return '依赖于';
+    case 'needed by':
+      return '被依赖于';
+    case 'has part':
+      return '有部件';
+    case 'part of':
+      return '是…的一部分';
+    case 'used with':
+      return '与…一起使用';
+    default:
+      return name;
+  }
 }
 
 /** How a condition reads. */
 export function conditionLabel(c: Condition): string {
   switch (c) {
     case 'needs_maintenance':
-      return 'Needs maintenance';
+      return '需维修';
     case 'out_of_service':
-      return 'Out of service';
+      return '已停用';
     default:
-      return 'Working';
+      return '正常';
   }
 }
 
@@ -371,8 +427,8 @@ function capitalized(s: string): string {
 export function linkChoices(types: RelationType[], suggested: string[]): { key: string; typeId: string; outgoing: boolean; label: string; suggested: boolean }[] {
   const choices = types.flatMap((t) => {
     const s = suggested.includes(t.id);
-    const out = { key: `${t.id}:out`, typeId: t.id, outgoing: true, label: t.name, suggested: s };
-    return t.is_symmetric ? [out] : [out, { key: `${t.id}:in`, typeId: t.id, outgoing: false, label: t.inverse_name, suggested: s }];
+    const out = { key: `${t.id}:out`, typeId: t.id, outgoing: true, label: relationLabel(t.name), suggested: s };
+    return t.is_symmetric ? [out] : [out, { key: `${t.id}:in`, typeId: t.id, outgoing: false, label: relationLabel(t.inverse_name), suggested: s }];
   });
   return [...choices.filter((c) => c.suggested), ...choices.filter((c) => !c.suggested)];
 }

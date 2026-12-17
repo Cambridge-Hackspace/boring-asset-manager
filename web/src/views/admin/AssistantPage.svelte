@@ -111,7 +111,7 @@
       }
       if (apiKey.trim()) body.api_key = apiKey.trim();
       show(await assistantApi.saveSettings(body));
-      status = 'Saved.';
+      status = '已保存。';
       // The header offers the assistant, or stops, at once.
       void panel.load();
     } catch (err) {
@@ -139,7 +139,7 @@
       });
       await loadGuides();
       editing = null;
-      guideStatus = `Saved ${g.name}.`;
+      guideStatus = `已保存 ${g.name}。`;
     } catch (err) {
       guideError = messageOf(err);
     }
@@ -150,7 +150,7 @@
     try {
       await assistantApi.deleteGuide(g.slug);
       await loadGuides();
-      guideStatus = `Deleted ${g.name}.`;
+      guideStatus = `已删除 ${g.name}。`;
     } catch (err) {
       guideError = messageOf(err);
     }
@@ -158,63 +158,63 @@
 
   type Limit = 'person_messages' | 'person_tokens' | 'instance_messages' | 'instance_tokens' | 'keep_days' | 'max_tokens' | 'max_steps' | 'max_tools';
   const limits: { key: Limit; label: string; hint: string }[] = [
-    { key: 'person_messages', label: 'Messages a day, each person', hint: '0 for no limit' },
-    { key: 'person_tokens', label: 'Tokens a day, each person', hint: '0 for no limit' },
-    { key: 'instance_messages', label: 'Messages a day, everyone', hint: '0 for no limit' },
-    { key: 'instance_tokens', label: 'Tokens a day, everyone', hint: '0 for no limit' },
-    { key: 'keep_days', label: 'Keep conversations, days', hint: 'after their last message' },
-    { key: 'max_tokens', label: 'Most tokens a reply', hint: '' },
-    { key: 'max_steps', label: 'Most steps a message', hint: 'calls to the model' },
-    { key: 'max_tools', label: 'Most tools offered', hint: '0 for all the person may use' },
+    { key: 'person_messages', label: '每人每天的消息数', hint: '0 表示不限制' },
+    { key: 'person_tokens', label: '每人每天的 Token 数', hint: '0 表示不限制' },
+    { key: 'instance_messages', label: '所有人每天的消息数', hint: '0 表示不限制' },
+    { key: 'instance_tokens', label: '所有人每天的 Token 数', hint: '0 表示不限制' },
+    { key: 'keep_days', label: '保留对话天数', hint: '自最后一条消息起' },
+    { key: 'max_tokens', label: '每条回复的最大 Token 数', hint: '' },
+    { key: 'max_steps', label: '每条消息的最大步数', hint: '对模型的调用次数' },
+    { key: 'max_tools', label: '提供的最大工具数', hint: '0 表示该用户可使用的全部工具' },
   ];
 </script>
 
-<PageHeader title="Assistant" lede="An assistant beside every page, using BAM!'s own tools as the person signed in. Those holding Use the assistant see it." />
+<PageHeader title="助手" lede="每个页面旁边的助手，以登录者的身份使用 BAM! 自己的工具。拥有 Use the assistant 权限的人可以看到它。" />
 
 <section class="card mb-6 max-w-3xl space-y-4" aria-labelledby="assistant-model-heading">
-  <h2 id="assistant-model-heading" class="text-lg font-semibold">The model</h2>
+  <h2 id="assistant-model-heading" class="text-lg font-semibold">模型</h2>
   <ErrorMessage {error} />
   {#if settings}
     <form class="space-y-4" onsubmit={save}>
       <label class="flex items-start gap-2 text-sm">
         <input class="mt-1" type="checkbox" bind:checked={form.enabled} disabled={fixed('enabled')} />
-        <span>The assistant is on{#if fixed('enabled')} (set in the configuration){/if}</span>
+        <span>助手已开启{#if fixed('enabled')}（在配置中设置）{/if}</span>
       </label>
       {#if turningOn}
         <div class="notice-strong block space-y-2" role="note">
           <p class="text-sm">{disclosure}</p>
           <label class="flex items-start gap-2 text-sm">
             <input class="mt-1" type="checkbox" bind:checked={acknowledge} required />
-            <span>I have read this, and people here may know it</span>
+            <span>我已阅读此说明，这里的人可能会知晓</span>
           </label>
         </div>
       {/if}
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
-          <label class="label" for="assistant-provider">Provider</label>
+          <label class="label" for="assistant-provider">提供商</label>
           <select id="assistant-provider" class="input" value={form.provider} disabled={fixed('provider')} onchange={(e) => chooseProvider((e.currentTarget as HTMLSelectElement).value)}>
-            <option value="anthropic">Anthropic (Messages API)</option>
-            <option value="openai">Chat completions with tools (OpenAI and compatible)</option>
+            <option value="anthropic">Anthropic（Messages API）</option>
+            <option value="openai">带工具的聊天补全（OpenAI 及兼容接口）</option>
           </select>
-          {#if fixed('provider')}<p class="text-xs text-zinc-600 dark:text-zinc-400">Set in the configuration</p>{/if}
+          {#if fixed('provider')}<p class="text-xs text-zinc-600 dark:text-zinc-400">在配置中设置</p>{/if}
         </div>
         <div>
-          <label class="label" for="assistant-name">Name</label>
+          <label class="label" for="assistant-name">名称</label>
           <input id="assistant-name" class="input" bind:value={form.name} disabled={fixed('name')} maxlength="255" />
-          {#if fixed('name')}<p class="text-xs text-zinc-600 dark:text-zinc-400">Set in the configuration</p>{/if}
+          {#if fixed('name')}<p class="text-xs text-zinc-600 dark:text-zinc-400">在配置中设置</p>{/if}
         </div>
         <div>
-          <label class="label" for="assistant-endpoint">Endpoint</label>
+          <label class="label" for="assistant-endpoint">端点</label>
           <input id="assistant-endpoint" class="input" type="url" bind:value={form.endpoint} disabled={fixed('endpoint')} />
-          {#if fixed('endpoint')}<p class="text-xs text-zinc-600 dark:text-zinc-400">Set in the configuration</p>{/if}
+          {#if fixed('endpoint')}<p class="text-xs text-zinc-600 dark:text-zinc-400">在配置中设置</p>{/if}
         </div>
         <div>
-          <label class="label" for="assistant-model">Model</label>
+          <label class="label" for="assistant-model">模型</label>
           <input id="assistant-model" class="input" bind:value={form.model} disabled={fixed('model')} />
-          {#if fixed('model')}<p class="text-xs text-zinc-600 dark:text-zinc-400">Set in the configuration</p>{/if}
+          {#if fixed('model')}<p class="text-xs text-zinc-600 dark:text-zinc-400">在配置中设置</p>{/if}
         </div>
         <div class="sm:col-span-2">
-          <label class="label" for="assistant-key">Key</label>
+          <label class="label" for="assistant-key">密钥</label>
           <input
             id="assistant-key"
             class="input"
@@ -222,71 +222,71 @@
             autocomplete="off"
             bind:value={apiKey}
             disabled={fixed('api_key') || clearKey}
-            placeholder={settings.key_set ? 'Key set: leave blank to keep it' : 'None set'}
+            placeholder={settings.key_set ? '已设置密钥：留空以保留' : '未设置'}
           />
           <p class="text-xs text-zinc-600 dark:text-zinc-400">
-            {#if fixed('api_key')}Set in the configuration.{:else if settings.key_set}Key set. It is never shown again.{:else}Written here, and never shown again.{/if}
+            {#if fixed('api_key')}在配置中设置。{:else if settings.key_set}已设置密钥。此后不会再次显示。{:else}在此填写，之后不会再次显示。{/if}
           </p>
           {#if settings.key_set && !fixed('api_key')}
             <label class="mt-1 flex items-start gap-2 text-sm">
               <input class="mt-1" type="checkbox" bind:checked={clearKey} />
-              <span>Remove the key</span>
+              <span>移除密钥</span>
             </label>
           {/if}
         </div>
       </div>
       <fieldset class="grid gap-3 sm:grid-cols-2">
-        <legend class="mb-2 text-sm font-semibold">Limits</legend>
+        <legend class="mb-2 text-sm font-semibold">限制</legend>
         {#each limits as l (l.key)}
           <div>
             <label class="label" for="assistant-{l.key}">{l.label}</label>
             <input id="assistant-{l.key}" class="input" type="number" min="0" bind:value={form[l.key]} disabled={fixed(l.key)} />
-            <p class="text-xs text-zinc-600 dark:text-zinc-400">{fixed(l.key) ? 'Set in the configuration' : l.hint}</p>
+            <p class="text-xs text-zinc-600 dark:text-zinc-400">{fixed(l.key) ? '在配置中设置' : l.hint}</p>
           </div>
         {/each}
       </fieldset>
       <div class="flex flex-wrap items-center gap-3">
-        <button type="submit" class="btn-primary" disabled={busy}>Save</button>
+        <button type="submit" class="btn-primary" disabled={busy}>保存</button>
         {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
       </div>
     </form>
   {:else if !error}
-    <p class="text-sm" role="status">Loading…</p>
+    <p class="text-sm" role="status">正在加载…</p>
   {/if}
 </section>
 
 <section class="card max-w-3xl space-y-4" aria-labelledby="guides-heading">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 id="guides-heading" class="text-lg font-semibold">Guides</h2>
-    {#if editing === null}<button type="button" class="btn-secondary" onclick={() => edit(null)}>New guide</button>{/if}
+    <h2 id="guides-heading" class="text-lg font-semibold">指南</h2>
+    {#if editing === null}<button type="button" class="btn-secondary" onclick={() => edit(null)}>新建指南</button>{/if}
   </div>
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    A guide starts a conversation with a purpose, such as recording the equipment in an area, and makes sure its questions are answered.
+    指南会围绕一个目的发起对话，例如记录某个区域的设备，并确保其中的问题都得到回答。
   </p>
   <ErrorMessage error={guideError} />
   {#if guideStatus}<p role="status" class="text-sm text-green-700 dark:text-green-400">{guideStatus}</p>{/if}
 
   {#if editing !== null}
-    <form class="space-y-3 rounded border border-zinc-300 p-3 dark:border-zinc-700" onsubmit={saveGuide} aria-label={editing === 'new' ? 'New guide' : 'Edit guide'}>
+    <form class="space-y-3 rounded border border-zinc-300 p-3 dark:border-zinc-700" onsubmit={saveGuide} aria-label={editing === 'new' ? '新建指南' : '编辑指南'}>
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
-          <label class="label" for="guide-name">Name</label>
+          <label class="label" for="guide-name">名称</label>
           <input id="guide-name" class="input" bind:value={draft.name} required maxlength="255" />
         </div>
         <div>
-          <label class="label" for="guide-slug">Address</label>
+          <label class="label" for="guide-slug">地址</label>
           <input id="guide-slug" class="input font-mono" bind:value={draft.slug} required pattern="[a-z0-9][a-z0-9_\-]*" maxlength="64" />
-          <p class="text-xs text-zinc-600 dark:text-zinc-400">At /g/{draft.slug || '…'}: lowercase letters, digits, - and _</p>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400">位于 /g/{draft.slug || '…'}：小写字母、数字、- 和 _</p>
         </div>
       </div>
       <div>
-        <label class="label" for="guide-purpose">Purpose</label>
+        <label class="label" for="guide-purpose">目的</label>
         <textarea id="guide-purpose" class="input" rows="4" bind:value={draft.purpose} required maxlength="4000"></textarea>
       </div>
-      <CategoryPicker id="guide-categories" label="Categories it works with" {categories} bind:value={draft.category_ids} />
+      <CategoryPicker id="guide-categories" label="适用的分类" {categories} bind:value={draft.category_ids} />
       {#if linkTypes.length}
         <fieldset>
-          <legend class="label">Link types it works with</legend>
+          <legend class="label">适用的链接类型</legend>
           <div class="flex flex-wrap gap-x-4">
             {#each linkTypes as t (t.id)}
               <label class="flex min-h-11 items-center gap-2 text-sm">
@@ -298,16 +298,16 @@
         </fieldset>
       {/if}
       <div>
-        <label class="label" for="guide-questions">Questions to answer, one a line</label>
+        <label class="label" for="guide-questions">要回答的问题，每行一个</label>
         <textarea id="guide-questions" class="input" rows="4" bind:value={draft.questions}></textarea>
       </div>
       <label class="flex items-start gap-2 text-sm">
         <input class="mt-1" type="checkbox" bind:checked={draft.enabled} />
-        <span>Offered to those using the assistant</span>
+        <span>向使用助手的人提供</span>
       </label>
       <div class="flex flex-wrap gap-2">
-        <button type="submit" class="btn-secondary">Save guide</button>
-        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
+        <button type="submit" class="btn-secondary">保存指南</button>
+        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>取消</button>
       </div>
     </form>
   {/if}
@@ -317,19 +317,19 @@
       {#each guides as g (g.id)}
         <li class="flex flex-wrap items-center justify-between gap-2 py-2">
           <div class="min-w-0">
-            <p class="font-medium">{g.name}{#if !g.enabled}<span class="chip-muted ml-2">Off</span>{/if}</p>
-            <p class="text-xs text-zinc-600 dark:text-zinc-400">{g.questions.length} questions · /g/{g.slug}</p>
+            <p class="font-medium">{g.name}{#if !g.enabled}<span class="chip-muted ml-2">已关闭</span>{/if}</p>
+            <p class="text-xs text-zinc-600 dark:text-zinc-400">{g.questions.length} 个问题 · /g/{g.slug}</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <a class="btn-secondary" href="/g/{encodeURIComponent(g.slug)}">Open</a>
-            <a class="btn-secondary" href="/assistant/guides/{encodeURIComponent(g.slug)}/poster">Poster</a>
-            <button type="button" class="btn-secondary" onclick={() => edit(g)}>Edit</button>
-            <ConfirmButton label="Delete" question="Delete the guide {g.name}?" onconfirm={() => removeGuide(g)} />
+            <a class="btn-secondary" href="/g/{encodeURIComponent(g.slug)}">打开</a>
+            <a class="btn-secondary" href="/assistant/guides/{encodeURIComponent(g.slug)}/poster">海报</a>
+            <button type="button" class="btn-secondary" onclick={() => edit(g)}>编辑</button>
+            <ConfirmButton label="删除" question="删除指南 {g.name}？" onconfirm={() => removeGuide(g)} />
           </div>
         </li>
       {/each}
     </ul>
   {:else if editing === null}
-    <p class="text-sm">No guides yet.</p>
+    <p class="text-sm">尚无指南。</p>
   {/if}
 </section>

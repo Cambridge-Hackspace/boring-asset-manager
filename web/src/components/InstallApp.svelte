@@ -14,19 +14,19 @@
 
 {#if !installedApp.standalone && (installedApp.installable || installedApp.ios)}
   <section class="card max-w-2xl space-y-2" aria-labelledby="install-heading">
-    <h2 id="install-heading" class="text-lg font-bold">Install BAM!</h2>
+    <h2 id="install-heading" class="text-lg font-bold">安装 BAM!</h2>
     {#if installedApp.installable}
-      <p class="text-sm">Put BAM! on this device's home screen, to open it in a window of its own, at once, even with no signal.</p>
-      <button type="button" class="btn-secondary" onclick={install}>Install</button>
+      <p class="text-sm">把 BAM! 添加到这台设备的主屏幕，之后它可以独立窗口打开，即使没有信号也能立即打开。</p>
+      <button type="button" class="btn-secondary" onclick={install}>安装</button>
     {:else}
       <p class="text-sm">
-        To put BAM! on the home screen, open it in Safari, tap <strong>Share</strong>, then
-        <strong>Add to Home Screen</strong>. It then opens in a window of its own, at once, even with no signal.
+        要把 BAM! 添加到主屏幕，请用 Safari 打开，点<strong>分享</strong>，然后选择
+        <strong>添加到主屏幕</strong>。之后它会以独立窗口打开，即使没有信号也能立即打开。
       </p>
     {/if}
-    {#if declined}<p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">Not installed. The browser's menu offers it again.</p>{/if}
+    {#if declined}<p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">未安装。浏览器的菜单里可以再次安装。</p>{/if}
     <p class="text-sm">
-      <a class="inline-flex min-h-11 items-center underline" href="/help/install">More about installing</a>
+      <a class="inline-flex min-h-11 items-center underline" href="/help/install">了解更多安装方式</a>
     </p>
   </section>
 {/if}

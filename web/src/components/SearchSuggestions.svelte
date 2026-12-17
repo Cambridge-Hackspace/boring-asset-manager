@@ -6,7 +6,7 @@
 
 {#if suggestions.length}
   <p class="mb-3 text-sm" data-testid="search-suggestions">
-    Related:
+    相关：
     {#each suggestions as s, i (s)}{#if i > 0},{' '}{/if}<button type="button" class="underline" onclick={() => onpick(s)}>{s}</button>{/each}
   </p>
 {/if}

@@ -68,7 +68,7 @@ describe('BackupsPage', () => {
     server();
     render(BackupsPage, { params: {} });
     expect(screen.getByTestId('download-backup').getAttribute('href')).toBe('/api/v1/backup');
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Leave out documents/ }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /不包含文档/ }));
     expect(screen.getByTestId('download-backup').getAttribute('href')).toBe('/api/v1/backup?without_documents=1');
   });
 
@@ -78,13 +78,13 @@ describe('BackupsPage', () => {
     await chooseBackup();
     expect(screen.getByText(/never imported through the web/)).toBeTruthy();
     // Authentication is never offered.
-    const boxes = within(screen.getByRole('region', { name: 'Replace from a backup' })).getAllByRole('checkbox') as HTMLInputElement[];
+    const boxes = within(screen.getByRole('region', { name: '从备份替换' })).getAllByRole('checkbox') as HTMLInputElement[];
     expect(boxes.map((b) => b.value)).toEqual(['assets', 'catalog', 'people']);
     expect(boxes.every((b) => b.checked)).toBe(true);
     await fireEvent.click(boxes[1]!);
     await fireEvent.click(boxes[2]!);
 
-    const replace = screen.getByRole('button', { name: 'Replace' }) as HTMLButtonElement;
+    const replace = screen.getByRole('button', { name: '替换' }) as HTMLButtonElement;
     expect(replace.disabled).toBe(true);
     await fireEvent.input(screen.getByTestId('confirm'), { target: { value: 'bam.example' } });
     expect(replace.disabled).toBe(true);
@@ -99,8 +99,8 @@ describe('BackupsPage', () => {
       confirm: 'bam.example.org',
       part: 1,
     });
-    expect(screen.getByTestId('replaced').textContent).toMatch(/Replaced assets: 3\s+rows and 4 files/);
-    expect(screen.getByText('download it').getAttribute('href')).toBe('/api/v1/uploads/b1/content');
+    expect(screen.getByTestId('replaced').textContent).toMatch(/已替换 资产：3\s+行，\s+4 个文件/);
+    expect(screen.getByText('下载').getAttribute('href')).toBe('/api/v1/uploads/b1/content');
   });
 
   it('says what is needed without both permissions', () => {
@@ -108,6 +108,6 @@ describe('BackupsPage', () => {
     server();
     render(BackupsPage, { params: {} });
     expect(screen.queryByTestId('download-backup')).toBeNull();
-    expect(screen.getByText(/needs both users.manage and settings.manage/)).toBeTruthy();
+    expect(screen.getByText(/需要同时拥有 users.manage 和 settings.manage 权限/)).toBeTruthy();
   });
 });

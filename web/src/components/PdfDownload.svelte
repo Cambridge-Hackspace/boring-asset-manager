@@ -26,20 +26,20 @@
   // What the asset list is made into: a table, a sheet per asset, or a
   // stocktake checklist, each at its own address.
   const kinds = [
-    { value: 'table', label: 'A table', path: '' },
-    { value: 'sheets', label: 'A sheet per asset', path: '/api/v1/assets/sheets.pdf' },
-    { value: 'stocktake', label: 'A stocktake checklist', path: '/api/v1/assets/stocktake.pdf' },
+    { value: 'table', label: '表格', path: '' },
+    { value: 'sheets', label: '每资产一页', path: '/api/v1/assets/sheets.pdf' },
+    { value: 'stocktake', label: '盘点清单', path: '/api/v1/assets/stocktake.pdf' },
   ];
   let kind = $state('table');
   const table = $derived(kind === 'table');
 
   const fixedColumns = [
-    { value: 'name', label: 'Name', checked: true },
-    { value: 'categories', label: 'Categories', checked: true },
-    { value: 'quantity', label: 'Quantity', checked: true },
-    { value: 'unit', label: 'Unit', checked: false },
-    { value: 'code.qr', label: 'QR Code', checked: false },
-    { value: 'code.micro_qr', label: 'Micro QR Code', checked: false },
+    { value: 'name', label: '名称', checked: true },
+    { value: 'categories', label: '分类', checked: true },
+    { value: 'quantity', label: '数量', checked: true },
+    { value: 'unit', label: '单位', checked: false },
+    { value: 'code.qr', label: '二维码', checked: false },
+    { value: 'code.micro_qr', label: '微型二维码', checked: false },
     { value: 'code.code128', label: 'Code 128', checked: false },
   ];
 
@@ -86,35 +86,35 @@
   <div class="card absolute right-0 z-20 mt-1 w-72 space-y-3 text-sm shadow-lg">
     <div class="grid grid-cols-2 gap-2">
       <label class="space-y-1">
-        <span class="label">Page size</span>
+        <span class="label">页面大小</span>
         <select class="input" bind:value={pageSize}>
-          <option value="letter">Letter</option>
+          <option value="letter">信纸</option>
           <option value="a4">A4</option>
         </select>
       </label>
       <label class="space-y-1">
-        <span class="label">Orientation</span>
+        <span class="label">方向</span>
         <select class="input" bind:value={orientation}>
-          <option value="portrait">Portrait</option>
-          <option value="landscape">Landscape</option>
+          <option value="portrait">纵向</option>
+          <option value="landscape">横向</option>
         </select>
       </label>
     </div>
     {#if assetColumns}
       <fieldset class="space-y-1">
-        <legend class="label">Make</legend>
+        <legend class="label">生成内容</legend>
         {#each kinds as k (k.value)}
           <label class="flex items-center gap-2"><input type="radio" name="pdf-kind" value={k.value} bind:group={kind} /> {k.label}</label>
         {/each}
       </fieldset>
     {/if}
     {#if table}
-      <label class="flex items-center gap-2"><input type="checkbox" bind:checked={photos} /> Each asset's photo</label>
-      <label class="flex items-center gap-2"><input type="checkbox" bind:checked={labels} /> Each asset's label</label>
+      <label class="flex items-center gap-2"><input type="checkbox" bind:checked={photos} /> 每张资产照片</label>
+      <label class="flex items-center gap-2"><input type="checkbox" bind:checked={labels} /> 每张资产标签</label>
     {/if}
     {#if assetColumns && table}
       <fieldset class="space-y-1">
-        <legend class="label">Columns</legend>
+        <legend class="label">列</legend>
         <div class="max-h-40 space-y-1 overflow-y-auto">
           {#each columns as c (c.value)}
             <label class="flex items-center gap-2"><input type="checkbox" value={c.value} bind:group={chosen} /> {c.label}</label>
@@ -122,6 +122,6 @@
         </div>
       </fieldset>
     {/if}
-    <a class="btn-secondary block w-full text-center" {href} download>Download PDF</a>
+    <a class="btn-secondary block w-full text-center" {href} download>下载 PDF</a>
   </div>
 </details>

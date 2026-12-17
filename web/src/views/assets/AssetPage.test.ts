@@ -63,24 +63,24 @@ describe('AssetPage stock', () => {
     });
     render(AssetPage, { params: { id: 'a1' } });
 
-    expect(await screen.findByText(/100 pcs left; flagged automatically below 50 pcs/)).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'History' })).toBeNull();
-    await fireEvent.input(screen.getByLabelText('How many (pcs)'), { target: { value: '60' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Use' }));
+    expect(await screen.findByText(/剩余 100 pcs；低于 50 pcs 时自动标记/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '历史记录' })).toBeNull();
+    await fireEvent.input(screen.getByLabelText('数量（pcs）'), { target: { value: '60' } });
+    await fireEvent.click(screen.getByRole('button', { name: '领用' }));
 
-    expect(await screen.findByText('Used 60 pcs.')).toBeTruthy();
-    expect(screen.getByText('Running low.')).toBeTruthy();
-    expect(screen.getByText(/40 pcs left/)).toBeTruthy();
-    expect(await screen.findByText('Used 60 pcs; 40 pcs left')).toBeTruthy();
-    expect(screen.getByText(/· Unnamed user/)).toBeTruthy();
+    expect(await screen.findByText('已领用 60 pcs。')).toBeTruthy();
+    expect(screen.getByText('库存偏低。')).toBeTruthy();
+    expect(screen.getByText(/剩余 40 pcs/)).toBeTruthy();
+    expect(await screen.findByText('已领用 60 pcs；剩余 40 pcs')).toBeTruthy();
+    expect(screen.getByText(/· 未命名用户/)).toBeTruthy();
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ adjust: -60 });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Use' }));
+    await fireEvent.click(screen.getByRole('button', { name: '领用' }));
     expect(await screen.findByText(/not enough stock: 40 left/)).toBeTruthy();
 
-    await fireEvent.input(screen.getByLabelText('How many (pcs)'), { target: { value: '0' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    expect(await screen.findByText(/whole number of at least 1/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('数量（pcs）'), { target: { value: '0' } });
+    await fireEvent.click(screen.getByRole('button', { name: '增加' }));
+    expect(await screen.findByText(/请输入不小于 1 的整数/)).toBeTruthy();
     expect(sent.filter((r) => r.method === 'POST')).toHaveLength(2);
   });
 
@@ -92,12 +92,12 @@ describe('AssetPage stock', () => {
       'GET /assets/a1/history': () => ({ events: [] }),
     });
     render(AssetPage, { params: { id: 'a1' } });
-    expect(await screen.findByText('Running low.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Mark restocked' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Edit' })).toBeTruthy();
+    expect(await screen.findByText('库存偏低。')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '领用' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '标记为已补货' })).toBeNull();
+    expect(screen.getByRole('link', { name: '编辑' })).toBeTruthy();
     // Its sheet, for anyone who reads it.
-    expect(screen.getByRole('link', { name: 'Sheet PDF' }).getAttribute('href')).toBe('/api/v1/assets/a1/sheet.pdf');
+    expect(screen.getByRole('link', { name: '资产单 PDF' }).getAttribute('href')).toBe('/api/v1/assets/a1/sheet.pdf');
   });
 });
 
@@ -124,19 +124,19 @@ describe('AssetPage history', () => {
     });
     render(AssetPage, { params: { id: 'a1' } });
 
-    expect(await screen.findByText('Edited')).toBeTruthy();
-    expect(screen.getByText('Name: Screws → M3 screws')).toBeTruthy();
-    expect(screen.getByText('Added to Fixings')).toBeTruthy();
+    expect(await screen.findByText('已编辑')).toBeTruthy();
+    expect(screen.getByText('名称：Screws → M3 screws')).toBeTruthy();
+    expect(screen.getByText('已加入 Fixings')).toBeTruthy();
     // By name, never by email.
     expect(screen.getByText(/· Ada Lovelace$/)).toBeTruthy();
-    expect(screen.getByText(/· Unnamed user$/)).toBeTruthy();
+    expect(screen.getByText(/· 未命名用户$/)).toBeTruthy();
     expect(screen.queryByText(/hackspace.org/)).toBeNull();
-    expect(screen.queryByText('Created by an import')).toBeNull();
+    expect(screen.queryByText('由导入创建')).toBeNull();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Show older' }));
-    expect(await screen.findByText('Created by an import')).toBeTruthy();
-    expect(screen.getByText('Used 60 pcs; 40 pcs left')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Show older' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '显示更早' }));
+    expect(await screen.findByText('由导入创建')).toBeTruthy();
+    expect(screen.getByText('已领用 60 pcs；剩余 40 pcs')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '显示更早' })).toBeNull();
   });
 });
 
@@ -164,18 +164,18 @@ describe('AssetPage archived', () => {
     });
     render(AssetPage, { params: { id: 'a1' } });
 
-    expect(await screen.findByText(/^Archived .*Its codes were released/)).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
+    expect(await screen.findByText(/^已于 .*归档。其编号已释放/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: '编辑' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '归档' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '领用' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Labels' })).toBeNull();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
-    expect(await screen.findByText('Restored. Other assets have taken QR Code S-1, so it did not get them back.')).toBeTruthy();
-    expect(await screen.findByText('Not given back QR Code S-1: another asset has it')).toBeTruthy();
-    expect(screen.queryByText(/Its codes were released/)).toBeNull();
-    expect(screen.getByRole('link', { name: 'Edit' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Use' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '恢复' }));
+    expect(await screen.findByText('已恢复。其他资产已占用 二维码 S-1，因此这些编号未能取回。')).toBeTruthy();
+    expect(await screen.findByText('未取回 二维码 S-1：已被其他资产占用')).toBeTruthy();
+    expect(screen.queryByText(/其编号已释放/)).toBeNull();
+    expect(screen.getByRole('link', { name: '编辑' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '领用' })).toBeTruthy();
     expect(sent.filter((r) => r.method === 'POST').map((r) => r.path)).toEqual(['/assets/a1/restore']);
   });
 });
@@ -200,18 +200,18 @@ describe('AssetPage condition', () => {
       },
     });
     render(AssetPage, { params: { id: 'a1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Report a problem' }));
-    await fireEvent.click(screen.getByRole('radio', { name: /Out of service/ }));
-    await fireEvent.input(screen.getByLabelText('What is wrong?'), { target: { value: 'Chuck slips' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Report' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '报告问题' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /已停用，请勿使用/ }));
+    await fireEvent.input(screen.getByLabelText('哪里有问题？'), { target: { value: 'Chuck slips' } });
+    await fireEvent.click(screen.getByRole('button', { name: '提交报告' }));
 
-    expect(await screen.findByText('Reported: out of service.')).toBeTruthy();
+    expect(await screen.findByText('已报告：已停用。')).toBeTruthy();
     // Reported, it offers to update the problem rather than report one.
-    expect(screen.getByRole('button', { name: 'Update the problem' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '更新问题' })).toBeTruthy();
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ condition: 'out_of_service', note: 'Chuck slips' });
-    expect(screen.getByText('Out of service')).toBeTruthy();
+    expect(screen.getByText('已停用')).toBeTruthy();
     expect(screen.getByText('Chuck slips')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Mark as working' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '标记为正常' })).toBeNull();
   });
 
   it('lets someone who edits assets mark it working again', async () => {
@@ -227,11 +227,11 @@ describe('AssetPage condition', () => {
       },
     });
     render(AssetPage, { params: { id: 'a1' } });
-    expect(await screen.findByText('Needs maintenance')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Mark as working' }));
-    expect(await screen.findByText('Marked as working.')).toBeTruthy();
+    expect(await screen.findByText('需维修')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '标记为正常' }));
+    expect(await screen.findByText('已标记为正常。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ condition: 'ok' });
-    expect(screen.queryByText('Needs maintenance')).toBeNull();
+    expect(screen.queryByText('需维修')).toBeNull();
   });
 });
 
@@ -246,9 +246,9 @@ describe('AssetPage scopes', () => {
       'GET /assets/a1/history': () => ({ events: [] }),
     });
     render(AssetPage, { params: { id: 'a1' } });
-    expect(await screen.findByRole('link', { name: 'Edit' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Use' })).toBeTruthy();
-    expect(screen.getByText('Scopes').nextElementSibling!.textContent).toBe('tools');
+    expect(await screen.findByRole('link', { name: '编辑' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '领用' })).toBeTruthy();
+    expect(screen.getByText('权限范围').nextElementSibling!.textContent).toBe('tools');
     cleanup();
     vi.unstubAllGlobals();
 
@@ -259,8 +259,8 @@ describe('AssetPage scopes', () => {
     });
     render(AssetPage, { params: { id: 'a1' } });
     await screen.findByRole('heading', { name: 'M3 screws' });
-    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '编辑' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '领用' })).toBeNull();
     // The default scope alone is not worth naming.
     expect(screen.queryByText('Scopes')).toBeNull();
   });
@@ -275,7 +275,7 @@ describe('AssetPage, signed out', () => {
       'GET /assets/a1/history': () => ({ status: 404, body: { error: 'Asset not found' } }),
     });
     render(AssetPage, { params: { id: 'a1' } });
-    expect(await screen.findByRole('heading', { name: 'Sign in to see this asset', level: 1 })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '登录后查看此资产', level: 1 })).toBeTruthy();
     expect(screen.queryByText('Asset not found')).toBeNull();
   });
 });
@@ -313,24 +313,24 @@ describe('AssetPage purchase', () => {
       vendor_id: 'v1', vendor_name: 'Acme', order_date: '2026-01-05', received_date: '2026-01-09', warranty_end: '2099-01-09',
       price: '129.99', currency: 'GBP', order_number: 'PO-17', invoice_attachment_id: 'inv', invoice_name: 'invoice.pdf',
     });
-    const section = (await screen.findByRole('heading', { name: 'Purchase' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '采购' })).closest('section')!;
     expect(section.textContent).toContain('129.99 GBP');
     expect(section.textContent).toContain('PO-17');
-    expect(section.textContent).toContain('Ends 2099-01-09');
+    expect(section.textContent).toContain('到期 2099-01-09');
     expect(screen.getByRole('link', { name: 'Acme' }).getAttribute('href')).toBe('/vendors/v1');
     expect(screen.getByRole('link', { name: 'invoice.pdf' }).getAttribute('href')).toBe('/api/v1/assets/a1/attachments/inv');
   });
 
   it('says when its price is hidden', async () => {
     page({ vendor_id: '', vendor_name: '', order_date: '2026-01-05', received_date: '', warranty_end: '', prices_hidden: true });
-    expect(await screen.findByText(/price, order number and invoice are hidden/)).toBeTruthy();
+    expect(await screen.findByText(/其价格、订单号和发票已隐藏/)).toBeTruthy();
     expect(screen.queryByText('Price')).toBeNull();
   });
 
   it('has no section when nothing is recorded and it cannot be edited', async () => {
     page({ vendor_id: '', vendor_name: '', order_date: '', received_date: '', warranty_end: '' });
-    await screen.findByText(/5 pcs left/);
-    expect(screen.queryByRole('heading', { name: 'Purchase' })).toBeNull();
+    await screen.findByText(/剩余 5 pcs/);
+    expect(screen.queryByRole('heading', { name: '采购' })).toBeNull();
   });
 });
 
@@ -349,18 +349,18 @@ describe('AssetPage contracts', () => {
     page([cover, { ...cover, id: 'k2', name: 'Old lease', kind: 'lease', end_date: '2001-05-31', category_id: 'c1' }], [
       { id: 'c1', name: 'Lasers', parent_id: null, color_hex: '#000000', is_consumable: false, unit: '', is_lendable: false, is_running_low: false, created_at: '', updated_at: '' },
     ]);
-    const list = await screen.findByRole('list', { name: 'Contracts covering it' });
-    const now = screen.getByRole('link', { name: 'Under maintenance contract with Acme until June 2099' });
+    const list = await screen.findByRole('list', { name: '涵盖此资产的合同' });
+    const now = screen.getByRole('link', { name: '与 Acme 签有维护合同，有效期至 2099 年 6 月' });
     expect(now.getAttribute('href')).toBe('/contracts/k1');
-    expect(screen.getByRole('link', { name: 'Lease contract with Acme ended May 2001' }).getAttribute('href')).toBe('/contracts/k2');
+    expect(screen.getByRole('link', { name: '与 Acme 的租赁合同已于 2001 年 5 月结束' }).getAttribute('href')).toBe('/contracts/k2');
     expect(list.textContent).toContain('Upkeep · MA-9');
-    expect(list.textContent).toContain('through Lasers');
+    expect(list.textContent).toContain('通过 Lasers');
   });
 
   it('has no section when nothing covers it', async () => {
     page([]);
-    await screen.findByText(/5 pcs left/);
-    expect(screen.queryByRole('heading', { name: 'Contracts' })).toBeNull();
+    await screen.findByText(/剩余 5 pcs/);
+    expect(screen.queryByRole('heading', { name: '合同' })).toBeNull();
   });
 });
 
@@ -384,11 +384,11 @@ describe('AssetPage pools', () => {
       'GET /assets/a1/history': () => ({ events: [] }),
     });
     render(AssetPage, { params: { id: 'a1' } });
-    const counts = await screen.findByRole('list', { name: 'Counts in' });
-    expect(counts.textContent?.replace(/\s+/g, ' ').trim()).toBe('M5 bolts (through Workshop drawer)');
-    expect(screen.getByText('M5 bolts: 440 pcs (threshold 200 pcs)')).toBeTruthy();
-    const where = screen.getByRole('list', { name: 'Where M5 bolts is kept' });
-    expect(within(where).getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['140 pcs here', '300 pcs in Laser bay (Bay bin)']);
+    const counts = await screen.findByRole('list', { name: '计入' });
+    expect(counts.textContent?.replace(/\s+/g, ' ').trim()).toBe('M5 bolts （经由 Workshop drawer）');
+    expect(screen.getByText('M5 bolts：440 pcs（阈值 200 pcs）')).toBeTruthy();
+    const where = screen.getByRole('list', { name: 'M5 bolts 存放在哪里' });
+    expect(within(where).getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['此处 140 pcs', 'Laser bay（Bay bin）：300 pcs']);
     expect(screen.getByRole('link', { name: 'Laser bay' }).getAttribute('href')).toBe('/assets/bay');
   });
 
@@ -408,18 +408,18 @@ describe('AssetPage pools', () => {
       },
     });
     render(AssetPage, { params: { id: 'a1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Move to another place' }));
-    const form = screen.getByRole('form', { name: 'Move to another place' });
-    await fireEvent.click(screen.getByLabelText('To here from'));
-    await fireEvent.change(screen.getByLabelText('Place'), { target: { value: 'bay' } });
-    await fireEvent.input(screen.getByLabelText('How many to move (pcs)'), { target: { value: '400' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '移到其他位置' }));
+    const form = screen.getByRole('form', { name: '移到其他位置' });
+    await fireEvent.click(screen.getByLabelText('从别处移到这里'));
+    await fireEvent.change(screen.getByLabelText('位置'), { target: { value: 'bay' } });
+    await fireEvent.input(screen.getByLabelText('移动数量（pcs）'), { target: { value: '400' } });
     await fireEvent.submit(form);
     expect(await screen.findByText(/not enough stock: 300 left/)).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('How many to move (pcs)'), { target: { value: '100' } });
+    await fireEvent.input(screen.getByLabelText('移动数量（pcs）'), { target: { value: '100' } });
     await fireEvent.submit(form);
-    expect(await screen.findByText('Moved 100 pcs here from Laser bay.')).toBeTruthy();
+    expect(await screen.findByText('已从 Laser bay 移入 100 pcs。')).toBeTruthy();
     expect(sent.filter((r) => r.method === 'POST').at(-1)!.body).toEqual({ to: 'a1', amount: 100 });
-    expect(screen.getByText('M5 bolts: 300 pcs (threshold 200 pcs)')).toBeTruthy();
+    expect(screen.getByText('M5 bolts：300 pcs（阈值 200 pcs）')).toBeTruthy();
   });
 
   it('offers no move to those who cannot record stock', async () => {
@@ -430,8 +430,8 @@ describe('AssetPage pools', () => {
       'GET /assets/a1/history': () => ({ events: [] }),
     });
     render(AssetPage, { params: { id: 'a1' } });
-    expect(await screen.findByText('M5 bolts: 440 pcs (threshold 200 pcs)')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Move to another place' })).toBeNull();
+    expect(await screen.findByText('M5 bolts：440 pcs（阈值 200 pcs）')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '移到其他位置' })).toBeNull();
   });
 });
 
@@ -456,9 +456,9 @@ describe('AssetPage person fields', () => {
     });
     render(AssetPage, { params: { id: 'a1' } });
     const keeper = await screen.findByText('Keeper');
-    expect(keeper.nextElementSibling!.textContent!.trim()).toBe('Ada (no longer active)');
-    expect(screen.getByText('Trained').nextElementSibling!.textContent!.trim()).toBe('Cy (no account), someone else');
-    expect(screen.getByText('Ask about it').nextElementSibling!.textContent!.trim()).toBe('Someone');
+    expect(keeper.nextElementSibling!.textContent!.trim()).toBe('Ada（已不再活跃）');
+    expect(screen.getByText('Trained').nextElementSibling!.textContent!.trim()).toBe('Cy（无账号）, 另一位');
+    expect(screen.getByText('Ask about it').nextElementSibling!.textContent!.trim()).toBe('一位');
     expect(document.body.textContent).not.toContain('u1');
   });
 });

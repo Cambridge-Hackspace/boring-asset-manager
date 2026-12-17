@@ -44,8 +44,8 @@ afterEach(() => {
 
 async function listening(onfound = vi.fn()) {
   render(TagReader, { onfound });
-  await fireEvent.click(screen.getByRole('button', { name: 'Read NFC tags' }));
-  await screen.findByText(/Listening for NFC tags/);
+  await fireEvent.click(screen.getByRole('button', { name: '读取 NFC 标签' }));
+  await screen.findByText(/正在读取 NFC 标签/);
   return { onfound, reader: Reader.all.at(-1)! };
 }
 
@@ -54,7 +54,7 @@ describe('TagReader', () => {
     delete g.NDEFReader;
     render(TagReader, { onfound: vi.fn() });
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.queryByRole('region', { name: 'NFC tags' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'NFC 标签' })).toBeNull();
   });
 
   it('waits to be asked, then opens the asset a tag links to here', async () => {
@@ -73,7 +73,7 @@ describe('TagReader', () => {
     fakeApi({ 'GET /info': () => ({}) });
     allowed('granted');
     render(TagReader, { onfound: vi.fn() });
-    expect(await screen.findByText(/Listening for NFC tags/)).toBeTruthy();
+    expect(await screen.findByText(/正在读取 NFC 标签/)).toBeTruthy();
     expect(Reader.all).toHaveLength(1);
   });
 
@@ -89,9 +89,9 @@ describe('TagReader', () => {
     fakeApi({ 'GET /info': () => ({ base_url: 'https://bam.example.org' }), 'GET /scan/04%3AA2%3A3B%3A1C': () => ({ status: 404, body: { error: 'No asset has that code' } }) });
     const { onfound, reader } = await listening();
     reader.emit({ serialNumber: '04:a2:3b:1c', ...link('https://other.example.net/scan/a1') });
-    expect(await screen.findByText('That tag links to somewhere other than this BAM!, and its serial number isn’t any asset’s code.')).toBeTruthy();
+    expect(await screen.findByText('该标签指向的不是此 BAM!，且其序列号不是任何资产的编号。')).toBeTruthy();
     reader.emit({});
-    expect(await screen.findByText('That tag holds no link to an asset here.')).toBeTruthy();
+    expect(await screen.findByText('该标签不含指向此处资产的链接。')).toBeTruthy();
     expect(onfound).not.toHaveBeenCalled();
   });
 

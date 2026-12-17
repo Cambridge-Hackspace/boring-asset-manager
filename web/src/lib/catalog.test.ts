@@ -28,7 +28,7 @@ describe('catalog entries', () => {
   it('say their pack and price', () => {
     expect(packText(entry())).toBe('100 screws');
     expect(packText(entry({ pack_size: null, pack_unit: '' }))).toBe('');
-    expect(entryPrice(entry())).toBe('4.50 GBP for 100 screws');
+    expect(entryPrice(entry())).toBe('4.50 GBP / 100 screws');
     expect(entryPrice(entry({ pack_size: null, pack_unit: '' }))).toBe('4.50 GBP');
     expect(entryPrice(entry({ price: undefined, prices_hidden: true }))).toBe('');
     expect(entryName(entry({ part_number: '' }))).toBe('M3 screws');
@@ -49,13 +49,13 @@ describe('catalog entries', () => {
   it('check an entry as typed', () => {
     const ok = entryRequest({ vendor_id: 'v1', category_id: 'c1', part_number: 'X' });
     expect(entryProblem(ok)).toBe('');
-    expect(entryProblem({ ...ok, vendor_id: '' })).toContain('vendor');
-    expect(entryProblem({ ...ok, category_id: '' })).toContain('category or asset');
-    expect(entryProblem({ ...ok, part_number: '' })).toContain('part number');
+    expect(entryProblem({ ...ok, vendor_id: '' })).toContain('供应商');
+    expect(entryProblem({ ...ok, category_id: '' })).toContain('分类或资产');
+    expect(entryProblem({ ...ok, part_number: '' })).toContain('料号');
     expect(entryProblem({ ...ok, url: 'ftp://x' })).toContain('https://');
-    expect(entryProblem({ ...ok, pack_size: 0 })).toContain('at least 1');
-    expect(entryProblem({ ...ok, price: '£4' })).toContain('number');
-    expect(entryProblem({ ...ok, price: '4' })).toContain('currency');
+    expect(entryProblem({ ...ok, pack_size: 0 })).toContain('不小于 1');
+    expect(entryProblem({ ...ok, price: '£4' })).toContain('数字');
+    expect(entryProblem({ ...ok, price: '4' })).toContain('货币');
     expect(entryProblem({ ...ok, price: '4', currency: 'GBP' })).toBe('');
   });
 });

@@ -44,14 +44,14 @@ describe('OrdersPage', () => {
     const { fetchMock } = fakeApi({ 'GET /purchase-orders': () => ({ orders: [late, order()] }) });
     at('/orders');
     render(OrdersPage, { params: {} });
-    const table = await screen.findByRole('table', { name: 'Orders' });
+    const table = await screen.findByRole('table', { name: '采购单' });
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(within(rows[0]!).getAllByRole('cell').map((c) => c.textContent?.trim())).toEqual(['PO-0013', 'Acme', 'Ordered', '', '2000-01-01(overdue)', '13.50 GBP']);
+    expect(within(rows[0]!).getAllByRole('cell').map((c) => c.textContent?.trim())).toEqual(['PO-0013', 'Acme', '已下单', '', '2000-01-01（已逾期）', '13.50 GBP']);
     expect(within(rows[1]!).getByRole('link', { name: 'PO-0012' }).getAttribute('href')).toBe('/orders/o1');
-    await fireEvent.change(screen.getByLabelText('State'), { target: { value: 'open' } });
+    await fireEvent.change(screen.getByLabelText('状态'), { target: { value: 'open' } });
     await vi.waitFor(() => expect(fetchMock.mock.calls.at(-1)![0]).toBe('/api/v1/purchase-orders?state=open'));
     expect(location.search).toBe('?state=open');
-    expect(screen.getByRole('link', { name: 'New order' }).getAttribute('href')).toBe('/orders/new');
+    expect(screen.getByRole('link', { name: '新建采购单' }).getAttribute('href')).toBe('/orders/new');
   });
 });
 
@@ -66,16 +66,16 @@ describe('OrderPage', () => {
     });
     at('/orders/o1');
     render(OrderPage, { params: { id: 'o1' } });
-    const table = await screen.findByRole('table', { name: 'Lines' });
+    const table = await screen.findByRole('table', { name: '明细' });
     expect(within(within(table).getAllByRole('row')[1]!).getAllByRole('cell').map((c) => c.textContent?.trim())).toEqual([
       'M5-100 M5 bolts', 'Bin 3', '100 pcs', '3', '0', '4.50 GBP', '13.50 GBP',
     ]);
     expect(screen.getByRole('link', { name: 'PDF' }).getAttribute('href')).toBe('/api/v1/purchase-orders/o1/export.pdf');
-    expect(screen.queryByRole('link', { name: 'Receive…' })).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'Place order' }));
-    expect(await screen.findByText('Placed with the vendor.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: '收货…' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '下单' }));
+    expect(await screen.findByText('已向供应商下单。')).toBeTruthy();
     expect(sent.some((r) => r.method === 'POST' && r.path === '/purchase-orders/o1/place')).toBe(true);
-    expect(screen.getByRole('link', { name: 'Receive…' }).getAttribute('href')).toBe('/orders/o1/receive');
+    expect(screen.getByRole('link', { name: '收货…' }).getAttribute('href')).toBe('/orders/o1/receive');
   });
 
   it('adds a line from the vendor’s catalog, with its price, and saves the lines', async () => {
@@ -88,11 +88,11 @@ describe('OrderPage', () => {
     });
     at('/orders/o1');
     render(OrderPage, { params: { id: 'o1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    await fireEvent.change(screen.getByLabelText('From the vendor’s catalog'), { target: { value: 'e2' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add from catalog' }));
-    expect((screen.getByLabelText('Price a pack', { selector: '#line-1-price' }) as HTMLInputElement).value).toBe('20.00');
-    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑' }));
+    await fireEvent.change(screen.getByLabelText('来自供应商的采购目录'), { target: { value: 'e2' } });
+    await fireEvent.click(screen.getByRole('button', { name: '从目录添加' }));
+    expect((screen.getByLabelText('每包价格', { selector: '#line-1-price' }) as HTMLInputElement).value).toBe('20.00');
+    await fireEvent.click(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     const put = sent.find((r) => r.method === 'PUT')!.body as { lines: unknown[] };
     expect(put.lines).toEqual([
@@ -115,12 +115,12 @@ describe('OrderPage', () => {
     });
     at('/orders/new?from=running-low');
     render(OrderPage, { params: {} });
-    expect(await screen.findByRole('link', { name: 'On order: PO-0009' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: '已下单：PO-0009' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Solder' }).getAttribute('href')).toBe('/assets/a5');
     // The glue is left out.
     await fireEvent.click(screen.getByRole('checkbox', { name: /Glue/ }));
-    await fireEvent.input(screen.getByLabelText('Packs', { selector: '#start-v1-0' }), { target: { value: '3' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Create drafts' }));
+    await fireEvent.input(screen.getByLabelText('包数', { selector: '#start-v1-0' }), { target: { value: '3' } });
+    await fireEvent.click(screen.getByRole('button', { name: '创建草稿' }));
     await vi.waitFor(() => expect(location.pathname).toBe('/orders'));
     expect(sent.filter((r) => r.method === 'POST').map((r) => r.body)).toEqual([{ vendor_id: 'v1', lines: [{ catalog_entry_id: 'e1', quantity: 3 }] }]);
   });
@@ -150,14 +150,14 @@ describe('ReceivePage', () => {
     });
     at('/orders/o1/receive');
     render(ReceivePage, { params: { id: 'o1' } });
-    expect(await screen.findByText('Adds 200 pcs to Bin 3.')).toBeTruthy();
-    expect((screen.getByLabelText('Like', { selector: '#receive-1-like' }) as HTMLSelectElement).value).toBe('s2');
-    expect((screen.getByLabelText('Each holds, in g') as HTMLInputElement).value).toBe('1000');
+    expect(await screen.findByText('增加 200 pcs 到 Bin 3。')).toBeTruthy();
+    expect((screen.getByLabelText('参照资产', { selector: '#receive-1-like' }) as HTMLSelectElement).value).toBe('s2');
+    expect((screen.getByLabelText('每件含量（g）') as HTMLInputElement).value).toBe('1000');
     // Only one pack of bolts came; the delivery did not.
-    await fireEvent.input(screen.getByLabelText('Packs', { selector: '#receive-0-packs' }), { target: { value: '1' } });
-    expect(screen.getByText('Adds 100 pcs to Bin 3.')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('包数', { selector: '#receive-0-packs' }), { target: { value: '1' } });
+    expect(screen.getByText('增加 100 pcs 到 Bin 3。')).toBeTruthy();
     await fireEvent.click(within(screen.getByRole('group', { name: /Delivery/ })).getByRole('checkbox'));
-    await fireEvent.click(screen.getByRole('button', { name: 'Receive' }));
+    await fireEvent.click(screen.getByRole('button', { name: '收货' }));
     await vi.waitFor(() => expect(location.pathname).toBe('/orders/o1'));
     const post = sent.find((r) => r.method === 'POST')!.body as { lines: unknown[] };
     expect(post.lines).toEqual([

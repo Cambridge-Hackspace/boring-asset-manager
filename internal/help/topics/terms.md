@@ -1,26 +1,26 @@
-# Search terms
+# 搜索词
 
-People look for things by what they are, not only by what they're called: someone after "flexible filament" wants the TPU, and someone after a "flashlight" wants the torch. Search terms tell search what things are called, so it finds them.
+人们会按物品是什么来查找，而不仅仅按它们叫什么：想找“柔性耗材”的人需要 TPU，想找 "flashlight" 的人需要的是手电筒。搜索词告诉搜索系统这些东西还有哪些叫法，从而找到它们。
 
-- A **term** has a preferred label, such as *TPU*, and other names it goes by, such as *thermoplastic polyurethane*.
-- A term can be **narrower** than another: *TPU* is narrower than *flexible filament*, which is narrower than *filament*.
-- Terms can be **related**: *TPU* and *TPE*.
+- **搜索词**有一个首选标签，例如 *TPU*，以及其他别名，例如 *thermoplastic polyurethane*。
+- 搜索词可以比另一个更**具体**：*TPU* 比 *flexible filament* 更具体，后者又比 *filament* 更具体。
+- 搜索词可以**相关**：例如 *TPU* 和 *TPE*。
 
-A search for a term, by any of its names, also finds its other names and everything narrower than it, however far down: "flexible filament" finds the TPU and the TPE. It doesn't go the other way, so searching "TPU" doesn't find every filament. Related terms are offered under the search to try instead, and aren't searched. Each thing found through a term says why, so a surprising result can be traced to the term that brought it.
+用任意名称搜索某个词，也会找到它的其他名称以及所有更具体的词，无论层级多深：搜索 "flexible filament" 会找到 TPU 和 TPE。反之则不行，因此搜索 "TPU" 不会找到所有耗材。搜索框下方会提供相关词供改试，但这些词不会被自动搜索。通过搜索词找到的每项物品都会标明原因，因此出现意料之外的结果时，可以追溯到引入它的搜索词。
 
-## Keeping the terms
+## 维护搜索词
 
-Those who manage search terms keep them on the **Search terms** page, under Catalog: add a term with **New term**, then link it to broader, narrower and related terms. **Try a search** shows what some words would find, before anyone searches for them.
+管理搜索词的人在基础数据下的 **搜索词** 页面维护它们：使用 **新建搜索词** 添加词条，然后将其关联到更宽泛、更具体或相关的词条。**试试搜索** 会在任何人搜索之前，显示某些词语会找到什么。
 
-Each term says where it came from: who added it, the assistant it came through, or the import it came in.
+每个搜索词都会注明来源：由谁添加、通过哪个助手添加，或由哪次导入引入。
 
-## Letting an assistant fill them in
+## 让助手填写搜索词
 
-BAM! doesn't run an assistant of its own for this, but yours can, through BAM!'s MCP server, as you and with your permissions. Ask it something like "look through our filament categories and add the terms people might search for", then check what it added with **Try a search**. Whatever it adds is marked as coming through it.
+BAM! 不会为此自行运行助手，但你可以通过 BAM! 的 MCP 服务器让自己的助手完成，它会以你的身份并按照你的权限操作。可以向它提问，例如“浏览我们的耗材分类，并添加人们可能搜索的词语”，然后用 **试试搜索** 检查它添加了什么。它添加的内容都会标明经由它完成。
 
-## Imports
+## 导入
 
-Many terms at once come in as an **import**: a file of terms on the **Search terms** page, or a batch from an assistant. An import is kept together, so that if it isn't what you wanted, **Remove import** takes away its terms and links in one go. A file is JSON, a list of terms such as:
+一次导入许多搜索词会形成一项**导入**：可以是 **搜索词** 页面上的一个文件，也可以是助手的一批提交。每次导入会作为一个整体保留，如果结果不是你想要的，**移除导入项** 会一次性删除它带来的搜索词和关联。文件为 JSON 格式，是一组词条的列表，例如：
 
 ```
 [
@@ -29,16 +29,16 @@ Many terms at once come in as an **import**: a file of terms on the **Search ter
 ]
 ```
 
-A term named only as broader or related, such as *Filament*, is added too. A term whose label is already there isn't added again; its links are added to the one there.
+只作为更宽泛或相关词被提到的词条（例如 *Filament*）也会被添加。标签已存在的词条不会重复添加；它的关联会添加到现有词条上。
 
-## Seeding from WordNet
+## 从 WordNet 初始化
 
-WordNet is a dictionary of English from Princeton University. **Seed from WordNet**, on the **Search terms** page, adds each meaning of the nouns your asset and category names use, as one import:
+WordNet 是普林斯顿大学的英语词典。**搜索词** 页面上的 **从 WordNet 初始化** 会为你的资产和分类名称中使用的名词添加每个义项，作为一次导入：
 
-- each meaning is a term, named by its words: the *flashlight* term has *torch* as another name, so a search for "flashlight" finds your head torch;
-- each term is narrower than what it's a kind of, where that's seeded too: *cordless drill* is narrower than *drill (tool)*;
-- two meanings of one word are told apart by what each is a kind of, such as *drill (tool)* and *drill (activity)*.
+- 每个义项是一个词条，按它的词语命名：*flashlight* 词条把 *torch* 作为另一个名称，因此搜索 "flashlight" 会找到你的头灯；
+- 如果某个义项的上级类别也被初始化了，该词条会比它更具体：*cordless drill* 比 *drill (tool)* 更具体；
+- 同一个词的多个义项通过各自的上级类别来区分，例如 *drill (tool)* 和 *drill (activity)*。
 
-**Meanings of each word** keeps it to each word's most used meanings, three to start with: WordNet has dozens of meanings for a common word such as *head*, most of them nothing to do with your things. Choose **All of them** to take every one. Seeding again adds only what names added since bring. If the import isn't what you wanted, **Remove import** takes it all away.
+**每个词的词义数量** 可让初始化只保留每个词最常用的几个义项，默认是三个：像 *head* 这样的常见词在 WordNet 中有几十个义项，大多数和你的物品无关。选择 **全部** 可以取用所有义项。再次初始化只会添加自那以后新增名称所带来的内容。如果导入的不是你想要的，**移除导入项** 会将其全部删除。
 
-The first seed downloads WordNet, about 16 MB, and keeps it on the server, so later seeds download nothing, and searching never does. An admin can have it downloaded from a mirror instead, or anyone who manages search terms can upload the file. Either way it has to be the same file as Princeton's, which is checked. WordNet's license, shown beside the seed, asks that its notice go with what's made from it.
+首次初始化会下载 WordNet（约 16 MB）并保存在服务器上，因此之后的初始化不再下载，搜索时也绝不会下载。管理员可以改为从镜像下载，管理搜索词的人也可以上传该文件。无论如何都必须是普林斯顿的同一个文件，系统会进行校验。初始化选项旁会显示 WordNet 的许可，要求使用它生成的内容时附带其声明。

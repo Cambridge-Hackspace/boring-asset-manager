@@ -1,48 +1,48 @@
-# Assistants
+# 助手
 
-BAM! has an assistant of its own, beside the page, once an admin turns it on. Another assistant, such as Claude, can work with BAM! for you too, over the Model Context Protocol (MCP): you ask in your own words, and it finds things, adds them, moves and lends them, records stock, reports problems, designs and prints labels, and runs reports. It can do anything you may do here, and nothing more.
+管理员开启后，BAM! 会在页面旁提供自己的助手。其他助手（例如 Claude）也可以通过模型上下文协议（MCP）代你使用 BAM!：你用自然语言提出请求，它会查找物品、添加物品、移动和借出物品、记录库存、报告问题、设计并打印标签以及运行报表。它只能做你在这里有权做的事，不会更多。
 
-## The assistant beside the page
+## 页面旁的助手
 
-Where an admin has turned it on, and your roles include **Use the assistant**, **Assistant** in the header opens a panel beside the page: on a phone it takes the screen, with **Back to the page**. Tell it what you have, or what you want done, in your own words, such as "there's a band saw, and it only runs when the extractor's on".
+管理员开启该功能，且你的角色包含 **使用助手** 权限时，页眉中的 **助手** 会在页面旁打开一个面板；在手机上它会占满屏幕，并可通过 **返回页面** 回到原页面。用自然语言告诉它你有什么，或者想完成什么，例如“有一台带锯，它只有在除尘器开启时才能运行”。
 
-- **It sees where you are.** The asset, category, list or flow on screen goes with your message, shown above the box you type in; take it away with its **×** if it is not what you mean.
-- **It does what you can.** It uses BAM!'s own tools as you, with your permissions as they are at each step, and nothing more. What it changes is recorded as yours, via the assistant.
-- **You decide.** In categories that use [review states](/help/review), what it adds or changes lands at once as a draft, and the asset's page offers **Accept**, **Edit** and **Reject**. Anything else, it asks first: the panel shows what it will do, with **Confirm** and **Decline**, and nothing changes until you confirm.
-- **The page keeps up.** What it changes shows on the page beside it as it happens.
-- **Limits.** An instance may limit the messages and the work each person, and everyone together, can ask for each day. Reach one and the panel says when it resets.
+- **它能看到你当前所在的位置。** 屏幕上的资产、分类、列表或流程会随消息一起发送，并显示在输入框上方；如果它不是你想要的，可以点击其 **×** 移除。
+- **它只能做你有权做的事。** 它会以你的身份使用 BAM! 自带的工具，每一步都按你当时的权限执行，不会超出范围。它所做的更改会记录在你名下，并注明经由助手完成。
+- **由你决定。** 在启用[审核状态](/help/review)的分类中，它添加或修改的内容会立即作为草稿生效，资产页面会提供 **接受**、**编辑** 和 **拒绝**。其他操作会先询问你：面板会显示它将做什么，并提供 **确认** 和 **拒绝**，在你确认之前不会发生任何更改。
+- **页面会同步更新。** 它所做的更改会实时显示在页面旁。
+- **限制。** 实例可以限制每个人每天以及所有人每天可请求的消息数量和工作量。达到限额时，面板会说明何时重置。
 
-### Guides
+### 指南
 
-An admin can write guides: a purpose, such as recording the equipment in your area and what each piece needs to run, and the questions it makes sure are answered. A guide has its own address and a poster with a QR code. Open one, choose **Start**, and the panel walks you through it, showing the questions answered and those still open.
+管理员可以编写指南：包括一个目标（例如记录你所在区域的设备，以及每台设备运行所需的物品），以及指南要确保回答的问题。每份指南都有自己的地址和带二维码的海报。打开指南后选择 **开始**，面板会引导你逐步完成，并显示已回答和仍待回答的问题。
 
-### Your conversations
+### 你的对话
 
-Your conversations are listed on [Your account](/account), where you open or delete them. No one else can read them, admins included. They are deleted a while after their last message, 30 days unless your instance says otherwise.
+你的对话会列在[你的账号](/account)中，可以在那里打开或删除。其他任何人都无法阅读，包括管理员。最后一条消息发出后过一段时间，对话会被删除；除非实例另有设置，否则这段时间为 30 天。
 
-What you type, the page you are on, and what the tools answer go to the model's provider, which an admin chose and was told of before turning the assistant on.
+你输入的内容、你所在的页面，以及工具返回的结果，都会发送给模型提供商。模型提供商由管理员选择，并在启用助手前告知你。
 
-## Connecting one
+## 连接助手
 
-There are two ways, both on [Your account](/account) under **Assistants**:
+有两种方式，均在[你的账号](/account)的 **助理** 下：
 
-- **Sign in.** An assistant that can sign in needs only this server's address. It sends you to a page here that says what it will be able to do; choose **Allow**, and you go back to it. It renews itself while you use it.
-- **A token.** Choose **New assistant**, name it, and copy what it needs to connect, shown for Claude Code, Claude Desktop and others. The token is shown only once.
+- **登录。** 支持登录的助手只需要此服务器的地址。它会把你带到这里的一个页面，说明它将能够执行哪些操作；选择 **允许**，然后返回助手即可。在你使用期间，它会自动续期。
+- **令牌。** 选择 **新建助理**，为它命名，然后复制连接所需的信息，页面会分别给出适用于 Claude Code、Claude Desktop 和其他客户端的配置。令牌只会显示一次。
 
-Whoever runs the server can turn assistants off for everyone; the Assistants section then says so.
+运行服务器的人可以为所有人关闭助手功能；届时“助手”部分会说明这一点。
 
-## What it does as you
+## 助手以你的身份执行的操作
 
-What it changes is recorded in each asset's history as yours, through it, such as "Ada, via Claude Desktop". It holds your permissions as they are at the time: if your roles change, so does what it may do.
+它所做的更改会通过它在每项资产的历史记录中记在你名下，例如“Ada，经由 Claude Desktop”。它每一步都受你当时权限的约束：如果你的角色发生变化，它能做的事也会随之变化。
 
-It cannot change your password or make tokens, so nothing it reads can lead it to lock you out or leave itself a way back in. It can see your own assistants, and revoke them, itself included.
+它不能更改你的密码或创建令牌，因此它读取的任何内容都无法让它把你锁在外面，也无法为它自己留下重新进入的途径。它可以查看你自己的助手，并撤销它们，包括它自己。
 
-Before doing something that cannot be undone, such as deleting, it asks you to confirm where your assistant can show the question; otherwise your assistant's own approval asks you.
+在执行删除等无法撤销的操作之前，它会先请求你确认，前提是你的助手能够显示这个问题；否则，会由你的助手自身的审批机制询问你。
 
-## Stopping one
+## 停止助手
 
-Revoke it under **Assistants** on Your account, and it stops at once. Whoever manages users can revoke it too, on [API tokens](/tokens), and every assistant of yours stops when your account is turned off.
+在“你的账号”的 **助理** 下撤销它，它就会立即停止工作。管理用户的人也可以在 [API 令牌](/tokens) 页面撤销它；账号被停用时，你的所有助手也会停止工作。
 
-## Scripts and devices
+## 脚本与设备
 
-Tokens holding roles of their own, made on [API tokens](/tokens), reach BAM! the same way, for scripts and devices rather than people. They act as themselves, not as anyone.
+在 [API 令牌](/tokens) 页面创建的、各自拥有角色的令牌，也可以用同样的方式访问 BAM!，用于脚本和设备，而不是供人使用。它们以自身身份行事，不代表任何人。

@@ -44,26 +44,26 @@ describe('ScanPage', () => {
     expect(await screen.findByRole('heading', { name: 'Bin A3', level: 1 })).toBeTruthy();
     expect(screen.getByText('Shelf 2')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Screws' }).getAttribute('href')).toBe('/assets/s1');
-    expect(screen.getByRole('link', { name: 'Open its page' }).getAttribute('href')).toBe('/assets/b1');
+    expect(screen.getByRole('link', { name: '打开页面' }).getAttribute('href')).toBe('/assets/b1');
 
-    await fireEvent.input(screen.getByLabelText('How many (pcs)'), { target: { value: '3' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Use' }));
-    expect(await screen.findByText('Used 3 pcs.')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('数量（pcs）'), { target: { value: '3' } });
+    await fireEvent.click(screen.getByRole('button', { name: '领用' }));
+    expect(await screen.findByText('已领用 3 pcs。')).toBeTruthy();
     expect(await screen.findByText('7 pcs')).toBeTruthy();
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ adjust: -3 });
 
     // The same problem form as the asset page; a failed report keeps what was typed.
-    await fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }));
-    await fireEvent.click(screen.getByLabelText(/Out of service/));
-    await fireEvent.input(screen.getByLabelText('What is wrong?'), { target: { value: 'Lid cracked' } });
+    await fireEvent.click(screen.getByRole('button', { name: '报告问题' }));
+    await fireEvent.click(screen.getByLabelText(/已停用，请勿使用/));
+    await fireEvent.input(screen.getByLabelText('哪里有问题？'), { target: { value: 'Lid cracked' } });
     failReport = true;
-    await fireEvent.click(screen.getByRole('button', { name: 'Report' }));
+    await fireEvent.click(screen.getByRole('button', { name: '提交报告' }));
     expect(await screen.findByText('Try again later')).toBeTruthy();
-    expect((screen.getByLabelText('What is wrong?') as HTMLInputElement).value).toBe('Lid cracked');
+    expect((screen.getByLabelText('哪里有问题？') as HTMLInputElement).value).toBe('Lid cracked');
     failReport = false;
-    await fireEvent.click(screen.getByRole('button', { name: 'Report' }));
-    expect(await screen.findByText('Thank you; the problem is reported.')).toBeTruthy();
-    expect(screen.queryByLabelText('What is wrong?')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '提交报告' }));
+    expect(await screen.findByText('已收到，问题已报告。')).toBeTruthy();
+    expect(screen.queryByLabelText('哪里有问题？')).toBeNull();
     expect(sent.filter((r) => r.method === 'PUT').at(-1)!.body).toEqual({ condition: 'out_of_service', note: 'Lid cracked' });
   });
 
@@ -73,14 +73,14 @@ describe('ScanPage', () => {
     const { container } = render(ScanPage, { params: { code: 'BIN-A3' } });
     expect((await screen.findByRole('link', { name: 'Refill it' })).className).toContain('btn-secondary');
     expect(screen.getByRole('link', { name: 'Move it' })).toBeTruthy();
-    expect([...container.querySelectorAll('.btn-primary')].map((b) => b.textContent?.trim())).toEqual(['Use']);
+    expect([...container.querySelectorAll('.btn-primary')].map((b) => b.textContent?.trim())).toEqual(['领用']);
   });
 
   it('starts a new asset like the one scanned, or in it', async () => {
     fakeApi({ 'GET /scan/BIN-A3': () => scanOf(10, ['add_similar', 'add_inside']) });
     render(ScanPage, { params: { code: 'BIN-A3' } });
-    expect((await screen.findByRole('link', { name: 'Add another like it' })).getAttribute('href')).toBe('/assets/new?like=b1');
-    expect(screen.getByRole('link', { name: 'Put something in it' }).getAttribute('href')).toBe('/assets/new?in=b1');
+    expect((await screen.findByRole('link', { name: '添加类似资产' })).getAttribute('href')).toBe('/assets/new?like=b1');
+    expect(screen.getByRole('link', { name: '放入内部物品' }).getAttribute('href')).toBe('/assets/new?in=b1');
   });
 
   it('borrows with a due date, and leaves off what is empty', async () => {
@@ -101,9 +101,9 @@ describe('ScanPage', () => {
     await screen.findByRole('heading', { name: 'Bin A3', level: 1 });
     expect(screen.queryByText('Where')).toBeNull();
     expect(screen.queryByText('In it')).toBeNull();
-    await fireEvent.input(screen.getByLabelText('Due back (optional)'), { target: { value: '2030-01-31' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Borrow' }));
-    expect(await screen.findByText(/^Borrowed, due back/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('归还日期（可选）'), { target: { value: '2030-01-31' } });
+    await fireEvent.click(screen.getByRole('button', { name: '借出' }));
+    expect(await screen.findByText(/^已借出，归还日期为/)).toBeTruthy();
     expect((sent.find((r) => r.method === 'POST')!.body as { due_at: string }).due_at).toMatch(/^2030-01-31|^2030-02-01/);
   });
 
@@ -118,15 +118,15 @@ describe('ScanPage', () => {
     session.user = null;
     fakeApi({ 'GET /scan/HS-1': () => ({ status: 404, body: { error: 'No asset has that code' } }) });
     render(ScanPage, { params: { code: 'HS-1' } });
-    expect(await screen.findByRole('heading', { name: 'Sign in to see this asset', level: 1 })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '登录后查看此资产', level: 1 })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '登录' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('says when nothing has the code', async () => {
     fakeApi({ 'GET /scan/NOPE': () => ({ status: 404, body: { error: 'No asset has that code' } }) });
     render(ScanPage, { params: { code: 'NOPE' } });
-    expect(await screen.findByRole('heading', { name: 'Not found', level: 1 })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '未找到', level: 1 })).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('No asset has that code');
   });
 
@@ -137,10 +137,10 @@ describe('ScanPage', () => {
       'POST /spool': () => ({ status: 201, body: { added: [{ id: 'e1' }], already_waiting: [], skipped: [] } }),
     });
     render(ScanPage, { params: { code: 'BIN-A3' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Add its label to the print queue' }));
-    expect(await screen.findByText('Added 1 label to the print queue.')).toBeTruthy();
+    await fireEvent.click(await screen.findByRole('button', { name: '把它的标签加入打印队列' }));
+    expect(await screen.findByText('已将 1 个标签加入打印队列。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/spool')!.body).toEqual({ asset_ids: ['b1'] });
-    expect(screen.getByRole('button', { name: 'Write tag' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '写入标签' })).toBeTruthy();
     session.permissions = [];
   });
 
@@ -152,7 +152,7 @@ describe('ScanPage', () => {
     });
     render(ScanPage, { params: { code: 'BIN-A3' } });
     await fireEvent.click(await screen.findByRole('button', { name: 'Identify' }));
-    expect(await screen.findByText('Identify: sent.')).toBeTruthy();
+    expect(await screen.findByText('Identify：已发送。')).toBeTruthy();
     expect(sent.at(-1)!.path).toBe('/assets/b1/hooks/identify');
   });
 });
@@ -177,9 +177,9 @@ describe('ScanPage pools', () => {
       }),
     });
     render(ScanPage, { params: { code: 'BIN-A3' } });
-    expect(await screen.findByRole('heading', { name: 'Where else to look' })).toBeTruthy();
-    expect(screen.getByText('M5 bolts: 300 pcs (threshold 200 pcs)')).toBeTruthy();
-    const where = screen.getByRole('list', { name: 'Where M5 bolts is kept' });
-    expect(within(where).getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['0 pcs here', '300 pcs in Laser bay (Bay bin)']);
+    expect(await screen.findByRole('heading', { name: '还可以去哪里找' })).toBeTruthy();
+    expect(screen.getByText('M5 bolts：300 pcs（阈值 200 pcs）')).toBeTruthy();
+    const where = screen.getByRole('list', { name: 'M5 bolts 存放在哪里' });
+    expect(within(where).getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['此处 0 pcs', 'Laser bay（Bay bin）：300 pcs']);
   });
 });

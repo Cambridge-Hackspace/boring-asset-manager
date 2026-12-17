@@ -154,7 +154,7 @@ export class Offline {
     try {
       const copy = await request<OfflineCopy>('GET', '/offline');
       this.settings = copy.settings;
-      if (copy.user_id !== me.user.id) throw new Error('The copy is for someone else; sign in again.');
+      if (copy.user_id !== me.user.id) throw new Error('这份副本属于其他人；请重新登录。');
       // Who it is for comes from the session, whose state is reactive: a
       // plain copy of it, as IndexedDB keeps only plain values.
       const plain = $state.snapshot(me) as Me;

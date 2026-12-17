@@ -6,11 +6,11 @@ import { todayOf } from './contracts';
 
 /** The states an order may be in, in the order it goes through them, with their labels. */
 export const orderStates: { key: OrderState; label: string }[] = [
-  { key: 'draft', label: 'Draft' },
-  { key: 'ordered', label: 'Ordered' },
-  { key: 'partly_received', label: 'Partly received' },
-  { key: 'received', label: 'Received' },
-  { key: 'canceled', label: 'Canceled' },
+  { key: 'draft', label: '草稿' },
+  { key: 'ordered', label: '已下单' },
+  { key: 'partly_received', label: '部分收货' },
+  { key: 'received', label: '已收货' },
+  { key: 'canceled', label: '已取消' },
 ];
 
 /** A state as a label, such as Partly received. */
@@ -30,7 +30,7 @@ export function orderOverdue(o: Pick<PurchaseOrder, 'state' | 'expected_on'>, to
 
 /** A line's text: its part number and description. */
 export function lineText(l: Pick<PurchaseOrderLine, 'part_number' | 'description'>): string {
-  return [l.part_number, l.description].filter(Boolean).join(' ') || 'A line';
+  return [l.part_number, l.description].filter(Boolean).join(' ') || '某个条目';
 }
 
 /** A line's pack, such as "100 screws"; empty when not known. */
@@ -108,18 +108,18 @@ export function lineRequests(lines: LineDraft[], pricesHidden = false): OrderLin
 
 /** A problem with an order as typed, or '' when it will do. */
 export function orderProblem(r: OrderRequest, lines: LineDraft[]): string {
-  if (!r.vendor_id) return 'Choose the vendor it is to.';
+  if (!r.vendor_id) return '请选择该订单的供应商。';
   for (const [i, l] of lines.entries()) {
     const n = i + 1;
-    if (!l.part_number.trim() && !l.description.trim()) return `Line ${n} needs a part number or a description.`;
+    if (!l.part_number.trim() && !l.description.trim()) return `第 ${n} 行需要零件号或描述。`;
     const q = Number(l.quantity);
-    if (!Number.isInteger(q) || q < 1 || q > 1000000) return `Line ${n}: order from 1 to 1000000 packs.`;
-    if (q < l.received) return `Line ${n}: ${l.received} packs have come, so it cannot order fewer.`;
+    if (!Number.isInteger(q) || q < 1 || q > 1000000) return `第 ${n} 行：订购数量需在 1 到 1000000 包之间。`;
+    if (q < l.received) return `第 ${n} 行：已到 ${l.received} 包，因此不能订购更少。`;
     const price = String(l.unit_price ?? '').trim();
-    if (price && !/^\d*\.?\d+$/.test(price)) return `Line ${n}: write the price as a number, such as 4.50, without a currency symbol.`;
+    if (price && !/^\d*\.?\d+$/.test(price)) return `第 ${n} 行：价格应为一个数字，例如 4.50，不要带货币符号。`;
   }
   const priced = lines.some((l) => String(l.unit_price ?? '').trim());
-  if (priced && !/^[A-Za-z]{3}$/.test(r.currency.trim())) return 'Give the order’s currency, as its three-letter code, such as GBP.';
+  if (priced && !/^[A-Za-z]{3}$/.test(r.currency.trim())) return '请填写订单的货币代码，例如 GBP。';
   return '';
 }
 
@@ -173,15 +173,15 @@ export function receiptEffect(d: ReceiptDraft, unit = ''): string {
   const l = d.line;
   if (l.asset_id) {
     const by = Number(d.restock);
-    if (!d.restock.trim() || !Number.isFinite(by)) return `Say how much it adds to ${l.linked_name || 'the asset'}.`;
-    return `Adds ${by}${unit ? ` ${unit}` : ''} to ${l.linked_name || 'the asset'}.`;
+    if (!d.restock.trim() || !Number.isFinite(by)) return `请填写要增加到${l.linked_name || '该资产'}的数量。`;
+    return `增加 ${by}${unit ? ` ${unit}` : ''} 到 ${l.linked_name || '该资产'}。`;
   }
   if (l.category_id) {
     const n = Number(d.assets) || 0;
-    if (n === 0) return 'Makes no assets.';
-    return `Makes ${n} asset${n === 1 ? '' : 's'} in ${l.linked_name || 'the category'}.`;
+    if (n === 0) return '不会生成资产。';
+    return `在 ${l.linked_name || '该分类'} 中生成 ${n} 项资产。`;
   }
-  return 'Counted in; nothing is kept for it.';
+  return '仅计入其中，不会保留任何资产。';
 }
 
 /** The lines arriving, as the API takes them. */
@@ -227,51 +227,51 @@ export interface OrderEvent {
 export function describeOrderEvent(e: OrderEvent): string {
   switch (e.kind) {
     case 'purchase_order.created':
-      return 'Created';
+      return '创建';
     case 'purchase_order.edited':
-      return 'Edited';
+      return '编辑';
     case 'purchase_order.ordered':
-      return 'Placed with the vendor';
+      return '已下单给供应商';
     case 'purchase_order.received':
-      return 'Delivery received';
+      return '已收货';
     case 'purchase_order.canceled':
-      return 'Canceled';
+      return '已取消';
     default:
       return e.kind;
   }
 }
 
 const detailLabels: Record<string, string> = {
-  vendor: 'Vendor',
-  currency: 'Currency',
-  vendor_reference: 'Vendor’s reference',
-  ordered_on: 'Ordered',
-  expected_on: 'Expected',
-  deliver_to: 'Deliver to',
+  vendor: '供应商',
+  currency: '货币',
+  vendor_reference: '供应商单号',
+  ordered_on: '下单日期',
+  expected_on: '预计到货',
+  deliver_to: '送货至',
 };
 
 /** One line of what an order's event changed. */
 export function describeOrderChange(c: OrderChange): string {
   switch (c.what) {
     case 'notes':
-      return 'Notes changed';
+      return '备注已更改';
     case 'line':
-      if (!c.from) return `Line added: ${c.to}`;
-      if (!c.to) return `Line removed: ${c.from}`;
-      return `Line: ${c.from} → ${c.to}`;
+      if (!c.from) return `添加条目：${c.to}`;
+      if (!c.to) return `移除条目：${c.from}`;
+      return `条目：${c.from} → ${c.to}`;
     case 'price':
-      if (!c.from) return `Price of ${c.label}: ${c.to}`;
-      if (!c.to) return `Price of ${c.label}: ${c.from} removed`;
-      return `Price of ${c.label}: ${c.from} → ${c.to}`;
+      if (!c.from) return `价格（${c.label}）：${c.to}`;
+      if (!c.to) return `价格（${c.label}）：${c.from} 已移除`;
+      return `价格（${c.label}）：${c.from} → ${c.to}`;
     case 'photo':
-      return c.to ? `Photo added: ${c.to}` : `Photo removed: ${c.from}`;
+      return c.to ? `添加照片：${c.to}` : `移除照片：${c.from}`;
     case 'attachment':
-      return c.to ? `Attachment added: ${c.to}` : `Attachment removed: ${c.from}`;
+      return c.to ? `添加附件：${c.to}` : `移除附件：${c.from}`;
     default: {
       const label = detailLabels[c.what] ?? c.what;
-      if (!c.from) return `${label}: ${c.to}`;
-      if (!c.to) return `${label}: ${c.from} removed`;
-      return `${label}: ${c.from} → ${c.to}`;
+      if (!c.from) return `${label}：${c.to}`;
+      if (!c.to) return `${label}：${c.from} 已移除`;
+      return `${label}：${c.from} → ${c.to}`;
     }
   }
 }
@@ -281,9 +281,9 @@ export function describeReceipt(e: OrderEvent): string[] {
   return (e.payload.order_lines ?? []).map((l) => {
     const text = [l.part_number, l.description].filter(Boolean).join(' ');
     const parts = [`${l.quantity} × ${text}`];
-    if (l.restocked) parts.push(`restocked by ${l.restocked}`);
-    if (l.assets?.length) parts.push(`made ${l.assets.map((a) => a.name).join(', ')}`);
-    return parts.join(': ');
+    if (l.restocked) parts.push(`已补货 ${l.restocked}`);
+    if (l.assets?.length) parts.push(`生成 ${l.assets.map((a) => a.name).join(', ')}`);
+    return parts.join('：');
   });
 }
 
@@ -302,7 +302,7 @@ export function onOrderByThing(orders: PurchaseOrder[]): Map<string, PurchaseOrd
 
 /** What an open order a thing is on says, such as "On order: PO-0012" or "In draft PO-0013". */
 export function onOrderText(o: Pick<PurchaseOrder, 'state' | 'reference'>): string {
-  return o.state === 'draft' ? `In draft ${o.reference}` : `On order: ${o.reference}`;
+  return o.state === 'draft' ? `草稿 ${o.reference}` : `已下单：${o.reference}`;
 }
 
 /** The example a numbering shows, such as PO-0012 for prefix PO- padded to 4. */
@@ -312,8 +312,8 @@ export function numberingExample(prefix: string, padding: number, number = 12): 
 
 /** A problem with a numbering as typed, or '' when it will do. */
 export function numberingProblem(prefix: string, padding: number): string {
-  if (prefix.trim().length > 16) return 'The prefix is at most 16 characters.';
-  if (!/^[A-Za-z0-9_-]*$/.test(prefix.trim())) return 'The prefix may have only letters A to Z, digits, hyphens and underscores, so it is safe in a file’s name and on a label.';
-  if (!Number.isInteger(padding) || padding < 0 || padding > 9) return 'Pad numbers to from 0 to 9 digits.';
+  if (prefix.trim().length > 16) return '前缀最多 16 个字符。';
+  if (!/^[A-Za-z0-9_-]*$/.test(prefix.trim())) return '前缀只能包含字母 A 到 Z、数字、连字符和下划线，以便安全用于文件名和标签。';
+  if (!Number.isInteger(padding) || padding < 0 || padding > 9) return '数字补位长度需在 0 到 9 位之间。';
   return '';
 }

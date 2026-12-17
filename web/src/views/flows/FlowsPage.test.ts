@@ -29,27 +29,27 @@ describe('FlowsPage', () => {
     session.permissions = ['flows.run'];
     api();
     render(FlowsPage, { params: {} });
-    const list = await screen.findByRole('list', { name: 'Flows to run' });
+    const list = await screen.findByRole('list', { name: '可运行的流程' });
     const cards = within(list).getAllByRole('listitem');
     expect(cards).toHaveLength(1);
     expect(within(cards[0]!).getByRole('heading', { name: 'Leave something' })).toBeTruthy();
     expect(cards[0]!.textContent).toContain('About Leave something.');
-    expect(within(cards[0]!).getByRole('link', { name: 'Run Leave something' }).getAttribute('href')).toBe('/f/leave');
-    expect(within(cards[0]!).queryByRole('link', { name: /^Edit/ })).toBeNull();
+    expect(within(cards[0]!).getByRole('link', { name: '运行 Leave something' }).getAttribute('href')).toBe('/f/leave');
+    expect(within(cards[0]!).queryByRole('link', { name: /^编辑/ })).toBeNull();
   });
 
   it('shows a manager every flow, those turned off too, to change', async () => {
     session.permissions = ['flows.run', 'flows.manage'];
     api();
     render(FlowsPage, { params: {} });
-    const list = await screen.findByRole('list', { name: 'Every flow' });
+    const list = await screen.findByRole('list', { name: '全部流程' });
     const [on, off] = within(list).getAllByRole('listitem');
-    expect(within(on!).getByRole('link', { name: 'Run Leave something' })).toBeTruthy();
-    expect(within(on!).getByRole('link', { name: 'Edit Leave something' }).getAttribute('href')).toBe('/flows/leave/edit');
-    expect(off!.textContent).toContain('Turned off');
-    expect(within(off!).queryByRole('link', { name: 'Run Old flow' })).toBeNull();
-    expect(within(off!).getByRole('button', { name: 'Turn Old flow on' })).toBeTruthy();
+    expect(within(on!).getByRole('link', { name: '运行 Leave something' })).toBeTruthy();
+    expect(within(on!).getByRole('link', { name: '编辑 Leave something' }).getAttribute('href')).toBe('/flows/leave/edit');
+    expect(off!.textContent).toContain('已关闭');
+    expect(within(off!).queryByRole('link', { name: '运行 Old flow' })).toBeNull();
+    expect(within(off!).getByRole('button', { name: '开启 Old flow' })).toBeTruthy();
     // The one primary action: a new flow.
-    expect(screen.getByRole('link', { name: 'New flow' }).className).toContain('btn-primary');
+    expect(screen.getByRole('link', { name: '新建流程' }).className).toContain('btn-primary');
   });
 });

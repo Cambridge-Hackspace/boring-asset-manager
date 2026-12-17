@@ -19,17 +19,17 @@ export function assistantSetup(baseURL: string, secret: string): SetupStep[] {
   return [
     {
       label: 'Claude Code',
-      hint: 'Run this in a terminal.',
+      hint: '在终端中运行此命令。',
       text: `claude mcp add --transport http bam ${endpoint} --header "Authorization: Bearer ${secret}"`,
     },
     {
-      label: 'Claude Desktop, and assistants that start programs',
-      hint: 'Add this to the assistant’s MCP configuration. It runs bam mcp, so the bam program must be installed.',
+      label: 'Claude Desktop，以及能启动程序的助理',
+      hint: '将此内容添加到助理的 MCP 配置中。它会运行 bam mcp，因此必须先安装 bam 程序。',
       text: JSON.stringify(desktop, null, 2),
     },
     {
-      label: 'Any other assistant',
-      hint: 'Give it the MCP address and send the token as a header.',
+      label: '其他助理',
+      hint: '向它提供 MCP 地址，并把令牌作为请求头发送。',
       text: `${endpoint}\nAuthorization: Bearer ${secret}`,
     },
   ];

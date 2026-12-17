@@ -37,13 +37,13 @@ describe('AssetForm', () => {
     });
     render(AssetForm, { params: {} });
 
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Drill' } });
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'Drill' } });
     expect(screen.queryByLabelText(/Serial/)).toBeNull();
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Tools' }));
     const serial = await screen.findByLabelText(/Serial/);
     await fireEvent.input(serial, { target: { value: 'SN-1' } });
-    await fireEvent.input(screen.getByLabelText('QR Code'), { target: { value: 'D-1' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.input(screen.getByLabelText('二维码'), { target: { value: 'D-1' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
 
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect(sent.find((r) => r.method === 'POST' && r.path === '/assets')!.body).toEqual({
@@ -68,13 +68,13 @@ describe('AssetForm', () => {
       'POST /assets': () => ({ status: 201, body: { asset: { asset: { id: 'new-id' } } } }),
     });
     render(AssetForm, { params: {} });
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Lathe' } });
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'Lathe' } });
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Tools' }));
     const picker = await screen.findByRole('combobox', { name: 'Keeper' });
     await fireEvent.focus(picker);
     await fireEvent.input(picker, { target: { value: 'ad' } });
     await fireEvent.mouseDown(await screen.findByRole('option', { name: 'Ada' }));
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect((sent.find((r) => r.method === 'POST' && r.path === '/assets')!.body as { field_values: unknown }).field_values).toEqual({ keeper: 'u1' });
   });
@@ -90,12 +90,12 @@ describe('AssetForm', () => {
       'POST /assets': () => ({ status: 201, body: { asset: { asset: { id: 'new-id' } } } }),
     });
     render(AssetForm, { params: {} });
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Saw' } });
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'Saw' } });
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Glue' }));
-    expect(screen.queryByLabelText(/Confirm it/)).toBeNull();
+    expect(screen.queryByLabelText(/确认：/)).toBeNull();
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Tools' }));
-    await fireEvent.click(await screen.findByLabelText(/Confirm it/));
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.click(await screen.findByLabelText(/确认：/));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect(sent.find((r) => r.method === 'POST' && r.path === '/assets')!.body).toMatchObject({ name: 'Saw', confirm: true });
   });
@@ -132,18 +132,18 @@ describe('AssetForm', () => {
     });
     render(AssetForm, { params: {} });
 
-    expect(await screen.findByRole('heading', { name: 'New asset like this one' })).toBeTruthy();
-    expect(((await screen.findByLabelText('Name')) as HTMLInputElement).value).toBe('Yellow PLA');
+    expect(await screen.findByRole('heading', { name: '新建类似资产' })).toBeTruthy();
+    expect(((await screen.findByLabelText('名称')) as HTMLInputElement).value).toBe('Yellow PLA');
     expect((await screen.findByLabelText('Color') as HTMLInputElement).value).toBe('Yellow');
-    expect((screen.getByLabelText('QR Code') as HTMLInputElement).value).toBe('SP-015');
-    expect((screen.getByLabelText('Quantity') as HTMLInputElement).value).toBe('1000');
+    expect((screen.getByLabelText('二维码') as HTMLInputElement).value).toBe('SP-015');
+    expect((screen.getByLabelText('数量') as HTMLInputElement).value).toBe('1000');
     expect((screen.getByRole('checkbox', { name: 'Filament' }) as HTMLInputElement).checked).toBe(true);
     // Where it is goes where it is chosen; the rest are listed, each to keep or not.
     expect(screen.getByText('Shelf 2')).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: 'used with Prusa' }) as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(screen.getByRole('checkbox', { name: 'part of Starter kit' }));
     await fireEvent.input(screen.getByLabelText('Color'), { target: { value: 'Blue' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
 
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect(sent.find((r) => r.method === 'POST' && r.path === '/assets')!.body).toEqual({
@@ -180,14 +180,14 @@ describe('AssetForm', () => {
       expect(box.checked).toBe(true);
       expect(document.querySelector('img')!.getAttribute('src')).toBe('/api/v1/assets/spool/attachments/front?size=thumb');
       if (untick) await fireEvent.click(box);
-      await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+      await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
       await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
       cleanup();
       return api.sent.filter((r) => r.path === '/assets/new-id/attachments/copy').map((r) => r.body);
     };
-    expect(await made(false, [photo('front'), photo('side')], 'Copy its 2 photos')).toEqual([{ from_asset_id: 'spool' }]);
-    expect(await made(true, [photo('front'), photo('side')], 'Copy its 2 photos')).toEqual([]);
-    expect(await made(false, [photo('front'), manual], 'Copy its 2 attachments')).toEqual([{ from_asset_id: 'spool' }]);
+    expect(await made(false, [photo('front'), photo('side')], '复制它的 2 张照片')).toEqual([{ from_asset_id: 'spool' }]);
+    expect(await made(true, [photo('front'), photo('side')], '复制它的 2 张照片')).toEqual([]);
+    expect(await made(false, [photo('front'), manual], '复制它的 2 个附件')).toEqual([{ from_asset_id: 'spool' }]);
   });
 
   it('starts in a place, in a category, or linked to another, from the new asset’s side', async () => {
@@ -210,13 +210,13 @@ describe('AssetForm', () => {
     navigate('/assets/new?in=bin&category=bits&link=part:in&to=drill');
     const { sent } = fakeApi(routes);
     render(AssetForm, { params: {} });
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Chuck key' } });
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'Chuck key' } });
     expect((screen.getByRole('checkbox', { name: 'Bits' }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole('checkbox', { name: 'Tools' }) as HTMLInputElement).checked).toBe(false);
     expect(screen.getByText('Bin A3')).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: 'part of Drill' }) as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe('/assets/bin');
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    expect(screen.getByRole('link', { name: '取消' }).getAttribute('href')).toBe('/assets/bin');
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect(sent.find((r) => r.method === 'POST' && r.path === '/assets')!.body).toMatchObject({ category_ids: ['bits'] });
     expect(sent.filter((r) => r.path === '/assets/new-id/links').map((r) => r.body)).toEqual([
@@ -238,7 +238,7 @@ describe('AssetForm', () => {
     fakeApi(routes);
     render(AssetForm, { params: {} });
     expect(((await screen.findByRole('checkbox', { name: 'Tools' })) as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe('/categories/tools');
+    expect(screen.getByRole('link', { name: '取消' }).getAttribute('href')).toBe('/categories/tools');
   });
 
   it('creates one and keeps the form for the next, with the next code in the series', async () => {
@@ -252,18 +252,18 @@ describe('AssetForm', () => {
       'GET /assets/s1/copy': () => ({ copy: { generator_keys: [{ generator_type: 'qr', assigned_code: 'SP-016' }] } }),
     });
     render(AssetForm, { params: {} });
-    const nameInput = (await screen.findByLabelText('Name')) as HTMLInputElement;
+    const nameInput = (await screen.findByLabelText('名称')) as HTMLInputElement;
     await fireEvent.input(nameInput, { target: { value: 'Yellow PLA' } });
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Filament' }));
     await fireEvent.input(await screen.findByLabelText('Color'), { target: { value: 'Yellow' } });
-    await fireEvent.input(screen.getByLabelText('QR Code'), { target: { value: 'SP-015' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Create and add another' }));
+    await fireEvent.input(screen.getByLabelText('二维码'), { target: { value: 'SP-015' } });
+    await fireEvent.click(screen.getByRole('button', { name: '创建并继续添加' }));
 
     // Still here, with what it was, but the next code; and it says what it made.
     expect(await screen.findByRole('link', { name: 'Yellow PLA' })).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toMatch(/Created Yellow PLA\. The form is ready for the next\./);
+    expect(screen.getByRole('status').textContent).toMatch(/已创建 Yellow PLA。表单已为下一个资产准备好。/);
     expect(router.path).not.toBe('/assets/s1');
-    await vi.waitFor(() => expect((screen.getByLabelText('QR Code') as HTMLInputElement).value).toBe('SP-016'));
+    await vi.waitFor(() => expect((screen.getByLabelText('二维码') as HTMLInputElement).value).toBe('SP-016'));
     expect(nameInput.value).toBe('Yellow PLA');
     expect(document.activeElement).toBe(nameInput);
     expect((screen.getByLabelText('Color') as HTMLInputElement).value).toBe('Yellow');
@@ -271,7 +271,7 @@ describe('AssetForm', () => {
 
     // The next, and then the last as usual.
     await fireEvent.input(nameInput, { target: { value: 'Blue PLA' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.click(screen.getByRole('button', { name: '创建资产' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets/s2'));
     expect(sent.filter((r) => r.method === 'POST' && r.path === '/assets').map((r) => (r.body as { generator_keys: unknown }).generator_keys)).toEqual([
       [{ generator_type: 'qr', assigned_code: 'SP-015' }],
@@ -302,13 +302,13 @@ describe('AssetForm', () => {
     });
     render(AssetForm, { params: {} });
 
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Drill' } });
-    expect(screen.getAllByRole('button', { name: 'Assign the next code' })).toHaveLength(1);
-    await fireEvent.click(screen.getByRole('button', { name: 'Add tag' }));
-    expect(await screen.findByText('Hold the tag to the back of the phone.')).toBeTruthy();
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'Drill' } });
+    expect(screen.getAllByRole('button', { name: '分配下一个编号' })).toHaveLength(1);
+    await fireEvent.click(screen.getByRole('button', { name: '添加标签' }));
+    expect(await screen.findByText('将标签贴在手机背面。')).toBeTruthy();
     reading!({ serialNumber: '04:a2:3b:1c:5d:80:00' });
     await vi.waitFor(() => expect((screen.getByLabelText('NFC tag') as HTMLInputElement).value).toBe('04:A2:3B:1C:5D:80:00'));
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
 
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect((sent.find((r) => r.method === 'POST' && r.path === '/assets')!.body as { generator_keys: unknown }).generator_keys).toEqual([
@@ -326,7 +326,7 @@ describe('AssetForm', () => {
     });
     render(AssetForm, { params: {} });
     expect(await screen.findByLabelText('NFC tag')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Add tag' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '添加标签' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Assign the next code' })).toBeNull();
   });
 
@@ -361,8 +361,8 @@ describe('AssetForm', () => {
     render(AssetForm, { params: { id: 'a1' } });
 
     // Named by its field's label (#171).
-    expect(await screen.findByText(/Kept from former categories, unchanged: Old note\./)).toBeTruthy();
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/从原分类保留、未修改：Old note。/)).toBeTruthy();
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     const weight = await screen.findByLabelText('Weight');
     await vi.waitFor(() => expect(weight.getAttribute('aria-invalid')).toBe('true'));
     expect(weight.getAttribute('aria-describedby')).toBe('field:weight-error');
@@ -380,13 +380,13 @@ describe('AssetForm', () => {
       'POST /assets': () => ({ status: 201, body: { asset: { asset: { id: 'new-id' } } } }),
     });
     render(AssetForm, { params: {} });
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'M3 screws' } });
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'M3 screws' } });
     expect(screen.queryByLabelText('Quantity')).toBeNull();
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Count stock by quantity' }));
-    await fireEvent.input(screen.getByLabelText('Quantity'), { target: { value: '200' } });
-    await fireEvent.input(screen.getByLabelText('Unit (optional)'), { target: { value: 'pcs' } });
-    await fireEvent.input(screen.getByLabelText('Low stock threshold (optional)'), { target: { value: '50' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: '按数量统计库存' }));
+    await fireEvent.input(screen.getByLabelText('数量'), { target: { value: '200' } });
+    await fireEvent.input(screen.getByLabelText('单位（可选）'), { target: { value: 'pcs' } });
+    await fireEvent.input(screen.getByLabelText('低库存阈值（可选）'), { target: { value: '50' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect(sent.find((r) => r.method === 'POST' && r.path === '/assets')!.body).toMatchObject({
       stock: { quantity: 200, unit: 'pcs', low_stock_threshold: 50 },
@@ -420,10 +420,10 @@ describe('AssetForm', () => {
       'PUT /assets/a1': () => ({ asset: existing }),
     });
     render(AssetForm, { params: { id: 'a1' } });
-    const unit = await screen.findByLabelText('Unit (optional)');
-    expect((screen.getByLabelText('Quantity') as HTMLInputElement).value).toBe('40');
+    const unit = await screen.findByLabelText('单位（可选）');
+    expect((screen.getByLabelText('数量') as HTMLInputElement).value).toBe('40');
     await fireEvent.input(unit, { target: { value: 'screws' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(edit.sent.some((r) => r.method === 'PUT')).toBe(true));
     expect(edit.sent.find((r) => r.method === 'PUT')!.body).toMatchObject({ stock: { unit: 'screws', low_stock_threshold: 50 } });
     expect((edit.sent.find((r) => r.method === 'PUT')!.body as { stock: object }).stock).not.toHaveProperty('quantity');
@@ -443,10 +443,10 @@ describe('AssetForm', () => {
     };
     let { sent } = fakeApi(routes);
     render(AssetForm, { params: {} });
-    const box = (await screen.findByRole('checkbox', { name: 'Add a label to the print queue' })) as HTMLInputElement;
+    const box = (await screen.findByRole('checkbox', { name: '将标签加入打印队列' })) as HTMLInputElement;
     expect(box.checked).toBe(true);
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Drill' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Drill' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets/new-id'));
     expect(sent.find((r) => r.path === '/spool')!.body).toEqual({ asset_ids: ['new-id'] });
     cleanup();
@@ -454,23 +454,23 @@ describe('AssetForm', () => {
     // Unticked once, it stays unticked, and nothing is queued.
     ({ sent } = fakeApi(routes));
     render(AssetForm, { params: {} });
-    await fireEvent.click(await screen.findByRole('checkbox', { name: 'Add a label to the print queue' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Saw' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create asset' }));
+    await fireEvent.click(await screen.findByRole('checkbox', { name: '将标签加入打印队列' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Saw' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建资产' }));
     await vi.waitFor(() => expect(sent.some((r) => r.path === '/assets' && r.method === 'POST')).toBe(true));
     await new Promise((r) => setTimeout(r, 20));
     expect(sent.some((r) => r.path === '/spool')).toBe(false);
     cleanup();
     fakeApi(routes);
     render(AssetForm, { params: {} });
-    expect(((await screen.findByRole('checkbox', { name: 'Add a label to the print queue' })) as HTMLInputElement).checked).toBe(false);
+    expect(((await screen.findByRole('checkbox', { name: '将标签加入打印队列' })) as HTMLInputElement).checked).toBe(false);
   });
 
   it('offers the spool only to those who print labels, and only for new assets', async () => {
     fakeApi({ 'GET /categories': () => ({ categories: [] }), 'GET /generators': () => ({ generators: [] }), 'POST /categories/effective-fields': () => ({ fields: [] }) });
     render(AssetForm, { params: {} });
-    await screen.findByLabelText('Name');
-    expect(screen.queryByRole('checkbox', { name: 'Add a label to the print queue' })).toBeNull();
+    await screen.findByLabelText('名称');
+    expect(screen.queryByRole('checkbox', { name: '将标签加入打印队列' })).toBeNull();
   });
 });
 
@@ -520,12 +520,12 @@ describe('AssetForm icons', () => {
   it("shows the icon its categories give it, and sends one of its own only once chosen", async () => {
     const { sent } = serve(editing(null));
     render(AssetForm, { params: { id: 'a1' } });
-    expect(await screen.findByText('From Storage.')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Choose another…' }));
+    expect(await screen.findByText('来自 Storage。')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '选择其他图标…' }));
     await fireEvent.click(screen.getByRole('button', { name: 'crate-down' }));
-    expect(screen.getByText(/Its own,/).textContent).toContain('crate-down');
+    expect(screen.getAllByText(/自有图标/).some((el) => el.textContent?.includes('crate-down'))).toBe(true);
     expect(screen.queryByRole('group', { name: 'Choose an icon' })).toBeNull();
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(put(sent)).toBeTruthy());
     expect(put(sent).icon_name).toBe('crate-down');
   });
@@ -534,8 +534,8 @@ describe('AssetForm icons', () => {
     const first = serve(editing('gone'));
     render(AssetForm, { params: { id: 'a1' } });
     // no longer drawn: said so, and kept as it is when saved
-    expect((await screen.findByText(/Its own,/)).textContent).toContain('no icon is drawn by that name any more');
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    expect((await screen.findAllByText(/自有图标/)).some((el) => el.textContent?.includes('已没有用这个名称绘制的图标'))).toBe(true);
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(put(first.sent)).toBeTruthy());
     expect(put(first.sent)).not.toHaveProperty('icon_name');
 
@@ -543,9 +543,9 @@ describe('AssetForm icons', () => {
     vi.unstubAllGlobals();
     const second = serve(editing('crate-down'));
     render(AssetForm, { params: { id: 'a1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: "Use the category's" }));
-    expect(screen.getByText('From Storage.')).toBeTruthy();
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '使用分类图标' }));
+    expect(screen.getByText('来自 Storage。')).toBeTruthy();
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(put(second.sent)).toBeTruthy());
     expect(put(second.sent).icon_name).toBeNull();
   });
@@ -553,11 +553,11 @@ describe('AssetForm icons', () => {
   it('says what its labels print, and sets a label icon of its own apart', async () => {
     const { sent } = serve(editing(null), { category_icons: { storage: 'crate', bins: 'crate' }, rendition_icons: { label: { storage: 'crate-label', bins: 'crate-label' } } });
     render(AssetForm, { params: { id: 'a1' } });
-    expect((await screen.findByText(/On its labels:/)).textContent).toMatch(/crate-label,\s+from Storage\./);
-    await fireEvent.click(screen.getByRole('button', { name: 'Choose a label icon…' }));
+    expect((await screen.findByText(/标签上：/)).textContent).toMatch(/crate-label，来自 Storage。/);
+    await fireEvent.click(screen.getByRole('button', { name: '选择标签图标…' }));
     await fireEvent.click(screen.getByRole('button', { name: 'crate-down' }));
-    expect(screen.getByText(/On its labels:/).textContent).toMatch(/its own label icon,\s+crate-down/);
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText(/标签上：/).textContent).toMatch(/自有标签图标 crate-down/);
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.filter((r) => r.method === 'PUT')).toHaveLength(2));
     const [edit, label] = sent.filter((r) => r.method === 'PUT');
     expect(edit!.body).not.toHaveProperty('icon_name');
@@ -567,14 +567,14 @@ describe('AssetForm icons', () => {
   it('with no label icon anywhere, says its labels print the same', async () => {
     serve(editing(null));
     render(AssetForm, { params: { id: 'a1' } });
-    expect((await screen.findByText(/On its labels:/)).textContent).toMatch(/the same as above\./);
-    expect(screen.getByText(/On its labels:/).textContent).not.toContain('Storage');
+    expect((await screen.findByText(/标签上：/)).textContent).toMatch(/与上面相同。/);
+    expect(screen.getByText(/标签上：/).textContent).not.toContain('Storage');
   });
 
   it('prints its own icon on its labels when it has no label icon of its own', async () => {
     serve(editing('crate-down'), { category_icons: { storage: 'crate', bins: 'crate' }, rendition_icons: { label: { storage: 'crate-label', bins: 'crate-label' } } });
     render(AssetForm, { params: { id: 'a1' } });
-    expect((await screen.findByText(/On its labels:/)).textContent).toMatch(/its own icon, as above\./);
+    expect((await screen.findByText(/标签上：/)).textContent).toMatch(/它的自有图标，同上。/);
   });
 });
 
@@ -615,13 +615,13 @@ describe('AssetForm purchase', () => {
   it('changes where it came from, its invoice one of its attachments', async () => {
     const { sent } = serveEdit(bought());
     render(AssetForm, { params: { id: 'a1' } });
-    const vendor = (await screen.findByLabelText('Vendor')) as HTMLSelectElement;
+    const vendor = (await screen.findByLabelText('供应商')) as HTMLSelectElement;
     expect(vendor.value).toBe('acme');
-    expect((screen.getByLabelText('Price') as HTMLInputElement).value).toBe('129.99');
+    expect((screen.getByLabelText('价格') as HTMLInputElement).value).toBe('129.99');
     await fireEvent.change(vendor, { target: { value: 'bolts' } });
-    await fireEvent.input(screen.getByLabelText('Warranty ends'), { target: { value: '2028-01-09' } });
-    await fireEvent.change(screen.getByLabelText('Invoice'), { target: { value: 'inv' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.input(screen.getByLabelText('保修截止'), { target: { value: '2028-01-09' } });
+    await fireEvent.change(screen.getByLabelText('发票'), { target: { value: 'inv' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     expect((sent.find((r) => r.method === 'PUT')!.body as { purchase: unknown }).purchase).toEqual({
       vendor_id: 'bolts',
@@ -638,16 +638,16 @@ describe('AssetForm purchase', () => {
   it('refuses a price it cannot read, beside the price', async () => {
     const { sent } = serveEdit(bought());
     render(AssetForm, { params: { id: 'a1' } });
-    await fireEvent.input(await screen.findByLabelText('Price'), { target: { value: '£12' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/without a currency symbol/);
+    await fireEvent.input(await screen.findByLabelText('价格'), { target: { value: '£12' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/请将价格写为数字（例如 12\.50），不要带货币符号。/);
     expect(sent.some((r) => r.method === 'PUT')).toBe(false);
   });
 
   it('leaves a price hidden from the viewer alone', async () => {
     serveEdit(bought(true));
     render(AssetForm, { params: { id: 'a1' } });
-    expect(((await screen.findByLabelText('Price')) as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByText(/hidden from you, and stay as they are/)).toBeTruthy();
+    expect(((await screen.findByLabelText('价格')) as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/对你隐藏，并保持不变/)).toBeTruthy();
   });
 });

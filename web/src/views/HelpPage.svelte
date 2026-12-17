@@ -13,10 +13,10 @@
 </script>
 
 <div class="flex flex-col gap-8 md:flex-row">
-  <nav aria-label="Help topics" class="md:w-56 md:shrink-0">
-    <p class="mb-2 hidden text-sm font-semibold text-zinc-600 md:block dark:text-zinc-400">Help</p>
+  <nav aria-label="帮助主题" class="md:w-56 md:shrink-0">
+    <p class="mb-2 hidden text-sm font-semibold text-zinc-600 md:block dark:text-zinc-400">帮助</p>
     <button type="button" class="btn-secondary md:hidden" aria-expanded={topicsOpen} aria-controls="help-topics" onclick={() => (topicsOpen = !topicsOpen)}>
-      All help topics <span aria-hidden="true">{topicsOpen ? '▴' : '▾'}</span>
+      所有帮助主题 <span aria-hidden="true">{topicsOpen ? '▴' : '▾'}</span>
     </button>
     <ul id="help-topics" class="mt-2 space-y-1 text-sm md:mt-0 md:block {topicsOpen ? '' : 'hidden'}">
       {#each helpTopics as t (t.slug)}
@@ -28,8 +28,8 @@
   </nav>
   <article class="help max-w-prose">
     {#if slug && !topic}
-      <h1 class="mb-4 text-2xl font-bold">No such help</h1>
-      <p class="text-sm">Choose a topic from the list.</p>
+      <h1 class="mb-4 text-2xl font-bold">找不到此帮助</h1>
+      <p class="text-sm">请从列表中选择一个主题。</p>
     {:else}
       {@const shown = topic ?? helpTopic('start')!}
       <h1 class="mb-4 text-2xl font-bold">{shown.title}</h1>

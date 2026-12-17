@@ -1,38 +1,38 @@
-# Review
+# 审核
 
-When many people record what is in their area, or an assistant drafts records for someone, review states tell what has been checked from what has not, and ask for records to be checked again before they go stale. They are off until a category turns them on, on its **Review** tab; an asset in no category that uses them has none.
+当许多人记录自己所在区域的物品，或助手替某人起草记录时，审核状态可以区分哪些已经检查、哪些还没有，并要求记录在接受检查后定期复核，以免过时。审核默认关闭，直到某个分类在其 **审核** 标签页中启用它；不属于任何启用审核状态的分类的资产没有审核状态。
 
-## The states
+## 状态
 
-- **Draft**: recorded, not yet checked. Anything added is a draft, unless whoever adds it may confirm it and ticks **Confirm it**.
-- **Confirmed**: someone responsible for it says it is right. **Confirm** on the asset's page needs the *Confirm assets* permission.
-- **Verified**: checked again by someone else, such as whoever keeps the inventory. **Verify** needs the *Verify assets* permission, and so does **Return to draft**, which asks what is wrong with it.
+- **草稿**：已记录，尚未检查。添加的任何内容都会成为草稿，除非添加者有权确认，并勾选了 **确认它**。
+- **已确认**：负责的人表示内容是正确的。资产页面上的 **确认** 需要 *确认资产* 权限。
+- **已验证**：由另一个人再次检查，例如负责库存的人。**验证** 需要 *验证资产* 权限，**退回草稿** 也需要，后者会询问存在什么问题。
 
-Someone cannot verify what they confirmed themselves, unless the category allows it. Each move is kept in the asset's history, with who made it and what they said.
+一个人不能验证自己确认过的内容，除非分类允许这样做。每次状态变更都会记录在资产的历史记录中，包括操作者和说明。
 
-## A category's settings
+## 分类的设置
 
-Each setting is the category's own, or taken from the category above it, as fields are:
+每项设置都使用分类自己的值，或继承自上一级分类，与字段的继承方式相同：
 
-- **Review states**: on or off for its assets and those below it.
-- **Review every**: how many months after an asset is confirmed or verified it is due to be checked again, or no review dates.
-- **Editing a confirmed or verified asset**: returns it to draft, unless the category says it keeps its state.
-- **Whoever confirmed it verifying it**: allowed, or someone else verifies.
+- **审核状态**：为其资产及其下级分类的资产开启或关闭。
+- **审核周期**：资产被确认或验证后多少个月需要再次检查，或选择不设审核日期。
+- **编辑已确认或已验证的资产**：将其退回草稿，除非分类设置为保留原状态。
+- **确认者是否可以验证**：允许；或由其他人验证。
 
-## Reviews due
+## 到期审核
 
-An asset's review is **due** a number of days before its date, 14 unless your admin changes it under **Notifications**, and **overdue** after it. It shows on the asset's page, and the home page's **To review** shows those who can confirm how many are due, with drafts to confirm, assets waiting to be verified and assistants' changes waiting. A notification channel can announce *An asset's review falls due*, once for each date. **Confirm again** or **Verify again** starts the next period.
+资产的审核会在其日期前若干天变为**到期**（默认 14 天，除非管理员在 **通知** 下更改），日期过后则变为**已逾期**。它会显示在资产页面上，首页的 **待审核** 会向能够确认的人显示有多少项到期、有多少草稿待确认、有多少资产等待验证，以及有多少助手的更改等待处理。通知渠道可以发送 *资产的审核到期*，每个日期只发送一次。**再次确认** 或 **再次验证** 会开始下一个审核周期。
 
-The asset list's **Review** filter finds drafts, confirmed or verified assets, reviews due or overdue, and assistant changes. Reports and labels can show `{{asset.review_state}}`, `{{asset.review_due}}`, `{{asset.confirmed_at}}` and `{{asset.confirmed_by}}`. Exports have a `review_state` column; an import ignores it, and what it adds is a draft unless you tick **Confirm the assets it adds**.
+资产列表的 **审核** 筛选器可以查找草稿、已确认或已验证的资产、已到期或已逾期的审核，以及助手的更改。报表和标签可以显示 `{{asset.review_state}}`、`{{asset.review_due}}`、`{{asset.confirmed_at}}` 和 `{{asset.confirmed_by}}`。导出文件中有 `review_state` 列；导入会忽略它，导入的内容会成为草稿，除非勾选 **确认所添加的资产**。
 
-## Assistants' changes
+## 助手的更改
 
-Changes made through an assistant land as drafts, unless your admin turns that off: the assistant proposes, and a person decides. The asset's page says what changed it, with:
+通过助手进行的更改会以草稿形式生效，除非管理员关闭这一行为：助手提出建议，由人决定。资产页面会说明更改了什么，并提供：
 
-- **Accept**: the changes become yours, and the asset is as your own edit would have left it.
-- **Accept and confirm**: the same, and confirmed, if you may confirm it.
-- **Reject**: puts the asset back as it was before the changes, in the state it had, or archives an asset the assistant added. Its attachments and quantity stay as they are.
+- **接受**：更改归到你名下，资产状态就像你亲自编辑后一样。
+- **接受并确认**：效果相同，并且会变为已确认状态（如果你有权确认）。
+- **拒绝**：将资产恢复到更改之前的状态，包括它当时所处的状态；如果资产是助手添加的，则将其归档。它的附件和数量保持不变。
 
-Editing an asset with an assistant's changes waiting accepts them. An assistant cannot confirm, verify or accept anything itself.
+编辑一项有待处理的助手更改的资产会接受这些更改。助手不能自行确认、验证或接受任何内容。
 
-Flows can file what they add as confirmed, and a Change step can confirm.
+流程可以在归档时将新增内容设为已确认，更改步骤也可以进行确认。

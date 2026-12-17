@@ -93,10 +93,10 @@
         </button>
         {#if p.summary}<span class="min-w-0 truncate pr-1 font-normal text-zinc-600 dark:text-zinc-400" data-summary>{p.summary}</span>{/if}
         <span class="flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-          <button type="button" class="inline-grid h-8 w-8 place-items-center disabled:invisible" aria-label="Move {p.title} up" disabled={i === 0} onclick={() => move(p.id, -1)}>
+          <button type="button" class="inline-grid h-8 w-8 place-items-center disabled:invisible" aria-label="上移 {p.title}" disabled={i === 0} onclick={() => move(p.id, -1)}>
             <Icon name="up" size={14} />
           </button>
-          <button type="button" class="inline-grid h-8 w-8 place-items-center disabled:invisible" aria-label="Move {p.title} down" disabled={i === shown.length - 1} onclick={() => move(p.id, 1)}>
+          <button type="button" class="inline-grid h-8 w-8 place-items-center disabled:invisible" aria-label="下移 {p.title}" disabled={i === shown.length - 1} onclick={() => move(p.id, 1)}>
             <Icon name="down" size={14} />
           </button>
         </span>

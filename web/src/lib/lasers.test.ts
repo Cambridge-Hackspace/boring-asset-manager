@@ -26,10 +26,10 @@ describe('lasers', () => {
 
   it('says what a material does, in words', () => {
     expect(describeMaterial({ id: 'b', name: 'Birch', engrave: { power: 30, speed: 150, passes: 1, lpi: 254 }, cut: { power: 100, speed: 8, passes: 2 } })).toBe(
-      'Engraves at 30% and 150 mm/s, 1 pass, 254 lines an inch; cuts at 100% and 8 mm/s, 2 passes',
+      '雕刻：功率 30%、速度 150 mm/s、1 遍、每英寸 254 线；切割：功率 100%、速度 8 mm/s、2 遍',
     );
     expect(describeMaterial({ id: 'a', name: 'Acrylic', engrave: { power: 20, speed: 200, passes: 2, lpi: 254 }, from_back: true })).toBe(
-      'Engraves at 20% and 200 mm/s, 2 passes, 254 lines an inch; not cut; engraved from the back, mirrored',
+      '雕刻：功率 20%、速度 200 mm/s、2 遍、每英寸 254 线；不切割；从背面雕刻，镜像',
     );
   });
 
@@ -41,12 +41,12 @@ describe('lasers', () => {
 
   it('reads sizes, states and interlocks', () => {
     expect(templateMM({ units: 'in', width: 2, height: 1 })).toEqual({ width: 50.8, height: 25.4 });
-    expect(jobStateText('ready')).toContain('press the button');
+    expect(jobStateText('ready')).toContain('请按机器上的按钮开始');
     expect(underWay('paused')).toBe(true);
     expect(underWay('prepared')).toBe(false);
-    expect(interlockName('safety_key')).toBe('Safety key');
-    expect(interlockName('firmware')).toBe('Firmware');
-    expect(interlockName('drawer')).toBe('Drawer');
+    expect(interlockName('safety_key')).toBe('安全钥匙');
+    expect(interlockName('firmware')).toBe('固件');
+    expect(interlockName('drawer')).toBe('抽屉');
   });
 
   it('places the label on a turned workpiece, and on one recorded before pieces turned', () => {
@@ -60,14 +60,14 @@ describe('lasers', () => {
   });
 
   it('says where the label goes, and how the camera is calibrated', () => {
-    expect(cornerName('bottom_right')).toBe('bottom right corner');
-    expect(cornerName(undefined)).toBe('center');
+    expect(cornerName('bottom_right')).toBe('右下角');
+    expect(cornerName(undefined)).toBe('居中');
     expect(scrapText({ marks: [], diameter_mm: 4, origin_diameter_mm: 6.4, scrap: [32.8, 26.8, 134.4, 96.4] })).toBe(
-      'Lay light scrap at least 134.4 × 96.4 mm with its top left corner 32.8 mm from the left of the work area and 26.8 mm from its top',
+      '请铺设至少 134.4 × 96.4 mm 的浅色废料，使其左上角距工作区域左侧 32.8 mm、距上侧 26.8 mm',
     );
-    expect(calibrationText(null)).toMatch(/^Not calibrated/);
+    expect(calibrationText(null)).toMatch(/^尚未校准/);
     const c = { printer_id: 'p', model: 'panel', image_width: 800, image_height: 600, z_mm: 3, marks: 9, rms_mm: 0.12, max_mm: 0.2, created_at: '2026-11-11T12:00:00Z' } as LaserCalibration;
-    expect(calibrationText(c)).toContain('for a surface 3 mm above the bed, from 9 marks fitting within 0.12 mm (0.2 mm at worst)');
+    expect(calibrationText(c)).toContain('适用于高出加工床 3 mm 的表面；使用了 9 个标记，拟合误差在 0.12 mm 以内（最差 0.2 mm）。');
     expect(heightFits(c, 3.9, 1)).toBe(true);
     expect(heightFits(c, 4.5, 1)).toBe(false);
     expect(heightFits(null, 3, 1)).toBe(false);

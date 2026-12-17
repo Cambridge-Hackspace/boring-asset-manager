@@ -36,22 +36,22 @@ describe('ContractsPage', () => {
   it('lists contracts by when they end, and turns the order round', async () => {
     fakeApi({ 'GET /contracts': () => ({ contracts: [open, later, soon] }) });
     render(ContractsPage, { params: {} });
-    const table = await screen.findByRole('table', { name: 'Contracts' });
+    const table = await screen.findByRole('table', { name: '合同' });
     expect(names(table)).toEqual(['Laser upkeep', 'CAD seats', 'Cleaning']);
     const [, first, second, third] = within(table).getAllByRole('row');
-    expect(within(first!).getAllByRole('cell').map((c) => c.textContent?.trim())).toEqual(['Laser upkeep', 'Maintenance', 'Acme', '2099-03-31', '2 assets']);
+    expect(within(first!).getAllByRole('cell').map((c) => c.textContent?.trim())).toEqual(['Laser upkeep', '维护', 'Acme', '2099-03-31', '2 个资产']);
     expect(within(first!).getByRole('link', { name: 'Laser upkeep' }).getAttribute('href')).toBe('/contracts/k1');
-    expect(second!.textContent).toContain('notice by 2099-08-31');
-    expect(third!.textContent).toContain('No end');
+    expect(second!.textContent).toContain('须在 2099-08-31 前通知');
+    expect(third!.textContent).toContain('无结束日期');
 
-    const ends = within(table).getByRole('columnheader', { name: /Ends/ });
+    const ends = within(table).getByRole('columnheader', { name: /结束日期/ });
     expect(ends.getAttribute('aria-sort')).toBe('ascending');
     await fireEvent.click(within(ends).getByRole('button'));
     expect(ends.getAttribute('aria-sort')).toBe('descending');
     expect(names(table)).toEqual(['CAD seats', 'Laser upkeep', 'Cleaning']);
     expect(location.search).toBe('?sort=desc');
     // Only those who manage vendors make contracts.
-    expect(screen.queryByRole('link', { name: 'New contract' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '新建合同' })).toBeNull();
   });
 
   it('searches, keeping the search in the address', async () => {
@@ -59,8 +59,8 @@ describe('ContractsPage', () => {
     const { fetchMock } = fakeApi({ 'GET /contracts': () => ({ contracts: [] }) });
     at('?q=laser');
     render(ContractsPage, { params: {} });
-    expect(await screen.findByText('No contracts match.')).toBeTruthy();
+    expect(await screen.findByText('没有匹配的合同。')).toBeTruthy();
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/contracts?q=laser');
-    expect(screen.getByRole('link', { name: 'New contract' }).getAttribute('href')).toBe('/contracts/new');
+    expect(screen.getByRole('link', { name: '新建合同' }).getAttribute('href')).toBe('/contracts/new');
   });
 });

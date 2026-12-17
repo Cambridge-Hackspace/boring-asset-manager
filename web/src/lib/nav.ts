@@ -7,6 +7,17 @@ import type { Permission } from './models';
 export const navGroups = ['Catalog', 'Labels', 'Admin'] as const;
 export type NavGroup = (typeof navGroups)[number];
 
+/** What each group is called on screen. The keys stay as they are: routes refer to them. */
+export const navGroupLabels: Record<NavGroup, string> = {
+  Catalog: '基础数据',
+  Labels: '标签打印',
+  Admin: '管理',
+};
+
+export function navGroupLabel(group: NavGroup): string {
+  return navGroupLabels[group];
+}
+
 /** What navigation needs of a route. */
 export interface NavRoute {
   pattern: string;

@@ -64,10 +64,10 @@
   const kb = (n: number) => `${Math.max(1, Math.round(n / 1024))} KB`;
 </script>
 
-<PageHeader title="Images" lede="PNG or JPEG, up to 2 MiB and 4096 × 4096 pixels, for use in label templates.">
+<PageHeader title="图片" lede="PNG 或 JPEG，最大 2 MiB、4096 × 4096 像素，用于标签模板。">
   {#snippet actions()}
     <label class="btn-primary cursor-pointer">
-      {uploading ? 'Uploading…' : 'Upload image'}
+      {uploading ? '上传中…' : '上传图片'}
       <input type="file" accept="image/png,image/jpeg" class="sr-only" onchange={upload} disabled={uploading} />
     </label>
   {/snippet}
@@ -75,9 +75,9 @@
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading images…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载图片…</p>
 {:else if images.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No images yet.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">暂无图片。</p>
 {:else}
   <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {#each images as img (img.id)}
@@ -88,12 +88,12 @@
         <p class="text-xs text-zinc-600 dark:text-zinc-400">{img.width_px} × {img.height_px} px, {kb(img.byte_size)}</p>
         <p class="text-xs">
           {#if users.length}
-            Used by {#each users as t, i (t.id)}{i ? ', ' : ''}<a class="underline" href="/templates/{encodeURIComponent(t.id)}/edit">{t.name}</a>{/each}
+            用于 {#each users as t, i (t.id)}{i ? ', ' : ''}<a class="underline" href="/templates/{encodeURIComponent(t.id)}/edit">{t.name}</a>{/each}
           {:else}
-            Not used by any template.
+            未被任何标签模板使用。
           {/if}
         </p>
-        <ConfirmButton label="Delete" question="Delete {img.filename}?" disabled={users.length > 0} onconfirm={() => remove(img)} />
+        <ConfirmButton label="删除" question="删除 {img.filename}？" disabled={users.length > 0} onconfirm={() => remove(img)} />
       </li>
     {/each}
   </ul>

@@ -1,82 +1,82 @@
-# Icons
+# 图标
 
-A category can have an **icon**: a small isometric drawing of what its assets are. A subcategory shows its parent's icon until it has one of its own. With no icons anywhere, BAM! shows none.
+分类可以有一个**图标**：一幅表示其资产是什么的小型等距图画。子分类在没有自己的图标时显示父分类的图标。如果任何地方都没有图标，BAM! 不会显示图标。
 
-## Drawing one
+## 绘制图标
 
-Icons are written, not drawn: each is a short text in **isolex**, a language for icons. Open a category, go to **Icon**, and choose a way to start:
+图标是写出来的，而不是画出来的：每个图标都是一段简短的 **isolex** 文本，这是一种用于图标的语言。打开一个分类，进入 **图标**，然后选择一种开始方式：
 
-- **Extend** the icon of the category above it, and change one part.
-- **Start from a box**, a plain cube to build on.
-- **Copy** another category's icon.
+- **扩展**上一个分类的图标，并修改其中一个部分。
+- 从一个**方框**开始，即用一个普通立方体作为基础来构建。
+- **复制**另一个分类的图标。
 
-A part can be turned a quarter at a time, mirrored, rotated, slanted or laid flat on a face of a box, and an icon can carry words, such as a rack position or a port count, set in a font kept in the **Library**.
+部件可以每次旋转四分之一圈、镜像、旋转、倾斜或平放在立方体的某个面上；图标还可以带文字，例如机架位置或端口数量，文字使用保存在 **图库** 中的字体。
 
-The editor checks what you write as you type, and shows it beside the editor, in light and in dark, with the icons of the category's subcategories. A mistake is underlined, and listed under **Problems**; choose one to go to it. **Ctrl+Space** suggests what can go where the cursor is, such as a shape or a color. **Tab** indents; to leave the editor with the keyboard, press **Esc**, then **Tab**.
+编辑器会在你输入时检查所写内容，并在旁边以浅色和深色主题显示效果，同时显示该分类子分类的图标。有错误的地方会加下划线并列入 **问题**；点击其中一条即可跳到对应位置。**Ctrl+Space** 会提示光标处可以填写的内容，例如形状或颜色。**Tab** 用于缩进；要使用键盘离开编辑器，请先按 **Esc**，再按 **Tab**。
 
-## Saving
+## 保存
 
-**Save** publishes the icon if it, and every icon that uses it, still draws. Otherwise it is kept as a **draft**, with its problems, and the icon shown stays as it was, so a mistake never breaks an icon. Fix the draft and save again, or **Discard the draft**.
+如果图标本身以及所有使用它的图标仍能正常绘制，选择 **保存** 就会发布该图标。否则它会被保留为**草稿**，并附带问题，已显示的图标保持原样，因此错误永远不会破坏现有图标。修复草稿后再次保存，或选择 **丢弃草稿**。
 
-## Colors
+## 颜色
 
-Icons paint with the colors of a **palette**, such as *ink* and *body-top*, never with a color of their own, so they suit light and dark mode alike. The color *category* paints in the category's own color.
+图标使用**调色板**中的颜色，例如 *ink* 和 *body-top*，从不使用自己的颜色，因此能同时适应浅色和深色模式。*category* 颜色会使用分类自身的颜色。
 
-## Assets' icons
+## 资产的图标
 
-An asset shows the icon of its nearest category with one: beside its name on its page and when it is scanned, and in lists, in place of a photo or, on one, in its corner. Its **Details** say which category it comes from.
+资产会显示最近的具有图标的分类的图标：在资产页面及扫码时显示在名称旁，在列表中则代替照片，或在有照片时显示在角落。其 **详情** 会说明图标来自哪个分类。
 
-To draw one asset differently, edit it and, under **Icon**, choose **Choose another…**: any icon there is can be picked, such as a broken variant of its usual one. **Use the category's** gives it back its categories' icon. If the icon it was given is later taken away, it shows a question mark, and says so, until it is given another.
+要为某项资产单独使用不同图标，请编辑它，在 **图标** 下选择 **选择其他图标…**：可以选取现有任意图标，例如常用图标的损坏变体。**使用分类的图标** 会恢复为其分类的图标。如果之后指定给它的图标被移除，它会显示问号并给出说明，直到重新指定图标。
 
-## Sizes from fields
+## 根据字段决定大小
 
-An icon can be drawn from an asset's own values. If its source has a **param**, such as `param u 1` for how many rack units high it is, open its category and, under **Parameters**, choose a number field to set it from, such as **Rack units**. Each asset is then drawn with its own value: a server with 2 rack units twice as tall as one with 1. An asset with nothing in the field is drawn with the param's default. A change shows once the icons are built again, a moment later.
+图标可以根据资产自身的值来绘制。如果图标源码中有 **param**，例如用 `param u 1` 表示高度占几个机架单元，请打开其分类，在 **参数** 下选择一个数字字段作为来源，例如 **机架单元**。之后每项资产都会按自己的值绘制：有 2 个机架单元的服务器会比有 1 个单元的高一倍。该字段为空的资产会使用 param 的默认值。更改后，图标重新构建完成时即会反映出来，只需稍等片刻。
 
-An icon can carry an asset's own words, too: its name, its code, or what a field says. Give its source a **text param**, such as `param label (text)"Label"`, and write it with `text`, in a font from the **Library**; then, under **Parameters**, choose what sets it: **The asset's name**, **Its code**, or a field. Each asset is then written with its own, wherever its icon is drawn: in lists, on its page, on labels and in scenes.
+图标也可以携带资产自己的文字：名称、编号或某个字段的内容。在源码中添加一个**文本 param**，例如 `param label (text)"Label"`，并使用 **图库** 中的字体通过 `text` 写出它；然后在 **参数** 下选择由什么来设置：**资产名称**、**其编号** 或某个字段。之后每项资产在其图标出现的所有地方都会写上自己的值：列表、资产页面、标签和场景。
 
-## States
+## 状态
 
-An asset's icon can show what state it is in: **out of service**, **needs maintenance**, **overdue**, **on loan**, **out of stock** or **running low**. An icon shows a state by having a **variant** for it, such as *switch-down*, a switch with a red badge; an asset in that state is drawn with it, everywhere its icon is. An asset in several states shows the first in that list that its icon has. Icons with no variants are drawn as they always are.
+资产的图标可以显示它当前的状态：**已停用**、**需要维修**、**已逾期**、**已借出**、**缺货**或**库存偏低**。图标通过为状态提供一个**变体**来显示它，例如 *switch-down*（带红色徽章的开关）；处于该状态的资产在所有出现其图标的地方都会使用这个变体。如果资产同时处于多种状态，会使用列表中第一个其图标拥有对应变体的状态。没有变体的图标仍按原样绘制。
 
-To start, on the **Icons** page, under **Library**, choose **Start the state badges** and save: it draws a badge for each state. Then add `axes "state"` to an icon, or to the one it extends, and it has a variant for each. Under **Asset states**, choose which variant each state is drawn with, or none.
+开始时，在 **图标** 页面的 **图库** 下选择 **开始制作状态徽标** 并保存：它会为每种状态绘制一个徽标。然后为图标或它扩展的图标添加 `axes "state"`，该图标就会为每种状态提供一个变体。在 **资产状态** 下，可以选择每种状态使用哪个变体绘制，也可以选择不使用变体。
 
-## Seeing where things are
+## 查看物品在哪里
 
-Anything that holds other things, such as a room, a rack or a shelf, can be seen from inside: on its page, choose **See inside**. What is in it is drawn standing on its floor, each with its icon, or as a plain box if it has none, laid out in rows by name. Scroll or use **+** and **−** to zoom, drag to look around, and **Fit** to see it all. Choose something to see what it is, with **Open** and, if things are in it too, **Look inside**; double-click to do the same. The links above lead back out.
+任何能容纳其他物品的东西（例如房间、机架或货架）都可以从内部查看：在其页面选择 **查看内部**。其中的物品会按名称分行排列，立在地板上，各自使用其图标；没有图标的物品显示为普通方块。滚动或使用 **+** 和 **−** 缩放，拖动可环顾四周，**适应窗口** 可查看全部。点击某件物品可以查看它是什么，并有 **打开**；如果它里面也有物品，还会显示 **查看内部**；双击也可执行相同操作。上方的链接可带你再向外返回。
 
-On any asset's page, **Show in place**, beside where it is, shows it in its place, outlined, with the rest faded.
+在任意资产页面，存放位置旁的 **在位置上查看** 会显示该资产在其位置中的轮廓，其余物品淡化显示。
 
-**Save as SVG** and **Save as PNG** save the picture, to print or to share. Something shown in place is outlined in it too.
+**保存为 SVG** 和 **保存为 PNG** 会保存这张图片，以便打印或分享。在原处显示的物品也会以轮廓标出。
 
-## Arranging what is in a place
+## 排列空间里的物品
 
-If you can edit what is in a place, choose **Arrange** to move things where they really are. Drag something to move it across the floor, a tile at a time. To stack things, as on a shelf or in a rack, choose one and drag the handle above it up or down: it stops on the top of whatever is under it. The arrow keys move the chosen thing too, and Page Up and Page Down lift and lower it. Every move is saved and shown in the thing's history. **Put back** returns it to being laid out with the rest.
+如果你可以编辑某个空间中的物品，选择 **排列** 即可按实际位置摆放它们。拖动物品可以在地面上一次移动一格。要叠放物品，例如放在货架上或机架中，选择物品并向上或向下拖动其上方的把手：它会停在下方物品的顶部。方向键也可以移动所选物品，Page Up 和 Page Down 可以将其升高或降低。每次移动都会保存并显示在物品的历史记录中。**放回原处** 会恢复为与其他物品一起统一排列。
 
-Things may be put where something else already is. They are outlined in red, and choosing one says what it overlaps.
+物品可以被放到已有其他物品的位置。重叠的物品会以红色轮廓标出，选中其中一项时会说明它与什么重叠。
 
-## On labels
+## 标签上的图标
 
-A label template can print icons too: add an **Icon** in the template editor, for each asset's icon or one you choose. See **Labels**.
+标签模板也可以打印图标：在模板编辑器中添加一个 **图标**，用于显示每项资产自己的图标，或你选择的图标。参见 **标签**。
 
-An icon that reads well on screen doesn't always print well. Labels mostly print in black and white on small thermal tape, where shaded faces turn to noise and the category's color to an unpredictable gray; what prints best is flat line art. So a category can have a **label icon** too: open the category, go to **Icon**, choose **On labels**, and draw one, by convention named after its screen icon with `-label` on the end. The preview shows it as it prints, in black and white at a label's size, shaded and as an outline.
+在屏幕上清楚的图标不一定适合打印。标签大多以黑白形式打印在小型热敏胶带上，带阴影的表面会变成噪点，分类颜色会变成难以预测的灰色；最适合打印的是平面线稿。因此分类还可以有一个**标签图标**：打开分类，进入 **图标**，选择 **标签上**，然后绘制一个，约定在屏幕图标名称后加上 `-label`。预览会按实际打印效果，以标签尺寸和黑白模式显示它，包括阴影版和轮廓版。
 
-Labels print each asset's label icon: that of its nearest category with one, as for its screen icon. With no label icon anywhere above it, a label prints the screen icon, so nothing changes until you draw one, and drawing one for a category gives it to every subcategory without one of its own. An asset with an icon of its own prints that on its labels too, unless it has a label icon of its own: edit it, and under **Icon**, choose **Choose a label icon…**.
+标签会打印每项资产的标签图标：和屏幕图标一样，取最近一个拥有标签图标的分类的图标。如果其上方各级分类都没有标签图标，标签就会打印屏幕图标，因此在绘制之前不会有任何变化；为某个分类绘制标签图标后，其下所有没有自己标签图标的子分类都会继承它。拥有自己图标的资产在标签上也会打印它，除非它有自己的标签图标：编辑资产，在 **图标** 下选择 **选择标签图标…**。
 
-## History, renaming and deleting
+## 历史记录、重命名和删除
 
-**History** lists every version published; any can be loaded back into the editor. Renaming an icon renames it for the assets given it too. An icon can be renamed or deleted only when no other icon still uses it, such as a subcategory's that extends it. A category whose icon others use cannot be deleted until they no longer do.
+**历史记录**列出每个发布的版本；任意版本都可以重新载入编辑器。重命名图标后，被指定该图标的资产也会看到新名称。只有当没有其他图标仍在使用它（例如某个子分类扩展了它）时，才能重命名或删除它。拥有被其他图标使用的图标的分类，在其他图标不再使用它之前无法删除。
 
-Whoever may change categories can draw their icons. Changing the palette and the shared library of shapes needs **Manage icons**.
+拥有分类修改权限的人可以绘制分类图标。更改调色板和共享形状图库需要 **管理图标** 权限。
 
-## The Icons page
+## 图标页面
 
-**Icons**, under **Catalog**, shows on its first tab every icon, by group, each with **SVG** and **PNG** links to download it as an image, and what **needs attention**: drafts waiting with problems, warnings, and icons that assets were given that no longer exist; follow one to the assets, to give them another. Whoever may **Manage icons** changes what every icon is drawn with, each on a tab of its own:
+**基础数据** 下的 **图标** 在第一个标签页中按分组显示所有图标，每个图标都有 **SVG** 和 **PNG** 链接可将其下载为图片；页面还会显示**需要关注**的内容：仍有问题等待处理的草稿、警告，以及被指定给资产但已不存在的图标；点击其中一项可前往对应资产，重新为它们指定图标。拥有 **管理图标** 权限的人可以在各自的标签页中更改所有图标的绘制规范：
 
-- **Library**: shapes icons share and no one category owns, such as a base to extend or a fragment to insert, written and saved as a category's icon is; and fonts, for the words icons carry. isolex can convert a TrueType or OpenType font into one, if the font's license allows it; the converted font keeps its license.
-- **Palette**: the colors icons paint with, each named, with a light and a dark color. A color an icon still uses cannot be taken away.
-- **Settings**: the line widths icons may use, the colors only an icon that grants itself one may use, and how much drawing one icon may take.
-- **Asset states**: the variant each state is drawn with (see **States**).
+- **图库**：图标共享、不归属于任何单个分类的形状，例如可扩展的基础图形或可插入的片段，编写和保存方式与分类图标相同；还包括供图标携带的文字所使用的字体。isolex 可以在字体许可允许的情况下将 TrueType 或 OpenType 字体转换为图库字体；转换后的字体会保留其许可。
+- **调色板**：图标使用的颜色，每种颜色都有名称，以及浅色和深色两个色值。仍被图标使用的颜色不能被移除。
+- **设置**：图标可以使用的线宽、只有主动允许自己使用的图标才能用的颜色，以及单个图标最多可占用多少绘制量。
+- **资产状态**：每种状态使用的变体（参见 **状态**）。
 
-**Export as a zip** downloads every icon as an isolex library folder, which isolex studio opens as it is. Bring it back, edited, on **Admin › Import & export**: what changed is replaced, colors and categories' icons too, and the rest is left alone. On the **Library** tab, **Import** takes a zip of .ilx files into the library at once, or none of them if any icon would stop drawing.
+**导出为 zip 压缩包** 会将所有图标作为 isolex 图库文件夹下载，isolex studio 可以直接打开它。编辑后可通过 **管理 › 导入与导出** 再次导入：有变化的内容会被替换，颜色和分类图标也会一并替换，其余内容保持不变。在 **图库** 标签页中，**导入** 可以立即将 .ilx 文件的 zip 包导入图库；如果有任一图标会因此无法绘制，则整个包都不会导入。
 
-Icons are compiled by isolex, the work of Axonibyte Innovations, LLC.
+图标由 isolex 编译，isolex 是 Axonibyte Innovations, LLC 的作品。

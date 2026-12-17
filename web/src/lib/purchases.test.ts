@@ -45,8 +45,8 @@ describe('purchases', () => {
     const r = purchaseRequest(undefined);
     expect(priceProblem({ ...r, price: '12.50', currency: 'gbp' })).toBe('');
     expect(priceProblem({ ...r, price: '' })).toBe('');
-    expect(priceProblem({ ...r, price: '£12', currency: 'GBP' })).toMatch(/without a currency symbol/);
-    expect(priceProblem({ ...r, price: '12' })).toMatch(/currency/);
+    expect(priceProblem({ ...r, price: '£12', currency: 'GBP' })).toMatch(/不要带货币符号/);
+    expect(priceProblem({ ...r, price: '12' })).toMatch(/币种/);
   });
 
   it('says whether a warranty has ended', () => {
@@ -57,12 +57,12 @@ describe('purchases', () => {
   });
 
   it('describes changes to purchase details, and a warranty ending, in history', () => {
-    expect(describeChange({ what: 'vendor', from: 'Acme', to: 'Bolts R Us' }, 'asset.edited')).toBe('Vendor: Acme → Bolts R Us');
-    expect(describeChange({ what: 'price', to: '12.50 GBP' }, 'asset.edited')).toBe('Price: 12.50 GBP');
-    expect(describeChange({ what: 'warranty_end', from: '2027-01-01' }, 'asset.edited')).toBe('Warranty ends: 2027-01-01 removed');
-    expect(describeChange({ what: 'invoice', from: 'invoice.pdf' }, 'asset.edited')).toBe('No longer the invoice: invoice.pdf');
+    expect(describeChange({ what: 'vendor', from: 'Acme', to: 'Bolts R Us' }, 'asset.edited')).toBe('供应商：Acme → Bolts R Us');
+    expect(describeChange({ what: 'price', to: '12.50 GBP' }, 'asset.edited')).toBe('价格：12.50 GBP');
+    expect(describeChange({ what: 'warranty_end', from: '2027-01-01' }, 'asset.edited')).toBe('保修截止：已移除 2027-01-01');
+    expect(describeChange({ what: 'invoice', from: 'invoice.pdf' }, 'asset.edited')).toBe('已移除发票：invoice.pdf');
     expect(describeEvent({ id: 'e', kind: 'warranty.expiring', created_at: '', payload: { trigger: 'schedule', due_at: '2027-03-31T00:00:00Z' } })).toBe(
-      'Warranty ending on 2027-03-31',
+      '保修将于 2027-03-31 到期',
     );
   });
 });

@@ -1,37 +1,37 @@
-# People and permissions
+# 人员与权限
 
-Those who manage users add people on the **Users** page, with their name and email. Everyone signs in with their email; asset pages show their name, never their email.
+管理用户的人在 **用户** 页面添加人员，填写其姓名和邮箱。每个人都用邮箱登录；资产页面只显示姓名，从不显示邮箱。
 
-## People in fields
+## 人员字段
 
-A **person field** names people: who looks after a machine, whom to ask about it, who trained on it. Typing part of a name offers the people you may choose, and fields follow someone when they are renamed. Names show to those who see who, and to anyone for a field marked **public**; others see that someone is set, but not who. Emails never show.
+**人员字段**用于记录人员：谁负责一台机器、遇到问题该问谁、谁接受过相关培训。输入部分姓名时，会提供你可以选择的人员；人员改名后，字段会随之一同更新。只有能查看“谁更改了资产”的人才能看到姓名，标记为 **public** 的字段则所有人都能看到；其他人只能看到已设置人员，但看不到是谁。邮箱绝不会显示。
 
-Someone who has no account yet can still be named. With **Add people**, typing a name that matches no one offers to add them as a **person without an account**: a name, and an email if you know it. They show on the **Users** page as unable to sign in. When they first sign in through an identity provider that links by verified email, they join that person, and their fields are already theirs. **Merge into…** on the **Users** page moves every field naming a person without an account to someone else, and their history says so.
+尚未拥有账号的人也可以被指定。使用 **添加人员** 时，如果输入的名字没有匹配任何人，系统会提议将其添加为**无账号人员**：填写姓名，如果你知道也可以填写邮箱。他们会在 **用户** 页面上显示为无法登录。当他们首次通过按已验证邮箱关联的身份提供商登录时，会与这个人员合并，其字段也会立即归属于他们。**用户** 页面上的 **合并到…** 会将所有指向某个无账号人员的字段改指向另一个人，相关历史记录也会注明这一点。
 
-## Wrong passwords
+## 密码错误
 
-After 5 wrong passwords in 15 minutes, an account waits before its next try, longer after each further wrong one, up to 15 minutes. It is never locked. The **Users** page shows who is waiting, and **Clear sign-in delay** lets them try again at once; setting their password does too. A channel subscribed to *Sign-ins are held back* tells you when it starts, since someone may be guessing.
+在 15 分钟内输错 5 次密码后，账号需要等待一段时间才能再次尝试；之后每再输错一次，等待时间都会延长，最长 15 分钟。账号绝不会被锁定。**用户** 页面会显示哪些人正在等待，**清除登录延迟** 可让他们立即重试；为其设置密码也有同样效果。订阅了 *登录被暂缓* 的渠道会在开始时通知你，因为可能有人正在猜密码。
 
-## Identity providers
+## 身份提供商
 
-Under **Admin › Sign-in**, those who manage settings add the identity providers your space already runs, such as Google Workspace or Microsoft Entra: each is a button on the sign-in page. A provider can make an account for someone the first time they sign in, and its **rules** give roles from what it says about them, such as membership of a group, checked again at every sign-in. Roles you give by hand are never taken away by a rule. On the **Users** page, **Identities** shows whom someone signs in as at each provider, and links or unlinks one by hand. Signing in with a password can be turned off there too; those who manage users can still sign in with one at */signin/local*.
+在 **管理 › 登录设置** 下，管理设置的人可以添加空间已经在使用的身份提供商，例如 Google Workspace 或 Microsoft Entra：每个提供商都会成为登录页面上的一个按钮。提供商可以在某人首次登录时为其创建账号，其**规则**会根据提供商的声明来授予角色，例如是否属于某个群组，并在每次登录时重新检查。手动授予的角色绝不会被规则收回。在 **用户** 页面，**身份** 会显示某人在各提供商处使用什么身份登录，并可以手动关联或取消关联。也可以在那里关闭密码登录；管理用户的人仍可使用密码通过 */signin/local* 登录。
 
-## Invitations and account emails
+## 邀请与账号邮件
 
-Making someone's account, **Email them an invitation instead** sends them a link to set their own password, or sign in through a provider; it works once, for seven days, and **Send invitation** sends a new one. Under **Admin › Sign-in**, **Account emails** turns on **Forgot password** on the sign-in page, and removing a lost second factor by email. Each needs email set up.
+创建某人的账号时，**改为通过邮件邀请对方** 会发送一个链接，让对方自行设置密码，或通过身份提供商登录；链接只能使用一次，有效期为七天，**发送邀请** 可发送新的链接。在 **管理 › 登录设置** 下，**账号邮件** 会开启登录页面上的 **忘记密码**，以及通过邮件移除丢失的第二重验证方式。这两项都需要先配置邮件。
 
-## Roles
+## 角色
 
-A **role** is a set of permissions, and people hold any number of roles. The **admin** role holds everything. The **public** role is everyone's, signed in or not, and can only look. **See prices** shows what assets cost: without it, a role reads assets with their price, order number and invoice hidden, the invoice's file among their attachments too. Every role that read assets was given it where it reads them, so take it away to hide prices.
+**角色**是一组权限，一个人可以拥有任意数量的角色。**admin** 角色拥有一切权限。**public** 角色人人都有，无论是否登录，而且只能查看。**查看价格** 决定能否看到资产的费用：缺少该权限时，角色读取资产时价格、订单号和发票会被隐藏，附件中的发票文件也会隐藏。每个能读取资产的角色原本都在其可读取资产的范围内被授予了该权限，因此要隐藏价格，请移除该权限。
 
-A role can **require two-factor sign-in**: whoever holds it signs in with a second factor, and someone without one sets one up at their next sign-in before anything else. The admin role requires it, until someone turns that off with **Stop requiring two-factor sign-in**, which is recorded. An identity provider's own second factor counts when it says one was used; each provider says what to do when it does not.
+角色可以**要求两步验证登录**：拥有它的人必须使用第二重验证方式登录，没有的人会在下次登录时先完成设置，之后其他内容才会开放。admin 角色默认要求启用；拥有权限的人可以使用 **停止要求两步验证登录** 关闭该要求，此操作会被记录。如果身份提供商声明使用了第二重验证，它自身的验证也会计入；对于没有提供第二重验证的提供商，各提供商会说明需要如何操作。
 
-## Scopes
+## 范围
 
-A **scope** is a label on categories, passed down to their subcategories. A role can hold permissions about assets in some scopes only: a keeper of the workshop edits the workshop's tools and nothing else. Assets in no scope are in *default*, and assets in *public* can be seen by anyone the public role allows.
+**范围**是分类上的一个标签，会传给其子分类。角色的权限可以只适用于某些范围内的资产：例如车间管理员只能编辑车间内的工具，不能编辑其他内容。不属于任何范围的资产位于 *default* 范围；位于 *public* 范围的资产则任何 public 角色允许的人都能看到。
 
-A role can also be given to someone in some scopes only: on the **Users** page, under **Change roles**, tick the scopes under the role. They then hold its permissions about assets in those scopes, and none of its others, such as printing labels or managing users. Ticking none gives the role as it is, in every scope its permissions name. So one *Editor* role serves every bench: "Editor, in *woodshop*" for one person, "Editor, in *metalshop*" for another.
+角色也可以只授予某人在特定范围内的权限：在 **用户** 页面的 **更改角色** 下，勾选该角色旁边的范围。之后他们只在那些范围内拥有该角色对资产的权限，而不会拥有该角色的其他权限，例如打印标签或管理用户。如果一个范围都不勾选，角色就按原样生效，适用于其权限所涉及的所有范围。因此一个 *Editor* 角色就可以用于每个工作台：某人是“*woodshop* 范围中的 Editor”，另一个人是“*metalshop* 范围中的 Editor”。
 
-## API tokens
+## API 令牌
 
-**API tokens** let scripts use BAM! with the roles you give them, each in some scopes only if you like. A token is shown once, when it is made; keep it safe, and revoke it when it is no longer needed.
+**API 令牌**让脚本可以按你赋予的角色使用 BAM!，也可以选择将每个角色限制在某些范围内。令牌只在创建时显示一次；请妥善保管，不再需要时撤销它。

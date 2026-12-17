@@ -113,7 +113,7 @@ async function errorText(res: Response): Promise<string> {
   } catch {
     // Not JSON.
   }
-  return `${res.status} ${res.statusText}`.trim();
+  return `请求失败（HTTP ${res.status}）`;
 }
 
 /**
@@ -196,7 +196,7 @@ export async function uploadFile(file: File, opts: UploadOptions = {}): Promise<
     } else if (res?.status === 409) {
       // The server has more, or less, than thought: carry on from there.
       const body: { received?: unknown; error?: string } = await res.json().catch(() => ({}));
-      if (typeof body?.received !== 'number') throw new UploadError(body?.error ?? 'The upload cannot go on', 409);
+      if (typeof body?.received !== 'number') throw new UploadError(body?.error ?? '上传无法继续', 409);
       up = { ...up, received: body.received };
     } else if (res && res.status !== 400 && res.status < 500 && res.status !== 429) {
       if (res.status === 404 || res.status === 422) remember(storage, key, null);
@@ -204,7 +204,7 @@ export async function uploadFile(file: File, opts: UploadOptions = {}): Promise<
     } else {
       failures++;
       if (failures >= tries) {
-        throw new UploadError(res ? await errorText(res) : 'The connection keeps failing; resume the upload to try again', res?.status ?? 0);
+        throw new UploadError(res ? await errorText(res) : '连接持续失败；请恢复上传后重试', res?.status ?? 0);
       }
       await sleep(Math.min(30000, 500 * 2 ** (failures - 1)));
       // Ask where to go on from: a part may have arrived though its answer did not.
@@ -212,7 +212,7 @@ export async function uploadFile(file: File, opts: UploadOptions = {}): Promise<
         const now = await status(up.id);
         if (!now) {
           remember(storage, key, null);
-          throw new UploadError('The upload is no longer on the server; start it again', 404);
+          throw new UploadError('服务器上已不存在这次上传；请重新开始', 404);
         }
         up = now;
       } catch (err) {
@@ -246,13 +246,13 @@ export async function forgetUpload(file: Pick<File, 'name' | 'size' | 'lastModif
   }
 }
 
-/** A size in bytes as people read it: 1.2 GB. */
+/** 以人们易读的方式表示字节大小，例如 1.2 GB。 */
 export function formatBytes(n: number): string {
-  const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+  const units = ['字节', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
   while (n >= 1000 && i < units.length - 1) {
     n /= 1000;
     i++;
   }
-  return i === 0 ? `${n} ${n === 1 ? 'byte' : 'bytes'}` : `${n < 10 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
+  return i === 0 ? `${n} 字节` : `${n < 10 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
 }

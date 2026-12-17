@@ -16,18 +16,18 @@ const event = (kind: string, payload: Partial<AssetEvent['payload']>): AssetEven
 
 describe('review states', () => {
   it('names states, and shows drafts muted', () => {
-    expect(reviewLabel('verified')).toBe('Verified');
+    expect(reviewLabel('verified')).toBe('已验证');
     expect(reviewChip('draft')).toBe('chip-muted');
     expect(reviewChip('confirmed')).toBe('chip');
   });
 
   it('says when a review is due', () => {
-    expect(dueText(review({}))).toBe('Next review by 2027-11-08');
-    expect(dueText(review({ due: true }))).toBe('Review due by 2027-11-08');
-    expect(dueText(review({ due: true, overdue: true }))).toBe('Review overdue since 2027-11-08');
+    expect(dueText(review({}))).toBe('下次审核：2027-11-08');
+    expect(dueText(review({ due: true }))).toBe('审核到期：2027-11-08');
+    expect(dueText(review({ due: true, overdue: true }))).toBe('审核已逾期（自 2027-11-08）');
     expect(dueText(review({ due_at: null }))).toBe('');
-    expect(monthsText(0)).toBe('No review dates');
-    expect(monthsText(1)).toBe('Every month');
+    expect(monthsText(0)).toBe('不设审核日期');
+    expect(monthsText(1)).toBe('每月');
   });
 
   it('takes each setting from the nearest category that sets it, as fields are passed down', () => {
@@ -45,14 +45,14 @@ describe('review states', () => {
   });
 
   it('describes review moves in history', () => {
-    expect(describeEvent(event('asset.review_changed', { review: { from: 'draft', to: 'confirmed', cause: 'move' } }))).toBe('Confirmed');
-    expect(describeEvent(event('asset.review_changed', { review: { from: 'confirmed', to: 'draft', cause: 'move' }, note: 'Wrong size' }))).toBe('Returned to draft: “Wrong size”');
-    expect(describeEvent(event('asset.review_changed', { review: { from: 'verified', to: 'draft', cause: 'edit' } }))).toBe('Returned to draft by an edit');
-    expect(describeEvent(event('asset.review_changed', { review: { to: 'confirmed', cause: 'create' } }))).toBe('Added as confirmed');
-    expect(describeEvent(event('asset.review_changed', { review: { from: 'draft', to: 'draft', cause: 'accept' } }))).toBe('Assistant changes accepted');
-    expect(describeEvent(event('asset.review_changed', { review: { from: 'draft', to: 'confirmed', cause: 'accept' } }))).toBe('Assistant changes accepted; now confirmed');
-    expect(describeReviewEvent(event('asset.review_changed', { review: { from: 'draft', to: 'verified', cause: 'reject' } }))).toBe('Assistant changes rejected');
-    expect(describeEvent(event('asset.review_changed', { review: { from: 'confirmed', to: 'draft', cause: 'assistant' } }))).toContain('through an assistant');
-    expect(describeEvent(event('asset.review_due', { trigger: 'schedule', due_at: '2027-01-02T00:00:00Z' }))).toBe('Review due by 2027-01-02');
+    expect(describeEvent(event('asset.review_changed', { review: { from: 'draft', to: 'confirmed', cause: 'move' } }))).toBe('已确认');
+    expect(describeEvent(event('asset.review_changed', { review: { from: 'confirmed', to: 'draft', cause: 'move' }, note: 'Wrong size' }))).toBe('退回草稿：备注“Wrong size”');
+    expect(describeEvent(event('asset.review_changed', { review: { from: 'verified', to: 'draft', cause: 'edit' } }))).toBe('编辑后退回草稿');
+    expect(describeEvent(event('asset.review_changed', { review: { to: 'confirmed', cause: 'create' } }))).toBe('创建时设为已确认');
+    expect(describeEvent(event('asset.review_changed', { review: { from: 'draft', to: 'draft', cause: 'accept' } }))).toBe('助理修改已接受');
+    expect(describeEvent(event('asset.review_changed', { review: { from: 'draft', to: 'confirmed', cause: 'accept' } }))).toBe('助理修改已接受，现为已确认');
+    expect(describeReviewEvent(event('asset.review_changed', { review: { from: 'draft', to: 'verified', cause: 'reject' } }))).toBe('助理修改已拒绝');
+    expect(describeEvent(event('asset.review_changed', { review: { from: 'confirmed', to: 'draft', cause: 'assistant' } }))).toContain('经助手修改');
+    expect(describeEvent(event('asset.review_due', { trigger: 'schedule', due_at: '2027-01-02T00:00:00Z' }))).toBe('审核到期：2027-01-02');
   });
 });

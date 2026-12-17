@@ -50,22 +50,22 @@ describe('AdaptivePreview', () => {
     });
     render(AdaptivePreview, { doc });
 
-    expect(await screen.findByText(/In its shape it fits labels from 55.8 × 26.1 to 102 × 47.71 mm/, {}, { timeout: 2000 })).toBeTruthy();
-    expect(screen.getByText('Smaller: Barcode 1 (qr): would run off a 55 × 25.7 mm label')).toBeTruthy();
+    expect(await screen.findByText(/按当前形状，可适应从 55\.8 × 26\.1 到 102 × 47\.71 mm/, {}, { timeout: 2000 })).toBeTruthy();
+    expect(screen.getByText('更小：码 1（qr）: would run off a 55 × 25.7 mm label')).toBeTruthy();
     // Its declared range goes down to 10 mm, smaller than it fits.
-    expect(screen.getByText(/Its range goes smaller than it fits/)).toBeTruthy();
+    expect(screen.getByText(/其设定范围的下限小于按当前形状可适配的尺寸/)).toBeTruthy();
 
-    const list = screen.getByRole('list', { name: 'On each printer' });
-    expect(within(list).getByRole('img', { name: 'Preview at Tape, Tape roll' })).toBeTruthy();
-    expect(within(list).getByText(/Text 2: \{\{asset.name\}\} is left off/)).toBeTruthy();
-    expect(within(list).getByText('Does not fit: Barcode 1 (qr): would run off a 12 × 6 mm label')).toBeTruthy();
+    const list = screen.getByRole('list', { name: '各打印机上的预览' });
+    expect(within(list).getByRole('img', { name: '预览：Tape, Tape roll' })).toBeTruthy();
+    expect(within(list).getByText(/文本 2：\{\{asset.name\}\} is left off/)).toBeTruthy();
+    expect(within(list).getByText('不适合：码 1（qr）: would run off a 12 × 6 mm label')).toBeTruthy();
     expect(sent.filter((r) => r.path === '/templates/adapt').map((r) => (r.body as { printer_id: string }).printer_id).sort()).toEqual(['p1', 'p2']);
 
-    await fireEvent.input(screen.getByLabelText('Width (mm)'), { target: { value: '80' } });
-    await fireEvent.input(screen.getByLabelText('Height (mm)'), { target: { value: '40' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Show this size' }));
-    const typed = await screen.findByRole('list', { name: 'At the size typed in' });
-    expect(within(typed).getByText('80 × 40 mm at 300 DPI')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('宽度（mm）'), { target: { value: '80' } });
+    await fireEvent.input(screen.getByLabelText('高度（mm）'), { target: { value: '40' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '显示此尺寸' }));
+    const typed = await screen.findByRole('list', { name: '输入的尺寸下的预览' });
+    expect(within(typed).getByText('80 × 40 mm，300 DPI')).toBeTruthy();
     expect(sent.at(-2)!.body).toMatchObject({ width: 80, height: 40, dpi: 300 });
   });
 });

@@ -56,11 +56,11 @@ describe('streamTurn', () => {
 
 describe('contextFor', () => {
   it('names what a page shows, by its route', () => {
-    expect(contextFor(routes, '/assets/a1')).toEqual({ kind: 'asset', id: 'a1', label: 'Asset', path: '/assets/a1' });
+    expect(contextFor(routes, '/assets/a1')).toEqual({ kind: 'asset', id: 'a1', label: '资产', path: '/assets/a1' });
     expect(contextFor(routes, '/categories/c1')).toMatchObject({ kind: 'category', id: 'c1' });
-    expect(contextFor(routes, '/assets', '?q=saw')).toEqual({ kind: 'list', label: 'Assets', path: '/assets?q=saw' });
+    expect(contextFor(routes, '/assets', '?q=saw')).toEqual({ kind: 'list', label: '资产', path: '/assets?q=saw' });
     expect(contextFor(routes, '/f/leave')).toMatchObject({ kind: 'flow', id: 'leave' });
-    expect(contextFor(routes, '/assets/new')).toMatchObject({ kind: 'page', label: 'New asset' });
+    expect(contextFor(routes, '/assets/new')).toMatchObject({ kind: 'page', label: '新建资产' });
     expect(contextFor(routes, '/')).toBeNull();
     expect(contextFor(routes, '/account')).toBeNull();
     expect(contextFor(routes, '/no-such-page')).toBeNull();

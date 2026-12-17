@@ -1,66 +1,66 @@
-# Assets
+# 资产
 
-An asset is anything you keep track of. Open **Assets** to list them; search by name, code, a field's value, or where it is (searching "shelf a" finds what is on Shelf A), or filter by category, condition, loan or favorites. **Assigned to: Me** lists the assets whose person fields name you. The **Where** column says what each is in.
+资产是你需要记录的任何物品。打开 **资产** 即可查看列表；可以按名称、编号、字段值或存放位置搜索（搜索 "shelf a" 会找到位于 Shelf A 的物品），也可以按分类、状态、借出记录或收藏进行筛选。**分配给我** 会列出人员字段中填写了你的资产。**存放位置** 列显示每项资产装在哪里。
 
-Searching also finds things by what they are, through the [search terms](/help/terms) your space keeps: searching "flexible filament" finds the TPU, with a line saying why ("TPU, narrower than Flexible filament"), after what matches as typed. Related terms are offered under the search, to try instead. When nothing matches, a typing mistake is forgiven: "filamnet" finds filament.
+搜索还可以通过所在空间维护的[搜索词](/help/terms)来按物品是什么查找：搜索 "flexible filament" 会找到 TPU，并在按原文匹配的结果之后显示一行原因（"TPU，比 Flexible filament 更具体"）。搜索框下方会给出相关词，供你改试。没有匹配结果时，拼写错误也会被包容："filamnet" 可以找到 filament。
 
-## Queries
+## 查询
 
-For more than words, type a query into the search box, or choose **Build a query** to pick one from lists and see it written out. A query compares what assets have:
+如果只输入词语不够，可以在搜索框中输入查询，或者选择 **构建查询**，从列表中选择条件并查看生成的表达式。查询会比较资产的各项属性：
 
-- `field.diameter >= 1.75` compares a field by its key; `name ~ spool` finds part of a name; `in = "shelf a"` finds what is somewhere, at any depth.
-- `name ~~ "flexible filament"` finds part of a name through the search terms, and despite typing mistakes, where `~` finds only what is typed.
-- Join comparisons with `AND`, `OR` and `NOT`, and group them with parentheses: `category = Filament AND (field.material = TPU OR field.material = TPE)`.
-- `condition = problem`, `loan = overdue`, `assigned = me`, `favorite = true`, `quantity < 5` and `created > -30d` (the last 30 days) use what every asset has.
-- `field.serial IS EMPTY` finds assets with no serial number; `field.material IN (PLA, PETG)` either of two.
-- End with `ORDER BY name`, or `ORDER BY field.bought DESC` for the latest first.
+- `field.diameter >= 1.75` 按键比较字段；`name ~ spool` 查找名称的一部分；`in = "shelf a"` 查找位于某个位置的资产，并包括其任意层级中的位置。
+- `name ~~ "flexible filament"` 通过搜索词查找名称的一部分，也能容忍拼写错误；而 `~` 只查找实际输入的内容。
+- 用 `AND`、`OR` 和 `NOT` 连接比较条件，并用括号分组：`category = Filament AND (field.material = TPU OR field.material = TPE)`。
+- `condition = problem`、`loan = overdue`、`assigned = me`、`favorite = true`、`quantity < 5` 和 `created > -30d`（最近 30 天）使用每项资产都有的属性。
+- `field.serial IS EMPTY` 查找没有序列号的资产；`field.material IN (PLA, PETG)` 查找两种材料中任意一种。
+- 以 `ORDER BY name` 结尾，或用 `ORDER BY field.bought DESC` 让最新购买的排在前面。
 
-Text ignores case, and a value with spaces goes in quotes. When a query has a mistake, the part at fault is underlined under the search box, with what is wrong. An assistant or agent connected to BAM! can search with queries too.
+文本不区分大小写，包含空格的值需要用引号括起来。查询有误时，搜索框下方会给有问题的部分加下划线，并说明错误所在。连接到 BAM! 的助手或代理也可以使用查询进行搜索。
 
-## Saved searches
+## 已保存的搜索
 
-After searching, choose **Save as…** beside the search box and give it a title, such as "Filament under 200 g", to run it again later from **Saved searches** there, or from the home page. Plain words and queries are kept alike. A saved search is yours alone; with the permission to share them, tick **Share with everyone who can read assets** to list it for them too. Delete your own from the list. When a saved query no longer runs, say because a field it names was deleted, it is marked **needs fixing**, and opening it underlines the part at fault: search again with it fixed and save that. An assistant or agent connected to BAM! can list and run your saved searches, and save new ones for you.
+搜索后，选择搜索框旁的 **另存为…**，并填写标题（例如 "200 g 以下的耗材"），之后就可以从那里的 **已保存的搜索** 或首页再次运行它。普通词语和查询都可以保存。保存的搜索只有你自己能看到；拥有分享权限时，可以勾选 **分享给所有能查看资产的人**，将其也列给他们。你可以从列表中删除自己的搜索。如果保存的查询因所引用的字段被删除等原因无法再运行，它会被标记为 **需要修复**，打开时会为出错的部分加下划线：修复后重新搜索并保存即可。连接到 BAM! 的助手或代理可以列出并运行你保存的搜索，也可以为你保存新的搜索。
 
-## Favorites
+## 收藏
 
-Star an asset you use often, beside its name on its page or in the list, to find it on the home page under **Favorites**, and with **Only favorites** in the list. Categories, reports and flows have a star too. Your favorites are yours alone; one you can no longer see is hidden until you can again.
+对于经常使用的资产，可点击其页面或列表中名称旁的星标进行收藏，之后便能在首页的 **收藏** 下，以及列表中勾选 **仅收藏** 时找到它。分类、报表和流程也可以加星标。你的收藏只有自己能看到；暂时无法查看的收藏会被隐藏，直到你再次有权查看。
 
-## Adding and editing
+## 添加和编辑
 
-Choose **New asset**, give it a name and its categories, say where it is (find the shelf, box or room it is in), and fill in the fields its categories ask for. Fields marked as required must be filled in. Codes for its labels are under **Codes**: type one, choose **Assign the next code** to take the one after the highest of that kind (after HS-105, HS-106), or leave them for later. **NFC tag** records the serial number of an NFC tag stuck on it, so that the tag finds it: in Chrome on Android, choose **Add tag** and hold the tag to the back of the phone; elsewhere, type the number, such as 04:A2:3B:1C:5D:80:00. A tag's serial number can be copied onto another tag, so it tells you which asset this is but never proves anything or lets anyone in.
+选择 **新建资产**，为其填写名称和分类，说明它在哪里（找到它所在的货架、箱子或房间），并填写分类要求的字段。标记为必填的字段必须填写。标签编号在 **编号** 下：可以输入一个，选择 **分配下一个编号** 取同类编号最大值的下一个（HS-105 之后是 HS-106），也可以留到以后再填。**NFC 标签** 用于记录贴在资产上的 NFC 标签序列号，之后便可通过标签找到该资产：在 Android 的 Chrome 中，选择 **添加标签** 并将标签贴近手机背面；在其他环境中，请输入号码，例如 04:A2:3B:1C:5D:80:00。标签的序列号可以复制到另一枚标签上，因此它只能告诉你这是哪项资产，绝不能证明任何事，也不会让任何人获得访问权限。
 
-**Duplicate…**, under **More** on an asset's page, starts a new asset like it, such as one more spool of the same filament: the form is filled in with its categories, fields, stock and place, and the next code in its series (after SP-014, SP-015). Its links are listed to keep or untick, though not what it contains, which stays where it is, and so are its photos, copied unless unticked. Change what differs, and nothing is saved until you choose **Create asset**. Its condition and history are its own.
+资产页面 **更多** 下的 **复制…**，会以该资产为基础创建一项新资产，例如同一卷耗材的又一份：表单会预填它的分类、字段、库存和存放位置，以及该系列的下一个编号（SP-014 之后是 SP-015）。它的链接会列出来，供你选择保留或取消勾选，但它包含的物品不会复制，仍留在原处；照片同样如此，除非取消勾选，否则会复制。修改不同之处即可，在你选择 **创建资产** 之前不会保存任何内容。它的状态和历史记录独立。
 
-To add several alike, such as a box of new spools, **Create and add another** creates one and keeps the form for the next, with the next code in its series, so each one after the first is a name and a code.
+如需连续添加多个相似的资产，例如一箱新耗材，**创建并继续添加** 会在创建一项后保留表单，并填入该系列的下一个编号，因此第一项之后，每一项只需填写名称和编号。
 
-You can also start a new asset from where it goes: **Add something inside…** under **More** on a shelf or a bin's page, **Add an asset to it** on a category's page, or **New asset…** in an asset's **Links**, which links the new one as the link chosen there would.
+也可以从资产的存放位置开始新建资产：在货架或箱子页面的 **更多** 下选择 **添加内部物品…**，在分类页面上选择 **添加资产**，或在资产的 **链接** 中选择 **新建资产…**，新资产会按照那里选定的关联类型建立链接。
 
-**Edit** changes any of this; every change is kept in the asset's **History**, with who made it.
+**编辑** 可以修改上述所有内容；每项更改都会保存在资产的 **历史记录** 中，并注明更改者。
 
-## Purchase
+## 购买
 
-An asset's **Purchase** section says where it came from: the **vendor** it was bought from, when it was **ordered** and **received**, its **price** and currency, the **order or invoice number**, when its **warranty ends**, and its **invoice**, one of its attachments. Fill them in under **Purchase** when you add or edit it; every one is optional, and the invoice can be chosen once the file is attached. Duplicating an asset leaves them out: the new one was bought on its own.
+资产的 **购买** 部分说明它的来源：从哪家**供应商**购买、**订购**和**收到**的时间、**价格**和货币、**订单号或发票号**、**保修截止**时间，以及作为附件之一的**发票**。在添加或编辑资产时，可以在 **购买** 下填写这些信息；每一项都是可选的，发票可在文件附加后选择。复制资产时不会包含这些信息：新资产的购买记录属于它自己。
 
-Seeing the price, order number and invoice takes **See prices**, which roles that read assets have unless it is taken away; without it, they are hidden, the invoice's file among its attachments too, and editing the asset leaves them as they are. Before a warranty ends, a notification channel can tell you (see [Notifications](/help/notifications)).
+查看价格、订单号和发票需要 **查看价格** 权限；可查看资产的角色默认拥有该权限，除非它被移除。没有该权限时，这些信息会被隐藏，附件中的发票文件也会隐藏；编辑资产时，这些信息会保持原样。保修结束前，通知渠道可以提醒你（参见[通知](/help/notifications)）。
 
-## Contracts
+## 合同
 
-The **Contracts** section lists the contracts covering the asset, such as *Under maintenance contract with Acme until June 2027*: those naming it, and those naming one of its categories, each linking to the contract. Its own warranty end, above, is the warranty it came with; an extended warranty is a contract (see [Contracts](/help/contracts)).
+**合同** 部分列出覆盖该资产的合同，例如 *与 Acme 的维护合同持续到 2027 年 6 月*：包括直接写明该资产的合同，以及写明它所属某个分类的合同；每份合同都链接到合同页面。上文的资产自身保修截止日期是随资产购买的保修；延保则是一份合同（参见[合同](/help/contracts)）。
 
-## Condition
+## 状态
 
-Anyone allowed can **Report a problem**: that it needs maintenance, or is out of service, with a note saying what is wrong. Someone who edits assets marks it working again when it is fixed. Assets out of service cannot be lent.
+任何获准的人都可以 **报告问题**：资产需要维修或已停用，并附上说明指出问题所在。拥有资产编辑权限的人在修好后会将其标记为恢复正常。已停用的资产不能借出。
 
-## Attachments and links
+## 附件和链接
 
-Attach files under **Attachments** on the asset's page: photos (JPEG or PNG), documents (PDFs, plain text, Markdown and CSV files), and any other types your instance allows. Rename or describe each with **Edit**, and put them in order with the arrows; the first photo is shown in lists. Photos show on the page; documents download when you open them, so nothing uploaded can run in your browser. Duplicating an asset copies its attachments too, unless you untick them. **Links** join assets to each other: a bin *contains* screws, a drill is *used with* its bits. Where something is follows its links: a bin on a shelf, screws in the bin. Its page shows **Where** it is, with **Move** to put it somewhere else, and an asset that holds others lists them under **Contents**.
+在资产页面的 **附件** 下可以附加文件：照片（JPEG 或 PNG）、文档（PDF、纯文本、Markdown 和 CSV 文件），以及你所在实例允许的其他类型。可以用 **编辑** 重命名或描述每个附件，并用箭头调整顺序；第一张照片会显示在列表中。照片会直接显示在页面上；文档打开时会下载，因此上传的文件无法在浏览器中运行。复制资产也会复制其附件，除非取消勾选。**链接** 将资产彼此关联：一个箱子 *包含* 螺丝，一把电钻与其钻头 *一起使用*。资产的存放位置取决于链接：箱子在货架上，螺丝在箱子里。资产页面会显示其 **存放位置**，并可通过 **移动** 将其移到别处；能容纳其他物品的资产会在 **内容** 下列出它们。
 
-## Archiving
+## 归档
 
-**Archive** an asset you no longer have. It leaves the lists and its codes become free, but its history stays, and it can be restored.
+对于不再拥有的资产，可以将其 **归档**。它会从列表中消失，其编号也会释放，但历史记录会保留，并且以后可以恢复。
 
-## Going straight to one result
+## 直接打开单个结果
 
-Where a scan template sets up an asset's scan page (see [Scanning](/help/scanning)), the list offers **Scan page** beside its name, to those who may scan it. A search that finds exactly one asset can open it straight away instead of listing it: on its scan page, or its own page where it has none. That page has a link back to **All results**. Whether it does is up to your space, under **Reports**, and you can choose for yourself under **Searching** on [Your account](/account). Changing a filter always shows the list.
+如果扫码模板为某个资产设置了扫码页面（参见[扫码](/help/scanning)），列表会在该资产名称旁向有扫码权限的人提供 **扫码页面**。一次搜索恰好找到一个资产时，可以不显示列表而直接打开该资产：打开它的扫码页面；如果没有扫码页面，则打开它自己的页面。该页面有返回 **所有结果** 的链接。是否直接打开由你所在空间在 **报表** 中设置；你也可以在[你的账号](/account)的 **搜索** 下自行选择。更改任何筛选条件后，始终会显示列表。
 
-See also [Stock](/help/stock), [Lending](/help/loans) and [Importing and exporting](/help/import).
+另请参见[库存](/help/stock)、[借用与归还](/help/loans) 和[导入与导出](/help/import)。

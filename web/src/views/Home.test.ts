@@ -47,17 +47,17 @@ describe('Home', () => {
       [vendor('v1', 'Acme', 'https://acme.example/order'), vendor('v2', 'Corner shop')],
     );
     render(Home, { params: {} });
-    const paint = await screen.findByRole('list', { name: 'Vendors of Paint' });
+    const paint = await screen.findByRole('list', { name: 'Paint 的供应商' });
     expect(within(paint).getAllByRole('listitem').map((li) => li.querySelector('a')?.textContent)).toEqual(['Corner shop', 'Acme']);
 
-    const fromAcme = within(paint).getByRole('link', { name: 'Reorder Paint from Acme' });
+    const fromAcme = within(paint).getByRole('link', { name: '向 Acme 重新订购 Paint' });
     expect([fromAcme.getAttribute('href'), fromAcme.getAttribute('rel'), fromAcme.getAttribute('target')]).toEqual(['https://acme.example/order', 'noopener noreferrer', '_blank']);
     // With no website, reordering starts at the vendor's page.
-    const fromShop = within(paint).getByRole('link', { name: 'Reorder Paint from Corner shop' });
+    const fromShop = within(paint).getByRole('link', { name: '向 Corner shop 重新订购 Paint' });
     expect([fromShop.getAttribute('href'), fromShop.getAttribute('target')]).toEqual(['/vendors/v2', null]);
 
     // A category naming no vendor shows none, and one not running low is not listed.
-    expect(screen.queryByRole('list', { name: 'Vendors of Glue' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Glue 的供应商' })).toBeNull();
     expect(screen.queryByText('Tape')).toBeNull();
   });
 
@@ -68,11 +68,11 @@ describe('Home', () => {
       entry({ id: 'e2', vendor_id: 'v2', vendor_name: 'Corner shop', asset_id: 'a1', linked_name: 'Solder', description: 'Solder, 500 g' }),
     ]);
     render(Home, { params: {} });
-    const screws = await screen.findByRole('link', { name: 'Reorder part SC-100 of Screws from Acme' });
+    const screws = await screen.findByRole('link', { name: '向 Acme 重新订购 Screws 的 SC-100' });
     expect([screws.getAttribute('href'), screws.getAttribute('target')]).toEqual(['https://acme.example/sc-100', '_blank']);
-    expect(screws.closest('p')?.textContent).toContain('4.50 GBP for 100 screws');
+    expect(screws.closest('p')?.textContent).toContain('4.50 GBP / 100 screws');
     // Without a product page or a website, reordering starts at the vendor's page.
-    const solderLink = await screen.findByRole('link', { name: 'Reorder part Solder, 500 g of Solder from Corner shop' });
+    const solderLink = await screen.findByRole('link', { name: '向 Corner shop 重新订购 Solder 的 Solder, 500 g' });
     expect(solderLink.getAttribute('href')).toBe('/vendors/v2');
     expect(sent.find((r) => r.path === '/catalog')).toBeTruthy();
   });
@@ -87,10 +87,10 @@ describe('Home', () => {
     });
     const { sent } = api([cat('screws', 'Screws')], [], [solder], [], [order('o2', 2, 'draft', { asset_id: 'a1' }), order('o1', 1, 'ordered', { category_id: 'screws' })]);
     render(Home, { params: {} });
-    const screws = await screen.findByRole('link', { name: 'On order: PO-0001' });
+    const screws = await screen.findByRole('link', { name: '已下单：PO-0001' });
     expect(screws.getAttribute('href')).toBe('/orders/o1');
-    expect(screen.getByRole('link', { name: 'In draft PO-0002' }).getAttribute('href')).toBe('/orders/o2');
-    expect(screen.getByRole('link', { name: 'Start orders…' }).getAttribute('href')).toBe('/orders/new?from=running-low');
+    expect(screen.getByRole('link', { name: '草稿 PO-0002' }).getAttribute('href')).toBe('/orders/o2');
+    expect(screen.getByRole('link', { name: '开始采购…' }).getAttribute('href')).toBe('/orders/new?from=running-low');
     expect(sent.find((r) => r.path === '/purchase-orders')).toBeTruthy();
   });
 
@@ -104,12 +104,12 @@ describe('Home', () => {
       'GET /review': () => ({ drafts: 3, due: 1, overdue: 0, proposals: 2, to_verify: 0 }),
     });
     render(Home, { params: {} });
-    const card = await screen.findByRole('region', { name: 'To review' });
+    const card = await screen.findByRole('region', { name: '待审核' });
     const links = within(card).getAllByRole('link');
     expect(links.map((l) => [l.textContent?.replace(/\s+/g, ' ').trim(), l.getAttribute('href')])).toEqual([
-      ['1 review due', '/assets?review=due'],
-      ['2 with assistant changes to accept or reject', '/assets?review=proposed'],
-      ['3 drafts to confirm', '/assets?review=draft'],
+      ['1 审核到期', '/assets?review=due'],
+      ['2 有助理修改待接受或拒绝', '/assets?review=proposed'],
+      ['3 草稿待确认', '/assets?review=draft'],
     ]);
   });
 
@@ -126,9 +126,9 @@ describe('searching from the home page', () => {
     api([]);
     navigate('/');
     render(Home, { params: {} });
-    const field = screen.getByRole('searchbox', { name: 'Search' });
+    const field = screen.getByRole('searchbox', { name: '搜索' });
     await fireEvent.input(field, { target: { value: '  drill  bits ' } });
-    await fireEvent.submit(screen.getByRole('search', { name: 'Search assets' }));
+    await fireEvent.submit(screen.getByRole('search', { name: '搜索资产' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets'));
     expect(router.query.get('search')).toBe('drill  bits');
   });
@@ -137,7 +137,7 @@ describe('searching from the home page', () => {
     session.permissions = ['assets.scan'];
     api([]);
     render(Home, { params: {} });
-    expect(screen.queryByRole('search', { name: 'Search assets' })).toBeNull();
+    expect(screen.queryByRole('search', { name: '搜索资产' })).toBeNull();
   });
 
   it("doesn't take focus when the page opens, even with a mouse", async () => {
@@ -145,15 +145,15 @@ describe('searching from the home page', () => {
     api([]);
     render(Home, { params: {} });
     await new Promise((r) => setTimeout(r, 10));
-    expect(document.activeElement).not.toBe(screen.getByRole('searchbox', { name: 'Search' }));
+    expect(document.activeElement).not.toBe(screen.getByRole('searchbox', { name: '搜索' }));
   });
 
   it('is focused by /, except while typing elsewhere', async () => {
     session.permissions = ['assets.read', 'assets.scan'];
     api([]);
     render(Home, { params: {} });
-    const field = screen.getByRole('searchbox', { name: 'Search' });
-    const codeField = screen.getByLabelText('Look up a code');
+    const field = screen.getByRole('searchbox', { name: '搜索' });
+    const codeField = screen.getByLabelText('按编号查找');
     codeField.focus();
     await fireEvent.keyDown(codeField, { key: '/' });
     expect(document.activeElement).toBe(codeField);

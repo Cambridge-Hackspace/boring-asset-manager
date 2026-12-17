@@ -9,13 +9,13 @@ export type Palette = 'bw' | 'bwr' | 'bwy' | 'bwry' | 'bwrygb' | 'bwrygbo';
 
 /** Every ink, in the order palettes list them, with its name and the color it is shown in. */
 export const INKS: { ink: Ink; name: string; color: string }[] = [
-  { ink: 'black', name: 'Black', color: '#000000' },
-  { ink: 'white', name: 'White', color: '#ffffff' },
-  { ink: 'red', name: 'Red', color: '#cc0000' },
-  { ink: 'yellow', name: 'Yellow', color: '#ffd200' },
-  { ink: 'green', name: 'Green', color: '#008c3c' },
-  { ink: 'blue', name: 'Blue', color: '#0046c8' },
-  { ink: 'orange', name: 'Orange', color: '#ff8000' },
+  { ink: 'black', name: '黑色', color: '#000000' },
+  { ink: 'white', name: '白色', color: '#ffffff' },
+  { ink: 'red', name: '红色', color: '#cc0000' },
+  { ink: 'yellow', name: '黄色', color: '#ffd200' },
+  { ink: 'green', name: '绿色', color: '#008c3c' },
+  { ink: 'blue', name: '蓝色', color: '#0046c8' },
+  { ink: 'orange', name: '橙色', color: '#ff8000' },
 ];
 
 export const PALETTES: Record<Palette, Ink[]> = {

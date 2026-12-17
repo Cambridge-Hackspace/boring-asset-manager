@@ -66,7 +66,7 @@
 
   // The page saves in two places; what each held when loaded or last saved,
   // to say which have changes not saved, and warn before leaving.
-  const sectionNames: Record<string, string> = { details: 'its details', covers: 'what it covers' };
+  const sectionNames: Record<string, string> = { details: '详情', covers: '覆盖范围' };
   let savedAs = $state<Record<string, string>>({});
   const sectionState = $derived<Record<string, string>>({
     details: editing ? JSON.stringify(form) : (savedAs.details ?? ''),
@@ -77,13 +77,13 @@
   // The page in tabs, kept in the address, like a vendor's.
   const tabs = $derived.by(() => {
     const all = [
-      { key: 'details', label: 'Details' },
-      { key: 'covers', label: 'Covers' },
-      { key: 'attachments', label: 'Attachments' },
-      { key: 'history', label: 'History' },
+      { key: 'details', label: '详情' },
+      { key: 'covers', label: '覆盖范围' },
+      { key: 'attachments', label: '附件' },
+      { key: 'history', label: '历史记录' },
     ];
     const changed = new Set(unsaved);
-    return all.map((t) => ({ key: t.key, label: changed.has(t.key) ? `${t.label} (not saved)` : t.label }));
+    return all.map((t) => ({ key: t.key, label: changed.has(t.key) ? `${t.label}（未保存）` : t.label }));
   });
   const tab = $derived(currentTab(router.search, tabs.map((t) => t.key)));
 
@@ -170,7 +170,7 @@
       form = contractRequest(res.contract);
       editing = false;
       savedAs.details = JSON.stringify(form);
-      saved = 'Saved.';
+      saved = '已保存。';
       await loadHistory().catch(() => {});
     } catch (err) {
       error = messageOf(err);
@@ -190,7 +190,7 @@
       categoryIds = [...(res.contract.category_ids ?? [])];
       assets = [...(res.contract.assets ?? [])];
       markSaved('covers');
-      saved = 'What it covers is saved.';
+      saved = '覆盖范围已保存。';
       await loadHistory().catch(() => {});
     } catch (err) {
       error = messageOf(err);
@@ -240,19 +240,19 @@
   const categoryName = (cid: string) => categories.find((c) => c.id === cid)?.name ?? contract?.categories.find((c) => c.id === cid)?.name ?? cid;
 </script>
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm">
-  <a class="underline" href="/contracts">Contracts</a>
+<nav aria-label="面包屑导航" class="mb-2 text-sm">
+  <a class="underline" href="/contracts">合同</a>
 </nav>
 
 <div class="mb-4">
-  <h1 class="text-3xl font-bold">{isNew ? 'New contract' : (contract?.name ?? 'Contract')}</h1>
+  <h1 class="text-3xl font-bold">{isNew ? '新建合同' : (contract?.name ?? '合同')}</h1>
   {#if contract}
     <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-      {kindLabel(contract.kind)} with <a class="underline" href="/vendors/{encodeURIComponent(contract.vendor_id)}">{contract.vendor_name}</a>{contract.end_date
+      {kindLabel(contract.kind)}，供应商 <a class="underline" href="/vendors/{encodeURIComponent(contract.vendor_id)}">{contract.vendor_name}</a>{contract.end_date
         ? contractEnded(contract)
-          ? `, ended ${contract.end_date}`
-          : `, until ${contract.end_date}`
-        : ''}.
+          ? `，已于 ${contract.end_date} 结束`
+          : `，有效期至 ${contract.end_date}`
+        : ''}。
     </p>
   {/if}
 </div>
@@ -260,68 +260,68 @@
 {#if saved}<p class="mb-2 text-sm text-green-700 dark:text-green-400" role="status">{saved}</p>{/if}
 {#if unsaved.length}
   <p class="mb-2 text-sm text-amber-900 dark:text-amber-200">
-    <span aria-hidden="true">⚠ </span>Not saved yet: {unsaved.map((k) => sectionNames[k]).join(', ')}. Each part of this page saves with its own button.
+    <span aria-hidden="true">⚠ </span>尚未保存：{unsaved.map((k) => sectionNames[k]).join('、')}。此页面各部分使用各自的按钮保存。
   </p>
 {/if}
 
 {#snippet detailForm()}
-  <form class="card max-w-2xl space-y-4" aria-label="Its details" onsubmit={saveDetails}>
+  <form class="card max-w-2xl space-y-4" aria-label="其详情" onsubmit={saveDetails}>
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <label class="label" for="contract-name">Name</label>
+        <label class="label" for="contract-name">名称</label>
         <input id="contract-name" class="input" required maxlength="255" bind:value={form.name} />
       </div>
       <div>
-        <label class="label" for="contract-vendor">Vendor</label>
+        <label class="label" for="contract-vendor">供应商</label>
         <select id="contract-vendor" class="input" required bind:value={form.vendor_id}>
-          <option value="">Choose a vendor</option>
+          <option value="">选择供应商</option>
           {#each vendors as v (v.id)}<option value={v.id}>{v.name}</option>{/each}
         </select>
       </div>
       <div>
-        <label class="label" for="contract-kind">Kind</label>
+        <label class="label" for="contract-kind">类型</label>
         <select id="contract-kind" class="input" bind:value={form.kind}>
           {#each contractKinds as k (k.key)}<option value={k.key}>{k.label}</option>{/each}
         </select>
       </div>
       <div>
-        <label class="label" for="contract-reference">Reference (optional)</label>
-        <input id="contract-reference" class="input font-mono" maxlength="255" placeholder="such as an agreement number" bind:value={form.reference} />
+        <label class="label" for="contract-reference">参考编号（可选）</label>
+        <input id="contract-reference" class="input font-mono" maxlength="255" placeholder="例如协议编号" bind:value={form.reference} />
       </div>
       <div>
-        <label class="label" for="contract-start">Starts (optional)</label>
+        <label class="label" for="contract-start">开始日期（可选）</label>
         <input id="contract-start" class="input" type="date" bind:value={form.start_date} />
       </div>
       <div>
-        <label class="label" for="contract-end">Ends (optional)</label>
+        <label class="label" for="contract-end">结束日期（可选）</label>
         <input id="contract-end" class="input" type="date" bind:value={form.end_date} />
       </div>
     </div>
     <fieldset class="space-y-2">
-      <legend class="label">Renewal</legend>
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={form.auto_renews} /> Renews automatically unless notice is given</label>
+      <legend class="label">续约</legend>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={form.auto_renews} /> 除非发出通知，否则自动续约</label>
       {#if form.auto_renews}
         <div class="max-w-48">
-          <label class="label" for="contract-notice">Notice period, in days</label>
+          <label class="label" for="contract-notice">通知期限（天）</label>
           <input id="contract-notice" class="input" type="number" min="0" max="3650" bind:value={form.notice_days} />
         </div>
       {/if}
     </fieldset>
     {#if contract?.costs_hidden}
-      <p class="text-sm text-zinc-600 dark:text-zinc-400">Its cost is hidden from you, and stays as it is.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400">你无权查看其费用，费用保持不变。</p>
     {:else}
       <div class="grid gap-4 sm:grid-cols-3">
         <div>
-          <label class="label" for="contract-cost">Cost (optional)</label>
+          <label class="label" for="contract-cost">费用（可选）</label>
           <input id="contract-cost" class="input" inputmode="decimal" placeholder="120.00" bind:value={form.cost} />
         </div>
         <div>
-          <label class="label" for="contract-currency">Currency</label>
+          <label class="label" for="contract-currency">币种</label>
           <input id="contract-currency" class="input uppercase" maxlength="3" list="contract-currencies" placeholder="GBP" bind:value={form.currency} />
           <datalist id="contract-currencies">{#each currencies as c (c)}<option value={c}></option>{/each}</datalist>
         </div>
         <div>
-          <label class="label" for="contract-billing">Paid</label>
+          <label class="label" for="contract-billing">付款方式</label>
           <select id="contract-billing" class="input" bind:value={form.billing}>
             {#each billings as b (b.key)}<option value={b.key}>{b.label}</option>{/each}
           </select>
@@ -329,59 +329,59 @@
       </div>
     {/if}
     <div>
-      <label class="label" for="contract-notes">Notes (optional)</label>
+      <label class="label" for="contract-notes">备注（可选）</label>
       <textarea id="contract-notes" class="input" rows="5" aria-describedby="contract-notes-help" bind:value={form.notes}></textarea>
-      <p id="contract-notes-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Markdown: **bold**, *italics*, lists, and [links](https://example.org).</p>
+      <p id="contract-notes-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Markdown：**粗体**、*斜体*、列表和 [链接](https://example.org)。</p>
     </div>
     {#if isNew}
-      <p class="text-xs text-zinc-600 dark:text-zinc-400">Once it is made, its Covers tab chooses the assets and categories it covers, and its Attachments tab holds the contract itself.</p>
+      <p class="text-xs text-zinc-600 dark:text-zinc-400">创建后，可在“覆盖范围”标签页选择其覆盖的资产和分类，并在“附件”标签页保存合同文件。</p>
     {/if}
     <div class="flex flex-wrap gap-2">
-      <button type="submit" class="btn-primary" disabled={busy}>{isNew ? 'Create contract' : 'Save'}</button>
-      {#if !isNew}<button type="button" class="btn-secondary" onclick={() => (editing = false)}>Cancel</button>{/if}
+      <button type="submit" class="btn-primary" disabled={busy}>{isNew ? '创建合同' : '保存'}</button>
+      {#if !isNew}<button type="button" class="btn-secondary" onclick={() => (editing = false)}>取消</button>{/if}
     </div>
   </form>
 {/snippet}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
 {:else if isNew}
   {#if session.can('vendors.manage')}{@render detailForm()}{/if}
 {:else if contract}
-  <TabLinks label="Parts of this contract" {tabs} />
+  <TabLinks label="合同页面分区" {tabs} />
 
   <div class="mt-6 max-w-2xl space-y-6" id="tab-details" hidden={tab !== 'details'}>
     {#if editing && canManage}
       {@render detailForm()}
     {:else}
       <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[max-content_1fr]">
-        <dt class="font-semibold">Kind</dt>
+        <dt class="font-semibold">类型</dt>
         <dd>{kindLabel(contract.kind)}</dd>
-        <dt class="font-semibold">Vendor</dt>
+        <dt class="font-semibold">供应商</dt>
         <dd><a class="inline-flex min-h-11 items-center underline" href="/vendors/{encodeURIComponent(contract.vendor_id)}">{contract.vendor_name}</a></dd>
-        <dt class="font-semibold">Reference</dt>
-        <dd>{#if contract.reference}<span class="font-mono">{contract.reference}</span>{:else}<span class="text-zinc-600 dark:text-zinc-400">None</span>{/if}</dd>
-        <dt class="font-semibold">Starts</dt>
-        <dd>{contract.start_date || 'Not said'}</dd>
-        <dt class="font-semibold">Ends</dt>
-        <dd>{contract.end_date || 'No end'}</dd>
-        <dt class="font-semibold">Renewal</dt>
+        <dt class="font-semibold">参考编号</dt>
+        <dd>{#if contract.reference}<span class="font-mono">{contract.reference}</span>{:else}<span class="text-zinc-600 dark:text-zinc-400">无</span>{/if}</dd>
+        <dt class="font-semibold">开始日期</dt>
+        <dd>{contract.start_date || '未填写'}</dd>
+        <dt class="font-semibold">结束日期</dt>
+        <dd>{contract.end_date || '无结束日期'}</dd>
+        <dt class="font-semibold">续约</dt>
         <dd>
           {#if contract.auto_renews}
-            Renews automatically{contract.notice_days ? `, unless notice is given ${contract.notice_days} day${contract.notice_days === 1 ? '' : 's'} before it ends, by ${contract.notice_deadline}` : ''}
+            自动续约{contract.notice_days ? `；除非在到期前 ${contract.notice_days} 天（最迟于 ${contract.notice_deadline}）发出通知` : ''}
           {:else}
-            Does not renew by itself
+            不会自动续约
           {/if}
         </dd>
-        <dt class="font-semibold">Cost</dt>
+        <dt class="font-semibold">费用</dt>
         <dd>
-          {#if contract.costs_hidden}<span class="text-zinc-600 dark:text-zinc-400">Hidden</span>{:else if contract.cost}{costText(contract)}{:else}<span class="text-zinc-600 dark:text-zinc-400">None</span>{/if}
+          {#if contract.costs_hidden}<span class="text-zinc-600 dark:text-zinc-400">已隐藏</span>{:else if contract.cost}{costText(contract)}{:else}<span class="text-zinc-600 dark:text-zinc-400">无</span>{/if}
         </dd>
       </dl>
 
       {#if contract.notes.trim()}
         <section aria-labelledby="notes-heading">
-          <h2 id="notes-heading" class="mb-1 text-lg font-semibold">Notes</h2>
+          <h2 id="notes-heading" class="mb-1 text-lg font-semibold">备注</h2>
           <!-- Written by people, so rendered with everything escaped, and links only to the app, https or email (lib/markdown.ts). -->
           <div class="notes">
             <!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -392,69 +392,69 @@
 
       {#if canManage}
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="btn-primary" onclick={edit}>Edit</button>
-          <ConfirmButton label="Delete" question="Delete this contract? The assets it covers stay." onconfirm={remove} />
+          <button type="button" class="btn-primary" onclick={edit}>编辑</button>
+          <ConfirmButton label="删除" question="删除此合同？其覆盖的资产会保留。" onconfirm={remove} />
         </div>
       {/if}
     {/if}
   </div>
 
   <section class="mt-6 max-w-2xl space-y-4" id="tab-covers" aria-labelledby="covers-heading" hidden={tab !== 'covers'}>
-    <h2 id="covers-heading" class="section-title">What it covers</h2>
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">The assets it names, and every asset in the categories it names or below them.</p>
+    <h2 id="covers-heading" class="section-title">覆盖范围</h2>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">它列出的资产，以及它列出的分类或其下级分类中的所有资产。</p>
     {#if canManage}
-      <form class="space-y-4" aria-label="What it covers" onsubmit={saveCovers}>
-        <CategoryPicker id="contract-categories" label="Categories" categories={categoryChoices} bind:value={categoryIds} />
+      <form class="space-y-4" aria-label="覆盖范围" onsubmit={saveCovers}>
+        <CategoryPicker id="contract-categories" label="分类" categories={categoryChoices} bind:value={categoryIds} />
         <div>
-          <h3 class="label">Assets</h3>
+          <h3 class="label">资产</h3>
           {#if assets.length === 0}
-            <p class="text-sm text-zinc-600 dark:text-zinc-400">None named.</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">未指定任何资产。</p>
           {:else}
-            <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700" aria-label="Assets it names">
+            <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700" aria-label="指定的资产">
               {#each assets as a (a.id)}
                 <li class="flex items-center justify-between gap-2">
                   <a class="inline-flex min-h-11 items-center underline" href="/assets/{encodeURIComponent(a.id)}">{a.name}</a>
-                  <button type="button" class="btn-secondary" aria-label="Remove {a.name}" onclick={() => (assets = assets.filter((x) => x.id !== a.id))}>Remove</button>
+                  <button type="button" class="btn-secondary" aria-label="移除 {a.name}" onclick={() => (assets = assets.filter((x) => x.id !== a.id))}>移除</button>
                 </li>
               {/each}
             </ul>
           {/if}
         </div>
-        <button type="submit" class="btn-primary" disabled={busy}>Save what it covers</button>
+        <button type="submit" class="btn-primary" disabled={busy}>保存覆盖范围</button>
       </form>
-      <form class="flex flex-wrap items-end gap-2" role="search" aria-label="Find assets to cover" onsubmit={findAssets}>
+      <form class="flex flex-wrap items-end gap-2" role="search" aria-label="查找要覆盖的资产" onsubmit={findAssets}>
         <div>
-          <label class="label" for="contract-asset-search">Find an asset</label>
-          <input id="contract-asset-search" class="input" type="search" placeholder="Name or code" bind:value={assetSearch} />
+          <label class="label" for="contract-asset-search">查找资产</label>
+          <input id="contract-asset-search" class="input" type="search" placeholder="名称或编号" bind:value={assetSearch} />
         </div>
-        <button type="submit" class="btn-secondary">Find</button>
+        <button type="submit" class="btn-secondary">查找</button>
       </form>
       {#if found}
         {#if found.length === 0}
-          <p class="text-sm text-zinc-600 dark:text-zinc-400">No other asset matches.</p>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">没有其他匹配的资产。</p>
         {:else}
-          <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700" aria-label="Assets found">
+          <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700" aria-label="找到的资产">
             {#each found as a (a.id)}
               <li class="flex items-center justify-between gap-2">
                 <span>{a.name}</span>
-                <button type="button" class="btn-secondary" aria-label="Cover {a.name}" onclick={() => addAsset(a)}>Add</button>
+                <button type="button" class="btn-secondary" aria-label="覆盖 {a.name}" onclick={() => addAsset(a)}>添加</button>
               </li>
             {/each}
           </ul>
         {/if}
       {/if}
     {:else}
-      <h3 class="label">Categories</h3>
+      <h3 class="label">分类</h3>
       {#if contract.category_ids.length === 0}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">None named.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">未指定任何分类。</p>
       {:else}
         <ul class="text-sm">
           {#each contract.category_ids as cid (cid)}<li><a class="inline-flex min-h-11 items-center underline" href="/categories/{encodeURIComponent(cid)}">{categoryName(cid)}</a></li>{/each}
         </ul>
       {/if}
-      <h3 class="label">Assets</h3>
+      <h3 class="label">资产</h3>
       {#if contract.assets.length === 0}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">None named that you can see.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">没有你可见的已指定资产。</p>
       {:else}
         <ul class="text-sm">
           {#each contract.assets as a (a.id)}<li><a class="inline-flex min-h-11 items-center underline" href="/assets/{encodeURIComponent(a.id)}">{a.name}</a></li>{/each}
@@ -468,9 +468,9 @@
   </div>
 
   <section class="mt-6 max-w-2xl" id="tab-history" aria-labelledby="history-heading" hidden={tab !== 'history'}>
-    <h2 id="history-heading" class="section-title mb-3">History</h2>
+    <h2 id="history-heading" class="section-title mb-3">历史记录</h2>
     {#if history.length === 0}
-      <p class="text-sm text-zinc-600 dark:text-zinc-400">No history yet.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400">还没有历史记录。</p>
     {:else}
       <ul class="space-y-2 text-sm">
         {#each history as e (e.id)}
@@ -488,7 +488,7 @@
         {/each}
       </ul>
       {#if olderHistory}
-        <button type="button" class="btn-secondary mt-3" onclick={showOlder}>Show older</button>
+        <button type="button" class="btn-secondary mt-3" onclick={showOlder}>显示更早的记录</button>
       {/if}
     {/if}
   </section>

@@ -55,37 +55,37 @@ describe('ContractPage', () => {
   it('shows its details, its renewal and cost, and safe notes', async () => {
     api(false);
     render(ContractPage, { params: { id: 'k1' } });
-    const tabs = await screen.findByRole('navigation', { name: 'Parts of this contract' });
-    expect(within(tabs).getAllByRole('link').map((a) => a.textContent?.trim())).toEqual(['Details', 'Covers', 'Attachments', 'History']);
+    const tabs = await screen.findByRole('navigation', { name: '合同页面分区' });
+    expect(within(tabs).getAllByRole('link').map((a) => a.textContent?.trim())).toEqual(['详情', '覆盖范围', '附件', '历史记录']);
     const details = document.getElementById('tab-details')!;
-    expect(details.textContent).toContain('Maintenance');
+    expect(details.textContent).toContain('维护');
     expect(details.textContent).toContain('MA-9');
-    expect(details.textContent).toContain('Renews automatically, unless notice is given 30 days before it ends, by 2099-05-31');
-    expect(details.textContent).toContain('1200.00 GBP, yearly');
+    expect(details.textContent).toContain('自动续约；除非在到期前 30 天（最迟于 2099-05-31）发出通知');
+    expect(details.textContent).toContain('1200.00 GBP，每年');
     expect(within(details).getByRole('link', { name: 'Acme' }).getAttribute('href')).toBe('/vendors/v1');
-    const notes = screen.getByRole('heading', { name: 'Notes' }).closest('section')!;
+    const notes = screen.getByRole('heading', { name: '备注' }).closest('section')!;
     expect(within(notes).getByText('first').tagName).toBe('STRONG');
     expect(notes.querySelector('script')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '编辑' })).toBeNull();
   });
 
   it('says its cost is hidden from those who may not see it', async () => {
     api(false, { ...upkeep, cost: undefined, currency: undefined, billing: undefined, costs_hidden: true });
     render(ContractPage, { params: { id: 'k1' } });
-    await screen.findByRole('navigation', { name: 'Parts of this contract' });
-    expect(document.getElementById('tab-details')!.textContent).toMatch(/Cost\s*Hidden/);
+    await screen.findByRole('navigation', { name: '合同页面分区' });
+    expect(document.getElementById('tab-details')!.textContent).toMatch(/费用\s*已隐藏/);
   });
 
   it('shows what it covers, and its history', async () => {
     api(false);
     at('?tab=covers');
     render(ContractPage, { params: { id: 'k1' } });
-    const covers = (await screen.findByRole('heading', { name: 'What it covers' })).closest('section')!;
+    const covers = (await screen.findByRole('heading', { name: '覆盖范围' })).closest('section')!;
     expect(within(covers).getByRole('link', { name: 'Lasers' }).getAttribute('href')).toBe('/categories/c1');
     expect(within(covers).getByRole('link', { name: 'Laser' }).getAttribute('href')).toBe('/assets/a1');
     const history = document.getElementById('tab-history')!;
-    await vi.waitFor(() => expect(history.textContent).toContain('Reminder: ends or needs notice by 2099-05-31'));
-    expect(history.textContent).toContain('Name: Laser upkeep');
+    await vi.waitFor(() => expect(history.textContent).toContain('提醒：到期或发出通知的截止日期为 2099-05-31'));
+    expect(history.textContent).toContain('名称：Laser upkeep');
     expect(history.textContent).toContain('Ada');
   });
 
@@ -93,16 +93,16 @@ describe('ContractPage', () => {
     session.permissions = ['assets.read', 'vendors.manage'];
     const { sent } = api(true, upkeep, { 'PUT /contracts/k1': (body) => ({ contract: { ...upkeep, ...(body as object) } }) });
     render(ContractPage, { params: { id: 'k1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: ' Laser care ' } });
-    await fireEvent.change(screen.getByLabelText('Paid'), { target: { value: 'quarterly' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: ' Laser care ' } });
+    await fireEvent.change(screen.getByLabelText('付款方式'), { target: { value: 'quarterly' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
       vendor_id: 'v1', kind: 'maintenance', name: 'Laser care', reference: 'MA-9', start_date: '2026-07-01', end_date: '2099-06-30', auto_renews: true,
       notice_days: 30, cost: '1200.00', currency: 'GBP', billing: 'quarterly', notes: upkeep.notes,
     });
-    expect(await screen.findByText('Saved.')).toBeTruthy();
+    expect(await screen.findByText('已保存。')).toBeTruthy();
   });
 
   it('covers assets found by a search, and saves what it covers alone', async () => {
@@ -113,17 +113,17 @@ describe('ContractPage', () => {
     });
     at('?tab=covers');
     render(ContractPage, { params: { id: 'k1' } });
-    await fireEvent.input(await screen.findByLabelText('Find an asset'), { target: { value: 'laser' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Find' }));
-    const found = await screen.findByRole('list', { name: 'Assets found' });
+    await fireEvent.input(await screen.findByLabelText('查找资产'), { target: { value: 'laser' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '查找' }));
+    const found = await screen.findByRole('list', { name: '找到的资产' });
     // What it covers already is not offered again.
     expect(within(found).getAllByRole('listitem')).toHaveLength(1);
-    await fireEvent.click(within(found).getByRole('button', { name: 'Cover Laser cutter' }));
-    expect(await screen.findByText(/Not saved yet: what it covers/)).toBeTruthy();
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save what it covers' }));
+    await fireEvent.click(within(found).getByRole('button', { name: '覆盖 Laser cutter' }));
+    expect(await screen.findByText(/尚未保存：覆盖范围/)).toBeTruthy();
+    await fireEvent.submit(screen.getByRole('button', { name: '保存覆盖范围' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     expect(sent.find((r) => r.method === 'PUT')!.body).toMatchObject({ name: 'Laser upkeep', asset_ids: ['a1', 'a3'], category_ids: ['c1'] });
-    expect(await screen.findByText('What it covers is saved.')).toBeTruthy();
+    expect(await screen.findByText('覆盖范围已保存。')).toBeTruthy();
   });
 
   it('creates one with the vendor it was opened for, then opens it', async () => {
@@ -133,12 +133,12 @@ describe('ContractPage', () => {
     router.search = location.search;
     const { sent } = api(true, upkeep, { 'POST /contracts': (body) => ({ status: 201, body: { contract: { ...upkeep, ...(body as object), id: 'k9' } } }) });
     render(ContractPage, { params: {} });
-    expect(await screen.findByRole('heading', { level: 1, name: 'New contract' })).toBeTruthy();
-    await vi.waitFor(() => expect((screen.getByLabelText('Vendor') as HTMLSelectElement).value).toBe('v2'));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Lease' } });
-    await fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'lease' } });
-    await fireEvent.input(screen.getByLabelText('Ends (optional)'), { target: { value: '2028-01-31' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create contract' }));
+    expect(await screen.findByRole('heading', { level: 1, name: '新建合同' })).toBeTruthy();
+    await vi.waitFor(() => expect((screen.getByLabelText('供应商') as HTMLSelectElement).value).toBe('v2'));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Lease' } });
+    await fireEvent.change(screen.getByLabelText('类型'), { target: { value: 'lease' } });
+    await fireEvent.input(screen.getByLabelText('结束日期（可选）'), { target: { value: '2028-01-31' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建合同' }));
     await vi.waitFor(() => expect(router.path).toBe('/contracts/k9'));
     expect(sent.find((r) => r.method === 'POST')!.body).toMatchObject({ vendor_id: 'v2', kind: 'lease', name: 'Lease', end_date: '2028-01-31', asset_ids: [], category_ids: [] });
   });
@@ -147,11 +147,11 @@ describe('ContractPage', () => {
     session.permissions = ['assets.read', 'vendors.manage'];
     const { sent } = api(true);
     render(ContractPage, { params: {} });
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Rolling' } });
-    await fireEvent.change(screen.getByLabelText('Vendor'), { target: { value: 'v1' } });
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Renews automatically/ }));
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create contract' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('needs an end date');
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'Rolling' } });
+    await fireEvent.change(screen.getByLabelText('供应商'), { target: { value: 'v1' } });
+    await fireEvent.click(screen.getByRole('checkbox', { name: /自动续约/ }));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建合同' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('自动续约的合同需要填写结束日期，即续约日期。');
     expect(sent.some((r) => r.method === 'POST')).toBe(false);
   });
 
@@ -159,8 +159,8 @@ describe('ContractPage', () => {
     session.permissions = ['assets.read', 'vendors.manage'];
     const { sent } = api(true, upkeep, { 'DELETE /contracts/k1': () => ({ message: 'Contract deleted' }) });
     render(ContractPage, { params: { id: 'k1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
-    await fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: 'Delete' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '删除' }));
+    await fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: '删除' }));
     await vi.waitFor(() => expect(router.path).toBe('/contracts'));
     expect(sent.some((r) => r.method === 'DELETE' && r.path === '/contracts/k1')).toBe(true);
   });

@@ -46,23 +46,23 @@
   <span role="status" class="flex shrink-0 items-center gap-1.5">
     {#if liveState === 'loading'}
       <span aria-hidden="true" class="h-3 w-3 animate-spin rounded-full border-2 border-zinc-400 border-t-transparent"></span>
-      Loading the live preview
+      正在加载实时预览
     {:else if liveState === 'failed'}
-      <span title="This browser cannot run the live preview: the server draws the label shortly after each change">Live preview unavailable</span>
+      <span title="此浏览器无法运行实时预览：服务器会在每次更改后稍后绘制标签">实时预览不可用</span>
     {/if}
   </span>
-  <div class="flex shrink-0 items-center gap-1.5" role="group" aria-label="Zoom">
+  <div class="flex shrink-0 items-center gap-1.5" role="group" aria-label="缩放">
     <button
       type="button"
       class="btn-sm"
       aria-pressed={editor.printSize}
-      title={editor.printSize ? 'Print size: 100% is the label at its real size on this screen' : 'Pixel size: 100% is one printer dot a screen pixel. Switch to show it at its real size.'}
-      onclick={() => editor.setPrintSize(!editor.printSize)}>Print size</button
+      title={editor.printSize ? '打印尺寸：100% 表示标签在此屏幕上按实际大小显示' : '像素尺寸：100% 时一个打印点对应一个屏幕像素。切换到打印尺寸可按实际大小显示。'}
+      onclick={() => editor.setPrintSize(!editor.printSize)}>打印尺寸</button
     >
     {#if editor.printSize}
-      <button type="button" class="underline" onclick={() => dialog?.showModal()}>{editor.calibrated ? 'Calibrated' : 'Approximate: calibrate'}</button>
+      <button type="button" class="underline" onclick={() => dialog?.showModal()}>{editor.calibrated ? '已校准' : '近似值：校准'}</button>
     {/if}
-    <label class="sr-only" for="zoom-slider">Zoom slider</label>
+    <label class="sr-only" for="zoom-slider">缩放滑块</label>
     <input
       id="zoom-slider"
       type="range"
@@ -73,7 +73,7 @@
       value={slider}
       oninput={(e) => editor.setZoom(Math.exp(Number(e.currentTarget.value)))}
     />
-    <label class="sr-only" for="zoom-level">Zoom level</label>
+    <label class="sr-only" for="zoom-level">缩放级别</label>
     <input
       id="zoom-level"
       class="input-sm w-16 text-right"
@@ -90,18 +90,18 @@
 
 <dialog bind:this={dialog} class="m-auto rounded-lg border border-zinc-300 bg-white p-4 text-sm text-zinc-900 backdrop:bg-black/40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" aria-labelledby="calibrate-heading">
   <form class="space-y-3" onsubmit={saveCalibration}>
-    <h2 id="calibrate-heading" class="font-semibold">Calibrate print size on this screen</h2>
+    <h2 id="calibrate-heading" class="font-semibold">校准此屏幕上的打印尺寸</h2>
     <p class="max-w-sm text-xs text-zinc-600 dark:text-zinc-400">
-      Browsers do not tell how large their screen is, so measure this bar with a ruler held to the screen. Each screen is calibrated once, and remembered in this browser.
+      浏览器不会告知屏幕的实际大小，因此请用尺子贴近屏幕测量此条。每个屏幕只需校准一次，并会在此浏览器中记住。
     </p>
     <div class="h-4 bg-zinc-900 dark:bg-zinc-100" style="width:{BAR}px"></div>
     <label class="flex items-center gap-2 text-xs" for="calibrate-mm">
-      The bar measures
+      此条的实际长度为
       <input id="calibrate-mm" class="input-sm w-20" type="number" min="1" step="0.5" bind:value={measured} required />
       mm
     </label>
     <div class="flex gap-2">
-      <button type="submit" class="btn-sm">Save</button>
+      <button type="submit" class="btn-sm">保存</button>
       {#if editor.calibrated}
         <button
           type="button"
@@ -110,10 +110,10 @@
             forget(editor.screen);
             editor.calibration++;
             dialog?.close();
-          }}>Forget it</button
+          }}>忘记校准</button
         >
       {/if}
-      <button type="button" class="btn-sm" onclick={() => dialog?.close()}>Cancel</button>
+      <button type="button" class="btn-sm" onclick={() => dialog?.close()}>取消</button>
     </div>
   </form>
 </dialog>

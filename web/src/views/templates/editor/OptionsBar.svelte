@@ -30,71 +30,71 @@
   }
   const flippable = $derived(e?.type === 'static_image' || e?.type === 'icon' || (e?.type === 'shape' && e.shape !== 'rectangle' && e.shape !== 'ellipse'));
   const anchorNames: Record<Anchor, string> = {
-    nw: 'Top left', n: 'Top', ne: 'Top right', w: 'Left', c: 'Center', e: 'Right', sw: 'Bottom left', s: 'Bottom', se: 'Bottom right',
+    nw: '左上', n: '上', ne: '右上', w: '左', c: '中心', e: '右', sw: '左下', s: '下', se: '右下',
   };
   // The Snap menu, as Krita's "Snap to" popup.
   let snapOpen = $state(false);
   const snapItems = [
-    ['grid', 'The grid'],
-    ['guides', 'Guides'],
-    ['elements', 'Other elements: edges and centers'],
-    ['label', 'The label: edges and center'],
+    ['grid', '网格'],
+    ['guides', '参考线'],
+    ['elements', '其他元素：边缘和中心'],
+    ['label', '标签：边缘和中心'],
   ] as const;
 
   const names: Record<string, string> = {
-    text: 'Text', code: 'Code', image: 'Image', rectangle: 'Rectangle', ellipse: 'Ellipse', line: 'Line', polygon: 'Polygon', pen: 'Pen', measure: 'Measure',
+    text: '文本', code: '码', image: '图片', rectangle: '矩形', ellipse: '椭圆', line: '直线', polygon: '多边形', pen: '钢笔', measure: '测量',
   };
 </script>
 
 <svelte:window onpointerdown={(e) => snapOpen && !(e.target as Element).closest('[data-snap-menu]') && (snapOpen = false)} />
 
-<div class="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-200 bg-zinc-50 px-2 py-1 text-xs dark:border-zinc-800 dark:bg-zinc-900" role="group" aria-label="Tool options">
+<div class="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-200 bg-zinc-50 px-2 py-1 text-xs dark:border-zinc-800 dark:bg-zinc-900" role="group" aria-label="工具选项">
   {#if editor.editingText !== null}
     <TextBar index={editor.editingText} {placeholderList} />
   {:else if editor.tool === 'select'}
     {#if e && at}
-      <div class="grid grid-cols-3 gap-px" role="radiogroup" aria-label="Numbers given at">
+      <div class="grid grid-cols-3 gap-px" role="radiogroup" aria-label="数值基准点">
         {#each anchors as a (a)}
           <button
             type="button"
             role="radio"
             aria-checked={editor.anchor === a}
             aria-label={anchorNames[a]}
-            title="Numbers given at the {anchorNames[a].toLowerCase()}"
+            title="数值以{anchorNames[a]}为基准"
             class="h-2 w-2 rounded-[1px] border border-zinc-400 aria-checked:border-blue-600 aria-checked:bg-blue-600 dark:border-zinc-500"
             onclick={() => (editor.anchor = a)}
           ></button>
         {/each}
       </div>
       <fieldset class="flex items-center gap-2">
-        <legend class="sr-only">Position and size ({doc.units}){#if e.rotation}, before it is turned{/if}</legend>
+        <legend class="sr-only">位置和尺寸（{doc.units}）{#if e.rotation}，旋转前{/if}</legend>
         <div class="w-24"><NumberField id={id('x')} label="X" value={round(at[0])} length={doc.units} onchange={(n) => set({ x: n })} /></div>
         <div class="w-24"><NumberField id={id('y')} label="Y" value={round(at[1])} length={doc.units} onchange={(n) => set({ y: n })} /></div>
-        <div class="w-24"><NumberField id={id('width')} label="W" title="Width" value={e.width} min={0} length={doc.units} onchange={(n) => set({ width: n })} /></div>
+        <div class="w-24"><NumberField id={id('width')} label="W" title="宽度" value={e.width} min={0} length={doc.units} onchange={(n) => set({ width: n })} /></div>
         <button
           type="button"
           class="icon-btn h-6 w-6"
           aria-pressed={editor.aspectLocked}
-          aria-label="Keep proportions"
-          title="Width and height changed together, in proportion"
+          aria-label="保持比例"
+          title="宽度和高度按比例同步更改"
           onclick={() => (editor.aspectLocked = !editor.aspectLocked)}><Icon name={editor.aspectLocked ? 'lock' : 'unlock'} size={14} /></button
         >
-        <div class="w-24"><NumberField id={id('height')} label="H" title="Height" value={e.height} min={0} length={doc.units} onchange={(n) => set({ height: n })} /></div>
+        <div class="w-24"><NumberField id={id('height')} label="H" title="高度" value={e.height} min={0} length={doc.units} onchange={(n) => set({ height: n })} /></div>
         <span class="text-zinc-600 dark:text-zinc-400">{doc.units}</span>
       </fieldset>
       <div class="flex items-center gap-0.5">
-        <div class="w-24"><NumberField id={id('rotation')} label="∠" title="Turned, in degrees clockwise" value={e.rotation ?? 0} step={15} unit="°" onchange={setRotation} /></div>
-        <button type="button" class="icon-btn" aria-label="Turn 90° left" title="Turn 90° left" onclick={() => setRotation((e.rotation ?? 0) - 90)}><Icon name="turnLeft" size={16} /></button>
-        <button type="button" class="icon-btn" aria-label="Turn 90° right" title="Turn 90° right" onclick={() => setRotation((e.rotation ?? 0) + 90)}><Icon name="turnRight" size={16} /></button>
+        <div class="w-24"><NumberField id={id('rotation')} label="∠" title="旋转角度（顺时针，单位：度）" value={e.rotation ?? 0} step={15} unit="°" onchange={setRotation} /></div>
+        <button type="button" class="icon-btn" aria-label="向左旋转 90°" title="向左旋转 90°" onclick={() => setRotation((e.rotation ?? 0) - 90)}><Icon name="turnLeft" size={16} /></button>
+        <button type="button" class="icon-btn" aria-label="向右旋转 90°" title="向右旋转 90°" onclick={() => setRotation((e.rotation ?? 0) + 90)}><Icon name="turnRight" size={16} /></button>
         {#if flippable}
-          <button type="button" class="icon-btn" aria-label="Flip across" title="Flip across" onclick={() => editor.flip(true)}><Icon name="flipAcross" size={16} /></button>
-          <button type="button" class="icon-btn" aria-label="Flip down" title="Flip down" onclick={() => editor.flip(false)}><Icon name="flipDown" size={16} /></button>
+          <button type="button" class="icon-btn" aria-label="水平翻转" title="水平翻转" onclick={() => editor.flip(true)}><Icon name="flipAcross" size={16} /></button>
+          <button type="button" class="icon-btn" aria-label="垂直翻转" title="垂直翻转" onclick={() => editor.flip(false)}><Icon name="flipDown" size={16} /></button>
         {/if}
       </div>
     {:else if box}
-      <span>{editor.selected.length} selected, {box.width.toFixed(2)} × {box.height.toFixed(2)} {doc.units}</span>
+      <span>已选择 {editor.selected.length} 个，{box.width.toFixed(2)} × {box.height.toFixed(2)} {doc.units}</span>
     {:else}
-      <span class="text-zinc-600 dark:text-zinc-400">Select and move</span>
+      <span class="text-zinc-600 dark:text-zinc-400">选择和移动</span>
     {/if}
     <div class="relative ml-auto" data-snap-menu>
       <button
@@ -102,13 +102,13 @@
         class="btn-sm"
         aria-haspopup="menu"
         aria-expanded={snapOpen}
-        title="What dragging snaps to; Shift turns it off while held"
-        onclick={() => (snapOpen = !snapOpen)}>Snap to ▾</button
+        title="拖动时的吸附目标；按住 Shift 可暂时关闭吸附"
+        onclick={() => (snapOpen = !snapOpen)}>吸附到 ▾</button
       >
       {#if snapOpen}
         <div
           role="menu"
-          aria-label="Snap to"
+          aria-label="吸附到"
           tabindex="-1"
           class="absolute top-full right-0 z-40 mt-1 min-w-56 rounded-md border border-zinc-300 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
           onkeydown={(e) => e.key === 'Escape' && (snapOpen = false)}
@@ -132,7 +132,7 @@
             class="flex w-full items-center gap-2 px-3 py-1 text-left hover:bg-zinc-100 dark:hover:bg-zinc-800"
             onclick={() => editor.setSnapAngles(!editor.snapAngles)}
           >
-            <span class="w-3" aria-hidden="true">{editor.snapAngles ? '✓' : ''}</span>Turns, to 45°
+            <span class="w-3" aria-hidden="true">{editor.snapAngles ? '✓' : ''}</span>旋转，吸附到 45°
           </button>
         </div>
       {/if}
@@ -141,7 +141,7 @@
     <span class="font-medium">{names[editor.tool]}</span>
     {#if editor.tool === 'code'}
       <label class="flex items-center gap-1" for="tool-code-type">
-        <span class="text-zinc-600 dark:text-zinc-400">Type</span>
+        <span class="text-zinc-600 dark:text-zinc-400">类型</span>
         <select id="tool-code-type" class="input-sm w-auto" bind:value={editor.codeType}>
           {#each generators as g (g.type)}<option value={g.type}>{g.name}</option>{/each}
         </select>

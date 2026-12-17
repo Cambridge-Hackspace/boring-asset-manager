@@ -21,12 +21,12 @@ describe('CategoryReviewSection', () => {
     const { sent } = fakeApi({ 'PUT /categories/saws/review': (body) => ({ category: { ...saws, review: body } }) });
     const saved = vi.fn();
     render(CategoryReviewSection, { category: saws, categories: [tools, saws], canManage: true, onsaved: saved });
-    expect(screen.getByLabelText('In effect').textContent).toContain('Every 12 months');
-    const form = screen.getByRole('form', { name: 'Review settings' });
-    expect(within(form).getByRole('option', { name: 'From above (on)' })).toBeTruthy();
-    await fireEvent.change(within(form).getByLabelText('Review every (months)'), { target: { value: '6' } });
-    await fireEvent.change(within(form).getByLabelText('Editing a confirmed or verified asset'), { target: { value: 'keep' } });
-    await fireEvent.click(within(form).getByRole('button', { name: 'Save review settings' }));
+    expect(screen.getByLabelText('当前生效').textContent).toContain('每 12 个月');
+    const form = screen.getByRole('form', { name: '审核设置' });
+    expect(within(form).getByRole('option', { name: '继承上级（开启）' })).toBeTruthy();
+    await fireEvent.change(within(form).getByLabelText('审核周期（月）'), { target: { value: '6' } });
+    await fireEvent.change(within(form).getByLabelText('编辑已确认或已验证的资产'), { target: { value: 'keep' } });
+    await fireEvent.click(within(form).getByRole('button', { name: '保存审核设置' }));
     await vi.waitFor(() => expect(saved).toHaveBeenCalled());
     expect(sent[0]?.body).toEqual({ enabled: null, months: 6, on_edit: 'keep', self_verify: null });
   });
@@ -35,6 +35,6 @@ describe('CategoryReviewSection', () => {
     const tools = cat('tools', null, { enabled: false, months: null, on_edit: null, self_verify: null }, { enabled: false, months: 0, on_edit: 'draft', self_verify: false });
     render(CategoryReviewSection, { category: tools, categories: [tools], canManage: false, onsaved: vi.fn() });
     expect(screen.queryByRole('form')).toBeNull();
-    expect(screen.getByLabelText('In effect').textContent).toContain('Off');
+    expect(screen.getByLabelText('当前生效').textContent).toContain('关闭');
   });
 });

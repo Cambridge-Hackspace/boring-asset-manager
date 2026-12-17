@@ -14,12 +14,12 @@ export interface IconStates {
 
 /** What each state is called, worst first. */
 export const iconStateNames: Record<IconState, string> = {
-  out_of_service: 'Out of service',
-  needs_maintenance: 'Needs maintenance',
-  overdue: 'Overdue',
-  on_loan: 'On loan',
-  out_of_stock: 'Out of stock',
-  low_stock: 'Running low',
+  out_of_service: '已停用',
+  needs_maintenance: '需要维修',
+  overdue: '已逾期',
+  on_loan: '已借出',
+  out_of_stock: '已缺货',
+  low_stock: '库存偏低',
 };
 
 /** The icons the build draws in a variant: those named <icon>-<variant> beside an <icon>. */
@@ -36,7 +36,7 @@ export const plainIcon = (icon: ResolvedIcon) => icon.base || icon.name;
 /** Says which state an asset's icon shows, if any. */
 export function stateNote(icon: ResolvedIcon): string {
   if (!icon.state || !icon.variant) return '';
-  return `Drawn as its ${icon.variant} variant: ${iconStateNames[icon.state].toLowerCase()}.`;
+  return `以 ${icon.variant} 变体绘制：${iconStateNames[icon.state]}。`;
 }
 
 /** Says which params an asset's icon is drawn with, from its fields, if any. */
@@ -44,11 +44,11 @@ export function stateNote(icon: ResolvedIcon): string {
 export function textsNote(icon: ResolvedIcon): string {
   const texts = Object.entries(icon.texts ?? {}).sort(([a], [b]) => a.localeCompare(b));
   if (!texts.length) return '';
-  return `Written with ${texts.map(([p, v]) => `${p} “${v}”`).join(', ')}.`;
+  return `使用以下文字绘制：${texts.map(([p, v]) => `${p} “${v}”`).join('、')}。`;
 }
 
 export function paramsNote(icon: ResolvedIcon): string {
   const params = Object.entries(icon.params ?? {}).sort(([a], [b]) => a.localeCompare(b));
   if (!params.length) return '';
-  return `Drawn with ${params.map(([p, v]) => `${p} ${v}`).join(', ')}, from its fields.`;
+  return `使用以下参数绘制：${params.map(([p, v]) => `${p} ${v}`).join('、')}，取自其字段。`;
 }

@@ -37,7 +37,7 @@
       {:else if section.type === 'table'}
         {@const rows = section.groups?.[0]?.rows ?? []}
         {#if rows.length === 0}
-          {#if !actions}<p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing.</p>{/if}
+          {#if !actions}<p class="text-sm text-zinc-600 dark:text-zinc-400">无。</p>{/if}
         {:else}
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
@@ -62,7 +62,7 @@
         {#if actions}
           {@render actions(section.actions ?? [])}
         {:else}
-          <p class="text-sm">Actions: {(section.actions ?? []).map(scanActionLabel).join(', ')}</p>
+          <p class="text-sm">操作：{(section.actions ?? []).map(scanActionLabel).join('、')}</p>
         {/if}
       {/if}
     </section>

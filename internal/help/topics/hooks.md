@@ -1,39 +1,39 @@
-# Hooks
+# 钩子
 
-**Hooks** tell whatever is listening for them that something is happening to an asset, such as **Identify**: a cabinet that lights up the drawer the asset is in, or a channel on the **Notifications** page that posts it somewhere. A hook can be a button people press, fire by itself when something happens to an asset, or fire on a schedule. Older releases called them actions.
+**钩子**会向正在监听的系统发出通知，说明资产发生了某件事，例如 **Identify**：让某个柜子点亮资产所在的抽屉，或让 **通知** 页面上的某个渠道把消息发送到别处。钩子可以是供人点击的按钮，也可以在资产发生事件时自行触发，或按计划触发。旧版本称它们为操作。
 
-## Triggering one
+## 触发钩子
 
-An asset's hooks are under **Hooks** on its page, and on its scan page when its scan template includes them. Some ask first before they are sent. Triggering needs the **Trigger hooks** permission. If a device answers, its answer shows under the button. An asset's hooks can be triggered once every couple of seconds, so a cabinet is not asked to light up again before it has finished.
+资产的钩子在资产页面的 **钩子** 下；如果扫码模板中包含钩子，它们也会出现在扫码页面。有些钩子在发送前会先请求确认。触发钩子需要 **触发钩子** 权限。如果设备作出应答，其应答会显示在按钮下方。同一资产的钩子每几秒最多触发一次，以免柜子在完成上一次操作前就被要求再次点亮。
 
-Every hook triggered is kept in the asset's history.
+每次触发钩子都会记录在资产的历史记录中。
 
-## Setting them up
+## 设置钩子
 
-Whoever manages categories defines hooks on the **Hooks** page: a label people see, such as "Identify"; a key devices listen for, made from the label as you type it, such as `identify`, which **Change** sets otherwise; and, if wanted, a question to ask first. Devices, and flows that trigger the hook, know it by its key, so changing the key of a hook in use says so first.
+管理分类的人在 **钩子** 页面定义钩子：人们看到的标签（例如“Identify”）；设备监听的键名，由标签在你输入时生成，例如 `identify`，可通过 **更改** 设为其他值；以及可选的前置确认问题。设备和触发钩子的流程通过键名识别钩子，因此修改正在使用的钩子的键名时会先给出提示。
 
-Under **Fired by**, choose what fires it:
+在 **触发方式** 下，选择什么会触发它：
 
-- **A button people press on assets**, as above.
-- **Events**: when an asset is lent, returned, runs low, has its condition change, and so on. Narrow it to when the asset's condition, or one of its fields, has a value, and to at most once every so many minutes, so a burst of changes fires it once.
-- **A schedule**, in cron's five fields (minute, hour, day of the month, month, day of the week) and a time zone: `0 9 * * 1` is 9:00 on Mondays. It fires on each asset that is running low, lent, overdue or in a condition, as you choose.
+- **人们在资产上按下按钮**，同上。
+- **事件**：例如资产被借出、归还、库存偏低、状态发生变化等。可以缩小为仅当资产的状态或某个字段具有指定值时触发，并限制为每隔若干分钟最多触发一次，这样一连串变化只会触发一次。
+- **计划**：使用 cron 的五个字段（分钟、小时、日、月、星期）和时区：`0 9 * * 1` 表示每周一 9:00。按你的选择，它会对每项库存偏低、已借出、已逾期或处于某种状态的资产触发。
 
-A hook with no button is not shown on assets. Whatever fires it, a hook only ever fires on assets in the categories that offer it, and its history says what fired it.
+没有按钮的钩子不会显示在资产上。无论由什么触发，钩子都只会对提供它的分类中的资产触发，其历史记录会注明触发者。
 
-Then, on a category's **Links and hooks** tab, choose which of them it offers on its assets, and whether on its subcategories' assets too.
+然后，在分类的 **关联与钩子** 标签页中，选择要在其资产上提供哪些钩子，以及是否也在子分类的资产上提供。
 
-## What a device is told
+## 设备会收到什么
 
-Each time, it says which hook, which asset, and every container it is in, outermost first, each with its codes and field values. So give each drawer a field such as **LED** with the number of its light, and triggering Identify on anything inside lights its drawer.
+每次触发时，设备会收到钩子、资产，以及该资产所在的每一个容器（最外层在前），还会包含每个容器的编号和字段值。因此，可以给每个抽屉设置一个类似 **LED** 的字段并填入灯号，对抽屉内任何物品触发 Identify 时，它就会点亮对应的抽屉。
 
-## Devices that listen
+## 监听设备
 
-A device, such as a cabinet's controller, connects to BAM itself, so it needs no address of its own that BAM can reach. Give it an **API token** on the **API tokens** page, with a role holding **Receive events live** in the scopes its cabinet covers; it then opens a WebSocket to `/api/v1/events/live` with that token and is sent each hook triggered, and any other event it asks for, as it happens. It may answer each one, such as "Lit drawer A3" or "No such drawer", and the person who pressed the button sees the answer under it for a few seconds, or that nothing answered. The **API tokens** page shows which tokens are connected now.
+柜子控制器之类的设备会直接连接 BAM! 本身，因此不需要一个 BAM! 能访问到的自己的地址。请在 **API 令牌** 页面为它创建一个 **API 令牌**，并让角色在柜子所覆盖的范围内拥有 **接收实时事件** 权限。随后设备使用该令牌与 `/api/v1/events/live` 建立 WebSocket 连接，每次触发钩子或请求的其他事件发生时都会收到消息。设备可以逐个应答，例如“Lit drawer A3”或“No such drawer”；按下按钮的人会在几秒内看到按钮下方的应答，或者看到无人应答的提示。**API 令牌** 页面会显示当前已连接的令牌。
 
-A device that loses its connection should connect again; what happened while it was away is not sent again.
+失去连接的设备应当重新连接；它离线期间发生的事情不会再次发送。
 
-## Incoming hooks
+## 入站钩子
 
-An **incoming hook** works the other way round: a web address that something outside BAM calls to make something happen, such as a button by a cabinet, a Home Assistant automation, a form on another site, or a scale. Whoever manages settings makes them on the **Incoming hooks** page. Each one does one thing on the asset it finds: triggers a hook, records a use or restock, sets fields, or runs a flow to its end. It finds the asset from a code, an ID or a field's value in what it is sent, or is always about the same asset.
+**入站钩子**则方向相反：它是一个 Web 地址，外部系统调用它来触发操作，例如柜子旁的按钮、Home Assistant 自动化、其他网站上的表单或称重设备。管理设置的人在 **入站钩子** 页面创建它们。每个入站钩子会对它找到的资产执行一项操作：触发钩子、记录一次使用或补货、设置字段，或运行一个流程直到结束。它可以根据收到的内容中的编号、ID 或字段值找到资产，也可以始终针对同一个资产。
 
-Each has a secret, shown once when it is made: the sender sends it with each request, or signs each request with it. **New secret** replaces it, and the old one stops working at once. Each acts as the roles it is given, narrowed to scopes as an API token's can be, so it can only reach the assets those allow. What it changes is kept in the asset's history under its name. It takes so many requests a minute, and no more.
+每个入站钩子都有一个密钥，仅在创建时显示一次：发送方会在每次请求中附带该密钥，或用它签名每个请求。**新密钥** 会替换旧密钥，旧密钥立即失效。每个入站钩子按被授予的角色行事，并且可以像 API 令牌一样缩小到某些范围，因此它只能操作这些范围允许的资产。它所做的更改会以该入站钩子的名义记录在资产的历史记录中。它的请求频率有限，超过每分钟允许的次数后会被拒绝。

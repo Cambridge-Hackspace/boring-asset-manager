@@ -38,7 +38,7 @@
     clearTimeout(timer);
     try {
       const { event_id } = await request<{ event_id: string }>('POST', `/assets/${encodeURIComponent(assetId)}/hooks/${encodeURIComponent(a.key)}`);
-      status = `${a.label}: sent.`;
+      status = `${a.label}：已发送。`;
       listen(a, event_id, Date.now() + listenFor);
     } catch (err) {
       error = messageOf(err);
@@ -57,7 +57,7 @@
         // Answers are a courtesy; the press itself was sent.
       }
       if (Date.now() < until) listen(a, eventId, until);
-      else if (!replies.length) status = `${a.label}: sent; nothing answered.`;
+      else if (!replies.length) status = `${a.label}：已发送，没有回应。`;
     }, every);
   }
 </script>
@@ -67,7 +67,7 @@
     <span class="inline-flex flex-wrap items-center gap-2" role="group" aria-label={asking.confirm}>
       <span class="text-sm">{asking.confirm}</span>
       <button type="button" class="btn-primary" bind:this={yesButton} onclick={() => press(asking!)}>{asking.label}</button>
-      <button type="button" class="btn-secondary" onclick={() => (asking = null)}>Cancel</button>
+      <button type="button" class="btn-secondary" onclick={() => (asking = null)}>取消</button>
     </span>
   {:else}
     {#each hooks as a (a.id)}
@@ -80,7 +80,7 @@
     {#if replies.length}
       <ul>
         {#each replies as r (r.id)}
-          <li class={r.ok ? '' : 'text-red-700 dark:text-red-400'}>{r.name || 'A device'}: {r.message || (r.ok ? 'done' : 'failed')}</li>
+          <li class={r.ok ? '' : 'text-red-700 dark:text-red-400'}>{r.name || '一个设备'}：{r.message || (r.ok ? '完成' : '失败')}</li>
         {/each}
       </ul>
     {/if}

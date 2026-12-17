@@ -36,7 +36,7 @@
   async function duplicate(r: Report) {
     error = status = '';
     try {
-      const res = await request<{ report: Report }>('POST', '/reports', { name: `${r.name} (copy)`, spec: r.spec });
+      const res = await request<{ report: Report }>('POST', '/reports', { name: `${r.name}（副本）`, spec: r.spec });
       navigate(`/reports/${encodeURIComponent(res.report.id)}/edit`);
     } catch (err) {
       error = messageOf(err);
@@ -47,7 +47,7 @@
     error = status = '';
     try {
       await request('POST', `/reports/${encodeURIComponent(r.id)}/default`);
-      status = `${r.name} is now the default scan template.`;
+      status = `${r.name} 现在是默认扫码模板。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -58,7 +58,7 @@
     error = status = '';
     try {
       await request('DELETE', `/reports/${encodeURIComponent(r.id)}`);
-      status = `Deleted ${r.name}.`;
+      status = `已删除 ${r.name}。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -67,16 +67,16 @@
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-  <h1 class="text-2xl font-bold">Reports</h1>
-  {#if canManage}<a class="btn-primary" href="/reports/new">New report</a>{/if}
+  <h1 class="text-2xl font-bold">报表</h1>
+  {#if canManage}<a class="btn-primary" href="/reports/new">新建报表</a>{/if}
 </div>
 <ErrorMessage {error} />
 {#if status}<p class="mb-2 text-sm text-green-700 dark:text-green-400" role="status">{status}</p>{/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading reports…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载报表…</p>
 {:else if reports.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No reports yet.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">暂无报表。</p>
 {:else}
   <ul class="space-y-2">
     {#each reports as r (r.id)}
@@ -87,9 +87,9 @@
         </span>
         {#if canManage}
           <span class="inline-flex flex-wrap gap-2">
-            <a class="btn-secondary" href="/reports/{encodeURIComponent(r.id)}/edit" aria-label="Edit {r.name}">Edit</a>
-            <button type="button" class="btn-secondary" aria-label="Copy {r.name}" onclick={() => duplicate(r)}>Copy</button>
-            <ConfirmButton label="Delete" question="Delete {r.name}?" onconfirm={() => remove(r)} />
+            <a class="btn-secondary" href="/reports/{encodeURIComponent(r.id)}/edit" aria-label="编辑 {r.name}">编辑</a>
+            <button type="button" class="btn-secondary" aria-label="复制 {r.name}" onclick={() => duplicate(r)}>复制</button>
+            <ConfirmButton label="删除" question="删除 {r.name}？" onconfirm={() => remove(r)} />
           </span>
         {/if}
       </li>
@@ -100,23 +100,22 @@
 {#if !loading && canManage}
   <section class="mt-8" aria-labelledby="scan-templates-heading">
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-      <h2 id="scan-templates-heading" class="text-xl font-semibold">Scan templates</h2>
-      {#if canManage}<a class="btn-secondary" href="/scan-templates/new">New scan template</a>{/if}
+      <h2 id="scan-templates-heading" class="text-xl font-semibold">扫码模板</h2>
+      {#if canManage}<a class="btn-secondary" href="/scan-templates/new">新建扫码模板</a>{/if}
     </div>
     <p class="mb-3 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-      What scanning an asset’s code shows. Each category can choose one for its assets and subcategories; the rest show
-      the default.
+      扫码查看资产时显示的内容。每个类别可以为其资产及子类别选择一个模板，其余则显示默认模板。
     </p>
     <ul class="space-y-2">
       {#each scanTemplates as r (r.id)}
         <li class="card flex flex-wrap items-center justify-between gap-2">
-          <span class="font-medium">{r.name}{#if r.default}<span class="ml-2 text-sm font-normal text-zinc-600 dark:text-zinc-400">(default)</span>{/if}</span>
+          <span class="font-medium">{r.name}{#if r.default}<span class="ml-2 text-sm font-normal text-zinc-600 dark:text-zinc-400">（默认）</span>{/if}</span>
           {#if canManage}
             <span class="inline-flex flex-wrap gap-2">
-              <a class="btn-secondary" href="/scan-templates/{encodeURIComponent(r.id)}/edit" aria-label="Edit {r.name}">Edit</a>
+              <a class="btn-secondary" href="/scan-templates/{encodeURIComponent(r.id)}/edit" aria-label="编辑 {r.name}">编辑</a>
               {#if !r.default}
-                <button type="button" class="btn-secondary" aria-label="Make {r.name} the default" onclick={() => makeDefault(r)}>Make default</button>
-                <ConfirmButton label="Delete" question="Delete {r.name}?" onconfirm={() => remove(r)} />
+                <button type="button" class="btn-secondary" aria-label="将 {r.name} 设为默认" onclick={() => makeDefault(r)}>设为默认</button>
+                <ConfirmButton label="删除" question="删除 {r.name}？" onconfirm={() => remove(r)} />
               {/if}
             </span>
           {/if}

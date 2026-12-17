@@ -22,17 +22,17 @@ describe('WriteTag', () => {
     fakeApi({ 'GET /info': () => ({ base_url: 'https://bam.example.org/' }) });
     render(WriteTag, { assetId: 'a1' });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Write tag' }));
-    expect((await screen.findByText(/^Written\./)).textContent).toContain('Written. The tag holds https://bam.example.org/scan/a1');
+    await fireEvent.click(screen.getByRole('button', { name: '写入标签' }));
+    expect((await screen.findByText(/^已写入。/)).textContent).toContain('已写入。标签中保存了 https://bam.example.org/scan/a1');
     expect(write).toHaveBeenCalledWith({ records: [{ recordType: 'url', data: 'https://bam.example.org/scan/a1' }] }, expect.objectContaining({ signal: expect.any(AbortSignal) }));
-    expect(screen.getByText(/Locking can’t be undone/)).toBeTruthy();
+    expect(screen.getByText(/锁定不可撤销/)).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Lock the tag' }));
+    await fireEvent.click(screen.getByRole('button', { name: '锁定标签' }));
     expect(makeReadOnly).not.toHaveBeenCalled();
-    await fireEvent.click(screen.getByRole('button', { name: 'Lock the tag' }));
-    expect((await screen.findByText(/^Locked\./)).textContent).toContain('https://bam.example.org/scan/a1');
+    await fireEvent.click(screen.getByRole('button', { name: '锁定标签' }));
+    expect((await screen.findByText(/^已锁定。/)).textContent).toContain('https://bam.example.org/scan/a1');
     expect(makeReadOnly).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: 'Lock the tag' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '锁定标签' })).toBeNull();
   });
 
   it('says why a tag wasn’t written, and tries again', async () => {
@@ -44,10 +44,10 @@ describe('WriteTag', () => {
     fakeApi({ 'GET /info': () => ({ base_url: '' }) });
     render(WriteTag, { assetId: 'a1' });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Write tag' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/moved away/);
-    await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect((await screen.findByText(/^Written\./)).textContent).toContain(`${window.location.origin}/scan/a1`);
+    await fireEvent.click(screen.getByRole('button', { name: '写入标签' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/标签已移开/);
+    await fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect((await screen.findByText(/^已写入。/)).textContent).toContain(`${window.location.origin}/scan/a1`);
   });
 
   it('shows the link to copy where the browser can’t write tags', async () => {
@@ -56,12 +56,12 @@ describe('WriteTag', () => {
     fakeApi({ 'GET /info': () => ({ base_url: 'https://bam.example.org' }) });
     render(WriteTag, { assetId: 'a1' });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Write tag' }));
-    expect(await screen.findByText(/such as NFC Tools/)).toBeTruthy();
-    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'The link to write' });
+    await fireEvent.click(screen.getByRole('button', { name: '写入标签' }));
+    expect(await screen.findByText(/NFC Tools/)).toBeTruthy();
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: '要写入的链接' });
     await vi.waitFor(() => expect(field.value).toBe('https://bam.example.org/scan/a1'));
-    await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    await fireEvent.click(screen.getByRole('button', { name: '复制' }));
     expect(writeText).toHaveBeenCalledWith('https://bam.example.org/scan/a1');
-    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '已复制' })).toBeTruthy();
   });
 });

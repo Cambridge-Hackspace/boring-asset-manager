@@ -1,27 +1,27 @@
-# NFC tags
+# NFC 标签
 
-An NFC tag stuck to an asset can hold its scan link, the same link its QR code holds. Holding an unlocked phone against the tag opens the asset's scan page, with no app and nothing to line up: an iPhone XS or later reads tags by itself, and so does an Android phone with NFC turned on. A tag works in the dark, inside a cabinet, and under a worn or dirty label.
+贴在资产上的 NFC 标签可以保存它的扫码链接，与二维码保存的链接相同。将已解锁的手机靠近标签即可打开资产的扫码页面，无需应用，也无需对准：iPhone XS 及后续机型会自动读取标签，开启 NFC 的 Android 手机也一样。标签在暗处、柜子里，以及标签磨损或脏污时也能使用。
 
-## Writing a tag
+## 写入标签
 
-**Write tag**, on an asset's page and its scan page, writes its scan link to a tag. In Chrome on Android, tap it and hold a blank tag against the back of the phone until it says the tag is written. It then offers to lock the tag, so that no one can write over it. Locking can't be undone: a locked tag can never be written again, not even by BAM!.
+资产页面和扫码页面上的 **写入标签** 会把它的扫码链接写入标签。在 Android 的 Chrome 中，点按该按钮，然后将空白标签贴近手机背面，直到提示标签已写入。之后它会询问是否锁定标签，锁定后任何人都无法覆盖写入。锁定无法撤销：已锁定的标签永远不能再写入，即使使用 BAM! 也不行。
 
-Other browsers, including every browser on an iPhone, can't write tags. There, **Write tag** shows the link with **Copy**: paste it into an app that writes tags, such as NFC Tools, as a link (URL) record.
+其他浏览器（包括 iPhone 上的所有浏览器）无法写入标签。在那里，**写入标签** 会显示链接和 **复制**：将其粘贴到能写入标签的应用（例如 NFC Tools）中，作为链接（URL）记录写入。
 
-A tag holds the server's address, as a QR code does. If BAM! moves to a new address, write its tags again, as its QR codes must be printed again.
+标签保存的是服务器地址，二维码也是如此。如果 BAM! 迁移到新地址，请重新写入标签，就像必须重新打印二维码一样。
 
-## Reading tags in BAM!
+## 在 BAM! 中读取标签
 
-A phone opens a tag's link by itself, but in Chrome on Android the **Scan** page reads tags too, and then the asset opens in BAM!, even from the copy kept on the phone when there's no signal. Tap **Read NFC tags** once and allow NFC: from then on, the Scan page listens for tags whenever it's open and on screen, and stops when it's closed or hidden. Other browsers don't offer it.
+手机可以自行打开标签中的链接，但 Android 的 Chrome 中，**扫码** 页面也可以读取标签，随后资产会在 BAM! 中打开，即使使用的是手机保存的离线副本也能打开。点按一次 **读取 NFC 标签** 并允许使用 NFC：此后扫码页面会在打开且显示在屏幕上时监听标签，关闭或隐藏时停止监听。其他浏览器不提供此功能。
 
-A tag opens an asset here when it holds this BAM!'s scan link for it, or when its serial number is one of the asset's codes (see [Assets](/help/assets)). A tag holding another site's link, or nothing BAM! knows, says so.
+当标签包含此 BAM! 为该资产设置的扫码链接，或其序列号是资产的某个编号时，它就会在这里打开对应资产（参见[资产](/help/assets)）。如果标签包含其他网站的链接，或包含 BAM! 无法识别的信息，页面会给出说明。
 
-## Which tags to buy
+## 该购买哪些标签
 
-- **NTAG213, NTAG215 or NTAG216** stickers, which every phone that reads NFC reads. An NTAG213, the smallest and cheapest, holds a scan link easily.
-- **On-metal tags** for anything metal: an ordinary tag stuck straight onto metal can't be read.
-- Tags read from 2 to 4 cm away, so put them where a phone can reach, and mark where they are.
+- **NTAG213、NTAG215 或 NTAG216** 贴纸，任何支持读取 NFC 的手机都能读取。其中最小、最便宜的 NTAG213 也能轻松容纳扫码链接。
+- 用于金属物品的**抗金属标签**：普通标签直接贴在金属上无法读取。
+- 标签的读取距离为 2 到 4 cm，因此请将它们贴在手机可以触及的位置，并标明它们所在的位置。
 
-## What a tag protects
+## 标签能保护什么
 
-A tag holds only a link, and anyone's phone can read it, copy it, or write another tag just like it. Signing in is what protects what BAM! holds: the scan page shows only what the person holding the phone may see, as it does for a QR code.
+标签中只保存一个链接，任何人的手机都可以读取它、复制它，或写入一枚一模一样的标签。真正保护 BAM! 中内容的是登录：扫码页面只显示拿着手机的人有权看到的内容，二维码也是如此。

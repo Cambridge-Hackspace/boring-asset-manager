@@ -60,25 +60,25 @@
   }
 </script>
 
-<PageHeader title="Label templates" lede="What a label looks like: its size, and what it prints of each asset.">
+<PageHeader title="标签模板" lede="标签的外观：尺寸，以及为每个资产打印的内容。">
   {#snippet actions()}
-    <a class="btn-primary" href="/templates/new">New template</a>
+    <a class="btn-primary" href="/templates/new">新建模板</a>
   {/snippet}
 </PageHeader>
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading templates…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载模板…</p>
 {:else if templates.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No templates yet.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">还没有模板。</p>
 {:else}
   <table class="w-full text-left text-sm">
     <thead class="border-b border-zinc-300 dark:border-zinc-700">
       <tr>
-        <th scope="col" class="py-2 pr-4">Name</th>
-        <th scope="col" class="hidden py-2 pr-4 sm:table-cell">Size</th>
-        {#if suits}<th scope="col" class="py-2 pr-4">Prints on</th>{/if}
-        <th scope="col" class="py-2"><span class="sr-only">Actions</span></th>
+        <th scope="col" class="py-2 pr-4">名称</th>
+        <th scope="col" class="hidden py-2 pr-4 sm:table-cell">尺寸</th>
+        {#if suits}<th scope="col" class="py-2 pr-4">适用打印机</th>{/if}
+        <th scope="col" class="py-2"><span class="sr-only">操作</span></th>
       </tr>
     </thead>
     <tbody>
@@ -95,14 +95,14 @@
               {#if suits[t.id]?.length}
                 {suits[t.id]!.map((p) => p.name).join(', ')}
               {:else}
-                <span class="text-zinc-600 dark:text-zinc-400">No printer, as loaded now</span>
+                <span class="text-zinc-600 dark:text-zinc-400">当前装纸状态下没有适用的打印机</span>
               {/if}
             </td>
           {/if}
           <td class="py-2">
             <div class="flex flex-wrap justify-end gap-2">
-              <button type="button" class="btn-secondary" disabled={duplicating !== ''} aria-label="Duplicate {t.name}" onclick={() => duplicate(t)}>Duplicate</button>
-              <ConfirmButton label="Delete" question="Delete the “{t.name}” template?" onconfirm={() => remove(t)} />
+              <button type="button" class="btn-secondary" disabled={duplicating !== ''} aria-label="复制 {t.name}" onclick={() => duplicate(t)}>复制</button>
+              <ConfirmButton label="删除" question="删除“{t.name}”模板？" onconfirm={() => remove(t)} />
             </div>
           </td>
         </tr>

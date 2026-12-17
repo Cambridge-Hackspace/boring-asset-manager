@@ -40,9 +40,9 @@
   }
 </script>
 
-<PageHeader title={guide?.name ?? 'Guide'}>
+<PageHeader title={guide?.name ?? '指南'}>
   {#snippet actions()}
-    {#if guide && panel.available}<button type="button" class="btn-primary" disabled={busy} onclick={begin}>Start</button>{/if}
+    {#if guide && panel.available}<button type="button" class="btn-primary" disabled={busy} onclick={begin}>开始</button>{/if}
   {/snippet}
 </PageHeader>
 <ErrorMessage {error} />
@@ -50,18 +50,18 @@
   <div class="max-w-2xl space-y-4">
     <p class="whitespace-pre-wrap">{guide.purpose}</p>
     {#if !panel.available}
-      <p class="notice text-sm">The assistant is not available to you here: an admin turns it on under Admin, Assistant.</p>
+      <p class="notice text-sm">助理在此处不可用：管理员可在“管理”→“助理”中开启。</p>
     {/if}
     {#if guide.questions.length}
       <section aria-labelledby="guide-questions-heading">
-        <h2 id="guide-questions-heading" class="section-title mb-2">What it asks</h2>
+        <h2 id="guide-questions-heading" class="section-title mb-2">它会问什么</h2>
         <ol class="list-decimal space-y-1 pl-6">
           {#each guide.questions as q, i (i)}<li>{q}</li>{/each}
         </ol>
       </section>
     {/if}
     {#if guide.categories.length}
-      <p class="text-sm text-zinc-600 dark:text-zinc-400">Works with {guide.categories.map((c) => c.name).join(', ')}.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400">适用于 {guide.categories.map((c) => c.name).join('、')}。</p>
     {/if}
   </div>
 {/if}

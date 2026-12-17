@@ -42,7 +42,7 @@
   let slug = $state('');
   let slugTouched = $state(false);
   let enabled = $state(true);
-  let def = $state<Definition>({ version: definitionVersion, category_ids: [], steps: [{ id: 'done', kind: 'done', title: 'Done' }] });
+  let def = $state<Definition>({ version: definitionVersion, category_ids: [], steps: [{ id: 'done', kind: 'done', title: '完成' }] });
   let selected = $state(0);
   // A flow that only searches (#397) has one Search step and its own
   // settings; its steps, if it had any, wait in case it goes back.
@@ -53,9 +53,9 @@
     if (search === searching) return;
     if (search) {
       stashed = def.steps;
-      def.steps = [{ id: 'search', kind: 'search', title: 'Find something', columns: ['where', 'categories'], reset_after: defaultResetAfter }];
+      def.steps = [{ id: 'search', kind: 'search', title: '查找物品', columns: ['where', 'categories'], reset_after: defaultResetAfter }];
     } else {
-      def.steps = stashed ?? [{ id: 'done', kind: 'done', title: 'Done' }];
+      def.steps = stashed ?? [{ id: 'done', kind: 'done', title: '完成' }];
       def.public = false;
     }
     selected = 0;
@@ -115,7 +115,7 @@
       allFields = everyField;
       relationTypes = types;
       templates = tpls.map((t) => ({ id: t.id, name: t.name }));
-      destinations = [...printers.map((p) => ({ value: `printer:${p.id}`, label: p.name })), ...pools.map((p) => ({ value: `pool:${p.id}`, label: `${p.name} (pool)` }))];
+      destinations = [...printers.map((p) => ({ value: `printer:${p.id}`, label: p.name })), ...pools.map((p) => ({ value: `pool:${p.id}`, label: `${p.name}（打印机池）` }))];
       hooks = hooked.map((a) => ({ key: a.key, label: a.label }));
       if (editing) {
         const f = (await request<{ flow: Flow }>('GET', `/flows/${encodeURIComponent(editing)}`)).flow;
@@ -126,7 +126,7 @@
         def = { ...f.definition, steps: withStepIDs(f.definition.steps ?? []) };
         flows = flows.filter((x) => x.id !== f.id).concat(f);
         if (new URLSearchParams(location.search).has('saved')) {
-          saved = `Saved ${f.name}.`;
+          saved = `${f.name} 已保存。`;
           history.replaceState(history.state, '', location.pathname);
         }
       }
@@ -193,7 +193,7 @@
     warnings = [];
     problems = checkFlow(def, catalog);
     if (problems.length) {
-      error = 'The flow cannot be saved yet: see what is said beside each step.';
+      error = '流程暂时无法保存：请查看各步骤旁的提示。';
       return;
     }
     const body = { slug, name, enabled, definition: def };
@@ -201,14 +201,14 @@
       const res = editing
         ? await request<{ flow: Flow; warnings?: string[] }>('PUT', `/flows/${encodeURIComponent(editing)}`, body)
         : await request<{ flow: Flow; warnings?: string[] }>('POST', '/flows', body);
-      saved = `Saved ${res.flow.name}.`;
+      saved = `${res.flow.name} 已保存。`;
       warnings = res.warnings ?? [];
       // A new flow, or a new address, opens at its address; it says so there.
       if (res.flow.slug !== editing) navigate(`/flows/${encodeURIComponent(res.flow.slug)}/edit?saved=1`);
     } catch (err) {
       const found = err instanceof ApiError ? (err.body as { problems?: FlowProblem[] } | undefined)?.problems : undefined;
       problems = found ?? [];
-      error = found?.length ? 'The flow cannot be saved yet: see what is said beside each step.' : messageOf(err);
+      error = found?.length ? '流程暂时无法保存：请查看各步骤旁的提示。' : messageOf(err);
     }
   }
 
@@ -218,11 +218,11 @@
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-  <h1 class="text-2xl font-bold">{editing ? `Edit ${name || 'flow'}` : 'New flow'}</h1>
+  <h1 class="text-2xl font-bold">{editing ? `编辑 ${name || '流程'}` : '新建流程'}</h1>
   {#if editing}
     <span class="flex gap-2">
-      <a class="btn-secondary" href="/flows/{encodeURIComponent(editing)}/poster">Poster</a>
-      <a class="btn-secondary" href="/f/{encodeURIComponent(editing)}">Try it</a>
+      <a class="btn-secondary" href="/flows/{encodeURIComponent(editing)}/poster">海报</a>
+      <a class="btn-secondary" href="/f/{encodeURIComponent(editing)}">试一试</a>
     </span>
   {/if}
 </div>
@@ -231,19 +231,19 @@
 {#each warnings as w, i (i)}<p class="notice mb-2 text-sm" role="status">{w}</p>{/each}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
 {:else}
   <form class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]" onsubmit={save}>
     <div class="space-y-4">
       <section class="card space-y-3" aria-labelledby="flow-about">
-        <h2 id="flow-about" class="text-lg font-semibold">The flow</h2>
+        <h2 id="flow-about" class="text-lg font-semibold">流程设置</h2>
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="label" for="flow-name-input">Name</label>
+            <label class="label" for="flow-name-input">名称</label>
             <input id="flow-name-input" class="input" required maxlength="255" bind:value={name} />
           </div>
           <div>
-            <label class="label" for="flow-slug">Address</label>
+            <label class="label" for="flow-slug">地址</label>
             <div class="flex items-center gap-1 text-sm">
               <span class="shrink-0 whitespace-nowrap text-zinc-600 dark:text-zinc-400">/f/</span>
               <input id="flow-slug" class="input min-w-0 font-mono" required maxlength="64" bind:value={slug} oninput={() => (slugTouched = true)} />
@@ -251,45 +251,45 @@
           </div>
         </div>
         <div>
-          <label class="label" for="flow-description">One line for its poster</label>
-          <input id="flow-description" class="input" maxlength="255" placeholder="Scan to leave something here, with your name on it." bind:value={def.description} />
+          <label class="label" for="flow-description">海报上的一句话</label>
+          <input id="flow-description" class="input" maxlength="255" placeholder="扫码在这里存放一件物品，并留下你的名字。" bind:value={def.description} />
         </div>
         <div>
-          <CategoryPicker id="flow-categories" label="Files into, or takes from" categories={allCategories} bind:value={def.category_ids} />
-          <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">A Choose category step offers these as buttons. Open a category with › to choose ones under it.</p>
+          <CategoryPicker id="flow-categories" label="存入或取出的分类" categories={allCategories} bind:value={def.category_ids} />
+          <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">“选择分类”步骤会将这些分类显示为按钮。点击 › 展开分类，可选择其下的子分类。</p>
         </div>
         <fieldset>
-          <legend class="label">What it does</legend>
+          <legend class="label">用途</legend>
           <div class="flex flex-wrap gap-x-4">
-            <label class="inline-flex min-h-11 items-center gap-2 text-sm"><input type="radio" name="flow-mode" checked={!searching} onchange={() => setMode(false)} /> Steps, one screen at a time</label>
-            <label class="inline-flex min-h-11 items-center gap-2 text-sm"><input type="radio" name="flow-mode" checked={searching} onchange={() => setMode(true)} /> A search page, for a kiosk or the shop’s tablet</label>
+            <label class="inline-flex min-h-11 items-center gap-2 text-sm"><input type="radio" name="flow-mode" checked={!searching} onchange={() => setMode(false)} /> 分步操作，一次一屏</label>
+            <label class="inline-flex min-h-11 items-center gap-2 text-sm"><input type="radio" name="flow-mode" checked={searching} onchange={() => setMode(true)} /> 搜索页面，用于自助终端或店内平板</label>
           </div>
         </fieldset>
         {#if !searching}
         <div>
-          <label class="label" for="flow-until">A date to collect by</label>
+          <label class="label" for="flow-until">取回截止日期</label>
           <select id="flow-until" class="input" bind:value={def.leave_until} aria-describedby="flow-until-help">
-            <option value="">None</option>
+            <option value="">无</option>
             {#each fields.filter((f) => f.validation_type === 'date') as f (f.key)}<option value={f.key}>{f.label}</option>{/each}
           </select>
           <p id="flow-until-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            What it files is overdue the day after this date, listed here, and announced once to the channels that follow it.
+            它归档的内容在此日期次日即视为逾期，会列在这里，并通知关注它的频道一次。
           </p>
         </div>
         {/if}
-        <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={enabled} /> Turned on: listed, and runnable</label>
+        <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={enabled} /> 已启用：会列出且可运行</label>
         {#each flowProblems as m, i (i)}<p class="error-text">{m}</p>{/each}
         {#if !editing && !searching}
           <div class="flex flex-wrap items-end gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
             <div>
-              <label class="label" for="flow-starter">Start from</label>
+              <label class="label" for="flow-starter">从起点开始</label>
               <select id="flow-starter" class="input" bind:value={starterKey}>
-                <option value="leave">Leave something</option>
-                <option value="collect">Collect it</option>
-                <option value="kit">Add to a kit</option>
+                <option value="leave">存放物品</option>
+                <option value="collect">取走物品</option>
+                <option value="kit">添加到套件</option>
               </select>
             </div>
-            <button type="button" class="btn-secondary" disabled={!def.category_ids.length} onclick={useStarter}>Use this starter</button>
+            <button type="button" class="btn-secondary" disabled={!def.category_ids.length} onclick={useStarter}>使用此起点</button>
           </div>
         {/if}
       </section>
@@ -299,9 +299,9 @@
         {#each problemsOf(problems, def.steps[0]?.id) as m, j (j)}<p class="error-text" role="alert">{m}</p>{/each}
       {:else}
       <section aria-labelledby="flow-steps" class="space-y-2">
-        <h2 id="flow-steps" class="text-lg font-semibold">Steps</h2>
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">What a person sees, one screen at a time. Choose a step to edit it and see it in the preview.</p>
-        <ol class="space-y-2" aria-label="Steps">
+        <h2 id="flow-steps" class="text-lg font-semibold">步骤</h2>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">用户一次看到一屏。选择步骤即可编辑并在预览中查看。</p>
+        <ol class="space-y-2" aria-label="步骤">
           {#each def.steps as step, i (i)}
             {@const own = problemsOf(problems, step.id)}
             {@const open = selected === i}
@@ -317,15 +317,15 @@
                       aria-controls="step-{i}-body"
                       onclick={() => (selected = i)}
                     >
-                      <span class="sr-only">{i + 1}.</span>{' '}{kindLabels[step.kind]}{#if step.title}: {step.title}{/if}
+                      <span class="sr-only">{i + 1}.</span>{' '}{kindLabels[step.kind]}{#if step.title}：{step.title}{/if}
                     </button>
                   </h3>
                   <p class="text-xs text-zinc-600 dark:text-zinc-400">{kindHelp[step.kind]}</p>
                 </div>
                 {#if step.kind !== 'done'}
                   <span class="flex shrink-0 gap-1">
-                    <button type="button" class="btn-secondary px-0" aria-label="Move step {i + 1} up" disabled={i === 0} onclick={() => move(i, -1)}>↑</button>
-                    <button type="button" class="btn-secondary px-0" aria-label="Move step {i + 1} down" disabled={def.steps[i + 1]?.kind === 'done'} onclick={() => move(i, 1)}>↓</button>
+                    <button type="button" class="btn-secondary px-0" aria-label="上移步骤 {i + 1}" disabled={i === 0} onclick={() => move(i, -1)}>↑</button>
+                    <button type="button" class="btn-secondary px-0" aria-label="下移步骤 {i + 1}" disabled={def.steps[i + 1]?.kind === 'done'} onclick={() => move(i, 1)}>↓</button>
                   </span>
                 {/if}
               </div>
@@ -355,7 +355,7 @@
                   {/key}
                   {#if step.kind !== 'done'}
                     <div class="flex justify-end border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                      <button type="button" class="btn-secondary text-red-700 dark:text-red-400" onclick={() => remove(i)}>Remove this step</button>
+                      <button type="button" class="btn-secondary text-red-700 dark:text-red-400" onclick={() => remove(i)}>移除此步骤</button>
                     </div>
                   {/if}
                 </div>
@@ -366,29 +366,29 @@
       </section>
 
       <div class="flex flex-wrap items-center gap-2">
-        <MenuButton id="flow-add" label="Add a step" items={addableKinds.map((k) => ({ label: kindLabels[k], description: kindHelp[k], run: () => add(k) }))} />
-        <p class="text-xs text-zinc-600 dark:text-zinc-400">It goes in before Done.</p>
+        <MenuButton id="flow-add" label="添加步骤" items={addableKinds.map((k) => ({ label: kindLabels[k], description: kindHelp[k], run: () => add(k) }))} />
+        <p class="text-xs text-zinc-600 dark:text-zinc-400">新步骤会加在“完成”之前。</p>
       </div>
       {/if}
 
       <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-zinc-900 pt-4 dark:border-zinc-400">
-        <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="/flows">Back to flows</a>
-        <button type="submit" class="btn-primary">Save flow</button>
+        <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="/flows">返回流程列表</a>
+        <button type="submit" class="btn-primary">保存流程</button>
       </div>
     </div>
 
-    <aside class="space-y-2 lg:sticky lg:top-4 lg:self-start" aria-label="Preview">
+    <aside class="space-y-2 lg:sticky lg:top-4 lg:self-start" aria-label="预览">
       {#if searching}
-        <p class="font-mono text-xs tracking-wide text-zinc-600 uppercase dark:text-zinc-400">Preview</p>
+        <p class="font-mono text-xs tracking-wide text-zinc-600 uppercase dark:text-zinc-400">预览</p>
         <div class="card space-y-2 text-sm">
-          <p class="text-2xl font-bold">{def.steps[0]?.title || name || 'Find something'}</p>
+          <p class="text-2xl font-bold">{def.steps[0]?.title || name || '查找物品'}</p>
           {#if def.steps[0]?.text}<p>{def.steps[0].text}</p>{/if}
-          <p class="text-zinc-600 dark:text-zinc-400">A search box, and what it finds as the asset list shows it. Try it to search for real.</p>
+          <p class="text-zinc-600 dark:text-zinc-400">一个搜索框，查找结果按资产列表的样式显示。点击“试一试”可实际搜索。</p>
         </div>
       {:else}
       <p class="font-mono text-xs tracking-wide text-zinc-600 uppercase dark:text-zinc-400">
-        Preview ·
-        {#if shownProgress}step {shownProgress.step} of {shownProgress.of}{:else if def.steps[selected]?.kind === 'done'}the end{:else}asks nothing, so a run does it and moves on{/if}
+        预览 ·
+        {#if shownProgress}第 {shownProgress.step} 步，共 {shownProgress.of} 步{:else if def.steps[selected]?.kind === 'done'}结束{:else}无需询问，运行时自动执行并继续{/if}
       </p>
       <FlowPreview step={def.steps[selected] ?? null} flowName={name} categories={flowCategories} progress={shownProgress} {allCategories} {relationTypes} />
       {/if}

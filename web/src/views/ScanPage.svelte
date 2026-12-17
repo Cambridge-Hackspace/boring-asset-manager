@@ -60,7 +60,7 @@
   async function load() {
     try {
       if (session.offline && (await fromCopy())) {
-        if (!kept) error = 'Nothing in the copy kept on this device has that code.';
+        if (!kept) error = '本机保留的副本中没有这个编号。';
         return;
       }
       scan = await request<Scan>('GET', `/scan/${encodeURIComponent(code)}`);
@@ -69,7 +69,7 @@
     } catch (err) {
       scan = null;
       error = messageOf(err);
-      if (isOffline(err) && (await fromCopy())) error = kept ? '' : "You're offline, and nothing in the copy kept on this device has that code.";
+      if (isOffline(err) && (await fromCopy())) error = kept ? '' : '你处于离线状态，本机保留的副本中没有这个编号。';
     } finally {
       loading = false;
     }
@@ -95,27 +95,27 @@
     event.preventDefault();
     if (!amount || amount < 1) return;
     const n = amount;
-    void act(() => request('POST', `${path}/quantity`, { adjust: -n }), `Used ${n}${scan?.asset.unit ? ` ${scan.asset.unit}` : ''}.`);
+    void act(() => request('POST', `${path}/quantity`, { adjust: -n }), `已领用 ${n}${scan?.asset.unit ? ` ${scan.asset.unit}` : ''}。`);
   }
 
   // The form stays open, with what was typed, if the report fails.
   async function report(condition: Condition, note: string) {
     await request('PUT', `${path}/condition`, { condition, note });
     reporting = false;
-    status = 'Thank you; the problem is reported.';
+    status = '已收到，问题已报告。';
     error = '';
     await load();
   }
 
   function borrow() {
     const body = due ? { due_at: endOfDay(due) } : undefined;
-    void act(() => request('POST', `${path}/checkout`, body), due ? `Borrowed, due back ${new Date(endOfDay(due)).toLocaleDateString()}.` : 'Borrowed.');
+    void act(() => request('POST', `${path}/checkout`, body), due ? `已借出，归还日期为 ${new Date(endOfDay(due)).toLocaleDateString()}。` : '已借出。');
     due = '';
   }
 </script>
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Looking it up…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在查找…</p>
 {:else if kept}
   <OfflineAssetCard asset={kept} />
 {:else if scan}
@@ -135,21 +135,21 @@
             {:else if action === 'use'}
               <form class="flex items-end gap-2" onsubmit={use}>
                 <div>
-                  <label class="label" for="scan-use">How many{scan!.asset.unit ? ` (${scan!.asset.unit})` : ''}</label>
+                  <label class="label" for="scan-use">数量{scan!.asset.unit ? `（${scan!.asset.unit}）` : ''}</label>
                   <input id="scan-use" class="input w-24" type="number" min="1" step="1" required bind:value={amount} />
                 </div>
-                <button type="submit" class="btn-primary" disabled={busy}>Use</button>
+                <button type="submit" class="btn-primary" disabled={busy}>领用</button>
               </form>
             {:else if action === 'borrow'}
               <div class="flex items-end gap-2">
                 <div>
-                  <label class="label" for="scan-due">Due back (optional)</label>
+                  <label class="label" for="scan-due">归还日期（可选）</label>
                   <input id="scan-due" class="input" type="date" min={today} bind:value={due} />
                 </div>
-                <button type="button" class="btn-primary" disabled={busy} onclick={borrow}>Borrow</button>
+                <button type="button" class="btn-primary" disabled={busy} onclick={borrow}>借出</button>
               </div>
             {:else if action === 'return'}
-              <button type="button" class="btn-primary" disabled={busy} onclick={() => act(() => request('POST', `${path}/checkin`), 'Returned.')}>Return</button>
+              <button type="button" class="btn-primary" disabled={busy} onclick={() => act(() => request('POST', `${path}/checkin`), '已归还。')}>归还</button>
             {:else if action === 'hooks' && scan!.asset.hooks?.length}
               <HookButtons assetId={scan!.asset.id} hooks={scan!.asset.hooks} />
             {:else if action === 'add_similar'}
@@ -161,7 +161,7 @@
             {:else if action === 'add_inside'}
               <a class="btn-secondary" href="/assets/new?in={encodeURIComponent(scan!.asset.id)}">{scanActionLabel(action)}</a>
             {:else if action === 'report'}
-              <button type="button" class="btn-secondary" aria-expanded={reporting} onclick={() => (reporting = !reporting)}>Report a problem</button>
+              <button type="button" class="btn-secondary" aria-expanded={reporting} onclick={() => (reporting = !reporting)}>报告问题</button>
             {/if}
           {/each}
         </div>
@@ -173,19 +173,19 @@
   </ScanResult>
   {#if scan.asset.pools?.length}
     <section class="mt-6" aria-labelledby="pools-heading">
-      <h2 id="pools-heading" class="text-lg font-semibold">Where else to look</h2>
+      <h2 id="pools-heading" class="text-lg font-semibold">还可以去哪里找</h2>
       <PoolsSection pools={scan.asset.pools} hereId={scan.asset.id} linked={!!session.user} />
     </section>
   {/if}
   {#if session.can('labels.print')}
     {@const assetId = scan.asset.id}
-    <p class="mt-4"><AddToSpool what={() => ({ asset_ids: [assetId] })} label="Add its label to the print queue" /></p>
+    <p class="mt-4"><AddToSpool what={() => ({ asset_ids: [assetId] })} label="把它的标签加入打印队列" /></p>
     <div class="mt-4"><WriteTag {assetId} /></div>
   {/if}
 {:else if !session.user}
   <SignInToSee />
 {:else}
-  <h1 class="mb-4 text-2xl font-bold">Not found</h1>
+  <h1 class="mb-4 text-2xl font-bold">未找到</h1>
   <ErrorMessage {error} />
-  <p class="mt-3 text-sm"><a class="underline" href="/scan">Look up another code</a></p>
+  <p class="mt-3 text-sm"><a class="underline" href="/scan">查找其他编号</a></p>
 {/if}

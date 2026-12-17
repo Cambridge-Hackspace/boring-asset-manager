@@ -54,8 +54,8 @@ describe('SpoolPage', () => {
       }),
     });
     render(SpoolPage, { params: {} });
-    expect((await screen.findByRole('list', { name: 'Before printing Bin 1' })).textContent).toContain('where the printer does not print');
-    expect(screen.queryByRole('list', { name: 'Before printing Bin 2' })).toBeNull();
+    expect((await screen.findByRole('list', { name: '打印 Bin 1 前的注意事项' })).textContent).toContain('where the printer does not print');
+    expect(screen.queryByRole('list', { name: '打印 Bin 2 前的注意事项' })).toBeNull();
   });
 
   it('groups waiting labels by printer and template, with what keeps them from printing', async () => {
@@ -64,16 +64,16 @@ describe('SpoolPage', () => {
       'GET /spool': () =>
         spoolOf([
           entry('1', 'Bin 1', 'printer:p1', 'shelf'),
-          entry('2', 'Loose', '', null, { problems: ['No template chosen', 'No printer chosen'] }),
+          entry('2', 'Loose', '', null, { problems: ['未选择模板', '未选择打印机'] }),
           entry('3', 'Bin 2', 'printer:p1', 'shelf', { copies: 2 }),
         ]),
     });
     render(SpoolPage, { params: {} });
-    const front = (await screen.findByRole('heading', { name: /Front desk · Shelf · 2 labels/ })).closest('section')!;
+    const front = (await screen.findByRole('heading', { name: /Front desk · Shelf · 2 个标签/ })).closest('section')!;
     expect(within(front).getAllByRole('link').map((l) => l.textContent)).toEqual(['Bin 1', 'Bin 2']);
-    expect(within(front).getAllByText('Ready').length).toBe(2);
-    const nowhere = screen.getByRole('heading', { name: /No printer chosen · No template chosen · 1 label/ }).closest('section')!;
-    expect(within(nowhere).getByText('No template chosen', { selector: 'li' })).toBeTruthy();
+    expect(within(front).getAllByText('已就绪').length).toBe(2);
+    const nowhere = screen.getByRole('heading', { name: /未选择打印机 · 未选择模板 · 1 个标签/ }).closest('section')!;
+    expect(within(nowhere).getByText('未选择模板', { selector: 'li' })).toBeTruthy();
   });
 
   it('sets templates and printers in bulk, offering only what fits', async () => {
@@ -93,33 +93,33 @@ describe('SpoolPage', () => {
     });
     render(SpoolPage, { params: {} });
     const front = (await screen.findByRole('heading', { name: /Front desk · Shelf/ })).closest('section')!;
-    await fireEvent.click(within(front).getByRole('checkbox', { name: 'Select every label for Front desk, Shelf' }));
-    const bar = screen.getByRole('region', { name: 'Change the selected labels' });
-    expect(within(bar).getByText('2 labels selected')).toBeTruthy();
+    await fireEvent.click(within(front).getByRole('checkbox', { name: '选择 Front desk、Shelf 的全部标签' }));
+    const bar = screen.getByRole('region', { name: '更改所选标签' });
+    expect(within(bar).getByText('已选择 2 个标签')).toBeTruthy();
     // Shelf labels suit only the front desk; downloading suits anything.
-    const printers = within(bar).getByLabelText('Print on') as HTMLSelectElement;
-    expect([...printers.options].map((o) => o.textContent)).toEqual(['Not chosen', 'Front desk', 'Download (PDF or ZIP)']);
+    const printers = within(bar).getByLabelText('打印到') as HTMLSelectElement;
+    expect([...printers.options].map((o) => o.textContent)).toEqual(['未选择', 'Front desk', '下载（PDF 或 ZIP）']);
     // Both go to the front desk, which takes either template.
-    expect([...(within(bar).getByLabelText('Template') as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['None', 'Shelf', 'Tag']);
+    expect([...(within(bar).getByLabelText('模板') as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['无', 'Shelf', 'Tag']);
     await fireEvent.change(printers, { target: { value: 'download' } });
-    await fireEvent.submit(within(bar).getByRole('button', { name: 'Set printer' }));
-    expect(await screen.findByText('Printer set for 2 labels.')).toBeTruthy();
+    await fireEvent.submit(within(bar).getByRole('button', { name: '设置打印机' }));
+    expect(await screen.findByText('已为 2 个标签设置打印机。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'PATCH')!.body).toEqual({ entry_ids: ['1', '2'], destination: 'download' });
-    expect(await screen.findByRole('heading', { name: /Download · Shelf · 2 labels/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /下载 · Shelf · 2 个标签/ })).toBeTruthy();
 
     // Selecting the tag printer's label offers only the templates it takes.
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Select every label for Download, Shelf' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Select Tag me' }));
-    expect([...(screen.getByLabelText('Template') as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['None', 'Tag']);
-    await fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Remove 1 label' }));
-    expect(await screen.findByText('Removed 1 label from the print queue.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('checkbox', { name: '选择 下载、Shelf 的全部标签' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: '选择 Tag me' }));
+    expect([...(screen.getByLabelText('模板') as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['无', 'Tag']);
+    await fireEvent.click(screen.getByRole('button', { name: '移除' }));
+    await fireEvent.click(screen.getByRole('button', { name: '移除 1 个标签' }));
+    expect(await screen.findByText('已从打印队列移除 1 个标签。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/spool/remove')!.body).toEqual({ entry_ids: ['3'] });
     await vi.waitFor(() => expect(screen.queryByText('Tag me')).toBeNull());
   });
 
   it('downloads a group, counting what could not be produced', async () => {
-    let spool = spoolOf([entry('1', 'Bin 1', 'download', 'shelf'), entry('2', 'Bin 2', 'download', 'shelf'), entry('3', 'Broken', 'download', 'shelf', { problems: ['Its asset is archived'] })]);
+    let spool = spoolOf([entry('1', 'Bin 1', 'download', 'shelf'), entry('2', 'Bin 2', 'download', 'shelf'), entry('3', 'Broken', 'download', 'shelf', { problems: ['该资产已归档，已归档的资产无法打印标签'] })]);
     const { sent } = fakeApi({ 'GET /spool/jobs': () => ({ jobs: [] }),
       'GET /spool': () => spool });
     const realFetch = globalThis.fetch;
@@ -134,8 +134,9 @@ describe('SpoolPage', () => {
     URL.createObjectURL = vi.fn(() => 'blob:x');
     URL.revokeObjectURL = vi.fn();
     render(SpoolPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Download PDF' }));
-    expect(await screen.findByText('Downloaded 1 label. 1 label could not be produced and stayed in the print queue.')).toBeTruthy();
+    expect(await screen.findByText('该资产已归档，已归档的资产无法打印标签')).toBeTruthy();
+    await fireEvent.click(await screen.findByRole('button', { name: '下载 PDF' }));
+    expect(await screen.findByText('已下载 1 个标签。1 个标签无法生成，仍留在打印队列中。')).toBeTruthy();
     // Only those ready went, and the list was read again.
     expect(sent.filter((r) => r.path === '/spool').length).toBe(2);
   });
@@ -150,18 +151,18 @@ describe('SpoolPage', () => {
       'POST /spool/requeue': () => ({ status: 201, body: { added: [{ id: 'new' }], already_waiting: [], skipped: [] } }),
     });
     render(SpoolPage, { params: {} });
-    expect(await screen.findByText(/The print queue is empty/)).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Printed' }));
+    expect(await screen.findByText(/打印队列为空/)).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '已打印' }));
     const row = (await screen.findByRole('link', { name: 'Bin 1' })).closest('tr')!;
     expect(row.textContent).toContain('Download');
-    expect(row.textContent).toContain('you');
+    expect(row.textContent).toContain('你');
     await fireEvent.click(within(row).getByRole('checkbox'));
-    await fireEvent.click(screen.getByRole('button', { name: 'Put back in the queue' }));
-    expect(await screen.findByText('Added 1 label to the print queue.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '重新加入打印队列' }));
+    expect(await screen.findByText('已将 1 个标签加入打印队列。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/spool/requeue')!.body).toEqual({ entry_ids: ['9'] });
 
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Include those over 30 days old/ }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Only labels I added' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /包含超过 30 天的记录/ }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: '仅我添加的标签' }));
     await vi.waitFor(() => expect(fetchMock.mock.calls.map((c) => c[0] as string).filter((u) => u.includes('/spool?')).at(-1)).toContain('printed=true&older=true&mine=true'));
   });
 
@@ -177,14 +178,14 @@ describe('SpoolPage', () => {
       },
     });
     render(SpoolPage, { params: {} });
-    expect(await screen.findByRole('button', { name: 'Print everything ready (3 labels)' })).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Print 3 labels' }));
-    expect(await screen.findByText('Sent 3 labels to print in 1 job.')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: '打印所有已就绪的标签（3 个标签）' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '打印 3 个标签' }));
+    expect(await screen.findByText('已将 3 个标签发送打印，共 1 个任务。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/spool/print')!.body).toEqual({ entry_ids: ['1', '2'] });
     // Being printed, they cannot be chosen or changed.
-    expect((await screen.findAllByText('Sending to Front desk…')).length).toBe(2);
-    expect((screen.getByRole('checkbox', { name: 'Select Bin 1' }) as HTMLInputElement).disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: /Print everything ready/ })).toBeNull();
+    expect((await screen.findAllByText('正在发送到 Front desk…')).length).toBe(2);
+    expect((screen.getByRole('checkbox', { name: '选择 Bin 1' }) as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /打印所有已就绪的标签/ })).toBeNull();
   });
 
   it('keeps checking on jobs while they print', async () => {
@@ -199,9 +200,9 @@ describe('SpoolPage', () => {
         },
       });
       render(SpoolPage, { params: {} });
-      await screen.findByText('Sending to Front desk…');
+      await screen.findByText('正在发送到 Front desk…');
       await vi.advanceTimersByTimeAsync(4500);
-      expect(await screen.findByText('Ready')).toBeTruthy();
+      expect(await screen.findByText('已就绪')).toBeTruthy();
       const settled = reads;
       await vi.advanceTimersByTimeAsync(6000);
       expect(reads).toBe(settled);
@@ -227,21 +228,21 @@ describe('SpoolPage', () => {
       'POST /spool/jobs/j1/resend': () => ({ status: 201, body: { added: [{ id: 'e' }], already_waiting: [], skipped: [], jobs: [{ id: 'j3' }] } }),
     });
     render(SpoolPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Jobs' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '任务' }));
     const rows = await screen.findAllByRole('row');
     expect(rows[3]!.textContent).toContain('Could not deliver these to Back room');
     // Only what printed can be sent again; a failed job's labels wait in the print queue.
-    expect(within(rows[3]!).queryByRole('button', { name: 'Send again' })).toBeNull();
-    await fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Cancel the job printing 2 labels on Back room' }));
-    expect(await screen.findByText('Canceled; its 2 labels wait in the print queue again.')).toBeTruthy();
-    expect(await screen.findByText('Canceled')).toBeTruthy();
+    expect(within(rows[3]!).queryByRole('button', { name: '再次发送' })).toBeNull();
+    await fireEvent.click(within(rows[1]!).getByRole('button', { name: '取消在 Back room 上打印 2 个标签的任务' }));
+    expect(await screen.findByText('已取消；其 2 个标签重新在打印队列中等待。')).toBeTruthy();
+    expect(await screen.findByText('已取消')).toBeTruthy();
 
     // Tag labels suit both printers; the job went to the back room.
     const to = within(rows[2]!).getByRole('combobox') as HTMLSelectElement;
-    expect([...to.options].map((o) => o.textContent)).toEqual(['Back room', 'Front desk', 'Bench (pool)', 'Download']);
+    expect([...to.options].map((o) => o.textContent)).toEqual(['Back room', 'Front desk', 'Bench（打印机池）', '下载']);
     await fireEvent.change(to, { target: { value: 'printer:p1' } });
-    await fireEvent.click(within(rows[2]!).getByRole('button', { name: 'Send again' }));
-    expect(await screen.findByText('Added 1 label to the print queue, and sent to print.')).toBeTruthy();
+    await fireEvent.click(within(rows[2]!).getByRole('button', { name: '再次发送' }));
+    expect(await screen.findByText('已将 1 个标签加入打印队列，并已发送打印。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/spool/jobs/j1/resend')!.body).toEqual({ destination: 'printer:p1' });
   });
 
@@ -266,21 +267,21 @@ describe('SpoolPage', () => {
     });
     render(SpoolPage, { params: {} });
     // Shelf labels suit no pool; tag labels suit the bench.
-    await fireEvent.click(await screen.findByRole('checkbox', { name: 'Select Shelf me' }));
-    expect(screen.queryByRole('group', { name: 'Pools' })).toBeNull();
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Select Shelf me' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Select Tag me' }));
-    const pools = screen.getByRole('group', { name: 'Pools' });
+    await fireEvent.click(await screen.findByRole('checkbox', { name: '选择 Shelf me' }));
+    expect(screen.queryByRole('group', { name: '打印机池' })).toBeNull();
+    await fireEvent.click(screen.getByRole('checkbox', { name: '选择 Shelf me' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: '选择 Tag me' }));
+    const pools = screen.getByRole('group', { name: '打印机池' });
     expect(within(pools).getAllByRole('option').map((o) => o.textContent)).toEqual(['Bench']);
-    await fireEvent.change(screen.getByLabelText('Print on'), { target: { value: 'pool:bench' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Set printer' }));
-    const bench = (await screen.findByRole('heading', { name: /Bench · Tag · 1 label/ })).closest('section')!;
-    await fireEvent.click(within(bench).getByRole('button', { name: 'Print 1 label' }));
-    expect(await screen.findByText(/Sent 4 labels to print in 1 job\. Back room sits out Bench’s Tag labels: no\./)).toBeTruthy();
+    await fireEvent.change(screen.getByLabelText('打印到'), { target: { value: 'pool:bench' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '设置打印机' }));
+    const bench = (await screen.findByRole('heading', { name: /Bench · Tag · 1 个标签/ })).closest('section')!;
+    await fireEvent.click(within(bench).getByRole('button', { name: '打印 1 个标签' }));
+    expect(await screen.findByText(/已将 4 个标签发送打印，共 1 个任务。 Back room sits out Bench’s Tag labels: no。/)).toBeTruthy();
     expect(sent.find((r) => r.path === '/spool/print')!.body).toEqual({ entry_ids: ['1'] });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Jobs' }));
-    const parts = await screen.findByRole('list', { name: 'Its printers' });
-    expect(within(parts).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Front desk: sending, 2 printed', 'Back room: dropped out']);
+    await fireEvent.click(screen.getByRole('button', { name: '任务' }));
+    const parts = await screen.findByRole('list', { name: '此任务的打印机' });
+    expect(within(parts).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Front desk：发送中，已打印 2 个', 'Back room：已退出']);
   });
 });

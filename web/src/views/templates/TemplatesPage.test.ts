@@ -26,8 +26,8 @@ describe('TemplatesPage', () => {
       'POST /templates/t1/clone': () => ({ status: 201, body: { template: { id: 't2', name: 'Shelf copy', units: 'mm', width: 62, height: 29, dpi: 300 } } }),
     });
     render(TemplatesPage, { params: {} });
-    const button = await screen.findByRole('button', { name: 'Duplicate Shelf' });
-    expect(button.nextElementSibling?.textContent).toBe('Delete');
+    const button = await screen.findByRole('button', { name: '复制 Shelf' });
+    expect(button.nextElementSibling?.textContent).toBe('删除');
     await fireEvent.click(button);
     await waitFor(() => expect(router.path).toBe('/templates/t2/edit'));
     expect(sent.some((r) => r.method === 'POST' && r.path === '/templates/t1/clone')).toBe(true);

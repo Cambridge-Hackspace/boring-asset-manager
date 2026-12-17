@@ -53,30 +53,30 @@
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
   <div>
-    <h1 class="text-2xl font-bold">Vendors</h1>
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">The suppliers things are bought from, and how to reach them.</p>
+    <h1 class="text-2xl font-bold">供应商</h1>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">采购物品的供应商，以及如何联系他们。</p>
   </div>
   {#if session.can('vendors.manage')}
-    <a class="btn-primary" href="/vendors/new">New vendor</a>
+    <a class="btn-primary" href="/vendors/new">新建供应商</a>
   {/if}
 </div>
 
 <form class="mb-4 flex flex-wrap items-end gap-3" role="search" onsubmit={applySearch}>
   <div class="min-w-48 flex-1">
-    <label class="label" for="vendor-search">Search</label>
-    <input id="vendor-search" class="input" type="search" placeholder="Name, account number, contact or notes" bind:value={search} />
+    <label class="label" for="vendor-search">搜索</label>
+    <input id="vendor-search" class="input" type="search" placeholder="名称、账户编号、联系人或备注" bind:value={search} />
   </div>
-  <button type="submit" class="btn-secondary">Search</button>
+  <button type="submit" class="btn-secondary">搜索</button>
 </form>
 
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading vendors…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载供应商…</p>
 {:else if vendors.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">{applied ? 'No vendors match.' : 'No vendors yet.'}</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">{applied ? '没有匹配的供应商。' : '还没有供应商。'}</p>
 {:else}
-  <ul class="space-y-2" aria-label="Vendors">
+  <ul class="space-y-2" aria-label="供应商">
     {#each vendors as v (v.id)}
       {@const site = websiteHref(v.website)}
       {@const contact = mainContact(v)}

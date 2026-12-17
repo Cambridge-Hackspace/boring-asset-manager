@@ -6,9 +6,9 @@ const size = (name: string, width_mm: number, length_mm = 0, gap_mm = 0): LabelS
 
 describe('describeStock', () => {
   it('says the size, the gap, or that the roll is continuous', () => {
-    expect(describeStock(size('Bins', 60, 40, 3))).toBe('60 × 40 mm, 3 mm gap');
+    expect(describeStock(size('Bins', 60, 40, 3))).toBe('60 × 40 mm，间距 3 mm');
     expect(describeStock(size('Tags', 25.4, 12.7))).toBe('25.4 × 12.7 mm');
-    expect(describeStock(size('Tape', 50))).toBe('50 mm continuous');
+    expect(describeStock(size('Tape', 50))).toBe('50 mm 连续');
   });
 });
 
@@ -61,11 +61,11 @@ describe('describeChanges', () => {
         pools: [{ id: 'b', name: 'Bench' }],
       }),
     ).toEqual([
-      '2 labels waiting for Front desk with Bin tag would no longer fit.',
-      '1 label waiting for Bench with Bin tag would no longer fit.',
-      '4 labels waiting for Front desk with Bin tag would move to Wide tag, their category’s next template that fits.',
-      'No printer would suit the label template of the categories Tools, Bins.',
-      'The printers in Bench would no longer be loaded alike.',
+      '2 张使用 Bin tag、等待发往 Front desk 的标签将不再适用。',
+      '1 张使用 Bin tag、等待发往 Bench 的标签将不再适用。',
+      '4 张使用 Bin tag、等待发往 Front desk 的标签将移至 Wide tag，即其分类中下一个合适的模板。',
+      '没有打印机可适配这些分类 Tools, Bins 的标签模板。',
+      'Bench 中的打印机将不再装载相同的标签纸。',
     ]);
   });
 });
@@ -76,41 +76,66 @@ describe('printer words', () => {
     expect(driverName('brother_td')).toBe('Brother TD');
     expect(driverName('tspl')).toBe('TSPL');
     expect(driverName('someday_driver')).toBe('someday_driver');
-    expect(optionLabel('cut')).toBe('Cut after each label');
-    expect(optionLabel('density')).toBe('Darkness');
-    expect(optionLabel('print_speed')).toBe('Print speed');
+    expect(optionLabel('cut')).toBe('每张标签后裁切');
+    expect(optionLabel('density')).toBe('浓度');
+    expect(optionLabel('print_speed')).toBe('打印速度');
     expect(driverName('zpl')).toBe('Zebra ZPL');
-    expect(optionValueLabel('tear_off')).toBe('Tear it off');
+    expect(optionValueLabel('tear_off')).toBe('撕下');
     expect(driverName('brother_ptouch')).toBe('Brother P-touch');
-    expect(optionLabel('cut_after')).toBe('Cut the tape off');
-    expect(optionValueLabel('last_label')).toBe('After the last label');
+    expect(optionLabel('cut_after')).toBe('切断标签带');
+    expect(optionValueLabel('last_label')).toBe('最后一张标签后');
     expect(optionValueLabel('right_side')).toBe('right side');
     expect(driverName('epson_labelworks')).toBe('Epson LabelWorks');
     expect(driverName('brady')).toBe('Brady');
-    expect(optionLabel('part')).toBe('Cartridge part number');
-    expect(optionValueLabel('printer')).toBe('As the printer’s menu says');
-    expect(optionValueLabel('never')).toBe('Never');
+    expect(optionLabel('part')).toBe('标签盒部件编号');
+    expect(optionValueLabel('printer')).toBe('按打印机菜单中的设置');
+    expect(optionValueLabel('never')).toBe('从不');
     expect(driverName('xtool')).toBe('xTool');
     expect(driverName('dymo_labelmanager')).toBe('DYMO LabelManager');
-    expect(optionLabel('tape_type')).toBe('Tape colors');
-    expect(optionValueLabel('black_on_white')).toBe('black on white');
-    expect(optionLabel('allow_unknown_firmware')).toContain('firmware');
-    expect(driverName('grbl')).toBe('GRBL laser');
-    expect(driverName('ruida')).toBe('Ruida laser controller');
-    expect(optionLabel('work_width_mm')).toBe('Work area, across (mm)');
-    expect(optionValueLabel('bottom_left')).toBe('Front left');
+    expect(optionLabel('tape_type')).toBe('标签带颜色');
+    expect(optionValueLabel('black_on_white')).toBe('白底黑字');
+    expect(optionLabel('allow_unknown_firmware')).toContain('固件');
+    expect(driverName('grbl')).toBe('GRBL 激光');
+    expect(driverName('ruida')).toBe('Ruida 激光控制器');
+    expect(optionLabel('work_width_mm')).toBe('工作区左右尺寸（mm）');
+    expect(optionValueLabel('bottom_left')).toBe('左前');
     expect(driverName('escpos')).toBe('ESC/POS');
     expect(driverName('phomemo')).toBe('Phomemo');
-    expect(optionLabel('head_dots')).toBe('Print head width (dots)');
-    expect(optionValueLabel('partial')).toBe('Partly, leaving a tab');
+    expect(optionLabel('head_dots')).toBe('打印头宽度（点）');
+    expect(optionValueLabel('partial')).toBe('部分裁切，留一小段连接');
     expect(driverName('niimbot')).toBe('Niimbot');
-    expect(optionLabel('print_task')).toBe('Print task, for its firmware');
-    expect(optionValueLabel('b21_v1')).toBe('B21, first firmware');
+    expect(optionLabel('print_task')).toBe('打印任务（取决于固件）');
+    expect(optionValueLabel('b21_v1')).toBe('B21（第一版固件）');
     expect(driverName('dpl')).toBe('Datamax and Honeywell DPL');
     expect(driverName('sbpl')).toBe('SATO SBPL');
     expect(driverName('ezpl')).toBe('Godex EZPL');
-    expect(optionLabel('media_sensor')).toBe('Label sensor');
-    expect(optionLabel('heat')).toBe('Heat (darkness)');
-    expect(optionValueLabel('mark')).toBe('By black marks');
+    expect(optionLabel('media_sensor')).toBe('标签传感器');
+    expect(optionLabel('heat')).toBe('热度（浓度）');
+    expect(optionValueLabel('mark')).toBe('按黑色标记');
+    expect(optionLabel('darkness')).toBe('浓度');
+    expect(optionLabel('format')).toBe('图像格式');
+    expect(optionLabel('rfid')).toBe('写入 RFID 标签');
+    expect(optionLabel('rfid_tries')).toBe('RFID 标签尝试次数');
+    expect(optionLabel('rfid_on_failure')).toBe('RFID 失败时的操作');
+    expect(optionLabel('some_future_option')).toBe('Some future option');
+    expect(optionValueLabel('auto')).toBe('自动');
+    expect(optionValueLabel('left')).toBe('左侧');
+    expect(optionValueLabel('right')).toBe('右侧');
+    expect(optionValueLabel('light')).toBe('浅');
+    expect(optionValueLabel('medium')).toBe('中等');
+    expect(optionValueLabel('normal')).toBe('正常');
+    expect(optionValueLabel('dark')).toBe('深');
+    expect(optionValueLabel('skip')).toBe('跳过');
+    expect(optionValueLabel('pause')).toBe('暂停');
+    expect(optionValueLabel('error')).toBe('报错');
+    expect(optionValueLabel('jpeg')).toBe('JPEG');
+    expect(optionValueLabel('openpaper')).toBe('OpenPaper');
+    expect(optionValueLabel('black_on_fluorescent_red')).toBe('荧光红底黑字');
+    expect(optionValueLabel('white_on_clear')).toBe('透明底白字');
+    expect(optionValueLabel('blue_on_white')).toBe('白底蓝字');
+    expect(optionValueLabel('red_on_white')).toBe('白底红字');
+    expect(driverName('display')).toBe('电子纸显示屏');
+    expect(driverName('solum')).toBe('SoluM 货架标签');
+    expect(driverName('test-laser')).toBe('测试激光（模拟）');
   });
 });

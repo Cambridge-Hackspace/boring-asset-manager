@@ -71,7 +71,7 @@
     notice = '';
     try {
       await request('POST', `/notifiers/deliveries/${encodeURIComponent(d.id)}/retry`);
-      notice = `Sending again to ${d.channel_name}.`;
+      notice = `正在重新发送至 ${d.channel_name}。`;
       await loadLog();
     } catch (err) {
       error = messageOf(err);
@@ -80,7 +80,7 @@
 
   async function saved() {
     editing = null;
-    notice = 'Channel saved.';
+    notice = '渠道已保存。';
     await load();
   }
 
@@ -89,7 +89,7 @@
     notice = '';
     try {
       await request('POST', `/notifiers/${encodeURIComponent(c.id)}/test`);
-      notice = `Test message sent to ${c.name}.`;
+      notice = `测试消息已发送至 ${c.name}。`;
     } catch (err) {
       error = messageOf(err);
     }
@@ -100,7 +100,7 @@
     notice = '';
     try {
       await request('DELETE', `/notifiers/${encodeURIComponent(c.id)}`);
-      notice = `Deleted ${c.name}.`;
+      notice = `已删除 ${c.name}。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -108,10 +108,10 @@
   }
 </script>
 
-<PageHeader title="Notifications" lede="Where BAM! sends news, such as consumables running low, overdue loans and problems reported, each channel the events it chooses.">
+<PageHeader title="通知" lede="BAM! 发送消息的地方，例如耗材不足、借用逾期和报告的问题；每个渠道只接收其选择的事件。">
   {#snippet actions()}
     {#if editing === null && drivers.length}
-      <button type="button" class="btn-primary" onclick={() => (editing = 'new')}>New channel</button>
+      <button type="button" class="btn-primary" onclick={() => (editing = 'new')}>新建渠道</button>
     {/if}
   {/snippet}
 </PageHeader>
@@ -125,9 +125,9 @@
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading channels…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载渠道…</p>
 {:else if channels.length === 0}
-  <p class="mb-6 text-sm text-zinc-600 dark:text-zinc-400">No channels yet.</p>
+  <p class="mb-6 text-sm text-zinc-600 dark:text-zinc-400">尚无渠道。</p>
 {:else}
   <ul class="mb-6 space-y-3">
     {#each channels as c (c.id)}
@@ -139,20 +139,20 @@
             <div>
               <h2 class="font-semibold">{c.name}</h2>
               <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                {driverLabel(c.driver)}, {c.enabled ? 'enabled' : 'disabled'}.
-                {c.events.length ? c.events.map(eventLabel).join('; ') + '.' : 'Subscribed to nothing.'}
+                {driverLabel(c.driver)}，{c.enabled ? '已启用' : '已停用'}。
+                {c.events.length ? c.events.map(eventLabel).join('；') + '。' : '未订阅任何事件。'}
               </p>
               {#if !c.enabled && c.disabled_reason}
-                <p class="mt-1 text-sm text-amber-900 dark:text-amber-200">{c.disabled_reason} Edit it to turn it on again once it is fixed.</p>
+                <p class="mt-1 text-sm text-amber-900 dark:text-amber-200">{c.disabled_reason} 修复后请编辑并重新启用。</p>
               {:else if c.enabled && c.failures}
-                <p class="mt-1 text-sm text-amber-900 dark:text-amber-200">Failing: {c.failures === 1 ? '1 attempt' : `${c.failures} attempts`} in a row{c.failing_since ? `, since ${when(c.failing_since)}` : ''}.</p>
+                <p class="mt-1 text-sm text-amber-900 dark:text-amber-200">连续失败：{c.failures === 1 ? '1 次' : `${c.failures} 次`}{c.failing_since ? `，自 ${when(c.failing_since)} 起` : ''}。</p>
               {/if}
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn-secondary" onclick={() => showLog(c)} aria-label="Show the deliveries of {c.name}">Deliveries</button>
-              <button type="button" class="btn-secondary" onclick={() => test(c)} aria-label="Send a test message to {c.name}">Test</button>
-              <button type="button" class="btn-secondary" onclick={() => (editing = c.id)} aria-label="Edit {c.name}">Edit</button>
-              <ConfirmButton label="Delete" question="Delete the “{c.name}” channel and its delivery log?" onconfirm={() => remove(c)} />
+              <button type="button" class="btn-secondary" onclick={() => showLog(c)} aria-label="查看 {c.name} 的发送记录">发送记录</button>
+              <button type="button" class="btn-secondary" onclick={() => test(c)} aria-label="向 {c.name} 发送测试消息">测试</button>
+              <button type="button" class="btn-secondary" onclick={() => (editing = c.id)} aria-label="编辑 {c.name}">编辑</button>
+              <ConfirmButton label="删除" question="删除“{c.name}”渠道及其发送记录？" onconfirm={() => remove(c)} />
             </div>
           </div>
         {/if}
@@ -166,28 +166,28 @@
 
 <section aria-labelledby="log-heading">
   <div class="mb-2 flex items-center justify-between gap-2">
-    <h2 id="log-heading" class="text-lg font-semibold">Recent deliveries</h2>
+    <h2 id="log-heading" class="text-lg font-semibold">最近发送记录</h2>
     <div class="flex flex-wrap items-center gap-2">
-      <label class="sr-only" for="log-channel">Whose deliveries</label>
+      <label class="sr-only" for="log-channel">查看哪个渠道的发送记录</label>
       <select id="log-channel" class="input w-auto" bind:value={logChannel} onchange={loadLog}>
-        <option value="">Every channel</option>
+        <option value="">全部渠道</option>
         {#each channels as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
       </select>
-      <button type="button" class="btn-secondary" onclick={load}>Refresh</button>
+      <button type="button" class="btn-secondary" onclick={load}>刷新</button>
     </div>
   </div>
   {#if deliveries.length === 0}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing sent yet.</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">尚未发送任何消息。</p>
   {:else}
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm">
         <thead class="border-b border-zinc-300 dark:border-zinc-700">
           <tr>
-            <th scope="col" class="py-2 pr-4">When</th>
-            <th scope="col" class="py-2 pr-4">Channel</th>
-            <th scope="col" class="py-2 pr-4">Event</th>
-            <th scope="col" class="py-2 pr-4">Outcome</th>
-            <th scope="col" class="py-2"><span class="sr-only">Actions</span></th>
+            <th scope="col" class="py-2 pr-4">时间</th>
+            <th scope="col" class="py-2 pr-4">渠道</th>
+            <th scope="col" class="py-2 pr-4">事件</th>
+            <th scope="col" class="py-2 pr-4">结果</th>
+            <th scope="col" class="py-2"><span class="sr-only">操作</span></th>
           </tr>
         </thead>
         <tbody>
@@ -197,18 +197,18 @@
               <td class="py-2 pr-4">{d.channel_name}</td>
               <td class="py-2 pr-4">{eventLabel(d.event_kind)}{d.category_name || d.asset_name ? `: ${d.category_name || d.asset_name}` : ''}</td>
               <td class="py-2 pr-4">
-                {outcome(d)}{#if d.status === 'pending' && d.attempts > 0}, next at {when(d.next_attempt_at)}{/if}
+                {outcome(d)}{#if d.status === 'pending' && d.attempts > 0}，下次尝试时间 {when(d.next_attempt_at)}{/if}
                 {#if d.last_error}<span class="block text-xs text-zinc-600 dark:text-zinc-400">{d.last_error}</span>{/if}
                 {#if d.response_status}
                   <details class="text-xs">
-                    <summary>Answered HTTP {d.response_status}</summary>
-                    {#if d.response_body}<pre class="mt-1 max-w-md overflow-x-auto whitespace-pre-wrap break-all">{d.response_body}</pre>{:else}<p>With no body.</p>{/if}
+                    <summary>HTTP {d.response_status} 响应</summary>
+                    {#if d.response_body}<pre class="mt-1 max-w-md overflow-x-auto whitespace-pre-wrap break-all">{d.response_body}</pre>{:else}<p>无响应正文。</p>{/if}
                   </details>
                 {/if}
               </td>
               <td class="py-2 text-right">
                 {#if d.status === 'failed'}
-                  <button type="button" class="btn-secondary" onclick={() => retry(d)} aria-label="Send the delivery to {d.channel_name} again">Send again</button>
+                  <button type="button" class="btn-secondary" onclick={() => retry(d)} aria-label="重新发送到 {d.channel_name}">重新发送</button>
                 {/if}
               </td>
             </tr>

@@ -1,19 +1,19 @@
-# Machines
+# 机器
 
-A **machine** is a computer in the space that does a job for BAM, such as one beside a label printer. It is paired with BAM once, and then given its jobs. A machine with no job is paired and can do nothing.
+**机器**是空间中一台替 BAM! 执行任务的计算机，例如放在标签打印机旁的设备。它与 BAM! 配对一次，之后会被分配任务。没有任务的机器虽已完成配对，但不能执行任何操作。
 
-**Machines**, under Admin, lists each one: whether it is paired, when it was last heard from, the jobs it has, its version, and the address it last connected from.
+管理下的 **机器** 会列出每台机器：是否已配对、上次收到消息的时间、拥有的任务、版本，以及上次连接的来源地址。
 
-**Add machine** names a machine and gives a code that pairs it once, within the hour, with the command to run on the machine: `bam join` followed by BAM's address and the code. The machine makes its own key there, which never leaves it, and is given a credential of its own. BAM keeps only what it needs to recognize that credential, never the credential itself. The pairing is kept in one file on the machine, which every `bam` command there reads.
+**添加机器** 会为机器命名，并生成一个只能在一小时内使用一次的配对码，以及在机器上运行的命令：`bam join` 后接 BAM! 的地址和配对码。机器会在本地自行生成一把永远不会离开它的密钥，并获得自己的凭据。BAM! 只保存识别该凭据所需的信息，从不会保存凭据本身。配对信息保存在机器上的一个文件中，该机器上的每条 `bam` 命令都会读取它。
 
-**Jobs** are given apart from pairing, as the machine is added or later, and taken away apart from revoking it:
+**任务**与配对分开授予，可在添加机器时或之后分配，也可与撤销机器分开收回：
 
-- **Relay** lets BAM reach printers and devices on the machine's own network ([Relays](/help/relays)). **Give the relay job** to a machine already paired and it becomes a relay without pairing again; **Take the relay job away** and it stops at once, and stays paired. The relay job needs `[auth] secret_key` in BAM's configuration.
+- **中继**让 BAM! 可以访问机器所在网络中的打印机和设备（[中继](/help/relays)）。给已配对的机器 **授予中继任务**，它就会成为中继，无需重新配对；**收回中继任务** 会让它立即停止中继，但仍保持配对。中继任务需要在 BAM! 的配置中设置 `[auth] secret_key`。
 
-- **Kiosk** lets the machine run [flows](/help/flows) as itself, for whoever walks up to it: a terminal by the wood shop door, where anyone leaves a board with their name on it. **Give the kiosk job** and choose its roles, each in every scope or only some: they decide what the kiosk may do, so give it only what its flows need. History then names the kiosk, by the machine's name. Giving the job, and changing its roles, takes someone who may make API tokens, signed in; **Take the kiosk job away** stops it at once, and it stays paired. On the machine, `bam kiosk` then lists those flows on its terminal, to run with a keyboard and a scanner. Nobody signs in at a kiosk, so a step that lends something to whoever runs the flow is refused there.
+- **自助终端**让机器以自身身份为走到它面前的任何人运行[流程](/help/flows)：例如放在木工车间门口的终端，任何人都可以留下木板并写上名字。选择 **授予自助终端任务** 并指定其角色，可以是所有范围或仅部分范围；这些角色决定自助终端能做什么，因此只授予其流程所需的权限。之后历史记录会用机器名称称呼该自助终端。授予任务和更改其角色都需要由已登录且有创建 API 令牌权限的人操作；**收回自助终端任务** 会立即停止该任务，并保持配对。随后机器上的 `bam kiosk` 会在终端上列出这些流程，可用键盘和扫描器运行。自助终端无人登录，因此会向运行流程的人借出物品的步骤在那里会被拒绝。
 
-**New code** pairs a machine again, as after its disk was replaced. What it holds works until the new code is used.
+**新配对码**会让机器重新配对，例如在磁盘更换后。在新配对码被使用之前，机器原有的凭据仍会有效。
 
-**Revoke** ends every job a machine has, at once: its credential stops working. A machine that was a relay keeps its name until its last certificate expires; any other is removed, and its name is free. A machine that never paired is simply removed.
+**撤销**会立即结束机器拥有的所有任务：它的凭据将停止工作。曾经担任中继的机器会保留名称，直到最后一张证书过期；其他机器会被移除，其名称也会释放。从未配对过的机器会被直接移除。
 
-A relay added under **Relays** is a machine with the relay job, and is listed here too. `bam relay join` still pairs one.
+在 **中继** 下添加的中继就是拥有中继任务的机器，也会列在这里。`bam relay join` 仍然可以配对中继。

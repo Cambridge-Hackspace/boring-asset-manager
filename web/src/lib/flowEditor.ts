@@ -6,31 +6,31 @@ import type { CodeSeries, Definition, FlowProblem, Progress, Question, Step, Ste
 import type { Field } from './models';
 
 export const kindLabels: Record<StepKind, string> = {
-  choose_category: 'Choose category',
-  form: 'Form',
-  set_fields: 'Set fields',
-  find: 'Find',
-  create: 'Create',
-  link: 'Link',
-  label: 'Label',
-  change: 'Change',
-  confirm: 'Confirm',
-  done: 'Done',
-  search: 'Search',
+  choose_category: '选择分类',
+  form: '表单',
+  set_fields: '设置字段',
+  find: '查找',
+  create: '创建',
+  link: '关联',
+  label: '标签',
+  change: '变更',
+  confirm: '确认',
+  done: '完成',
+  search: '搜索',
 };
 
 export const kindHelp: Record<StepKind, string> = {
-  choose_category: 'Offers the flow’s categories, or some of them, as buttons; or always uses one.',
-  form: 'Asks questions of its own; later steps use the answers.',
-  set_fields: 'Sets fields from answers or other values: on the new asset before Create, or the one found or filed after.',
-  find: 'Finds something already here: by its code, by search, or from a list.',
-  create: 'Files a new asset in the chosen category, with the fields set before it, as a draft or confirmed where review states are on.',
-  link: 'Links it to other assets: ones they find, or ones you name, such as the kit it belongs to.',
-  label: 'Prints its label, queues it, or shows it on screen.',
-  change: 'Archives it, sets its condition, lends or returns it, moves it to a place or another category, triggers a hook, or confirms it where review states are on.',
-  confirm: 'Shows what will happen, and asks to go ahead.',
-  done: 'Says what was done, with Start again for the next person.',
-  search: 'A search box over the flow’s categories, whose results show as the asset list shows them.',
+  choose_category: '将流程的分类（全部或其中一部分）显示为按钮，或始终使用其中一个分类。',
+  form: '提出自定义问题；后续步骤可以使用这些答案。',
+  set_fields: '用答案或其他值设置字段：设置到“创建”之前的新资产上，或“查找”或“创建”之后找到或归档的资产上。',
+  find: '查找已在此处的物品：按编号、搜索或从列表中选择。',
+  create: '将新资产归档到所选分类，带上此前设置的字段；启用审核状态时，以草稿或已确认状态归档。',
+  link: '将它关联到其他资产：由运行者查找到的资产，或是指定的资产，例如它所属的套件。',
+  label: '打印其标签、加入打印队列，或在屏幕上显示。',
+  change: '将其归档、设置其状态、借出或归还、移到某个位置或其他分类、触发钩子，或在启用审核状态时予以确认。',
+  confirm: '说明接下来会发生什么，并请求确认是否继续。',
+  done: '说明完成了什么，并为下一位用户提供“重新开始”。',
+  search: '在流程的分类中搜索的搜索框，结果的显示方式与资产列表相同。',
 };
 
 /**
@@ -124,21 +124,21 @@ export function newStep(kind: StepKind, steps: readonly Step[]): Step {
   const id = newStepID(kind, steps);
   switch (kind) {
     case 'form':
-      return { id, kind, title: 'About it', questions: [{ key: 'name', label: 'What is it?', type: 'text', required: true }] };
+      return { id, kind, title: '关于它', questions: [{ key: 'name', label: '它是什么？', type: 'text', required: true }] };
     case 'set_fields':
       return { id, kind, fields: [] };
     case 'find':
-      return { id, kind, title: 'Which is it?', find_by: ['scan', 'search', 'list'] };
+      return { id, kind, title: '是哪一个？', find_by: ['scan', 'search', 'list'] };
     case 'create':
       return { id, kind, name: '{name}' };
     case 'link':
-      return { id, kind, title: 'What does it go with?', required: true, find: { find_by: ['scan', 'search', 'list'] } };
+      return { id, kind, title: '它和什么配套？', required: true, find: { find_by: ['scan', 'search', 'list'] } };
     case 'label':
       return { id, kind, label: { mode: 'show' } };
     case 'change':
       return { id, kind, changes: [{ kind: 'archive' }] };
     case 'confirm':
-      return { id, kind, title: 'Is this right?' };
+      return { id, kind, title: '这样对吗？' };
     default:
       return { id, kind };
   }
@@ -183,10 +183,10 @@ export function setsOn(steps: readonly Step[], i: number): SetsOn {
 
 /** What a Set fields step says it sets, by where it is. */
 export const setsOnText: Record<SetsOn, string> = {
-  new: 'On the new asset, as it is filed',
-  found: 'On the asset found',
-  filed: 'On the asset filed',
-  '': 'On nothing yet: put it before a Create, or after a Find or Create',
+  new: '设置到新资产上，随归档生效',
+  found: '设置到找到的资产上',
+  filed: '设置到归档的资产上',
+  '': '尚未设置到任何资产：请放在“创建”之前，或“查找”或“创建”之后',
 };
 
 /** Why an answer does not suit a question, as the server says it, or empty when it does. */
@@ -194,13 +194,13 @@ export function answerProblem(q: Question, answer: string): string {
   if (!answer) return '';
   switch (q.type) {
     case 'number':
-      return answer.trim() === '' || Number.isNaN(Number(answer)) ? 'is a number' : '';
+      return answer.trim() === '' || Number.isNaN(Number(answer)) ? '必须是数字' : '';
     case 'date':
-      return isDate(answer) ? '' : 'is a date, as 2026-10-30';
+      return isDate(answer) ? '' : '必须是日期，例如 2026-10-30';
     case 'yes_no':
-      return answer === 'yes' || answer === 'no' ? '' : 'is yes or no';
+      return answer === 'yes' || answer === 'no' ? '' : '只能是“是”或“否”';
     case 'choice':
-      return (q.options ?? []).some((o) => o.value === answer) ? '' : 'is one of its choices';
+      return (q.options ?? []).some((o) => o.value === answer) ? '' : '必须是它的选项之一';
   }
   return '';
 }
@@ -216,13 +216,13 @@ export function fieldValueProblem(f: Field, value: string): string {
   if (!value) return '';
   switch (f.validation_type) {
     case 'number':
-      return value.trim() === '' || Number.isNaN(Number(value)) ? 'is not a number' : '';
+      return value.trim() === '' || Number.isNaN(Number(value)) ? '不是数字' : '';
     case 'date':
-      return /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(new Date(value).getTime()) ? '' : 'is not a date';
+      return /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(new Date(value).getTime()) ? '' : '不是日期';
     case 'url':
-      return /^[a-z][a-z0-9+.-]*:\/\/[^/\s]+/i.test(value) ? '' : 'is not a full address';
+      return /^[a-z][a-z0-9+.-]*:\/\/[^/\s]+/i.test(value) ? '' : '不是完整地址';
     case 'select':
-      return (f.options?.choices ?? []).some((c) => c.value === value) ? '' : 'is not one of its choices';
+      return (f.options?.choices ?? []).some((c) => c.value === value) ? '' : '不是它的选项之一';
   }
   return '';
 }
@@ -235,10 +235,10 @@ export function fieldValueProblem(f: Field, value: string): string {
  */
 export function codeSeriesProblem(code: CodeSeries): string {
   const like = code.like.trim();
-  if (!code.type) return 'choose the type of code';
-  if (code.type === 'nfc') return 'nfc codes do not run in series, so there is no next one';
-  if (!like) return 'give an example of the series, such as WM-0001';
-  if (!/[0-9]$/.test(like)) return `“${like}” does not end in a number, so nothing comes after it`;
+  if (!code.type) return '请选择编号类型';
+  if (code.type === 'nfc') return 'NFC 编号不能连续编号，所以没有下一个编号';
+  if (!like) return '请给出序列的示例，例如 WM-0001';
+  if (!/[0-9]$/.test(like)) return `“${like}”不以数字结尾，所以无法续号`;
   return '';
 }
 
@@ -248,7 +248,7 @@ export function references(template: string | undefined): string[] {
 }
 
 /** How a date counted from today is written, for messages (flows.Period). */
-export const period = 'a sign, a whole number and d, w, m or y, such as {today+3m}';
+export const period = '一个正负号、一个整数和 d、w、m 或 y，例如 {today+3m}';
 
 /**
  * The day a period from day, as the server counts it (flows.Shift):
@@ -284,8 +284,8 @@ export function shift(day: string, by: string): string {
 export function periodProblems(template: string | undefined): string[] {
   const out: string[] = [];
   for (const m of (template ?? '').matchAll(/\{([a-z][a-z0-9_]*)[ \t]*([+-][^{}]*)\}/g)) {
-    if (m[1] !== 'today') out.push(`{${m[1]}${m[2]}} counts from {${m[1]}}, and only {today} can be counted from`);
-    else if (!shift('2000-01-01', m[2]!)) out.push(`{today${m[2]}} is not a date counted from today: after today comes ${period}`);
+    if (m[1] !== 'today') out.push(`{${m[1]}${m[2]}} 不能从 {${m[1]}} 起算，只有 {today} 可以起算`);
+    else if (!shift('2000-01-01', m[2]!)) out.push(`{today${m[2]}} 不是从今天起算的日期：从今天起算的写法应为${period}`);
   }
   return out;
 }
@@ -328,14 +328,14 @@ export interface AvailableValue {
 /** A field as valuesBefore needs it. */
 export type ValueField = Pick<Field, 'key' | 'label'> & Partial<Pick<Field, 'validation_type' | 'options'>>;
 
-const opWords: Record<string, string> = { is: 'is', is_not: 'is not', set: 'is given', unset: 'is not given' };
+const opWords: Record<string, string> = { is: '是', is_not: '不是', set: '已填写', unset: '未填写' };
 
 /** A condition in words, as "{category_id} is Long boards". */
 export function conditionText(when: NonNullable<Step['when']>, names: Record<string, string> = {}): string {
   const op = opWords[when.op] ?? when.op;
   if (when.op === 'set' || when.op === 'unset') return `{${when.value}} ${op}`;
   const to = when.value === 'category_id' ? (names[when.to ?? ''] ?? when.to ?? '') : (when.to ?? '');
-  return `{${when.value}} ${op} “${to}”`;
+  return `{${when.value}} ${op}“${to}”`;
 }
 
 function questionInput(q: Question): ValueInput {
@@ -343,7 +343,7 @@ function questionInput(q: Question): ValueInput {
     case 'date':
       return { kind: 'date' };
     case 'yes_no':
-      return { kind: 'choices', options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }] };
+      return { kind: 'choices', options: [{ value: 'yes', label: '是' }, { value: 'no', label: '否' }] };
     case 'choice':
       return { kind: 'choices', options: (q.options ?? []).filter((o) => o.value).map((o) => ({ value: o.value, label: o.label || o.value })) };
   }
@@ -375,28 +375,28 @@ export function valuesBefore(
     const before = out.get(key);
     // Empty only if every step that sets it may be skipped.
     const maybe = !!when && (!before || before.maybe);
-    const note = maybe ? `Empty when ${from} is skipped: it is shown only when ${conditionText(when!, names)}.` : undefined;
+    const note = maybe ? `当${from}被跳过时为空：它的显示条件是 ${conditionText(when!, names)}。` : undefined;
     out.delete(key);
     out.set(key, { key, label, from, input, maybe, note });
   };
-  const every = 'Every run';
-  put('today', 'Today’s date', every, { kind: 'date' });
-  put('now', 'The date and time', every, { kind: 'text' });
-  put('user', 'Who runs it', every, { kind: 'text' });
-  put('flow', 'The flow’s name', every, { kind: 'text' });
+  const every = '每次运行';
+  put('today', '今天的日期', every, { kind: 'date' });
+  put('now', '当前的日期和时间', every, { kind: 'text' });
+  put('user', '运行流程的人', every, { kind: 'text' });
+  put('flow', '流程的名称', every, { kind: 'text' });
   if (d.category_ids.length === 1) {
-    const from = 'The flow’s one category';
-    put('category', 'The category', from, { kind: 'category' });
-    put('category_id', 'The category, by ID', from, { kind: 'category' });
+    const from = '流程唯一的分类';
+    put('category', '分类', from, { kind: 'category' });
+    put('category_id', '分类（按 ID）', from, { kind: 'category' });
   }
   const byKey = new Map(fields.map((f) => [f.key, f]));
-  const named = (s: Step) => `${kindLabels[s.kind]}${s.title ? `: ${s.title}` : ''}`;
+  const named = (s: Step) => `${kindLabels[s.kind]}${s.title ? `：${s.title}` : ''}`;
   for (const s of d.steps.slice(0, Math.max(0, i))) {
     const from = named(s);
     switch (s.kind) {
       case 'choose_category':
-        put('category', 'The category', from, { kind: 'category' }, s.when);
-        put('category_id', 'The category, by ID', from, { kind: 'category' }, s.when);
+        put('category', '分类', from, { kind: 'category' }, s.when);
+        put('category_id', '分类（按 ID）', from, { kind: 'category' }, s.when);
         break;
       case 'form':
         for (const q of s.questions ?? []) if (q.key) put(q.key, q.label || q.key, from, questionInput(q), s.when);
@@ -406,14 +406,14 @@ export function valuesBefore(
         break;
       case 'find':
       case 'create':
-        put('asset', 'Its name', from, { kind: 'text' }, s.when);
-        put('asset_id', 'Its ID', from, { kind: 'text' }, s.when);
-        put('code', 'Its code', from, { kind: 'text' }, s.when);
+        put('asset', '它的名称', from, { kind: 'text' }, s.when);
+        put('asset_id', '它的 ID', from, { kind: 'text' }, s.when);
+        put('code', '它的编号', from, { kind: 'text' }, s.when);
         // The asset found or filed brings its field values.
         for (const f of fields) put(f.key, f.label, from, fieldInput(f), s.when);
         break;
       case 'link':
-        put('linked', 'What it linked to', from, { kind: 'text' }, s.when);
+        put('linked', '关联到的资产', from, { kind: 'text' }, s.when);
         break;
     }
   }
@@ -438,10 +438,10 @@ export function suggest(values: readonly AvailableValue[], typed: string, today:
 function countedFromToday(v: AvailableValue, today: string): AvailableValue {
   return {
     key: 'today+3m',
-    label: 'A date counted from today',
+    label: '从今天起算的日期',
     from: v.from,
     input: { kind: 'date' },
-    note: `Three months from today, ${shift(today, '+3m')} now. Change the number and the unit: d days, w weeks, m months, y years; - counts back.`,
+    note: `从今天起三个月是 ${shift(today, '+3m')}。可更改数字和单位：d 表示天、w 表示周、m 表示月、y 表示年；- 表示往前算。`,
   };
 }
 
@@ -469,10 +469,10 @@ export interface FlowCatalog {
  */
 export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
   const out: FlowProblem[] = [];
-  if (!d.category_ids.length) out.push({ message: 'Choose at least one category to file into or take from.' });
+  if (!d.category_ids.length) out.push({ message: '请至少选择一个用于存入或取出的分类。' });
   const searching = d.steps.length === 1 && d.steps[0]!.kind === 'search';
-  if (!searching && (!d.steps.length || d.steps[d.steps.length - 1]!.kind !== 'done')) out.push({ message: 'A flow ends with a Done step.' });
-  if (d.public && !searching) out.push({ message: 'Only a flow that searches can be open to signed-out visitors.' });
+  if (!searching && (!d.steps.length || d.steps[d.steps.length - 1]!.kind !== 'done')) out.push({ message: '流程必须以“完成”步骤结束。' });
+  if (d.public && !searching) out.push({ message: '只有仅用于搜索的流程才能向未登录访客开放。' });
   let category = d.category_ids.length === 1;
   let asset = false;
   let filing = d.category_ids;
@@ -489,12 +489,12 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
     const bad = (message: string) => out.push({ step: s.id, message });
     // The editor gives each step its ID (withStepIDs), so these are for a
     // flow made some other way.
-    if (!stepID.test(s.id)) bad('This step has no usable ID: remove it and add it again.');
-    else if (ids.has(s.id)) bad('This step has the same ID as another: remove it and add it again.');
+    if (!stepID.test(s.id)) bad('此步骤没有可用的 ID：请移除后重新添加。');
+    else if (ids.has(s.id)) bad('此步骤的 ID 与其他步骤相同：请移除后重新添加。');
     ids.add(s.id);
     switch (s.kind) {
       case 'choose_category':
-        if (s.fixed && !d.category_ids.includes(s.fixed)) bad('Its fixed category is not one the flow uses.');
+        if (s.fixed && !d.category_ids.includes(s.fixed)) bad('它的固定分类不在流程使用的分类中。');
         filing = s.fixed ? [s.fixed] : s.categories?.length ? s.categories : d.category_ids;
         category = true;
         set.add('category').add('category_id');
@@ -502,16 +502,16 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
       case 'form': {
         const seen = new Set<string>();
         for (const q of s.questions ?? []) {
-          if (!questionKey.test(q.key)) bad(`A question's key is lowercase letters, digits and _: “${q.key}”.`);
-          else if (seen.has(q.key)) bad(`The question ${q.key} is asked twice.`);
+          if (!questionKey.test(q.key)) bad(`问题的键只能包含小写字母、数字和下划线 _：“${q.key}”。`);
+          else if (seen.has(q.key)) bad(`问题 ${q.key} 被询问了两次。`);
           seen.add(q.key);
-          if (!q.label.trim()) bad(`The question ${q.key} needs a label.`);
+          if (!q.label.trim()) bad(`问题 ${q.key} 需要一个标签。`);
           if (q.type === 'choice') {
-            if (!q.options?.length) bad(`${q.label || q.key} needs choices to choose from.`);
+            if (!q.options?.length) bad(`“${q.label || q.key}”需要提供选项。`);
             const values = new Set<string>();
             for (const o of q.options ?? []) {
-              if (!o.value.trim()) bad(`Each choice of ${q.label || q.key} needs a value.`);
-              else if (values.has(o.value)) bad(`${q.label || q.key} offers “${o.value}” twice.`);
+              if (!o.value.trim()) bad(`“${q.label || q.key}”的每个选项都需要一个值。`);
+              else if (values.has(o.value)) bad(`“${q.label || q.key}”重复提供了“${o.value}”。`);
               values.add(o.value);
             }
           }
@@ -519,12 +519,12 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
           // as text that does not suit the question.
           if (!references(q.default).length && !periodProblems(q.default).length) {
             const p = answerProblem(q, q.default ?? '');
-            if (p) bad(`The default of ${q.label || q.key} ${p}.`);
+            if (p) bad(`“${q.label || q.key}”的默认值${p}。`);
           } else if (onlyPeriod(q.default)) {
             const p = answerProblem(q, periodSample);
-            if (p) bad(`The default of ${q.label || q.key} is a date, ${q.default}, and its answer ${p}.`);
+            if (p) bad(`“${q.label || q.key}”的默认值是日期 ${q.default}，而该问题的答案${p}。`);
           }
-          for (const p of periodProblems(q.default)) bad(`The default of ${q.label || q.key}: ${p}.`);
+          for (const p of periodProblems(q.default)) bad(`“${q.label || q.key}”的默认值：${p}。`);
         }
         for (const q of s.questions ?? []) {
           set.add(q.key);
@@ -534,52 +534,52 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
       }
       case 'set_fields': {
         const on = setsOn(d.steps, i);
-        if (!on) bad('It sets fields on nothing: put it before a Create, or after a Find or Create.');
-        if (!s.fields?.length && !s.photo) bad('Add at least one field to set.');
+        if (!on) bad('它没有把字段设置到任何资产：请放到“创建”之前，或“查找”或“创建”之后。');
+        if (!s.fields?.length && !s.photo) bad('请至少添加一个要设置的字段。');
         const seen = new Set<string>();
         const keys: string[] = [];
         for (const row of s.fields ?? []) {
           if (!row.field) {
-            bad('Choose the field each row sets.');
+            bad('请选择每一行要设置的字段。');
             continue;
           }
-          if (catalog && !byKey.has(row.field)) bad(`No field the flow's categories record has the key “${row.field}”.`);
-          if (seen.has(row.field)) bad(`It sets ${label(row.field)} twice.`);
+          if (catalog && !byKey.has(row.field)) bad(`流程的分类所记录的字段中没有键为“${row.field}”的字段。`);
+          if (seen.has(row.field)) bad(`它重复设置了 ${label(row.field)}。`);
           seen.add(row.field);
           keys.push(row.field);
           for (const ref of references(row.value)) {
-            if (!set.has(ref) && !(fieldsKnown && byKey.has(ref))) bad(`The value of ${label(row.field)} names {${ref}}, which no earlier step sets.`);
+            if (!set.has(ref) && !(fieldsKnown && byKey.has(ref))) bad(`${label(row.field)} 的值引用了 {${ref}}，而前面的步骤都没有设置它。`);
           }
           const f = byKey.get(row.field);
           if (f && !references(row.value).length && !periodProblems(row.value).length) {
             const p = fieldValueProblem(f, row.value);
-            if (p) bad(`${f.label}: “${row.value}” ${p}.`);
+            if (p) bad(`${f.label}：“${row.value}”${p}。`);
           } else if (f && onlyPeriod(row.value)) {
             const p = fieldValueProblem(f, periodSample);
-            if (p) bad(`${f.label} cannot be ${row.value}, which is a date: a date ${p}.`);
+            if (p) bad(`${f.label} 不能设为 ${row.value}（这是一个日期）：日期${p}。`);
           }
-          for (const p of periodProblems(row.value)) bad(`The value of ${label(row.field)}: ${p}.`);
+          for (const p of periodProblems(row.value)) bad(`${label(row.field)} 的值：${p}。`);
         }
         if (s.photo) {
           const m = /^\{([a-z][a-z0-9_]*)\}$/.exec(s.photo);
-          if (!m || !photos.has(m[1]!)) bad('Its photo is the answer to a photo question asked before it.');
+          if (!m || !photos.has(m[1]!)) bad('它的照片必须是此前某个照片问题的答案。');
         }
         for (const k of keys) set.add(k);
         if (on === 'new') pending.push({ when: s.when, keys });
         break;
       }
       case 'find':
-        if (!s.find_by?.length) bad('Choose at least one way to find: scan, search or list.');
+        if (!s.find_by?.length) bad('请至少选择一种查找方式：扫描、搜索或列表。');
         asset = fieldsKnown = true;
         set.add('asset').add('asset_id').add('code');
         break;
       case 'create': {
-        if (!category) bad('It needs a category: add Choose category before it, or give the flow only one.');
-        if (!s.name?.trim()) bad('It needs a name for the new asset, such as {name}.');
-        if (s.location?.mode === 'fixed' && !s.location.asset_id) bad('Choose the place it is put.');
+        if (!category) bad('它需要一个分类：请在它之前添加“选择分类”，或让流程只使用一个分类。');
+        if (!s.name?.trim()) bad('需要为新资产指定名称，例如 {name}。');
+        if (s.location?.mode === 'fixed' && !s.location.asset_id) bad('请选择它存放的位置。');
         if (s.code) {
           const p = codeSeriesProblem(s.code);
-          if (p) bad(`Its code: ${p}.`);
+          if (p) bad(`它的编号：${p}。`);
         }
         if (catalog) {
           // Every field a category it may file into requires is set before
@@ -591,7 +591,7 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
               pending.filter((p) => !p.when || (p.when.value === 'category_id' && p.when.op === 'is' && p.when.to === cat)).flatMap((p) => p.keys),
             );
             const left = (catalog.required[cat] ?? []).filter((k) => !filled.has(k)).map(label);
-            if (left.length) bad(`${catalog.names[cat] ?? cat} requires ${left.join(', ')}, which no Set fields step before it sets.`);
+            if (left.length) bad(`${catalog.names[cat] ?? cat} 需要 ${left.join('、')}，但之前的“设置字段”步骤没有设置。`);
           }
         }
         pending = [];
@@ -600,37 +600,37 @@ export function checkFlow(d: Definition, catalog?: FlowCatalog): FlowProblem[] {
         break;
       }
       case 'label':
-        if (!asset) bad('It needs something found or made in an earlier step.');
-        if (s.label?.mode === 'print' && !s.label.destination) bad('Choose the printer or pool it prints to.');
+        if (!asset) bad('它需要前面步骤中找到或创建的资产。');
+        if (s.label?.mode === 'print' && !s.label.destination) bad('请选择打印所用的打印机或打印机池。');
         break;
       case 'change':
-        if (!asset) bad('It needs something found or made in an earlier step.');
-        if (!s.changes?.length) bad('Add at least one change.');
+        if (!asset) bad('它需要前面步骤中找到或创建的资产。');
+        if (!s.changes?.length) bad('请至少添加一项变更。');
         for (const c of s.changes ?? []) {
-          if (c.kind === 'place' && !c.asset_id) bad('Choose the place it moves to.');
-          if (c.kind === 'category' && !c.category_id) bad('Choose the category it moves to.');
-          if (c.kind === 'hook' && !c.hook) bad('Choose the hook to trigger.');
+          if (c.kind === 'place' && !c.asset_id) bad('请选择它要移到的位置。');
+          if (c.kind === 'category' && !c.category_id) bad('请选择它要移到的分类。');
+          if (c.kind === 'hook' && !c.hook) bad('请选择要触发的钩子。');
         }
         break;
       case 'link':
-        if (!asset) bad('It needs something found or made in an earlier step.');
-        if (!s.relation_type) bad('Choose how it links.');
-        if (s.find && s.assets?.length) bad('It links to what they find, or to assets you name, not both.');
-        if (!s.find && !s.assets?.length) bad('Choose what it links to: what they find, or assets you name.');
-        if (s.find && !s.find.find_by.length) bad('Choose at least one way to find: scan, search or list.');
+        if (!asset) bad('它需要前面步骤中找到或创建的资产。');
+        if (!s.relation_type) bad('请选择它如何关联。');
+        if (s.find && s.assets?.length) bad('它只能关联查找到的资产或你指定的资产，不能两者同时指定。');
+        if (!s.find && !s.assets?.length) bad('请选择关联对象：由运行者查找的资产，或你指定的资产。');
+        if (s.find && !s.find.find_by.length) bad('请至少选择一种查找方式：扫描、搜索或列表。');
         for (const ref of references(s.find?.match?.value)) {
-          if (!set.has(ref) && !(fieldsKnown && byKey.has(ref))) bad(`Its match names {${ref}}, which no earlier step sets.`);
+          if (!set.has(ref) && !(fieldsKnown && byKey.has(ref))) bad(`它的匹配引用了 {${ref}}，而前面的步骤都没有设置它。`);
         }
-        if (s.allow_create && !s.create_category) bad('Choose the category something new goes in.');
+        if (s.allow_create && !s.create_category) bad('请选择新资产要归入的分类。');
         set.add('linked');
         break;
       case 'done':
-        if (i !== d.steps.length - 1) bad('Done is the last step.');
+        if (i !== d.steps.length - 1) bad('“完成”必须是最后一步。');
         break;
       case 'search': {
-        if (d.steps.length !== 1) bad('A Search is its flow’s only step.');
+        if (d.steps.length !== 1) bad('搜索步骤必须是流程中唯一的步骤。');
         const wait = s.reset_after ?? 0;
-        if (wait !== 0 && (wait < minResetAfter || wait > maxResetAfter)) bad(`It clears after ${minResetAfter} to ${maxResetAfter} seconds unused, or never (0).`);
+        if (wait !== 0 && (wait < minResetAfter || wait > maxResetAfter)) bad(`闲置 ${minResetAfter} 到 ${maxResetAfter} 秒后会自动清除，也可设为从不（0）。`);
         break;
       }
     }

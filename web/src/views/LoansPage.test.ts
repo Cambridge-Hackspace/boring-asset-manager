@@ -37,15 +37,15 @@ describe('LoansPage', () => {
       },
     });
     render(LoansPage, { params: {} });
-    expect(await screen.findByRole('heading', { name: 'Your loans' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '我的借用记录' })).toBeTruthy();
     const saw = (await screen.findByRole('link', { name: 'Saw' })).closest('tr')!;
     expect(String(fetchMock.mock.calls[0]![0])).toContain('borrower_id=me');
-    expect(screen.queryByLabelText('Borrower')).toBeNull();
-    expect(saw.textContent).toContain('Returned');
+    expect(screen.queryByLabelText('借用人')).toBeNull();
+    expect(saw.textContent).toContain('已归还');
     expect(within(saw).queryByRole('button')).toBeNull();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Return Drill' }));
-    await screen.findByText('Returned Drill.');
+    await fireEvent.click(screen.getByRole('button', { name: '归还 Drill' }));
+    await screen.findByText('已归还 Drill。');
     expect(sent.some((r) => r.path === '/assets/a-1/checkin')).toBe(true);
   });
 
@@ -58,18 +58,18 @@ describe('LoansPage', () => {
     render(LoansPage, { params: {} });
     const row = (await screen.findByRole('link', { name: 'Drill' })).closest('tr')!;
     expect(row.textContent).toContain('Bo');
-    expect(row.textContent).toContain('Overdue');
+    expect(row.textContent).toContain('已逾期');
     expect(String(fetchMock.mock.calls.at(-1)![0])).toContain('state=open');
-    await fireEvent.change(screen.getByLabelText('Borrower'), { target: { value: 'bo' } });
+    await fireEvent.change(screen.getByLabelText('借用人'), { target: { value: 'bo' } });
     await vi.waitFor(() => expect(String(fetchMock.mock.calls.at(-1)![0])).toContain('borrower_id=bo'));
 
     // Which loans, as one row of buttons, the one shown pressed.
-    const show = screen.getByRole('group', { name: 'Show' });
-    expect(within(show).getByRole('button', { name: 'Lent out now' }).getAttribute('aria-pressed')).toBe('true');
-    await fireEvent.click(within(show).getByRole('button', { name: 'Overdue' }));
+    const show = screen.getByRole('group', { name: '显示' });
+    expect(within(show).getByRole('button', { name: '当前借出' }).getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(within(show).getByRole('button', { name: '已逾期' }));
     await vi.waitFor(() => expect(String(fetchMock.mock.calls.at(-1)![0])).toContain('state=overdue'));
-    expect(within(show).getByRole('button', { name: 'Overdue' }).getAttribute('aria-pressed')).toBe('true');
-    await fireEvent.click(within(show).getByRole('button', { name: 'All, returned too' }));
+    expect(within(show).getByRole('button', { name: '已逾期' }).getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(within(show).getByRole('button', { name: '全部（包括已归还）' }));
     await vi.waitFor(() => expect(String(fetchMock.mock.calls.at(-1)![0])).not.toContain('state='));
   });
 });

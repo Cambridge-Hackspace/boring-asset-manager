@@ -56,14 +56,14 @@
     event.preventDefault();
     error = '';
     if (triggers.length === 0) {
-      error = 'Choose what fires it: a button, events or a schedule.';
+      error = '请选择触发方式：按钮、事件或定时计划。';
       return;
     }
     const body = { key: key.trim(), label, confirm, triggers, actions: refreshDisplays ? ['refresh_displays'] : [] };
     try {
       if (editing === 'new') await request('POST', '/hooks', body);
       else await request('PUT', `/hooks/${encodeURIComponent(editing!)}`, body);
-      status = `Saved ${label.trim()}.`;
+      status = `已保存 ${label.trim()}。`;
       editing = null;
       await load();
     } catch (err) {
@@ -75,7 +75,7 @@
     error = status = '';
     try {
       await request('DELETE', `/hooks/${encodeURIComponent(a.id)}`);
-      status = `Deleted ${a.label}.`;
+      status = `已删除 ${a.label}。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -84,21 +84,20 @@
 </script>
 
 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-  <h1 class="text-2xl font-bold">Hooks</h1>
-  {#if editing === null}<button type="button" class="btn-primary" onclick={() => edit()}>New hook</button>{/if}
+  <h1 class="text-2xl font-bold">钩子</h1>
+  {#if editing === null}<button type="button" class="btn-primary" onclick={() => edit()}>新建钩子</button>{/if}
 </div>
 <p class="mb-4 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-  What happens to assets, such as <strong>Identify</strong>, told to the devices and notification channels listening for it,
-  such as a cabinet that lights the drawer an asset is in. A hook fires when someone presses its button on an asset, when
-  something happens to an asset, or on a schedule. Choose which categories offer each one on the category's page.
+  对资产执行的操作，例如<strong>识别</strong>，会通知正在监听的设备和通知渠道，例如一个会点亮资产所在抽屉的柜子。
+  当有人在资产上按下钩子的按钮、资产发生某种变化，或到达定时计划的时间时，钩子就会触发。哪些分类提供每个钩子，请在分类页面中选择。
 </p>
 <ErrorMessage {error} />
 {#if status}<p class="mb-2 text-sm text-green-700 dark:text-green-400" role="status">{status}</p>{/if}
 
 {#if editing !== null}
-  <form class="card mb-4 max-w-xl space-y-3" onsubmit={save} aria-label={editing === 'new' ? 'New hook' : `Edit ${label}`}>
+  <form class="card mb-4 max-w-xl space-y-3" onsubmit={save} aria-label={editing === 'new' ? '新建钩子' : `编辑 ${label}`}>
     <div>
-      <label class="label" for="hook-label">Label</label>
+      <label class="label" for="hook-label">名称</label>
       <input id="hook-label" class="input" required maxlength="255" bind:value={label} />
       <!-- Made from the label while new; devices listen for it once saved. -->
       {#key editing}
@@ -107,52 +106,52 @@
           bind:value={key}
           from={label}
           follows={editing === 'new'}
-          what="key devices listen for"
-          lead="Devices listen for"
-          warning={editing === 'new' ? '' : `Devices, and flows that trigger it, know this hook as ${had}: change them too, or they stop hearing it.`}
+          what="设备监听的键"
+          lead="设备监听"
+          warning={editing === 'new' ? '' : `设备和触发它的流程会以 ${had} 来识别这个钩子：请一并更改它们，否则它们将无法再收到它。`}
           pattern="[a-z][a-z0-9_\-]*"
         />
       {/key}
     </div>
     <div>
-      <label class="label" for="hook-confirm">Ask first (optional)</label>
-      <input id="hook-confirm" class="input" maxlength="255" placeholder="Light up its drawer?" bind:value={confirm} />
+      <label class="label" for="hook-confirm">先询问（可选）</label>
+      <input id="hook-confirm" class="input" maxlength="255" placeholder="点亮它的抽屉？" bind:value={confirm} />
     </div>
     <HookTriggers bind:triggers {fields} />
     <div>
       <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" bind:checked={refreshDisplays} aria-describedby="hook-refresh-help" />
-        Refresh displays
+        刷新显示屏
       </label>
       <p id="hook-refresh-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-        When it fires, show the e-paper displays showing the asset, or something in it, their label again. A burst of changes is
-        one refresh. It cannot fire on labels printed, which each refresh is.
+        触发时，让显示该资产或其中物品的电子纸显示屏重新显示它们的标签。连续的一批变更只刷新一次。
+        它不能因打印标签而触发，因为每次刷新都会打印标签。
       </p>
     </div>
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary">Save hook</button>
-      <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
+      <button type="submit" class="btn-primary">保存钩子</button>
+      <button type="button" class="btn-secondary" onclick={() => (editing = null)}>取消</button>
     </div>
   </form>
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading hooks…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载钩子…</p>
 {:else if hooks.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No hooks yet.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">还没有钩子。</p>
 {:else}
   <ul class="space-y-2">
     {#each hooks as a (a.id)}
       <li class="card flex flex-wrap items-center justify-between gap-2">
         <div>
           <span class="font-semibold">{a.label}</span> <span class="font-mono text-sm text-zinc-600 dark:text-zinc-400">{a.key}</span>
-          {#if a.confirm}<span class="block text-sm text-zinc-600 dark:text-zinc-400">Asks: {a.confirm}</span>{/if}
+          {#if a.confirm}<span class="block text-sm text-zinc-600 dark:text-zinc-400">会询问：{a.confirm}</span>{/if}
           <span class="block text-sm text-zinc-600 dark:text-zinc-400">{describeTriggers(a.triggers ?? [{ type: 'button' }])}</span>
-          {#if (a.actions ?? []).includes('refresh_displays')}<span class="block text-sm text-zinc-600 dark:text-zinc-400">Refreshes displays</span>{/if}
+          {#if (a.actions ?? []).includes('refresh_displays')}<span class="block text-sm text-zinc-600 dark:text-zinc-400">刷新显示屏</span>{/if}
         </div>
         <div class="flex gap-2">
-          <button type="button" class="btn-secondary" aria-label="Edit {a.label}" onclick={() => edit(a)}>Edit</button>
-          <ConfirmButton label="Delete" confirmLabel="Delete {a.label}" question="Delete this hook? No category will offer it." onconfirm={() => remove(a)} />
+          <button type="button" class="btn-secondary" aria-label="编辑 {a.label}" onclick={() => edit(a)}>编辑</button>
+          <ConfirmButton label="删除" confirmLabel="删除 {a.label}" question="删除这个钩子？所有分类都将不再提供它。" onconfirm={() => remove(a)} />
         </div>
       </li>
     {/each}

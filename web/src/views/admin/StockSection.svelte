@@ -41,7 +41,7 @@
     try {
       if (editing === 'new') await request('POST', '/label-stock', body);
       else await request('PUT', `/label-stock/${encodeURIComponent(editing!)}`, body);
-      status = `Saved ${name.trim()}.`;
+      status = `已保存 ${name.trim()}。`;
       editing = null;
       await onchange();
     } catch (err) {
@@ -53,7 +53,7 @@
     error = status = '';
     try {
       await request('DELETE', `/label-stock/${encodeURIComponent(s.id)}`);
-      status = `Deleted ${s.name}.`;
+      status = `已删除 ${s.name}。`;
       await onchange();
     } catch (err) {
       error = messageOf(err);
@@ -63,50 +63,50 @@
 
 <section class="mt-8" aria-labelledby="stock-heading">
   <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-    <h2 id="stock-heading" class="text-xl font-semibold">Label stock</h2>
+    <h2 id="stock-heading" class="text-xl font-semibold">标签纸</h2>
     {#if canManage && editing === null}
-      <button type="button" class="btn-secondary" onclick={() => edit()}>New label stock</button>
+      <button type="button" class="btn-secondary" onclick={() => edit()}>新建标签纸</button>
     {/if}
   </div>
   <p class="mb-3 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-    Rolls of any size, for printers that take them: TSPL printers such as the Rollo, Zebras, ESC/POS and Phomemo printers, Niimbots, Brother TD printers and DYMO LabelWriters. Brother QL and
-    P-touch printers take only Brother's own rolls and tape, which are built in.
+    适用于可接受任意尺寸卷纸的打印机：TSPL 打印机（如 Rollo、Zebra）、ESC/POS 和 Phomemo 打印机、Niimbot、Brother TD 打印机以及 DYMO LabelWriter。
+    Brother QL 和 P-touch 打印机只能使用 Brother 自家的卷纸和标签带，这些已内置。
   </p>
   <ErrorMessage {error} />
   {#if status}<p class="mb-2 text-sm text-green-700 dark:text-green-400" role="status">{status}</p>{/if}
 
   {#if editing !== null}
-    <form class="card mb-4 max-w-2xl space-y-3" onsubmit={save} aria-label={editing === 'new' ? 'New label stock' : `Edit ${name}`}>
+    <form class="card mb-4 max-w-2xl space-y-3" onsubmit={save} aria-label={editing === 'new' ? '新建标签纸' : `编辑 ${name}`}>
       <div>
-        <label class="label" for="stock-name">Name</label>
+        <label class="label" for="stock-name">名称</label>
         <input id="stock-name" class="input" required maxlength="255" bind:value={name} />
       </div>
       <div class="flex flex-wrap gap-4">
         <div>
-          <label class="label" for="stock-width">Width (mm)</label>
+          <label class="label" for="stock-width">宽度（mm）</label>
           <input id="stock-width" class="input w-28" type="number" min="5" max="300" step="0.01" required bind:value={width} />
         </div>
         {#if !continuous}
           <div>
-            <label class="label" for="stock-length">Length (mm)</label>
+            <label class="label" for="stock-length">长度（mm）</label>
             <input id="stock-length" class="input w-28" type="number" min="5" max="3000" step="0.01" required bind:value={length} />
           </div>
           <div>
-            <label class="label" for="stock-gap">Gap (mm)</label>
+            <label class="label" for="stock-gap">间距（mm）</label>
             <input id="stock-gap" class="input w-28" type="number" min="0" max="25" step="0.01" required bind:value={gap} />
           </div>
         {/if}
       </div>
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={continuous} /> Continuous roll</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={continuous} /> 连续卷纸</label>
       <div class="flex gap-2">
-        <button type="submit" class="btn-primary">Save stock</button>
-        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
+        <button type="submit" class="btn-primary">保存标签纸</button>
+        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>取消</button>
       </div>
     </form>
   {/if}
 
   {#if stock.length === 0}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">No custom stock yet.</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">尚无自定义标签纸。</p>
   {:else}
     <ul class="space-y-3">
       {#each stock as s (s.id)}
@@ -116,13 +116,13 @@
               <div>
                 <h3 id="stock-{s.id}" class="font-semibold">{s.name}</h3>
                 <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                  {describeStock(s)}{s.printers.length ? `. Loaded in ${s.printers.join(', ')}` : ''}
+                  {describeStock(s)}{s.printers.length ? `。已装入 ${s.printers.join(', ')}` : ''}
                 </p>
               </div>
               {#if canManage}
                 <div class="flex gap-2">
-                  <button type="button" class="btn-secondary" aria-label="Edit {s.name}" onclick={() => edit(s)}>Edit</button>
-                  <ConfirmButton label="Delete" confirmLabel="Delete {s.name}" question="Delete this stock?" onconfirm={() => remove(s)} />
+                  <button type="button" class="btn-secondary" aria-label="编辑 {s.name}" onclick={() => edit(s)}>编辑</button>
+                  <ConfirmButton label="删除" confirmLabel="删除 {s.name}" question="删除此标签纸？" onconfirm={() => remove(s)} />
                 </div>
               {/if}
             </div>

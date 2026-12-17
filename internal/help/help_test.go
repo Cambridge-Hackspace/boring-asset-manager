@@ -19,7 +19,7 @@ func TestTopics(t *testing.T) {
 			t.Errorf("no %s topic among %d", want, len(topics))
 		}
 	}
-	if s := Topics()[0]; s.Slug != "account" || s.Title != "Your account" {
+	if s := Topics()[0]; s.Slug != "account" || s.Title != "你的账号" {
 		t.Errorf("first topic: %s %q", s.Slug, s.Title)
 	}
 }

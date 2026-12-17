@@ -1,15 +1,15 @@
-# Scanning
+# 扫码
 
-Scanning an asset's label opens its **scan page**: what it is, where it is, what it holds, and quick actions such as using some, borrowing it, reporting a problem, or adding another like it or something in it. You see only the actions you are allowed to take, and details with nothing in them are left off. Assets that are public can be scanned without signing in; anything else asks you to sign in, and comes back to it after.
+扫描资产的标签会打开它的**扫码页面**：显示它是什么、在哪里、里面有什么，并提供快捷操作，例如取用一部分、借用它、报告问题，或添加一个类似的新资产或它内部的物品。你只会看到自己有权执行的操作，为空的详情会省略。公开资产可以在未登录时扫码查看；其他资产会要求你先登录，登录后会返回该页面。
 
-A phone's camera opens a label whose QR code holds its scan link, `{{scan_url}}`. New QR codes in the template editor hold it already, and the editor warns about a QR code that does not hold a link: a phone scanning it sees only the code. Each asset's page links to its scan page too.
+当标签的二维码包含扫码链接 `{{scan_url}}` 时，手机摄像头可以打开它。模板编辑器中的新二维码已经包含该链接，编辑器也会对不包含链接的二维码发出警告：手机扫描它时只会看到编码本身。每项资产的页面也会链接到其扫码页面。
 
-The **Scan** page, in the menu, looks a code up: type or paste it (or its scan link), let a USB scanner type it, or, in browsers that can read codes, scan it with the camera. In Chrome on Android it reads NFC tags too (see [NFC tags](/help/nfc)). The home page has a box for it as well. Installed on a phone, BAM! offers **Scan** from its icon (see [Installing on a phone](/help/install)).
+菜单中的 **扫码** 页面用于查找编号：可以输入或粘贴编号（或其扫码链接）、让 USB 扫描器输入，或在支持读取编码的浏览器中用摄像头扫描。在 Android 的 Chrome 中，它还可以读取 NFC 标签（参见[NFC 标签](/help/nfc)）。首页也有一个用于此功能的输入框。安装到手机后，BAM! 会从应用图标提供 **扫码** 快捷入口（参见[在手机上安装](/help/install)）。
 
-## Scan templates
+## 扫码模板
 
-What a scan page shows is a **scan template**, made on the **Reports** page: details of the asset, a table of what it holds, and which quick actions to offer.
+扫码页面显示的内容由**扫码模板**决定，可在 **报表** 页面创建：资产的详情、显示其内容的表格，以及提供哪些快捷操作。
 
-A category chooses the template for its assets, and its subcategories use it too unless they choose their own. Assets in no such category show the default.
+分类为其资产选择模板，其子分类也会使用同一模板，除非子分类选择了自己的模板。不属于任何这类分类的资产显示默认模板。
 
-When an asset is in categories that are equally close to it and choose different templates, BAM! picks one: the deeper category, then the one with fewer subcategories, then the older one. A **yellow triangle** marks these assets and categories; choose a template on one of the categories to settle it.
+当资产所属的多个分类与它的距离相同但选择了不同模板时，BAM! 会按以下顺序选择：更深的分类、子分类更少的分类、创建更早的分类。这些资产和分类会以**黄色三角形**标记；在其中任一分类上选择模板即可确定。

@@ -47,20 +47,20 @@ describe('RelaysPage', () => {
 
     const row = (name: string) => screen.getByRole('cell', { name }).closest('tr')!;
     await screen.findByRole('cell', { name: 'front-desk' });
-    expect(row('front-desk').textContent).toContain('Online since');
-    expect(row('front-desk').textContent).toContain('over BoneMesh and WebSocket');
+    expect(row('front-desk').textContent).toContain('起在线');
+    expect(row('front-desk').textContent).toContain('通过 BoneMesh 和 WebSocket');
     expect(row('front-desk').textContent).toContain('v1.4.0');
     expect(row('front-desk').textContent).toContain('192.168.1.0/24:9100');
-    expect(row('front-desk').textContent).toContain('Desk Zebra: printed');
-    expect(row('front-desk').textContent).toContain('Shelf Rollo: failed');
-    expect(row('front-desk').textContent).toContain('(relay front-desk is offline)');
-    expect(row('front-desk').textContent).toContain('New Dymo: no jobs yet');
-    expect(row('workshop').textContent).toContain('Offline since');
-    expect(row('cellar').textContent).toContain('Waiting to pair, with a code that works until');
-    expect(within(row('cellar')).getByRole('button', { name: 'Remove' })).toBeTruthy();
-    expect(row('old-pi').textContent).toContain('its name is free after');
+    expect(row('front-desk').textContent).toContain('Desk Zebra：已打印');
+    expect(row('front-desk').textContent).toContain('Shelf Rollo：失败');
+    expect(row('front-desk').textContent).toContain('（relay front-desk is offline）');
+    expect(row('front-desk').textContent).toContain('New Dymo：尚无任务');
+    expect(row('workshop').textContent).toContain('起离线');
+    expect(row('cellar').textContent).toContain('等待配对，配对的代码有效期至');
+    expect(within(row('cellar')).getByRole('button', { name: '移除' })).toBeTruthy();
+    expect(row('old-pi').textContent).toContain('后可重新使用');
     expect(within(row('old-pi')).queryByRole('button')).toBeNull();
-    expect(screen.getByText(/The mesh root, bam-1a2b/)).toBeTruthy();
+    expect(screen.getByText(/Mesh 根 bam-1a2b/)).toBeTruthy();
   });
 
   it('adds a relay and shows the command that pairs it, once', async () => {
@@ -74,19 +74,19 @@ describe('RelaysPage', () => {
       },
     });
     render(RelaysPage, { params: {} });
-    await screen.findByText('No relays yet.');
-    await fireEvent.click(screen.getByRole('button', { name: 'Add relay' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: ' front-desk ' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add and make a code' }));
+    await screen.findByText('尚无中继。');
+    await fireEvent.click(screen.getByRole('button', { name: '添加中继' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: ' front-desk ' } });
+    await fireEvent.click(screen.getByRole('button', { name: '添加并生成代码' }));
 
-    const command = (await screen.findByLabelText('The command that pairs the relay')) as HTMLInputElement;
+    const command = (await screen.findByLabelText('用于配对中继的命令')) as HTMLInputElement;
     expect(command.value).toBe('bam relay join https://bam.example.org ABCD-EFGH-JKMN-PQRS');
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ name: 'front-desk' });
     await screen.findByRole('cell', { name: 'front-desk' });
-    await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.queryByLabelText('The command that pairs the relay')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '完成' }));
+    expect(screen.queryByLabelText('用于配对中继的命令')).toBeNull();
     // No mesh root yet: nothing to rotate.
-    expect(screen.queryByRole('button', { name: 'Rotate the mesh root' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '轮换 Mesh 根' })).toBeNull();
   });
 
   it('gives a new code, revokes, and rotates the mesh root', async () => {
@@ -103,29 +103,29 @@ describe('RelaysPage', () => {
     render(RelaysPage, { params: {} });
     const row = (await screen.findByRole('cell', { name: 'front-desk' })).closest('tr')!;
 
-    await fireEvent.click(within(row).getByRole('button', { name: 'New code' }));
-    expect(((await screen.findByLabelText('The command that pairs the relay')) as HTMLInputElement).value).toContain('WXYZ-0000-1111-2222');
+    await fireEvent.click(within(row).getByRole('button', { name: '新代码' }));
+    expect(((await screen.findByLabelText('用于配对中继的命令')) as HTMLInputElement).value).toContain('WXYZ-0000-1111-2222');
 
-    await fireEvent.click(within(row).getByRole('button', { name: 'Revoke' }));
-    await fireEvent.click(within(within(row).getByRole('group')).getByRole('button', { name: 'Revoke' }));
-    await screen.findByText('Revoked front-desk.');
-    expect(screen.queryByLabelText('The command that pairs the relay')).toBeNull();
+    await fireEvent.click(within(row).getByRole('button', { name: '撤销' }));
+    await fireEvent.click(within(within(row).getByRole('group')).getByRole('button', { name: '撤销' }));
+    await screen.findByText('已撤销 front-desk。');
+    expect(screen.queryByLabelText('用于配对中继的命令')).toBeNull();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Rotate the mesh root' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Rotate' }));
-    await screen.findByText(/Rotated the mesh root/);
+    await fireEvent.click(screen.getByRole('button', { name: '轮换 Mesh 根' }));
+    await fireEvent.click(screen.getByRole('button', { name: '轮换' }));
+    await screen.findByText(/已轮换 Mesh 根/);
     expect(sent.some((r) => r.method === 'POST' && r.path.endsWith('/relays/mesh/rotate'))).toBe(true);
   });
 
   it('says what relays need before they can be added', async () => {
     fakeApi({ 'GET /relays': () => listing([], { secret_key: false, mesh: null }) });
     render(RelaysPage, { params: {} });
-    await screen.findByText(/Relays need/);
-    expect(screen.queryByRole('button', { name: 'Add relay' })).toBeNull();
+    await screen.findByText(/中继需要在 BAM! 配置中设置/);
+    expect(screen.queryByRole('button', { name: '添加中继' })).toBeNull();
     cleanup();
 
     fakeApi({ 'GET /relays': () => listing([], { bonemesh: false, websocket: false, mesh: null }) });
     render(RelaysPage, { params: {} });
-    await screen.findByText(/Relays are off on this server/);
+    await screen.findByText(/此服务器已关闭中继/);
   });
 });

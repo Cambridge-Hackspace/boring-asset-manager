@@ -221,8 +221,8 @@
 
 <IconPaletteStyle palette={iconset.palette} />
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm">
-  <a class="underline" href="/assets">Assets</a>
+<nav aria-label="面包屑导航" class="mb-2 text-sm">
+  <a class="underline" href="/assets">资产</a>
   {#each scene?.path ?? [] as place (place.id)}
     {' › '}{#if place.id === scene?.location.id}<span aria-current="page">{place.name}</span>{:else}<a class="underline" href="/assets/{encodeURIComponent(place.id)}/scene">{place.name}</a>{/if}
   {/each}
@@ -230,27 +230,27 @@
 <ErrorMessage {error} />
 
 {#if loading && !scene}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
 {:else if scene}
   <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-2xl font-bold">Inside {scene.location.name}</h1>
+    <h1 class="text-2xl font-bold">{scene.location.name} 内部</h1>
     <div class="flex flex-wrap items-center gap-2">
-      <a class="btn-secondary" href="/assets/{encodeURIComponent(scene.location.id)}">Open {scene.location.name}</a>
-      <a class="btn-secondary" href={sceneImage(scene.location.id, 'svg', shown)} download="{scene.location.name}.svg">Save as SVG</a>
-      <a class="btn-secondary" href={sceneImage(scene.location.id, 'png', shown)} download="{scene.location.name}.png">Save as PNG</a>
+      <a class="btn-secondary" href="/assets/{encodeURIComponent(scene.location.id)}">打开 {scene.location.name}</a>
+      <a class="btn-secondary" href={sceneImage(scene.location.id, 'svg', shown)} download="{scene.location.name}.svg">保存为 SVG</a>
+      <a class="btn-secondary" href={sceneImage(scene.location.id, 'png', shown)} download="{scene.location.name}.png">保存为 PNG</a>
       {#if canArrange}
-        <button type="button" class="btn-secondary" aria-pressed={arranging} onclick={() => (arranging = !arranging)}>Arrange</button>
+        <button type="button" class="btn-secondary" aria-pressed={arranging} onclick={() => (arranging = !arranging)}>排列</button>
       {/if}
-      <div class="flex" role="group" aria-label="Zoom">
-        <button type="button" class="btn-secondary rounded-r-none" aria-label="Zoom out" onclick={() => zoom(1 / 1.25)}>−</button>
-        <button type="button" class="btn-secondary rounded-none border-x-0" onclick={() => scene && (view = [...scene.viewbox])}>Fit</button>
-        <button type="button" class="btn-secondary rounded-l-none" aria-label="Zoom in" onclick={() => zoom(1.25)}>+</button>
+      <div class="flex" role="group" aria-label="缩放">
+        <button type="button" class="btn-secondary rounded-r-none" aria-label="缩小" onclick={() => zoom(1 / 1.25)}>−</button>
+        <button type="button" class="btn-secondary rounded-none border-x-0" onclick={() => scene && (view = [...scene.viewbox])}>适应窗口</button>
+        <button type="button" class="btn-secondary rounded-l-none" aria-label="放大" onclick={() => zoom(1.25)}>+</button>
       </div>
     </div>
   </div>
 
   {#if !scene.items.length}
-    <p class="text-sm">Nothing is in {scene.location.name}.</p>
+    <p class="text-sm">{scene.location.name} 中没有任何物品。</p>
   {:else}
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <!-- the drawing: each item is also a focusable button, for the keyboard -->
@@ -260,7 +260,7 @@
         viewBox="{n(view[0])} {n(view[1])} {n(view[2])} {n(view[3])}"
         class="h-[60vh] w-full cursor-grab touch-none rounded border border-zinc-200 bg-white select-none active:cursor-grabbing dark:border-zinc-700 dark:bg-zinc-950"
         role="group"
-        aria-label="{scene.location.name}, its contents drawn where they stand"
+        aria-label="{scene.location.name}，其中的内容按摆放位置绘制"
         {onwheel}
         {onpointerdown}
         {onpointermove}
@@ -313,7 +313,7 @@
         {/each}
         {#if lift}
           <g data-lift class="cursor-ns-resize">
-            <title>Lift</title>
+            <title>抬起</title>
             <line x1={n(lift.x)} y1={n(lift.y)} x2={n(lift.x)} y2={n(lift.top)} class="stroke-zinc-500 dark:stroke-zinc-300" stroke-width="1.5" pointer-events="none" />
             <circle cx={n(lift.x)} cy={n(lift.top)} r="7" class="fill-white stroke-zinc-600 dark:fill-zinc-900 dark:stroke-zinc-300" stroke-width="1.5" />
             <path d="M{n(lift.x - 3)} {n(lift.top - 1)}l3 -3l3 3M{n(lift.x - 3)} {n(lift.top + 1)}l3 3l3 -3" fill="none" class="stroke-zinc-600 dark:stroke-zinc-300" stroke-width="1.2" pointer-events="none" />
@@ -321,32 +321,32 @@
         {/if}
       </svg>
 
-      <aside aria-label="Chosen" class="card text-sm">
+      <aside aria-label="已选中" class="card text-sm">
         {#if chosen}
           <h2 class="text-base font-semibold">{chosen.name}</h2>
           <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-            {#if chosen.code}<dt class="text-zinc-600 dark:text-zinc-400">Code</dt><dd class="font-mono">{chosen.code}</dd>{/if}
-            <dt class="text-zinc-600 dark:text-zinc-400">Condition</dt><dd>{conditionLabel(chosen.condition)}</dd>
-            {#if chosen.holds}<dt class="text-zinc-600 dark:text-zinc-400">Holds</dt><dd>{chosen.holds}</dd>{/if}
-            <dt class="text-zinc-600 dark:text-zinc-400">Stands at</dt>
-            <dd data-at>{position(chosen)}{chosen.arranged ? '' : ', packed with the rest'}</dd>
+            {#if chosen.code}<dt class="text-zinc-600 dark:text-zinc-400">编号</dt><dd class="font-mono">{chosen.code}</dd>{/if}
+            <dt class="text-zinc-600 dark:text-zinc-400">状态</dt><dd>{conditionLabel(chosen.condition)}</dd>
+            {#if chosen.holds}<dt class="text-zinc-600 dark:text-zinc-400">内含</dt><dd>{chosen.holds}</dd>{/if}
+            <dt class="text-zinc-600 dark:text-zinc-400">位置</dt>
+            <dd data-at>{position(chosen)}{chosen.arranged ? '' : '，与其他物品摆放在一起'}</dd>
           </dl>
           {#if overlapNote(chosen, items)}<p class="mt-2 text-red-700 dark:text-red-400">{overlapNote(chosen, items)}</p>{/if}
           <div class="mt-3 flex flex-wrap gap-2">
-            <a class="btn-secondary" href="/assets/{encodeURIComponent(chosen.id)}">Open</a>
-            {#if chosen.holds}<a class="btn-secondary" href="/assets/{encodeURIComponent(chosen.id)}/scene">Look inside</a>{/if}
+            <a class="btn-secondary" href="/assets/{encodeURIComponent(chosen.id)}">打开</a>
+            {#if chosen.holds}<a class="btn-secondary" href="/assets/{encodeURIComponent(chosen.id)}/scene">查看内部</a>{/if}
             {#if arranging && chosen.movable && chosen.arranged}
               {@const id = chosen.id}
-              <button type="button" class="btn-secondary" onclick={() => place(id, null)}>Put back</button>
+              <button type="button" class="btn-secondary" onclick={() => place(id, null)}>放回原处</button>
             {/if}
           </div>
         {:else}
-          <p class="text-zinc-600 dark:text-zinc-400">Choose something to see what it is. A double click opens it, or goes inside.</p>
+          <p class="text-zinc-600 dark:text-zinc-400">选择一个物品以查看它是什么。双击即可打开它，或进入它的内部。</p>
         {/if}
         {#if arranging}
           <p class="mt-3 text-zinc-600 dark:text-zinc-400">
-            Drag things to move them a tile at a time, and lift the chosen one by its handle. The arrow keys move it too, and Page Up and Page Down lift and lower it.
-            <strong>Put back</strong> packs it with the rest again.
+            拖动物品可以一次移动一格，也可以抓住已选物品的把手将它抬起。方向键同样可以移动它，Page Up 和 Page Down 可以抬起和放下它。
+            <strong>放回原处</strong>会重新将它与其他物品摆放在一起。
           </p>
         {/if}
       </aside>

@@ -2,5 +2,5 @@
   // Shown for addresses no route matches.
 </script>
 
-<h1 class="text-2xl font-bold">Page not found</h1>
-<p class="mt-2">There is nothing at this address. <a class="underline" href="/">Go home</a>.</p>
+<h1 class="text-2xl font-bold">页面未找到</h1>
+<p class="mt-2">此地址没有内容。<a class="underline" href="/">返回首页</a>。</p>

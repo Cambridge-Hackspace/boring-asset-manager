@@ -32,7 +32,7 @@
     error = '';
     try {
       const res = await request<{ template: { id: string } }>('POST', '/templates', {
-        name: `Poster: ${flow.name}`,
+        name: `海报：${flow.name}`,
         units: 'mm',
         width: 62,
         height: 29,
@@ -40,7 +40,7 @@
         elements: [
           { type: 'generator', generator_type: 'qr', x: 1, y: 1, width: 27, height: 27, content_binding: address },
           { type: 'text', x: 30, y: 2, width: 31, height: 11, font_size: 11, content_binding: flow.name },
-          { type: 'text', x: 30, y: 14, width: 31, height: 13, font_size: 7, content_binding: flow.definition.description || 'Scan to start.' },
+          { type: 'text', x: 30, y: 14, width: 31, height: 13, font_size: 7, content_binding: flow.definition.description || '扫码开始。' },
         ],
       });
       navigate(`/templates/${encodeURIComponent(res.template.id)}/edit`);
@@ -51,10 +51,10 @@
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-  <a class="inline-flex min-h-11 items-center text-sm underline" href="/flows">Back to flows</a>
+  <a class="inline-flex min-h-11 items-center text-sm underline" href="/flows">返回流程列表</a>
   <span class="flex flex-wrap gap-2">
-    <button type="button" class="btn-primary" onclick={() => window.print()}>Print</button>
-    {#if session.can('templates.manage')}<button type="button" class="btn-secondary" disabled={!flow} onclick={makeTemplate}>Make a label template</button>{/if}
+    <button type="button" class="btn-primary" onclick={() => window.print()}>打印</button>
+    {#if session.can('templates.manage')}<button type="button" class="btn-secondary" disabled={!flow} onclick={makeTemplate}>生成标签模板</button>{/if}
   </span>
 </div>
 <ErrorMessage {error} />
@@ -62,7 +62,7 @@
 {#if flow}
   <article class="mx-auto max-w-xl space-y-6 rounded-lg border border-zinc-300 bg-white p-8 text-center text-zinc-900 print:border-0">
     <h1 class="text-4xl font-bold">{flow.name}</h1>
-    <img class="mx-auto w-72 max-w-full" src="/api/v1/flows/{encodeURIComponent(flow.slug)}/qr.svg" alt="QR code opening {flow.name}" />
+    <img class="mx-auto w-72 max-w-full" src="/api/v1/flows/{encodeURIComponent(flow.slug)}/qr.svg" alt="打开 {flow.name} 的二维码" />
     {#if flow.definition.description}<p class="text-2xl">{flow.definition.description}</p>{/if}
     <p class="font-mono text-sm break-all">{address}</p>
   </article>

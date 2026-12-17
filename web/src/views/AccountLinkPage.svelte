@@ -27,7 +27,7 @@
   let password = $state('');
 
   const heading = $derived(
-    path === '/invite' ? 'Accept your invitation' : path === '/reset-password' ? 'Set a new password' : 'Remove your second factor',
+    path === '/invite' ? '接受邀请' : path === '/reset-password' ? '设置新密码' : '移除两步验证',
   );
 
   onMount(async () => {
@@ -92,33 +92,33 @@
     {#if error}<p class="error-text" role="alert">{error}</p>{/if}
     {#if done}
       <p role="status" class="text-sm">{done}</p>
-      <a class="btn-primary block w-full text-center" href="/sign-in">Sign in</a>
+      <a class="btn-primary block w-full text-center" href="/sign-in">登录</a>
     {:else if !loaded}
-      <p class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
     {:else if path === '/reset-password' && !token}
       <form class="space-y-4" onsubmit={askForReset}>
-        <p class="text-sm">Give the email of your account, and a link to set a new password is emailed to it.</p>
+        <p class="text-sm">请输入你账号的邮箱，我们会向该邮箱发送一个用于设置新密码的链接。</p>
         <div>
-          <label class="label" for="reset-email">Email</label>
+          <label class="label" for="reset-email">邮箱</label>
           <input id="reset-email" class="input" type="email" autocomplete="username" required bind:value={email} />
         </div>
-        <button type="submit" class="btn-primary w-full" disabled={busy}>Email me a link</button>
+        <button type="submit" class="btn-primary w-full" disabled={busy}>把链接发到我的邮箱</button>
       </form>
     {:else if who && path === '/recover-factor'}
       <p class="text-sm">
-        This removes the second factor of <strong>{who.email}</strong>, so that the password alone signs in until you set up
-        another, and signs you out everywhere.
+        此操作会移除 <strong>{who.email}</strong> 的两步验证，在设置新的两步验证方式之前，仅凭密码即可登录，
+        并会让你的所有会话退出登录。
       </p>
       <p class="rounded border border-amber-400 p-2 text-sm dark:border-amber-600">
-        Anyone who can read your email and knows your password can do this, so email is a way around two-factor sign-in. Set up a
-        new second factor as soon as you have signed in.
+        任何能读取你的邮件并知道你的密码的人都可以执行此操作，因此邮件是绕过两步验证登录的一种方式。
+        登录后请立即设置新的两步验证方式。
       </p>
-      <button type="button" class="btn-danger w-full" disabled={busy} onclick={removeFactor}>Remove my second factor</button>
+      <button type="button" class="btn-danger w-full" disabled={busy} onclick={removeFactor}>移除我的两步验证</button>
     {:else if who}
       {#if path === '/invite'}
-        <p class="text-sm">Welcome{who.name ? `, ${who.name}` : ''}. Your account is <strong>{who.email}</strong>.</p>
+        <p class="text-sm">欢迎{who.name ? `，${who.name}` : ''}。你的账号是 <strong>{who.email}</strong>。</p>
         {#if who.providers?.length}
-          <div class="space-y-2" aria-label="Sign in with">
+          <div class="space-y-2" aria-label="使用以下方式登录">
             {#each who.providers as p (p.key)}
               <a class="btn-secondary flex w-full items-center justify-center gap-2" href="/api/v1/auth/providers/{encodeURIComponent(p.key)}/start?invite={encodeURIComponent(token)}">
                 {#if p.icon}<img src={p.icon} alt="" class="h-5 w-5" />{/if}{p.label}
@@ -129,13 +129,13 @@
       {/if}
       {#if path !== '/invite' || who.local_passwords}
         <form class="space-y-4" onsubmit={setPassword}>
-          {#if path === '/invite' && who.providers?.length}<p class="text-sm">Or set a password:</p>{/if}
+          {#if path === '/invite' && who.providers?.length}<p class="text-sm">或者设置密码：</p>{/if}
           <div>
-            <label class="label" for="new-password">New password</label>
+            <label class="label" for="new-password">新密码</label>
             <input id="new-password" class="input" type="password" autocomplete="new-password" required minlength="8" maxlength="72" bind:value={password} />
-            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">8-72 characters.</p>
+            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">8-72 个字符。</p>
           </div>
-          <button type="submit" class="btn-primary w-full" disabled={busy}>{path === '/invite' ? 'Set it and sign in' : 'Set my password'}</button>
+          <button type="submit" class="btn-primary w-full" disabled={busy}>{path === '/invite' ? '设置并登录' : '设置我的密码'}</button>
         </form>
       {/if}
     {/if}

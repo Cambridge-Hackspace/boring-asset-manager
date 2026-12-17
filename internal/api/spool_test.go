@@ -102,7 +102,7 @@ func TestSpoolThroughTheAPI(t *testing.T) {
 	if len(spool.Entries) != 3 || len(spool.Fits[shelf]) != 1 || spool.Fits[shelf][0] != wide || len(spool.Printers) != 2 {
 		t.Fatalf("the spool: %+v", spool)
 	}
-	if p := entryFor(spool, loose.Asset.ID).Problems; len(p) != 2 || p[0] != "No template chosen" || p[1] != "No printer chosen" {
+	if p := entryFor(spool, loose.Asset.ID).Problems; len(p) != 2 || p[0] != "未选择模板" || p[1] != "未选择打印机" {
 		t.Errorf("a loose asset's problems: %v", p)
 	}
 	if p := entryFor(spool, bin1.Asset.ID).Problems; len(p) != 0 {

@@ -16,14 +16,13 @@
     <p>
       <span class="font-medium">{poolLine(pool.name, pool)}</span>
     </p>
-    <ul class="mt-1 space-y-0.5" aria-label="Where {pool.name} is kept">
+    <ul class="mt-1 space-y-0.5" aria-label="{pool.name} 存放在哪里">
       {#each places as p (p.asset_id)}
         <li>
           {#if p.asset_id === hereId}
-            {amount(p.quantity, pool.unit)} here
+            此处 {amount(p.quantity, pool.unit)}
           {:else}
-            {amount(p.quantity, pool.unit)} in
-            {#if linked}<a class="underline" href="/assets/{encodeURIComponent(p.asset_id)}">{placeName(p)}</a>{:else}{placeName(p)}{/if}{#if placeName(p) !== p.name}<span class="text-zinc-600 dark:text-zinc-400">{` (${p.name})`}</span>{/if}
+            {#if linked}<a class="underline" href="/assets/{encodeURIComponent(p.asset_id)}">{placeName(p)}</a>{:else}{placeName(p)}{/if}{#if placeName(p) !== p.name}<span class="text-zinc-600 dark:text-zinc-400">{`（${p.name}）`}</span>{/if}：{amount(p.quantity, pool.unit)}
           {/if}
         </li>
       {/each}

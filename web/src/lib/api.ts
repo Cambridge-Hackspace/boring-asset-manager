@@ -50,7 +50,7 @@ async function send(method: Method, path: string, body?: unknown): Promise<Respo
 }
 
 async function errorFrom(res: Response, path: string): Promise<ApiError> {
-  let message = `${res.status} ${res.statusText}`.trim();
+  let message = `请求失败（${res.status}）`;
   let details: ProblemDetail[] = [];
   let body: unknown;
   try {

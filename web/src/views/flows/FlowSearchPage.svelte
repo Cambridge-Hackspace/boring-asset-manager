@@ -165,12 +165,12 @@
 </script>
 
 {#if signIn}
-  <h1 class="text-2xl font-bold">Sign in to search here</h1>
-  <p class="mt-2 text-sm">This page is for people signed in.</p>
-  <p class="mt-4"><a class="btn-primary" href={signInPath(router.path + router.search)}>Sign in</a></p>
+  <h1 class="text-2xl font-bold">登录后在此搜索</h1>
+  <p class="mt-2 text-sm">此页面仅供已登录用户使用。</p>
+  <p class="mt-4"><a class="btn-primary" href={signInPath(router.path + router.search)}>登录</a></p>
 {:else if opened}
-  <p class="mb-3"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={hrefOf(shown ?? '')}>Back to the results</a></p>
-  <h1 class="mb-4 text-2xl font-bold outline-none" tabindex="-1" bind:this={heading}>{openedAsset?.asset.name ?? 'Found'}</h1>
+  <p class="mb-3"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={hrefOf(shown ?? '')}>返回结果</a></p>
+  <h1 class="mb-4 text-2xl font-bold outline-none" tabindex="-1" bind:this={heading}>{openedAsset?.asset.name ?? '查找结果'}</h1>
   {#if opened.result}
     <ScanResult result={opened.result}>
       <!-- Nothing here leads away from the page, nor changes anything. -->
@@ -178,17 +178,17 @@
     </ScanResult>
   {:else if openedAsset}
     <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-      {#if openedAsset.location.length}<dt class="font-medium">Where</dt><dd>{openedAsset.location.map((p) => p.name).join(' › ')}</dd>{/if}
-      {#if openedAsset.categories.length}<dt class="font-medium">Categories</dt><dd>{openedAsset.categories.map((c) => c.name).join(', ')}</dd>{/if}
-      {#if openedAsset.generator_keys.length}<dt class="font-medium">Codes</dt><dd class="font-mono">{openedAsset.generator_keys.map((k) => k.assigned_code).join(', ')}</dd>{/if}
+      {#if openedAsset.location.length}<dt class="font-medium">位置</dt><dd>{openedAsset.location.map((p) => p.name).join(' › ')}</dd>{/if}
+      {#if openedAsset.categories.length}<dt class="font-medium">分类</dt><dd>{openedAsset.categories.map((c) => c.name).join(', ')}</dd>{/if}
+      {#if openedAsset.generator_keys.length}<dt class="font-medium">编号</dt><dd class="font-mono">{openedAsset.generator_keys.map((k) => k.assigned_code).join(', ')}</dd>{/if}
     </dl>
   {/if}
 {:else}
-  <h1 class="mb-2 text-3xl font-bold">{view?.title || view?.name || 'Search'}</h1>
+  <h1 class="mb-2 text-3xl font-bold">{view?.title || view?.name || '搜索'}</h1>
   {#if view?.text}<p class="mb-4 text-lg">{view.text}</p>{/if}
-  <form class="mb-4 flex flex-wrap items-start gap-2" role="search" aria-label="Search" onsubmit={submit}>
+  <form class="mb-4 flex flex-wrap items-start gap-2" role="search" aria-label="搜索" onsubmit={submit}>
     <div class="min-w-0 flex-1">
-      <label class="sr-only" for="flow-search-field">Search</label>
+      <label class="sr-only" for="flow-search-field">搜索</label>
       <input
         id="flow-search-field"
         type="search"
@@ -201,21 +201,21 @@
       />
       {#if problem}<QueryProblem id="flow-search-problem" query={problemQuery} {problem} />{/if}
     </div>
-    <button type="submit" class="btn-primary min-h-14 px-6 text-lg">Search</button>
+    <button type="submit" class="btn-primary min-h-14 px-6 text-lg">搜索</button>
   </form>
   <ErrorMessage {error} />
   {#if loading}
-    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Searching…</p>
+    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在搜索…</p>
   {:else if view && shown}
     <SearchSuggestions {suggestions} onpick={suggest} />
     {#if assets.length === 0}
-      {#if !problem}<p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">Nothing here matches.</p>{/if}
+      {#if !problem}<p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">没有匹配的内容。</p>{/if}
     {:else}
-      <p class="sr-only" role="status">{assets.length} found.</p>
+      <p class="sr-only" role="status">找到 {assets.length} 项。</p>
       <AssetResults {assets} {matched} columns={view.columns} hrefFor={(a) => hrefOf(shown ?? '', a.asset.id)} linkPlaces={false} star={false} />
     {/if}
   {/if}
   {#if session.user && view?.public}
-    <p class="mt-6 text-xs text-zinc-600 dark:text-zinc-400">Signed in, you search with your own permissions; signed out, this page finds what the public role may read.</p>
+    <p class="mt-6 text-xs text-zinc-600 dark:text-zinc-400">已登录时，按你自己的权限搜索；未登录时，此页面只查找公开角色可读取的内容。</p>
   {/if}
 {/if}

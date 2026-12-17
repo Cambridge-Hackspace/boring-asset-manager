@@ -35,8 +35,8 @@
     type="button"
     class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md {starred ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-500 dark:text-zinc-400'} hover:bg-zinc-100 dark:hover:bg-zinc-800 print:hidden"
     aria-pressed={starred}
-    aria-label="Favorite {name}"
-    title={starred ? 'A favorite: press to unstar' : 'Star as a favorite'}
+    aria-label="收藏 {name}"
+    title={starred ? '已收藏：点击取消收藏' : '收藏'}
     disabled={busy}
     onclick={toggle}
   >

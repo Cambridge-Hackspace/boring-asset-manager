@@ -56,33 +56,34 @@ describe('DisplaysPage', () => {
     render(DisplaysPage, { params: {} });
 
     const card = within(await screen.findByRole('article', { name: 'Shelf A' }));
-    expect(card.getByText(/M3 screws, with Bin, since/)).toBeTruthy();
-    expect(card.getByText(/A refresh is due at/)).toBeTruthy();
-    expect(card.getByText(/Has not fetched its image yet; asks again every 900 seconds/)).toBeTruthy();
-    expect(card.getByText(/Frame, made .*, not used yet/)).toBeTruthy();
+    expect(card.getByText(/M3 screws，使用 Bin，自/)).toBeTruthy();
+    expect(card.getByText(/刷新计划于/)).toBeTruthy();
+    expect(card.getByText(/尚未获取其图像；每 900 秒再次请求/)).toBeTruthy();
+    expect(card.getByText(/Frame，创建于 .*，尚未使用/)).toBeTruthy();
     const pushed = within(screen.getByRole('article', { name: 'Bin B1' }));
-    expect(pushed.getByText(/Pushed to the access point at http:\/\/192.168.1.50/)).toBeTruthy();
-    expect(pushed.getByText('Shown nothing yet.')).toBeTruthy();
+    expect(pushed.getByText(/推送至接入点 http:\/\/192.168.1.50/)).toBeTruthy();
+    expect(pushed.getByText('尚未显示任何内容.')).toBeTruthy();
     // A display that is pushed has no tokens, and one shown nothing has nothing to refresh.
-    expect(pushed.queryByRole('button', { name: 'Make a token' })).toBeNull();
-    expect(pushed.queryByRole('button', { name: /Refresh/ })).toBeNull();
+    expect(pushed.queryByRole('button', { name: '创建令牌' })).toBeNull();
+    expect(pushed.queryByRole('button', { name: /刷新/ })).toBeNull();
 
     // A token is shown once, in the address to give the display.
-    await fireEvent.input(card.getByLabelText('Token name'), { target: { value: 'Kitchen' } });
-    await fireEvent.submit(card.getByRole('button', { name: 'Make a token' }));
-    const url = (await screen.findByLabelText('The address the display fetches its image from')) as HTMLInputElement;
+    await fireEvent.input(card.getByLabelText('令牌名称'), { target: { value: 'Kitchen' } });
+    await fireEvent.submit(card.getByRole('button', { name: '创建令牌' }));
+    const url = (await screen.findByLabelText('显示屏获取图像所用的地址')) as HTMLInputElement;
     expect(url.value).toBe('https://bam.example/api/v1/displays/d1/image?token=bamd_abc');
     expect(sent.find((s) => s.method === 'POST' && s.path === '/displays/d1/tokens')!.body).toEqual({ name: 'Kitchen' });
 
-    await fireEvent.click(card.getByRole('button', { name: 'Revoke' }));
-    await fireEvent.click(card.getByRole('button', { name: 'Revoke Frame' }));
-    expect((await screen.findByRole('status')).textContent).toContain('Revoked Frame');
+    await fireEvent.click(card.getByRole('button', { name: '撤销' }));
+    await fireEvent.click(card.getByRole('button', { name: '撤销 Frame' }));
+    expect((await screen.findByRole('status')).textContent).toContain('已撤销 Frame');
 
-    await fireEvent.click(card.getByRole('button', { name: 'Refresh Shelf A now' }));
+    await fireEvent.click(card.getByRole('button', { name: '立即刷新 Shelf A' }));
     await vi.waitFor(() => expect(sent.some((s) => s.method === 'POST' && s.path === '/displays/d1/refresh')).toBe(true));
+    await new Promise((r) => setTimeout(r, 30));
 
-    await fireEvent.input(screen.getByLabelText('Wait for the rest of a burst (seconds)'), { target: { value: '60' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.input(screen.getByLabelText('等待同批其余变更（秒）'), { target: { value: '60' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.find((s) => s.method === 'PUT')?.body).toEqual({ refresh_window_seconds: 60, pull_refresh_seconds: 900 }));
   });
 
@@ -107,31 +108,33 @@ describe('DisplaysPage', () => {
     render(DisplaysPage, { params: {} });
 
     const hall = within(await screen.findByRole('article', { name: 'Hall' }));
-    expect(hall.getByText(/Pushed through paperlesspaper’s cloud, to paper 65a1f0c2e4b3d5a6b7c8d9e0/)).toBeTruthy();
+    expect(hall.getByText(/通过 paperlesspaper 的云端推送至纸张 65a1f0c2e4b3d5a6b7c8d9e0/)).toBeTruthy();
 
     const desk = within(screen.getByRole('article', { name: 'Front desk' }));
-    await fireEvent.submit(desk.getByRole('button', { name: 'Make a token' }));
-    expect(((await screen.findByLabelText('Address')) as HTMLInputElement).value).toBe('https://bam.example/api/v1/displays/d3/image');
-    expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('bamd_xyz');
-    expect(screen.getByRole('button', { name: 'Copy the password' })).toBeTruthy();
+    await fireEvent.submit(desk.getByRole('button', { name: '创建令牌' }));
+    expect(((await screen.findByLabelText('地址')) as HTMLInputElement).value).toBe('https://bam.example/api/v1/displays/d3/image');
+    expect((screen.getByLabelText('密码') as HTMLInputElement).value).toBe('bamd_xyz');
+    expect(screen.getByRole('button', { name: '复制密码' })).toBeTruthy();
 
     // The key is sent only when typed, and shown only as set.
-    const key = screen.getByLabelText('API key') as HTMLInputElement;
-    expect(key.placeholder).toMatch(/^Set/);
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    const key = screen.getByLabelText('API 密钥') as HTMLInputElement;
+    expect(key.placeholder).toMatch(/^已设置/);
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(1));
+    await new Promise((r) => setTimeout(r, 30));
     expect(sent.find((s) => s.method === 'PUT')!.body).not.toHaveProperty('paperlesspaper_api_key');
     await fireEvent.input(key, { target: { value: ' pk_live ' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(2));
+    await new Promise((r) => setTimeout(r, 30));
     expect(sent.filter((s) => s.method === 'PUT')[1]!.body).toMatchObject({ paperlesspaper_api_key: 'pk_live', paperlesspaper_base_url: 'https://api.paperlesspaper.de/v1' });
     expect(key.value).toBe('');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Clear paperlesspaper’s API key' }));
+    await fireEvent.click(screen.getByRole('button', { name: '清除 paperlesspaper 的 API 密钥' }));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(3));
     expect(sent.filter((s) => s.method === 'PUT')[2]!.body).toMatchObject({ paperlesspaper_api_key: '' });
-    expect(await screen.findByText('Cleared paperlesspaper’s API key.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Clear paperlesspaper’s API key' })).toBeNull();
+    expect(await screen.findByText('已清除 paperlesspaper 的 API 密钥。')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '清除 paperlesspaper 的 API 密钥' })).toBeNull();
   });
 
   it('says which SoluM label a display is, and keeps the AIMS password sealed', async () => {
@@ -150,26 +153,28 @@ describe('DisplaysPage', () => {
     render(DisplaysPage, { params: {} });
 
     const card = within(await screen.findByRole('article', { name: 'Bin C2' }));
-    expect(card.getByText(/Pushed through SoluM’s AIMS, to label 04507B0AC391/)).toBeTruthy();
-    expect(card.queryByRole('button', { name: 'Make a token' })).toBeNull();
+    expect(card.getByText(/通过 SoluM 的 AIMS 推送至标签 04507B0AC391/)).toBeTruthy();
+    expect(card.queryByRole('button', { name: '创建令牌' })).toBeNull();
 
     // The password is sent only when typed, and shown only as set.
-    const password = screen.getByLabelText('AIMS password') as HTMLInputElement;
-    expect(password.placeholder).toMatch(/^Set/);
-    await fireEvent.input(screen.getByLabelText('Store code'), { target: { value: 'S002' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    const password = screen.getByLabelText('AIMS 密码') as HTMLInputElement;
+    expect(password.placeholder).toMatch(/^已设置/);
+    await fireEvent.input(screen.getByLabelText('门店代码'), { target: { value: 'S002' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(1));
+    await new Promise((r) => setTimeout(r, 30));
     expect(sent.find((s) => s.method === 'PUT')!.body).toEqual({ refresh_window_seconds: 30, pull_refresh_seconds: 900, ...account, solum_store: 'S002' });
     await fireEvent.input(password, { target: { value: 's3cret' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(2));
+    await new Promise((r) => setTimeout(r, 30));
     expect(sent.filter((s) => s.method === 'PUT')[1]!.body).toMatchObject({ solum_password: 's3cret' });
     expect(password.value).toBe('');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Clear SoluM’s password' }));
+    await fireEvent.click(screen.getByRole('button', { name: '清除 SoluM 的密码' }));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(3));
     expect(sent.filter((s) => s.method === 'PUT')[2]!.body).toMatchObject({ solum_password: '' });
-    expect(await screen.findByText('Cleared SoluM’s password.')).toBeTruthy();
+    expect(await screen.findByText('已清除 SoluM 的密码。')).toBeTruthy();
   });
 
   it('shows those who only print what displays show, without tokens or settings', async () => {
@@ -180,9 +185,9 @@ describe('DisplaysPage', () => {
     });
     render(DisplaysPage, { params: {} });
     const card = within(await screen.findByRole('article', { name: 'Shelf A' }));
-    expect(card.getByRole('button', { name: 'Refresh Shelf A now' })).toBeTruthy();
-    expect(card.queryByText('Tokens')).toBeNull();
-    expect(screen.queryByRole('form', { name: 'Keeping displays current' })).toBeNull();
+    expect(card.getByRole('button', { name: '立即刷新 Shelf A' })).toBeTruthy();
+    expect(card.queryByText('令牌')).toBeNull();
+    expect(screen.queryByRole('form', { name: '保持显示屏最新' })).toBeNull();
   });
 });
 
@@ -215,14 +220,14 @@ describe('PrinterForm for displays', () => {
     const onsaved = vi.fn();
     render(PrinterForm, { drivers: displayDrivers, onsaved, oncancel: () => {} });
 
-    const type = screen.getByLabelText('Type') as HTMLSelectElement;
+    const type = screen.getByLabelText('类型') as HTMLSelectElement;
     expect([...type.options].map((o) => o.value)).toEqual(['tcp', 'device', 'ipp', 'windows', 'ble', 'browser']);
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Shelf' } });
-    await fireEvent.change(screen.getByLabelText('Printer model'), { target: { value: 'display|2.9in-296x128' } });
-    expect([...(screen.getByLabelText('Type') as HTMLSelectElement).options].map((o) => o.value)).toEqual(['pull', 'webhook']);
-    expect((screen.getByLabelText('Screen') as HTMLSelectElement).value).toBe('2.9in-296x128');
-    expect(screen.queryByLabelText('Address')).toBeNull();
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Shelf' } });
+    await fireEvent.change(screen.getByLabelText('打印机型号'), { target: { value: 'display|2.9in-296x128' } });
+    expect([...(screen.getByLabelText('类型') as HTMLSelectElement).options].map((o) => o.value)).toEqual(['pull', 'webhook']);
+    expect((screen.getByLabelText('屏幕') as HTMLSelectElement).value).toBe('2.9in-296x128');
+    expect(screen.queryByLabelText('地址')).toBeNull();
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
 
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect(sent[0]!.body).toMatchObject({ driver: 'display', model: '2.9in-296x128', media: '2.9in-296x128', connection: { type: 'pull', address: '' } });
@@ -240,22 +245,22 @@ describe('PrinterForm for displays', () => {
     });
     const onsaved = vi.fn();
     render(PrinterForm, { drivers: displayDrivers, onsaved, oncancel: () => {} });
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Workshop' } });
-    await fireEvent.change(screen.getByLabelText('Printer model'), { target: { value: 'trmnl|og' } });
-    await fireEvent.input(screen.getByLabelText('MAC address'), { target: { value: 'AA:BB:CC:DD:EE:FF' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Workshop' } });
+    await fireEvent.change(screen.getByLabelText('打印机型号'), { target: { value: 'trmnl|og' } });
+    await fireEvent.input(screen.getByLabelText('MAC 地址'), { target: { value: 'AA:BB:CC:DD:EE:FF' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect((sent[0]!.body as { connection: object }).connection).toEqual({ type: 'pull', address: 'AA:BB:CC:DD:EE:FF' });
 
     cleanup();
     render(PrinterForm, { drivers: displayDrivers, onsaved, oncancel: () => {} });
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Frame' } });
-    await fireEvent.change(screen.getByLabelText('Printer model'), { target: { value: 'display|2.9in-296x128' } });
-    await fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'webhook' } });
-    const channel = (await screen.findByLabelText('Webhook channel')) as HTMLSelectElement;
-    await vi.waitFor(() => expect([...channel.options].map((o) => o.textContent)).toEqual(['Choose a channel', 'Frame hook']));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Frame' } });
+    await fireEvent.change(screen.getByLabelText('打印机型号'), { target: { value: 'display|2.9in-296x128' } });
+    await fireEvent.change(screen.getByLabelText('类型'), { target: { value: 'webhook' } });
+    const channel = (await screen.findByLabelText('Webhook 渠道')) as HTMLSelectElement;
+    await vi.waitFor(() => expect([...channel.options].map((o) => o.textContent)).toEqual(['选择渠道', 'Frame hook']));
     await fireEvent.change(channel, { target: { value: 'c1' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'POST' && s.path === '/printers')).toHaveLength(2));
     expect((sent.filter((s) => s.path === '/printers')[1]!.body as { connection: object }).connection).toEqual({ type: 'webhook', address: 'c1' });
   });

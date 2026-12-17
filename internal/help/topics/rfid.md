@@ -1,24 +1,24 @@
-# RFID tags
+# RFID 标签
 
-Long-range RFID tags (UHF, sometimes sold as RAIN RFID) are read from meters away, many at once, without lining anything up. A Zebra RFID printer, such as the ZD621R or ZT411 RFID, can write a label's tag with its asset's code as it prints the label.
+远距离 RFID 标签（UHF，有时以 RAIN RFID 的名称销售）可以在数米外同时读取多枚，无需对准。Zebra RFID 打印机（例如 ZD621R 或 ZT411 RFID）可以在打印标签时，将资产的编号写入标签中的标签芯片。
 
-## Writing tags while printing
+## 打印时写入标签
 
-1. In **Admin → Printers**, set up the printer with the ZPL driver, choosing the model the RFID one is a version of, and tick **rfid**.
-2. Under **RFID tags** on the same page, choose how codes are written.
-3. Print labels as usual. Each label of an asset has its tag written with that asset's code.
+1. 在 **管理 → 打印机** 中，使用 ZPL 驱动设置打印机，选择该 RFID 型号所基于的普通型号，并勾选 **rfid**。
+2. 在同一页面的 **RFID 标签** 下，选择编码的写入方式。
+3. 照常打印标签。每项资产的标签都会将其编号写入标签芯片。
 
-If an asset has no code a tag can hold, its label isn't printed: printing directly stops and names it, and the print queue keeps that label, saying why, and prints the rest. When a tag won't take its code, the printer prints VOID over the label and tries the next. **rfid_tries** sets how many labels it tries, and **rfid_on_failure** what it does after that. Look at the printer for these: BAM! doesn't hear about them.
+如果某项资产没有标签能够保存的编号，它的标签就不会打印：直接打印会停止并指出该资产，打印队列会保留该标签并说明原因，同时打印其余标签。当标签无法写入编号时，打印机会在标签上打印 VOID 并尝试下一张。**rfid_tries** 决定尝试打印多少张标签，**rfid_on_failure** 决定失败后如何处理。这些情况需要你查看打印机：BAM! 不会收到通知。
 
-## How codes are written
+## 编码的写入方式
 
-- **Text**, the default, writes the code's own characters. It needs nothing else, and a code of up to 12 characters fits the 96 bits most tags hold.
-- **GIAI-96** and **GIAI-202** are GS1's standard for assets, which any reader knows. They need a GS1 company prefix, which GS1 sells. GIAI-96 writes only codes that are whole numbers; GIAI-202 writes letters and digits too, on tags of 208 bits or more.
+- **文本**（默认）会写入编号本身的字符。它不需要其他条件，最多 12 个字符的编号可以放进大多数标签持有的 96 bit 空间。
+- **GIAI-96** 和 **GIAI-202** 是 GS1 面向资产的编码标准，任何读取器都能识别。它们需要由 GS1 出售的公司前缀。GIAI-96 只写入纯数字的编号；GIAI-202 还可以写入字母和数字，需要 208 bit 或更大的标签。
 
-**Code a tag holds** chooses which of an asset's codes is written. Left alone, it's the first code its labels show.
+**标签保存的编号** 决定写入资产的哪个编号。不设置时，使用其标签上显示的第一个编号。
 
-## Finding assets by their tags
+## 通过标签查找资产
 
-Set a handheld reader to act as a keyboard, then read a tag with the cursor in the Scan page's box. The reader types what the tag holds, and the Scan page opens that asset. Readers usually type it in hexadecimal; BAM! turns that back into the code. A tag written by another organization finds nothing.
+将手持读取器设置为键盘模式，然后把光标放在扫码页面的输入框中读取标签。读取器会输入标签中的内容，扫码页面会打开对应资产。读取器通常以十六进制输出内容，BAM! 会将其转换回编号。由其他组织写入的标签不会找到任何内容。
 
-Nothing here has been tried on an RFID printer or reader yet. If you have one, tell us how it goes.
+这里所述的功能尚未在 RFID 打印机或读取器上测试过。如果你有设备，请告诉我们实际效果。

@@ -1,26 +1,26 @@
-# Stock
+# 库存
 
-Some assets are counted rather than single things: screws, filament, cable ties. Give such an asset a quantity and, if you like, a unit such as `pcs` or `g`.
+有些资产按数量而不是逐个计数：螺丝、耗材、扎带。为这类资产设置数量，也可以设置单位，例如 `pcs` 或 `g`。
 
-- **Use** takes some away; **Add** puts some back.
-- A **low stock threshold** flags the asset as *running low* when it drops below it. **Mark running low** flags it by hand, and **Mark restocked** clears the flag.
-- A category can be **consumable**: it is flagged running low when too few of its assets are left, or, with a unit, when their stock adds up to too little, such as spools of filament by weight.
+- **使用**会取走一些；**添加**会放回一些。
+- **低库存阈值**：数量低于该值时，资产会被标记为 *库存偏低*。**标记为库存偏低** 可手动添加标记，**标记为已补货** 会清除标记。
+- 分类可以设为**消耗品**：当其资产剩余数量太少，或设置了单位且库存合计过低时，会被标记为库存偏低，例如按重量计数的耗材卷。
 
-Everything used and restocked is kept in the asset's history.
+每次使用和补货都会保留在资产的历史记录中。
 
-## The shopping list
+## 购物清单
 
-**Shopping list**, the installed app's shortcut, lists what is running low by category, with where it is and where to buy it: the preferred vendor, part number and pack, and the order it is already on. Type how many you bought and check it off to restock it. It works with no signal too, from the phone's offline copy; if someone restocked the same thing meanwhile, it asks whether yours was another purchase before adding it. A category counted by its assets is bought as new assets, so it links to adding one. With **Start orders**, those who order from vendors start purchase orders from the same list.
+**购物清单**是安装后应用的快捷入口，按分类列出库存偏低的物品，并显示存放位置和购买渠道：首选供应商、料号、包装规格，以及该物品已在哪张采购单上。输入购买数量并勾选，即可补货。它也能在没有信号时使用手机上的离线副本；如果期间有人补了同样的物品，应用会先询问你的是否是另一次购买，再添加数量。按资产数量计数的分类会以新资产的形式补货，因此会链接到添加资产的页面。通过 **开始采购**，负责向供应商订购的人可以从同一清单创建采购单。
 
-## Stock kept in several places
+## 库存分布在多个地方
 
-The same thing is often kept in more than one place: M5 bolts in a workshop drawer and a bin by the laser cutter. On a category's **Counts in** tab, **Also counts in…** names other categories its assets count in as well, wherever they are; **Also includes…** does the same from the other side. Make a consumable category with a unit, such as *M5 bolts* in `pcs`, and have each place's category count in it: it becomes a **pool**.
+同一种物品常常存放在不止一个地方：车间抽屉里的 M5 螺栓和激光切割机旁箱子里的 M5 螺栓。在分类的 **计入** 标签页，**还计入…** 可以指定其资产还计入哪些其他分类（无论位于何处）；**还包含…** 则从另一侧做同样的事。创建一个带单位的消耗品分类，例如以 `pcs` 为单位的 *M5 螺栓*，再让每个位置对应的分类计入它：它就成了一个**汇总池**。
 
-- **One threshold watches the total.** The pool totals every place, and runs low only when they all together do.
-- **Quiet bins.** A bin's own running-low flag holds off while its pool has enough, so an empty drawer raises nothing while the laser bay holds 300.
-- **Where else to look.** A bin's page and scan page list the pool's other places that have stock: *140 pcs here, 300 pcs in laser bay*.
-- **Move to another place** takes some from one bin and adds it to another in one step, recorded in both histories, without alerting the pool.
-- **Views across the tree.** A category such as *PPE* can gather gloves, goggles and ear defenders from wherever they are filed, for one report, without moving anything.
-- **Only membership comes through.** A link brings no scopes, fields or templates: who can see an asset, and what its form asks for, stay as they were. A link that would lead back to where it starts is refused, and one whose assets count in no unit the pool totals warns that it adds nothing.
+- **一个阈值看合计。** 汇总池会合计每个地方的数量，只有全部地方合计后偏低时才会标记为库存偏低。
+- **让箱子保持安静。** 只要汇总池数量充足，箱子自身的库存偏低标记就不会触发，因此当激光区还有 300 个时，空抽屉不会发出提醒。
+- **还能去哪里找。** 箱子的页面和扫码页面会列出汇总池中其他有库存的位置：*这里有 140 pcs，激光区有 300 pcs*。
+- **移到另一个地方** 会在一步中从某个箱子取出一些并加到另一个箱子，两边的历史记录都会记载，且不会触发汇总池的提醒。
+- **跨分类树查看。** 像 *PPE* 这样的分类可以汇集手套、护目镜和耳罩，无论它们归档在哪里，用于同一份报表，而无需移动任何物品。
+- **只传递归属关系。** 链接不会带来范围、字段或模板：谁能查看资产、表单要求填写什么，都保持原样。如果链接会绕回起点，则会被拒绝；如果被计入的资产没有任何单位能由汇总池合计，系统会警告称这样不会增加数量。
 
-Reports can list stock **by pool**, a line for each pool with its total and threshold and its places under it, or **by bin**, each place on its own line. People see only the places they may, and totals of those.
+报表可以**按汇总池**列出库存：每个汇总池一行，显示合计和阈值，并在其下列出各个位置；也可以**按箱子**列出，每个位置各占一行。人们只能看到自己有权查看的位置，以及这些位置的合计。

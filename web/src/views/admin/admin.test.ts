@@ -54,11 +54,11 @@ describe('PrinterForm', () => {
     const onsaved = vi.fn();
     render(PrinterForm, { drivers, relays: ['front-desk'], onsaved, oncancel: () => {} });
 
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Desk' } });
-    await fireEvent.input(screen.getByLabelText('Address'), { target: { value: '192.168.1.40' } });
-    await fireEvent.change(screen.getByLabelText('Reached through'), { target: { value: 'front-desk' } });
-    expect(screen.getByText(/front-desk’s network/)).toBeTruthy();
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Desk' } });
+    await fireEvent.input(screen.getByLabelText('地址'), { target: { value: '192.168.1.40' } });
+    await fireEvent.change(screen.getByLabelText('通过以下方式访问'), { target: { value: 'front-desk' } });
+    expect(screen.getByText(/在 front-desk 的网络上/)).toBeTruthy();
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
 
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect((sent[0]!.body as { connection: object }).connection).toEqual({ type: 'tcp', address: '192.168.1.40', relay: 'front-desk' });
@@ -69,17 +69,17 @@ describe('PrinterForm', () => {
     const onsaved = vi.fn();
     render(PrinterForm, { drivers, onsaved, oncancel: () => {} });
 
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Pocket' } });
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Pocket' } });
     expect(screen.queryByLabelText('Service')).toBeNull();
-    await fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'ble' } });
-    expect(screen.getByText(/\[printers\] bluetooth setting/)).toBeTruthy();
+    await fireEvent.change(screen.getByLabelText('类型'), { target: { value: 'ble' } });
+    expect(screen.getByText(/\[printers\] bluetooth 设置/)).toBeTruthy();
     // This driver has no profile of its own, so the fields say they are needed.
-    expect((screen.getByLabelText('Service') as HTMLInputElement).placeholder).toBe('Required');
-    expect(screen.getByText(/this driver has none of its own/)).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('Address'), { target: { value: '7C:2F:80:A1:B2:C3' } });
-    await fireEvent.input(screen.getByLabelText('Service'), { target: { value: 'fff0' } });
-    await fireEvent.input(screen.getByLabelText('Write characteristic'), { target: { value: 'fff2' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    expect((screen.getByLabelText('服务') as HTMLInputElement).placeholder).toBe('必填');
+    expect(screen.getByText(/此驱动没有自带 UUID/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('地址'), { target: { value: '7C:2F:80:A1:B2:C3' } });
+    await fireEvent.input(screen.getByLabelText('服务'), { target: { value: 'fff0' } });
+    await fireEvent.input(screen.getByLabelText('写入特征'), { target: { value: 'fff2' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
 
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect((sent[0]!.body as { connection: object }).connection).toEqual({ type: 'ble', address: '7C:2F:80:A1:B2:C3?service=fff0&write=fff2' });
@@ -90,17 +90,17 @@ describe('PrinterForm', () => {
     const onsaved = vi.fn();
     render(PrinterForm, { drivers, relays: ['front-desk'], onsaved, oncancel: () => {} });
 
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Phone Rollo' } });
-    expect(screen.queryByLabelText('Bytes per write')).toBeNull();
-    await fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'browser' } });
-    expect(screen.getByText(/whoever prints picks the printer then/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Phone Rollo' } });
+    expect(screen.queryByLabelText('每次写入的字节数')).toBeNull();
+    await fireEvent.change(screen.getByLabelText('类型'), { target: { value: 'browser' } });
+    expect(screen.getByText(/届时由打印的人选择打印机/)).toBeTruthy();
     expect(screen.queryByLabelText('Address')).toBeNull();
-    expect(screen.queryByLabelText('Reached through')).toBeNull();
-    expect((screen.getByLabelText('Bytes per write') as HTMLInputElement).placeholder).toBe('20');
-    await fireEvent.input(screen.getByLabelText('Service'), { target: { value: 'fff0' } });
-    await fireEvent.input(screen.getByLabelText('Write characteristic'), { target: { value: 'fff2' } });
-    await fireEvent.input(screen.getByLabelText('Bytes per write'), { target: { value: '180' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    expect(screen.queryByLabelText('通过以下方式访问')).toBeNull();
+    expect((screen.getByLabelText('每次写入的字节数') as HTMLInputElement).placeholder).toBe('20');
+    await fireEvent.input(screen.getByLabelText('服务'), { target: { value: 'fff0' } });
+    await fireEvent.input(screen.getByLabelText('写入特征'), { target: { value: 'fff2' } });
+    await fireEvent.input(screen.getByLabelText('每次写入的字节数'), { target: { value: '180' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
 
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect((sent[0]!.body as { connection: object }).connection).toEqual({ type: 'browser', address: '?service=fff0&write=fff2&chunk=180' });
@@ -122,12 +122,12 @@ describe('PrinterForm', () => {
     };
     render(PrinterForm, { printer, drivers: withBLE, onsaved, oncancel: () => {} });
 
-    expect((screen.getByLabelText('Address') as HTMLInputElement).value).toBe('7C:2F:80:A1:B2:C3');
-    expect((screen.getByLabelText('Service') as HTMLInputElement).placeholder).toBe('0000fff0-0000-1000-8000-00805f9b34fb');
-    expect((screen.getByLabelText('Write characteristic') as HTMLInputElement).value).toBe('0000ae01-0000-1000-8000-00805f9b34fb');
-    expect((screen.getByLabelText('Notify characteristic') as HTMLInputElement).placeholder).toBe('None');
-    expect(screen.getByText(/blank for the driver’s own/)).toBeTruthy();
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    expect((screen.getByLabelText('地址') as HTMLInputElement).value).toBe('7C:2F:80:A1:B2:C3');
+    expect((screen.getByLabelText('服务') as HTMLInputElement).placeholder).toBe('0000fff0-0000-1000-8000-00805f9b34fb');
+    expect((screen.getByLabelText('写入特征') as HTMLInputElement).value).toBe('0000ae01-0000-1000-8000-00805f9b34fb');
+    expect((screen.getByLabelText('通知特征') as HTMLInputElement).placeholder).toBe('无');
+    expect(screen.getByText(/留空则使用驱动自带的 UUID/)).toBeTruthy();
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
 
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     // What the form does not show, such as ack, is kept as it was.
@@ -139,7 +139,7 @@ describe('PrinterForm', () => {
 
   it('offers no relay where there are none', () => {
     render(PrinterForm, { drivers, onsaved: () => {}, oncancel: () => {} });
-    expect(screen.queryByLabelText('Reached through')).toBeNull();
+    expect(screen.queryByLabelText('通过以下方式访问')).toBeNull();
   });
 
   it('builds its fields from the chosen driver and sends only changed options', async () => {
@@ -147,19 +147,19 @@ describe('PrinterForm', () => {
     const onsaved = vi.fn();
     render(PrinterForm, { drivers, onsaved, oncancel: () => {} });
 
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Rollo' } });
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Rollo' } });
     // One list of models, grouped by make, chooses the driver too.
-    await fireEvent.change(screen.getByLabelText('Printer model'), { target: { value: 'tspl|Rollo X1038' } });
+    await fireEvent.change(screen.getByLabelText('打印机型号'), { target: { value: 'tspl|Rollo X1038' } });
     expect(screen.getByRole('group', { name: 'TSPL' })).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Rollo X1038 (203 DPI)' })).toBeTruthy();
-    expect((screen.getByLabelText('Roll loaded') as HTMLSelectElement).value).toBe('4x6');
+    expect((screen.getByLabelText('已装载卷材') as HTMLSelectElement).value).toBe('4x6');
     expect(screen.queryByLabelText('cut')).toBeNull();
 
-    await fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'device' } });
-    expect(screen.getByText(/\[printers\] devices setting/)).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('Address'), { target: { value: '/dev/usb/lp0' } });
-    await fireEvent.input(screen.getByLabelText('Darkness'), { target: { value: '10' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    await fireEvent.change(screen.getByLabelText('类型'), { target: { value: 'device' } });
+    expect(screen.getByText(/\[printers\] devices 设置/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('地址'), { target: { value: '/dev/usb/lp0' } });
+    await fireEvent.input(screen.getByLabelText('浓度'), { target: { value: '10' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
 
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect(sent[0]!.body).toEqual({
@@ -179,17 +179,17 @@ describe('PrinterForm for a Zebra', () => {
     const onsaved = vi.fn();
     render(PrinterForm, { drivers, onsaved, oncancel: () => {} });
 
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Shipping' } });
-    await fireEvent.change(screen.getByLabelText('Printer model'), { target: { value: 'zpl|Zebra GK420d' } });
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Shipping' } });
+    await fireEvent.change(screen.getByLabelText('打印机型号'), { target: { value: 'zpl|Zebra GK420d' } });
     expect(screen.getByRole('group', { name: 'Zebra ZPL' })).toBeTruthy();
-    const mode = screen.getByLabelText('After each label') as HTMLSelectElement;
+    const mode = screen.getByLabelText('每张标签打印后的操作') as HTMLSelectElement;
     expect(mode.value).toBe('');
-    expect(within(mode).getByRole('option', { name: 'Peel it off' })).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('Address'), { target: { value: 'zebra.lan' } });
+    expect(within(mode).getByRole('option', { name: '剥离' })).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('地址'), { target: { value: 'zebra.lan' } });
     await fireEvent.change(mode, { target: { value: 'peel_off' } });
     await fireEvent.change(mode, { target: { value: '' } });
     await fireEvent.change(mode, { target: { value: 'cutter' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
 
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect((sent[0]!.body as { options: object }).options).toEqual({ print_mode: 'cutter' });
@@ -208,18 +208,18 @@ describe('PrinterForm with custom stock', () => {
     render(PrinterForm, { drivers, stock, onsaved, oncancel: () => {} });
 
     expect(screen.queryByRole('option', { name: /Bin labels/ })).toBeNull();
-    expect(screen.getByText(/This driver takes only its own rolls\./)).toBeTruthy();
+    expect(screen.getByText(/此驱动仅支持其自带的卷材。/)).toBeTruthy();
 
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Rollo' } });
-    await fireEvent.change(screen.getByLabelText('Printer model'), { target: { value: 'tspl|Rollo X1038' } });
-    expect(screen.getByRole('option', { name: 'Bin labels (60 × 40 mm, 3 mm gap)' })).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Rollo' } });
+    await fireEvent.change(screen.getByLabelText('打印机型号'), { target: { value: 'tspl|Rollo X1038' } });
+    expect(screen.getByRole('option', { name: 'Bin labels (60 × 40 mm，间距 3 mm)' })).toBeTruthy();
     // Too wide for the Rollo's head.
     expect(screen.queryByRole('option', { name: /Banner/ })).toBeNull();
-    expect(screen.getByText(/custom stock up to 105.6 mm wide/)).toBeTruthy();
+    expect(screen.getByText(/宽度不超过 105.6 mm 的自定义标签纸/)).toBeTruthy();
 
-    await fireEvent.change(screen.getByLabelText('Roll loaded'), { target: { value: 's1' } });
-    await fireEvent.input(screen.getByLabelText('Address'), { target: { value: 'rollo.lan' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create printer' }));
+    await fireEvent.change(screen.getByLabelText('已装载卷材'), { target: { value: 's1' } });
+    await fireEvent.input(screen.getByLabelText('地址'), { target: { value: 'rollo.lan' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '创建打印机' }));
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect((sent[0]!.body as { media: string }).media).toBe('s1');
   });
@@ -244,14 +244,14 @@ describe('PrinterForm changing a roll', () => {
     });
     const onsaved = vi.fn();
     render(PrinterForm, { printer, drivers: twoRolls, onsaved, oncancel: () => {} });
-    await fireEvent.change(screen.getByLabelText('Roll loaded'), { target: { value: 'dk-22205' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.change(screen.getByLabelText('已装载卷材'), { target: { value: 'dk-22205' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
 
-    const group = await screen.findByRole('group', { name: 'Saving this change would affect:' });
-    expect(group.textContent).toContain('3 labels waiting for Front desk with Bin tag would no longer fit.');
+    const group = await screen.findByRole('group', { name: '保存此更改将影响：' });
+    expect(group.textContent).toContain('3 张使用 Bin tag、等待发往 Front desk 的标签将不再适用。');
     expect(sent.some((r) => r.method === 'PUT')).toBe(false);
 
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save anyway' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '仍然保存' }));
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect((sent.find((r) => r.method === 'PUT')!.body as { media: string }).media).toBe('dk-22205');
   });
@@ -263,7 +263,7 @@ describe('PrinterForm changing a roll', () => {
     });
     const onsaved = vi.fn();
     render(PrinterForm, { printer, drivers: twoRolls, onsaved, oncancel: () => {} });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
     expect(sent.map((r) => r.method)).toEqual(['POST', 'PUT']);
   });
@@ -295,18 +295,18 @@ describe('UsersPage', () => {
     render(UsersPage, { params: {} });
 
     const bo = (await screen.findByRole('cell', { name: 'bo@hackspace.org' })).closest('tr')!;
-    await fireEvent.click(within(bo).getByRole('button', { name: 'Change roles for bo@hackspace.org' }));
+    await fireEvent.click(within(bo).getByRole('button', { name: '更改 bo@hackspace.org 的角色' }));
     await fireEvent.click(within(bo).getByRole('checkbox', { name: 'viewer' }));
-    await fireEvent.click(within(bo).getByRole('button', { name: 'Save roles' }));
+    await fireEvent.click(within(bo).getByRole('button', { name: '保存角色' }));
     await vi.waitFor(() => expect(sent.some((r) => r.path === '/users/u2/roles')).toBe(true));
     expect(sent.find((r) => r.path === '/users/u2/roles')!.body).toEqual({ roles: [{ role_id: 'viewer', scope_ids: [] }] });
-    await screen.findByText('Roles updated for bo@hackspace.org.');
+    await screen.findByText('已更新 bo@hackspace.org 的角色。');
 
-    const me = screen.getByRole('cell', { name: 'me@hackspace.org (you)' }).closest('tr')!;
-    await fireEvent.click(within(me).getByRole('button', { name: 'Change roles for me@hackspace.org' }));
+    const me = screen.getByRole('cell', { name: 'me@hackspace.org （你）' }).closest('tr')!;
+    await fireEvent.click(within(me).getByRole('button', { name: '更改 me@hackspace.org 的角色' }));
     await fireEvent.click(within(me).getByRole('checkbox', { name: 'admin' }));
-    await fireEvent.click(within(me).getByRole('button', { name: 'Save roles' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('would remove the last one');
+    await fireEvent.click(within(me).getByRole('button', { name: '保存角色' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('此更改将移除最后一名');
   });
 
   it('invites someone in place of setting a password, and sends an invitation again', async () => {
@@ -317,17 +317,17 @@ describe('UsersPage', () => {
       'POST /users/u2/invite': () => ({ message: 'Invitation sent to bo@hackspace.org' }),
     });
     render(UsersPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New user' }));
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'cy@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Cy' } });
-    await fireEvent.click(screen.getByLabelText(/Email them an invitation/));
-    expect(screen.queryByLabelText('Initial password')).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'Create user' }));
-    expect(await screen.findByText('User created, and invited by email.')).toBeTruthy();
+    await fireEvent.click(await screen.findByRole('button', { name: '新建用户' }));
+    await fireEvent.input(screen.getByLabelText('电子邮件'), { target: { value: 'cy@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Cy' } });
+    await fireEvent.click(screen.getByLabelText(/通过电子邮件向他们发送邀请/));
+    expect(screen.queryByLabelText('初始密码')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '创建用户' }));
+    expect(await screen.findByText('用户已创建，并已通过电子邮件发送邀请。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'POST' && r.path === '/users')!.body).toEqual({ email: 'cy@hackspace.org', name: 'Cy', invite: true });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Send bo@hackspace.org an invitation' }));
-    expect(await screen.findByText('Invitation sent to bo@hackspace.org.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '向 bo@hackspace.org 发送邀请' }));
+    expect(await screen.findByText('已向 bo@hackspace.org 发送邀请。')).toBeTruthy();
   });
 
   it('shows who wrong passwords hold back, and lets them sign in again at once', async () => {
@@ -344,13 +344,13 @@ describe('UsersPage', () => {
     render(UsersPage, { params: {} });
 
     const bo = (await screen.findByRole('cell', { name: 'bo@hackspace.org' })).closest('tr')!;
-    expect(bo.textContent).toContain('Wrong passwords: signing in waits until');
+    expect(bo.textContent).toContain('密码错误次数过多：登录需等待至');
     const cy = screen.getByRole('cell', { name: 'cy@hackspace.org' }).closest('tr')!;
-    expect(within(cy).queryByRole('button', { name: /Clear sign-in delay/ })).toBeNull();
+    expect(within(cy).queryByRole('button', { name: /清除.*登录延迟/ })).toBeNull();
 
-    await fireEvent.click(within(bo).getByRole('button', { name: 'Clear sign-in delay for bo@hackspace.org' }));
+    await fireEvent.click(within(bo).getByRole('button', { name: '清除 bo@hackspace.org 的登录延迟' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'DELETE' && r.path === '/users/u2/sign-in-delay')).toBe(true));
-    await screen.findByText('bo@hackspace.org can sign in again at once.');
+    await screen.findByText('bo@hackspace.org 现在可以立即登录。');
   });
 
   it('gives a role in some scopes only, saying what that leaves out', async () => {
@@ -370,20 +370,20 @@ describe('UsersPage', () => {
     render(UsersPage, { params: {} });
 
     const bo = (await screen.findByRole('cell', { name: 'bo@hackspace.org' })).closest('tr')!;
-    expect(bo.textContent).toContain('viewer in tools');
-    await fireEvent.click(within(bo).getByRole('button', { name: 'Change roles for bo@hackspace.org' }));
+    expect(bo.textContent).toContain('viewer（范围：tools）');
+    await fireEvent.click(within(bo).getByRole('button', { name: '更改 bo@hackspace.org 的角色' }));
     // What it holds now is ticked, and only a ticked role offers scopes.
-    const viewerScopes = within(bo).getAllByRole('group', { name: 'Only in these scopes' });
+    const viewerScopes = within(bo).getAllByRole('group', { name: '仅在这些范围' });
     expect(viewerScopes).toHaveLength(1);
     expect((within(viewerScopes[0]!).getByRole('checkbox', { name: 'tools' }) as HTMLInputElement).checked).toBe(true);
 
     await fireEvent.click(within(bo).getByRole('checkbox', { name: 'editor' }));
-    const editorScopes = within(bo).getAllByRole('group', { name: 'Only in these scopes' })[1]!;
-    expect(editorScopes.textContent).toContain('None ticked: in every scope');
+    const editorScopes = within(bo).getAllByRole('group', { name: '仅在这些范围' })[1]!;
+    expect(editorScopes.textContent).toContain('未勾选：在其权限覆盖的所有范围内生效。');
     await fireEvent.click(within(editorScopes).getByRole('checkbox', { name: 'kitchen' }));
-    expect(editorScopes.textContent).toContain('Leaves out: Print labels.');
+    expect(editorScopes.textContent).toContain('不包含：打印标签。');
 
-    await fireEvent.click(within(bo).getByRole('button', { name: 'Save roles' }));
+    await fireEvent.click(within(bo).getByRole('button', { name: '保存角色' }));
     await vi.waitFor(() => expect(sent.some((r) => r.path === '/users/u2/roles')).toBe(true));
     expect(sent.find((r) => r.path === '/users/u2/roles')!.body).toEqual({
       roles: [
@@ -399,12 +399,12 @@ describe('UsersPage', () => {
 
     const bo = (await screen.findByRole('cell', { name: 'bo@hackspace.org' })).closest('tr')!;
     expect(within(bo).getByRole('cell', { name: 'Bo' })).toBeTruthy();
-    await fireEvent.click(within(bo).getByRole('button', { name: 'Rename bo@hackspace.org' }));
-    const input = within(bo).getByLabelText('Name for bo@hackspace.org') as HTMLInputElement;
+    await fireEvent.click(within(bo).getByRole('button', { name: '重命名 bo@hackspace.org' }));
+    const input = within(bo).getByLabelText('bo@hackspace.org 的名称') as HTMLInputElement;
     expect(input.value).toBe('Bo');
     await fireEvent.input(input, { target: { value: 'Bo Diddley' } });
-    await fireEvent.click(within(bo).getByRole('button', { name: 'Save name' }));
-    await screen.findByText('bo@hackspace.org is now shown as Bo Diddley.');
+    await fireEvent.click(within(bo).getByRole('button', { name: '保存名称' }));
+    await screen.findByText('bo@hackspace.org 现在显示为 Bo Diddley。');
     expect(sent.find((r) => r.path === '/users/u2/name')!.body).toEqual({ name: 'Bo Diddley' });
   });
 
@@ -422,20 +422,20 @@ describe('UsersPage', () => {
     });
     render(UsersPage, { params: {} });
     const cy = (await screen.findByRole('cell', { name: 'Cy' })).closest('tr')!;
-    expect(within(cy).getByText('No account: cannot sign in')).toBeTruthy();
-    expect(within(cy).queryByRole('button', { name: /Change roles/ })).toBeNull();
-    expect(within(cy).queryByRole('button', { name: /invitation/ })).toBeNull();
+    expect(within(cy).getByText('无账户：无法登录')).toBeTruthy();
+    expect(within(cy).queryByRole('button', { name: /更改.*的角色/ })).toBeNull();
+    expect(within(cy).queryByRole('button', { name: /发送邀请/ })).toBeNull();
 
-    await fireEvent.click(within(cy).getByRole('button', { name: 'Merge Cy into someone' }));
-    await fireEvent.change(within(cy).getByLabelText('Merge Cy into'), { target: { value: 'u2' } });
-    await fireEvent.click(within(cy).getByRole('button', { name: 'Merge' }));
-    expect(await screen.findByText('Cy merged into bo@hackspace.org: 2 assets changed.')).toBeTruthy();
+    await fireEvent.click(within(cy).getByRole('button', { name: '将 Cy 合并到其他人员' }));
+    await fireEvent.change(within(cy).getByLabelText('将 Cy 合并到'), { target: { value: 'u2' } });
+    await fireEvent.click(within(cy).getByRole('button', { name: '合并' }));
+    expect(await screen.findByText('已将 Cy 合并到 bo@hackspace.org：2 项资产已更改。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/users/u3/merge')!.body).toEqual({ into: 'u2' });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Add person without account' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Dee' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add person' }));
-    await screen.findByText(/Dee added/);
+    await fireEvent.click(screen.getByRole('button', { name: '添加无账户人员' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Dee' } });
+    await fireEvent.click(screen.getByRole('button', { name: '添加人员' }));
+    await screen.findByText(/已添加 Dee/);
     expect(sent.find((r) => r.path === '/people')!.body).toEqual({ name: 'Dee', email: '' });
   });
 
@@ -443,7 +443,7 @@ describe('UsersPage', () => {
     api(() => ({}));
     render(UsersPage, { params: {} });
     await screen.findByRole('cell', { name: 'bo@hackspace.org' });
-    const find = screen.getByRole('searchbox', { name: 'Find someone' });
+    const find = screen.getByRole('searchbox', { name: '查找人员' });
     await fireEvent.input(find, { target: { value: 'BO' } });
     expect(screen.queryByRole('cell', { name: /me@hackspace.org/ })).toBeNull();
     expect(screen.getByRole('cell', { name: 'bo@hackspace.org' })).toBeTruthy();
@@ -466,11 +466,11 @@ describe('AccountPage', () => {
   it('refuses mismatched passwords without asking the server', async () => {
     const { sent } = fakeApi({ ...assistants });
     render(AccountPage, { params: {} });
-    await fireEvent.input(screen.getByLabelText('Current password'), { target: { value: 'OldPass123!' } });
-    await fireEvent.input(screen.getByLabelText('New password'), { target: { value: 'NewPass123!' } });
-    await fireEvent.input(screen.getByLabelText('Repeat new password'), { target: { value: 'NewPass124!' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Change password' }));
-    expect(screen.getByRole('alert').textContent).toContain('do not match');
+    await fireEvent.input(screen.getByLabelText('当前密码'), { target: { value: 'OldPass123!' } });
+    await fireEvent.input(screen.getByLabelText('新密码'), { target: { value: 'NewPass123!' } });
+    await fireEvent.input(screen.getByLabelText('重复新密码'), { target: { value: 'NewPass124!' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '更改密码' }));
+    expect(screen.getByRole('alert').textContent).toContain('两次输入的新密码不一致。');
     expect(changes(sent)).toHaveLength(0);
   });
 
@@ -480,9 +480,9 @@ describe('AccountPage', () => {
       'PUT /auth/name': (body) => ({ user: { ...session.user, ...(body as object) } }),
     });
     render(AccountPage, { params: {} });
-    await fireEvent.input(screen.getByLabelText('Your name'), { target: { value: 'Ada Lovelace' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
-    await screen.findByText('Name saved.');
+    await fireEvent.input(screen.getByLabelText('你的姓名'), { target: { value: 'Ada Lovelace' } });
+    await fireEvent.click(screen.getByRole('button', { name: '保存姓名' }));
+    await screen.findByText('姓名已保存。');
     expect(changes(sent)[0]!.body).toEqual({ name: 'Ada Lovelace' });
     expect(session.user!.name).toBe('Ada Lovelace');
   });
@@ -493,14 +493,14 @@ describe('AccountPage', () => {
       'PUT /auth/email': (body) => ({ user: { ...session.user, email_notifications: (body as { notifications: boolean }).notifications } }),
     });
     render(AccountPage, { params: {} });
-    const box = screen.getByRole('checkbox', { name: 'Send me email that notification channels send to my roles' }) as HTMLInputElement;
+    const box = screen.getByRole('checkbox', { name: '接收通知渠道发送给我所属角色的邮件' }) as HTMLInputElement;
     expect(box.checked).toBe(true);
     await fireEvent.click(box);
-    await screen.findByText('Email sent to your roles will no longer reach you.');
+    await screen.findByText('发送给你所拥有角色的邮件将不再送达你。');
     expect(changes(sent)[0]!.body).toEqual({ notifications: false });
     expect(session.user!.email_notifications).toBe(false);
     await fireEvent.click(box);
-    await screen.findByText('Email sent to your roles will reach you.');
+    await screen.findByText('发送给你所拥有角色的邮件会送达你。');
     expect(changes(sent)[1]!.body).toEqual({ notifications: true });
   });
 
@@ -510,10 +510,10 @@ describe('AccountPage', () => {
       'PUT /auth/loan-reminders': (body) => ({ user: { ...session.user, loan_reminders: (body as { reminders: boolean }).reminders } }),
     });
     render(AccountPage, { params: {} });
-    const box = screen.getByRole('checkbox', { name: 'Remind me of what I borrow, before it is due and once it is overdue' }) as HTMLInputElement;
+    const box = screen.getByRole('checkbox', { name: '在借用物品到期前，以及逾期后，提醒我应归还的物品' }) as HTMLInputElement;
     expect(box.checked).toBe(true);
     await fireEvent.click(box);
-    await screen.findByText('You will no longer be reminded of your loans.');
+    await screen.findByText('你将不再收到借用物品的提醒邮件。');
     expect(changes(sent)[0]!.body).toEqual({ reminders: false });
     expect(session.user!.loan_reminders).toBe(false);
   });
@@ -524,14 +524,14 @@ describe('AccountPage', () => {
       'PUT /auth/mention-emails': (body) => ({ user: { ...session.user, mention_emails: (body as { mentions: boolean }).mentions } }),
     });
     render(AccountPage, { params: {} });
-    const box = screen.getByRole('checkbox', { name: 'Email me when a comment mentions me' }) as HTMLInputElement;
+    const box = screen.getByRole('checkbox', { name: '有人评论提及我时，给我发送邮件' }) as HTMLInputElement;
     expect(box.checked).toBe(true);
     await fireEvent.click(box);
-    await screen.findByText('You will no longer be emailed when someone mentions you.');
+    await screen.findByText('有人提及你时，系统将不再给你发送邮件。');
     expect(changes(sent)[0]!.body).toEqual({ mentions: false });
     expect(session.user!.mention_emails).toBe(false);
     await fireEvent.click(box);
-    await screen.findByText('You will be emailed when someone mentions you.');
+    await screen.findByText('有人提及你时，系统会给你发送邮件。');
     expect(changes(sent)[1]!.body).toEqual({ mentions: true });
   });
 });

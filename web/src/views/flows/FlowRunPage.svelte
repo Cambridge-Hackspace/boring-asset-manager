@@ -37,10 +37,10 @@
   // What a yes/no or choice question offers to choose.
   const choicesOf = (q: Question) => (q.type === 'yes_no' ? yesNo : (q.options ?? []));
   const yesNo = [
-    { value: 'yes', label: 'Yes' },
-    { value: 'no', label: 'No' },
+    { value: 'yes', label: '是' },
+    { value: 'no', label: '否' },
   ];
-  const flowName = $derived(view?.run.values.flow ?? 'Flow');
+  const flowName = $derived(view?.run.values.flow ?? '流程');
   // Whether to offer what to find: always for Find; for a Link, until it
   // has linked one of any number, then again on Add another.
   const choosing = $derived(prompt?.kind === 'find' || (prompt?.kind === 'link' && (!prompt.repeat || !prompt.linked?.length || adding)));
@@ -89,7 +89,7 @@
       try {
         await request('POST', `/assets/${encodeURIComponent(p.assetID)}/photos`, form);
       } catch (err) {
-        error = `It is filed, but its photo was not added: ${messageOf(err)}`;
+        error = `已归档，但未能添加照片：${messageOf(err)}`;
       }
     }
   }
@@ -112,7 +112,7 @@
     if (!prompt) return;
     const left = missing(prompt, answers);
     if (left.length) {
-      error = `${left.join(', ')} ${left.length === 1 ? 'is' : 'are'} required.`;
+      error = `必填项未填写：${left.join('、')}`;
       return;
     }
     void answer({ answers });
@@ -169,9 +169,9 @@
   <RunProgress {flowName} progress={view?.progress} />
 
   {#if !prompt}
-    {#if busy}<p role="status">Starting…</p>{/if}
+    {#if busy}<p role="status">正在启动…</p>{/if}
     <ErrorMessage {error} />
-    {#if error && !busy}<button type="button" class="flow-button-primary" onclick={start}>Try again</button>{/if}
+    {#if error && !busy}<button type="button" class="flow-button-primary" onclick={start}>重试</button>{/if}
   {:else}
     <!-- What the run is about, once it is about something; Done says it
          in its own words. -->
@@ -182,16 +182,16 @@
       </p>
     {/if}
     <h1 bind:this={heading} tabindex="-1" class="text-4xl font-bold focus:outline-none">
-      {prompt.title || (prompt.kind === 'done' ? 'Done' : prompt.kind === 'confirm' ? 'Is this right?' : flowName)}
+      {prompt.title || (prompt.kind === 'done' ? '完成' : prompt.kind === 'confirm' ? '这样对吗？' : flowName)}
     </h1>
     {#if prompt.text}<p>{prompt.text}</p>{/if}
     <ErrorMessage {error} />
 
     {#if prompt.kind === 'choose_category'}
       {#if (prompt.categories ?? []).length > 8}
-        <label class="label" for="flow-category">Which kind?</label>
+        <label class="label" for="flow-category">哪种分类？</label>
         <select id="flow-category" class="flow-input" onchange={(e) => answer({ category_id: e.currentTarget.value })} disabled={busy}>
-          <option value="">Choose…</option>
+          <option value="">请选择…</option>
           {#each prompt.categories ?? [] as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
         </select>
       {:else}
@@ -262,14 +262,14 @@
             {#if q.help}<p id="flow-qhelp-{q.key}" class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{q.help}</p>{/if}
           </div>
         {/each}
-        <button type="submit" class="flow-button-primary" disabled={busy}>Next</button>
+        <button type="submit" class="flow-button-primary" disabled={busy}>下一步</button>
       </form>
     {:else if prompt.kind === 'find' || prompt.kind === 'link'}
       {#if prompt.kind === 'link'}
-        {#if prompt.moves}<p class="text-base">Linking it moves it out of {prompt.moves}.</p>{/if}
+        {#if prompt.moves}<p class="text-base">关联后，它会从 {prompt.moves} 移出。</p>{/if}
         {#if prompt.linked?.length}
           <div>
-            <p class="label" id="flow-linked">Linked so far</p>
+            <p class="label" id="flow-linked">已关联</p>
             <ul class="space-y-1" aria-labelledby="flow-linked">
               {#each prompt.linked as l (l.id)}<li>{prompt.relation} <strong>{l.name}</strong></li>{/each}
             </ul>
@@ -277,69 +277,69 @@
         {/if}
         {#if !choosing}
           <div class="flex flex-wrap gap-3">
-            <button type="button" class="flow-button-secondary" disabled={busy} onclick={() => (adding = true)}>Add another</button>
-            <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({ done: true })}>Done</button>
+            <button type="button" class="flow-button-secondary" disabled={busy} onclick={() => (adding = true)}>再添加一个</button>
+            <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({ done: true })}>完成</button>
           </div>
         {/if}
       {/if}
       {#if choosing}
         {#if prompt.find_by?.includes('scan')}
           <form class="space-y-3" onsubmit={(e) => submitCode(e, 'code')}>
-            <label class="label" for="flow-code">Its code</label>
+            <label class="label" for="flow-code">它的编号</label>
             <div class="flex gap-2">
-              <input id="flow-code" class="flow-input" autocomplete="off" placeholder="Type or scan it" bind:value={code} />
-              <button type="submit" class="btn-primary min-h-12 text-lg" disabled={busy || !code.trim()}>Find</button>
+              <input id="flow-code" class="flow-input" autocomplete="off" placeholder="输入或扫描编号" bind:value={code} />
+              <button type="submit" class="btn-primary min-h-12 text-lg" disabled={busy || !code.trim()}>查找</button>
             </div>
             <CodeScanner onfound={(text) => scanned(text, 'code')} />
           </form>
         {/if}
         {#if prompt.find_by?.includes('search')}
           <form class="flex gap-2" onsubmit={find} role="search">
-            <label class="sr-only" for="flow-search">Search</label>
-            <input id="flow-search" class="flow-input" type="search" autocomplete="off" placeholder="Search by name" bind:value={search} />
-            <button type="submit" class="btn-secondary min-h-12 text-lg" disabled={busy}>Search</button>
+            <label class="sr-only" for="flow-search">搜索</label>
+            <input id="flow-search" class="flow-input" type="search" autocomplete="off" placeholder="按名称搜索" bind:value={search} />
+            <button type="submit" class="btn-secondary min-h-12 text-lg" disabled={busy}>搜索</button>
           </form>
         {/if}
         {#if prompt.assets?.length}
-          <ul class="space-y-2" aria-label="Found">
+          <ul class="space-y-2" aria-label="查找结果">
             {#each prompt.assets as a (a.id)}
               <li>
                 <button type="button" class="flow-choice" disabled={busy} onclick={() => answer({ asset_id: a.id })}>
                   <span class="flex flex-col items-start text-left">
                     <span>{a.name}</span>
                     <span class="text-sm text-zinc-600 dark:text-zinc-400">{[a.code, ...a.categories].filter(Boolean).join(' · ')}</span>
-                    {#if a.overdue}<span class="text-sm text-amber-800 dark:text-amber-400">Past its date, {a.overdue}</span>{/if}
+                    {#if a.overdue}<span class="text-sm text-amber-800 dark:text-amber-400">已逾期，{a.overdue}</span>{/if}
                   </span>
                 </button>
               </li>
             {/each}
           </ul>
         {:else if prompt.find_by?.includes('list') || search}
-          <p class="text-zinc-600 dark:text-zinc-400">Nothing here to find.</p>
+          <p class="text-zinc-600 dark:text-zinc-400">没有可查找的内容。</p>
         {/if}
         {#if prompt.kind === 'link'}
           {#if prompt.create_in}
             <form class="space-y-2" onsubmit={createNew}>
-              <label class="label" for="flow-new-name">Not listed? Add it to {prompt.create_in}</label>
+              <label class="label" for="flow-new-name">不在列表中？添加到 {prompt.create_in}</label>
               <div class="flex gap-2">
-                <input id="flow-new-name" class="flow-input" autocomplete="off" placeholder="Its name" bind:value={newName} />
-                <button type="submit" class="btn-secondary min-h-12 text-lg" disabled={busy || !newName.trim()}>Add it</button>
+                <input id="flow-new-name" class="flow-input" autocomplete="off" placeholder="名称" bind:value={newName} />
+                <button type="submit" class="btn-secondary min-h-12 text-lg" disabled={busy || !newName.trim()}>添加</button>
               </div>
             </form>
           {/if}
           {#if prompt.repeat && prompt.linked?.length}
-            <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({ done: true })}>Done</button>
+            <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({ done: true })}>完成</button>
           {:else if !prompt.required}
-            <button type="button" class="flow-button-secondary" disabled={busy} onclick={() => answer({ done: true })}>Skip</button>
+            <button type="button" class="flow-button-secondary" disabled={busy} onclick={() => answer({ done: true })}>跳过</button>
           {/if}
         {/if}
       {/if}
     {:else if prompt.kind === 'create'}
       <form class="space-y-3" onsubmit={(e) => submitCode(e, 'place_code')}>
-        <label class="label" for="flow-place">Scan where you put it</label>
+        <label class="label" for="flow-place">扫描存放位置</label>
         <div class="flex gap-2">
-          <input id="flow-place" class="flow-input" autocomplete="off" placeholder="The shelf's code" bind:value={code} />
-          <button type="submit" class="btn-primary min-h-12 text-lg" disabled={busy || !code.trim()}>Next</button>
+          <input id="flow-place" class="flow-input" autocomplete="off" placeholder="货架编号" bind:value={code} />
+          <button type="submit" class="btn-primary min-h-12 text-lg" disabled={busy || !code.trim()}>下一步</button>
         </div>
         <CodeScanner onfound={(text) => scanned(text, 'place_code')} />
       </form>
@@ -350,12 +350,12 @@
         </ul>
       {/if}
       <div class="flex flex-wrap gap-3">
-        <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({})}>Yes, go ahead</button>
-        <button type="button" class="flow-button-secondary" disabled={busy} onclick={cancel}>No, start again</button>
+        <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({})}>是，继续</button>
+        <button type="button" class="flow-button-secondary" disabled={busy} onclick={cancel}>否，重新开始</button>
       </div>
     {:else if prompt.kind === 'done'}
       {#if prompt.done?.length}
-        <ul class="space-y-1" aria-label="What was done">
+        <ul class="space-y-1" aria-label="已完成的操作">
           {#each prompt.done as d, i (i)}<li>{d.said}</li>{/each}
         </ul>
       {/if}
@@ -365,15 +365,15 @@
             <img
               class="mx-auto max-h-64 bg-white"
               src="/api/v1/assets/{encodeURIComponent(prompt.asset.id)}/label?template_id={encodeURIComponent(prompt.label_template_id)}&format=svg"
-              alt="The label for {prompt.asset.name}"
+              alt="{prompt.asset.name} 的标签"
             />
           {/if}
           <figcaption class="text-center">
-            {#if prompt.asset.code}Its code: <strong class="font-mono">{prompt.asset.code}</strong>{:else}<a class="underline" href="/assets/{prompt.asset.id}">Open its page</a>{/if}
+            {#if prompt.asset.code}它的编号：<strong class="font-mono">{prompt.asset.code}</strong>{:else}<a class="underline" href="/assets/{prompt.asset.id}">打开它的页面</a>{/if}
           </figcaption>
         </figure>
       {/if}
-      <button type="button" class="flow-button-primary" onclick={start}>Start again</button>
+      <button type="button" class="flow-button-primary" onclick={start}>重新开始</button>
     {:else}
       <!-- A step that asks nothing, which failed: it can be tried again. -->
       {#if prompt.coming?.length}
@@ -382,14 +382,13 @@
         </ul>
       {/if}
       <div class="flex flex-wrap gap-3">
-        <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({})}>Try again</button>
-        <button type="button" class="flow-button-secondary" disabled={busy} onclick={cancel}>Start again</button>
+        <button type="button" class="flow-button-primary" disabled={busy} onclick={() => answer({})}>重试</button>
+        <button type="button" class="flow-button-secondary" disabled={busy} onclick={cancel}>重新开始</button>
       </div>
     {/if}
 
     {#if prompt.kind !== 'done' && prompt.kind !== 'confirm'}
-      <p><button type="button" class="inline-flex min-h-11 items-center text-base underline" onclick={cancel}>Start again</button></p>
+      <p><button type="button" class="inline-flex min-h-11 items-center text-base underline" onclick={cancel}>重新开始</button></p>
     {/if}
   {/if}
 </div>
-

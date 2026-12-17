@@ -8,16 +8,16 @@
   let { result, downloadHref }: { result: ReportResult; downloadHref?: (section: number, format: 'csv' | 'xlsx') => string } = $props();
 </script>
 
-<p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">{result.assets === 1 ? '1 asset' : `${result.assets} assets`} match.</p>
+<p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">{result.assets === 1 ? '1 项资产匹配。' : `${result.assets} 项资产匹配。`}</p>
 
 {#each result.sections as section, s (s)}
-  <section class="mb-8 break-inside-avoid" aria-label={section.title || `${section.type === 'chart' ? 'Chart' : 'Table'} ${s + 1}`}>
+  <section class="mb-8 break-inside-avoid" aria-label={section.title || `${section.type === 'chart' ? '图表' : '表格'} ${s + 1}`}>
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
       {#if section.title}<h2 class="text-lg font-semibold">{section.title}</h2>{/if}
       {#if downloadHref}
         <div class="flex flex-wrap gap-2 print:hidden">
-          <a class="btn-secondary" href={downloadHref(s + 1, 'csv')} download>Download CSV<span class="sr-only"> of {section.title || `table ${s + 1}`}</span></a>
-          <a class="btn-secondary" href={downloadHref(s + 1, 'xlsx')} download>Download Excel<span class="sr-only"> of {section.title || `table ${s + 1}`}</span></a>
+          <a class="btn-secondary" href={downloadHref(s + 1, 'csv')} download>下载 CSV<span class="sr-only">：{section.title || `表格 ${s + 1}`}</span></a>
+          <a class="btn-secondary" href={downloadHref(s + 1, 'xlsx')} download>下载 Excel<span class="sr-only">：{section.title || `表格 ${s + 1}`}</span></a>
         </div>
       {/if}
     </div>
@@ -28,11 +28,11 @@
       {#if group.title}
         <h3 class="mt-4 mb-1 font-medium">
           {group.pool ? poolLine(group.title, group.pool) : group.title}
-          {#if group.running_low}<span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">Running low</span>{/if}
+          {#if group.running_low}<span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">库存偏低</span>{/if}
         </h3>
       {/if}
       {#if group.rows.length === 0}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing to show.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">没有可显示的内容。</p>
       {:else}
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">

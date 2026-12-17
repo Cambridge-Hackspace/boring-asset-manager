@@ -35,27 +35,27 @@ describe('GraphView', () => {
       'GET /assets/x/graph': () => ({ graph }),
     });
     const { container } = render(GraphView, { assetId: 'x' });
-    const drawing = await screen.findByRole('region', { name: 'Drawing' });
+    const drawing = await screen.findByRole('region', { name: '关系图' });
     const drawn = [...drawing.querySelectorAll('[data-graph-asset]')].map((e) => e.getAttribute('data-graph-asset'));
     const list = [...container.querySelectorAll('[data-graph-listed]')].map((e) => e.getAttribute('data-graph-listed'));
     expect(new Set(drawn)).toEqual(new Set(['x', 'laser', 'supply']));
     expect(new Set([...list, 'x'])).toEqual(new Set(drawn));
     // Each box opens its asset's graph, and says its condition and hops.
-    const supply = within(drawing).getByRole('link', { name: 'Three-phase, Out of service, 1 hop' });
+    const supply = within(drawing).getByRole('link', { name: 'Three-phase，已停用，1 跳' });
     expect(supply.getAttribute('href')).toBe('/assets/supply?tab=graph');
-    expect(screen.getByText('1 asset you may not see is left out, and not followed through.')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'What Extractor needs' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Drawing as PDF' }).getAttribute('href')).toBe('/api/v1/assets/x/graph.pdf');
+    expect(screen.getByText('有 1 个你可能看不到的资产未列出，也未沿它们继续追踪。')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Extractor所需的资产' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '下载关系图（PDF）' }).getAttribute('href')).toBe('/api/v1/assets/x/graph.pdf');
 
     // Only the followed types are offered; one left out, and fewer hops, one way.
     expect(screen.queryByRole('checkbox', { name: 'contains' })).toBeNull();
     await fireEvent.click(screen.getByRole('checkbox', { name: 'powered by' }));
-    await fireEvent.change(screen.getByLabelText('Which way'), { target: { value: 'in' } });
-    await fireEvent.change(screen.getByLabelText('Hops'), { target: { value: '2' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Draw' }));
+    await fireEvent.change(screen.getByLabelText('追踪方向'), { target: { value: 'in' } });
+    await fireEvent.change(screen.getByLabelText('跳数'), { target: { value: '2' } });
+    await fireEvent.click(screen.getByRole('button', { name: '绘制' }));
     await vi.waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(2));
     expect(String(fetchMock.mock.calls.at(-1)![0])).toBe('/api/v1/assets/x/graph?types=dep&direction=in&depth=2');
-    expect(screen.getByRole('link', { name: 'Drawing as SVG' }).getAttribute('href')).toBe('/api/v1/assets/x/graph.svg?types=dep&direction=in&depth=2');
+    expect(screen.getByRole('link', { name: '下载关系图（SVG）' }).getAttribute('href')).toBe('/api/v1/assets/x/graph.svg?types=dep&direction=in&depth=2');
   });
 
   it('maps a category, with its filters', async () => {
@@ -65,9 +65,9 @@ describe('GraphView', () => {
       'GET /assets/graph': () => ({ graph: map }),
     });
     render(GraphView, { query: { category_id: 'tools', search: '' } });
-    await screen.findByRole('region', { name: 'Drawing' });
+    await screen.findByRole('region', { name: '关系图' });
     expect(String(fetchMock.mock.calls.at(-1)![0])).toBe('/api/v1/assets/graph?category_id=tools');
-    expect(screen.queryByLabelText('Hops')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Every asset, with what it needs' })).toBeTruthy();
+    expect(screen.queryByLabelText('跳数')).toBeNull();
+    expect(screen.getByRole('heading', { name: '每个资产及其所需' })).toBeTruthy();
   });
 });

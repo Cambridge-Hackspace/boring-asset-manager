@@ -30,13 +30,13 @@ describe('nfc', () => {
 
   it('says what went wrong in words', () => {
     const named = (name: string) => Object.assign(new Error('raw'), { name });
-    expect(nfcMessage(named('NotAllowedError'))).toMatch(/allowed to use NFC/);
+    expect(nfcMessage(named('NotAllowedError'))).toMatch(/无权使用 NFC/);
     expect(nfcMessage(named('NotSupportedError'))).toMatch(/NTAG213/);
-    expect(nfcMessage(named('AbortError'))).toBe('Stopped.');
-    expect(nfcMessage(named('NetworkError'))).toMatch(/moved away/);
-    expect(nfcMessage(new DOMException('x', 'NetworkError'))).toMatch(/moved away/);
+    expect(nfcMessage(named('AbortError'))).toBe('已停止。');
+    expect(nfcMessage(named('NetworkError'))).toMatch(/标签已移开/);
+    expect(nfcMessage(new DOMException('x', 'NetworkError'))).toMatch(/标签已移开/);
     expect(nfcMessage(new Error('Something else'))).toBe('Something else');
-    expect(nfcMessage('?')).toBe('The tag couldn’t be written.');
+    expect(nfcMessage('?')).toBe('无法写入标签。');
   });
 });
 
@@ -87,7 +87,7 @@ describe('reading a tag', () => {
 
   it('is offered only where Web NFC is', async () => {
     expect(nfcAvailable()).toBe(false);
-    await expect(readTagSerial()).rejects.toThrow('type the serial number');
+    await expect(readTagSerial()).rejects.toThrow('请手动输入序列号');
     g.NDEFReader = FakeReader;
     expect(nfcAvailable()).toBe(true);
   });
@@ -105,12 +105,12 @@ describe('reading a tag', () => {
     g.NDEFReader = FakeReader;
     const bad = readTagSerial();
     FakeReader.last!.emit('readingerror');
-    await expect(bad).rejects.toThrow('could not be read');
+    await expect(bad).rejects.toThrow('无法读取该标签');
 
     const stop = new AbortController();
     const stopped = readTagSerial(stop.signal);
     stop.abort();
-    await expect(stopped).rejects.toThrow('Stopped listening');
+    await expect(stopped).rejects.toThrow('已停止监听标签');
   });
 });
 
@@ -222,7 +222,7 @@ describe('listening for tags', () => {
     const failed = vi.fn();
     const l = listenForTags(vi.fn(), failed);
     ListeningReader.all[0]!.emit('readingerror');
-    expect(failed.mock.calls[0]![0].message).toMatch(/could not be read/);
+    expect(failed.mock.calls[0]![0].message).toMatch(/无法读取该标签/);
     l.stop();
 
     ListeningReader.refuse = Object.assign(new Error('no'), { name: 'NotAllowedError' });
@@ -235,6 +235,6 @@ describe('listening for tags', () => {
 
   it('is not offered where Web NFC is missing', () => {
     delete g.NDEFReader;
-    expect(() => listenForTags(vi.fn(), vi.fn())).toThrow('cannot read NFC tags');
+    expect(() => listenForTags(vi.fn(), vi.fn())).toThrow('无法读取 NFC 标签');
   });
 });

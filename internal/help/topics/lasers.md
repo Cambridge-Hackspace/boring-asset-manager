@@ -1,46 +1,46 @@
-# Lasers
+# 激光机
 
-A laser engraves a label onto something that lasts: a tool handle, a bin front, a plywood tag, a piece of anodized aluminum or acrylic. In BAM! a laser is a kind of printer that makes one piece at a time, on whatever you put on its bed.
+激光机将标签雕刻在耐久的材料上：工具手柄、箱子正面、胶合板标牌、阳极氧化铝或亚克力片。在 BAM! 中，激光机是一种每次只加工一件的打印机，会加工放在其工作台上的任何物品。
 
-## Safety first
+## 安全第一
 
-Lasers start fires and can blind people, so a person at the machine always starts a job.
+激光会引发火灾并可能致人失明，因此始终由机器旁的人启动任务。
 
-- On a machine with its own start button, BAM! sends the job ready, and you press the button.
-- Otherwise you press **Start** in BAM!, which needs the **lasers.run** permission.
-- BAM! checks the machine's lid, safety key, drawer, flame sensor and exhaust first, where it reports them, and won't start while any reports a problem. On an xTool it also checks that the machine's firmware is one BAM! knows for its model, unless your admin has allowed it.
-- Many lasers report little. A GRBL diode laser reports only its own state, such as an alarm or an open safety door; a Ruida controller reports nothing BAM! reads. On those, you are the check: look before you press **Start**.
-- BAM! never starts a Ruida CO2 laser: **Start** sends the job to the controller, and you choose it on the controller's panel, frame it with the panel's **Frame** key, and start it there.
-- Nothing else starts a laser: not an assistant, a flow, a hook or a script without **lasers.run**. An assistant can prepare a job for you.
-- The print queue never sends anything to a laser.
-- Stay with the machine while it runs. **Pause** and **Cancel** are always there, for anyone who may print.
+- 对于有自己的启动按钮的机器，BAM! 只发送准备好的任务，由你按下按钮。
+- 否则，你需在 BAM! 中按 **启动**，这需要 **lasers.run** 权限。
+- 在机器能报告状态的情况下，BAM! 会先检查机盖、安全钥匙、抽屉、火焰传感器和排气装置；只要有任何一项报告异常，就不会启动。对于 xTool，它还会检查机器固件是否为 BAM! 已知的该型号固件，除非管理员已允许其他固件。
+- 许多激光机几乎不报告状态。GRBL 二极管激光机只报告自身状态，例如报警或安全门打开；Ruida 控制器则不报告 BAM! 能读取的任何信息。使用这些机器时，需要你自己检查：按下 **启动** 前先查看。
+- BAM! 绝不会启动 Ruida CO2 激光机：**启动** 会把任务发送到控制器，你需要在控制器面板上选择任务，用面板上的 **框选** 键绘制轮廓，然后在面板上启动。
+- 其他任何东西都不能启动激光机：助手、流程、钩子，或没有 **lasers.run** 权限的脚本都不行。助手可以为你准备任务。
+- 打印队列绝不会向激光机发送任何内容。
+- 机器运行时请留在旁边。**暂停** 和 **取消任务** 始终可用，任何有打印权限的人都可以操作。
 
-## Engraving a label
+## 雕刻标签
 
-From an asset's page, choose **Engrave**; from the template editor, choose **Engrave** on a saved template. On the **Lasers** page:
+在资产页面选择 **雕刻**；在模板编辑器中，打开已保存的模板并选择 **雕刻**。然后在 **激光机** 页面：
 
-1. Choose the laser and the material. Each material has its power, speed and resolution; one engraved from the back, such as clear acrylic, is mirrored, so lay it face down.
-2. Give the workpiece's size, and where its top left corner sits on the bed, or measure it with the camera (below). The label goes where the template says, centered unless it names a corner, or where you place it.
-3. **Prepare** draws the label, and shows the work area, the workpiece and the label on it. Nothing moves yet.
-4. **Frame** has the machine trace the outline with its pointer, so you can check it on the real piece. On a GRBL laser the laser is off while it frames, unless your admin has set a low power for it; on a Ruida, frame from its panel.
-5. **Start**, or press the machine's button. The page shows the job's progress and the machine's state.
+1. 选择激光机和材料。每种材料都有自己的功率、速度和分辨率；需要从背面雕刻的材料（例如透明亚克力）会镜像，因此请将其正面朝下放置。
+2. 输入工件的尺寸，以及其左上角在加工床上的位置，或用摄像头测量（见下文）。标签会放在模板指定的位置，默认居中，除非模板指定了角落，或者由你决定放置位置。
+3. **准备** 会绘制标签，并显示工作区域、工件以及其上的标签。此时还不会移动。
+4. **框选** 会让机器用指示光沿轮廓走一圈，方便你在真实工件上检查。对于 GRBL 激光机，框选时激光关闭，除非管理员为其设置了低功率；对于 Ruida，请在它的面板上框选。
+5. **启动**，或按下机器上的按钮。页面会显示任务进度和机器状态。
 
-When the job is done, the asset's history says its label was engraved, and on what.
+任务完成后，资产的历史记录会说明它的标签已被雕刻，以及雕刻在什么材料上。
 
-## Placing the label with the camera
+## 使用摄像头放置标签
 
-A laser with a camera, such as the xTool F1 Ultra, finds the workpiece wherever you put it on the bed.
+带有摄像头的激光机（例如 xTool F1 Ultra）可以在加工床上找到你放置的工件。
 
-1. **Calibrate once for each height.** In **Camera** on the **Lasers** page, lay light scrap (plywood or card) where it says, choose its material, and **Prepare the marks**. Frame and start them as any job. Then, with the scrap still in place, give the height of its surface above the bed and **Find the marks**. BAM! refuses a calibration that fits too loosely.
-2. **Measure.** Lay the workpiece on the bed, give its surface's height, and **Measure with the camera**. Its size, place and turn are filled in. The camera sees the bed differently at each height, so BAM! asks you to calibrate again for a piece much higher or lower than the scrap was.
-3. **Check over the photo.** **Prepare** draws the plan over the camera's photo. Tick that it sits on the workpiece before **Frame** and **Start**.
+1. **每个高度校准一次。** 在 **激光机** 页面的 **摄像头** 中，按照提示将浅色废料（胶合板或纸板）放在指定位置，选择它的材料，然后选择 **准备标记**。像普通任务一样框选并启动它们。之后保持废料原位，填写其表面高出加工床的高度，并选择 **查找标记**。拟合误差过大的校准会被 BAM! 拒绝。
+2. **测量。** 将工件放在加工床上，输入其表面高度，然后选择 **用摄像头测量**。它的尺寸、位置和旋转角度会自动填入。摄像头在不同高度看到的加工床不同，因此如果工件比废料高或低很多，BAM! 会要求你重新校准。
+3. **在照片上检查。** **准备** 会把方案叠加绘制在摄像头照片上。勾选确认它位于工件上，然后再选择 **框选** 和 **启动**。
 
-The label goes where the template says on the workpiece: centered, or in a corner, a little in from its edges (set in the template editor, beside the printer, or for one job on the **Lasers** page). It turns with the piece.
+标签会按照模板的设置在工件上定位：居中，或位于某个角，并从边缘向内留出一点距离（可在模板编辑器中打印机选项旁设置，也可在 **激光机** 页面上为单个任务设置）。它会随工件一起旋转。
 
-## Cutting
+## 切割
 
-In the template editor, tick **Cut** on a shape, such as the tag's outline or the hole it hangs by. A laser cuts along it after engraving, if the material can be cut. Other printers draw it as you designed it.
+在模板编辑器中，为某个形状勾选 **切割**，例如标牌的外轮廓或供悬挂用的孔。如果材料可以切割，激光机将在雕刻后沿该形状切割。其他打印机会按你的设计将轮廓绘制出来。
 
-## Materials
+## 材料
 
-Each laser comes with its maker's presets. Your admin can tune a preset for one laser, or add your own materials, on the **Lasers** page.
+每台激光机都带有制造商的预设。管理员可以在 **激光机** 页面为某一台激光机调整预设，或添加自定义材料。

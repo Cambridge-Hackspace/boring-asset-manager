@@ -29,9 +29,9 @@
   // Why it cannot be lent, if it cannot.
   const blocked = $derived(
     asset.asset.stock && !asset.weighed
-      ? 'It is counted by quantity, so it cannot be lent; label each item to lend it.'
+      ? '它按数量计数，因此不能借出；请为每件物品单独建档并贴标签。'
       : asset.asset.condition === 'out_of_service'
-        ? 'It is out of service, so it cannot be lent until it is working again.'
+        ? '它已停用，修好前不能借出。'
         : '',
   );
 
@@ -61,35 +61,35 @@
     const body: Record<string, string> = {};
     if (to) body.borrower_id = to;
     if (due) body.due_at = endOfDay(due);
-    const who = to ? (names.get(to) ?? 'them') : 'you';
-    void act(() => request('POST', `${path}/checkout`, body), to ? `Lent to ${who}.` : 'Borrowed.');
+    const who = to ? (names.get(to) ?? '对方') : '你';
+    void act(() => request('POST', `${path}/checkout`, body), to ? `已借给 ${who}。` : '已借出。');
   }
 
   function checkIn() {
     const body = asset.asset.stock && left !== null ? { left } : undefined;
-    void act(() => request('POST', `${path}/checkin`, body), 'Returned.');
+    void act(() => request('POST', `${path}/checkin`, body), '已归还。');
     left = null;
   }
 </script>
 
 <section class="card" aria-labelledby="loan-heading">
-  <h2 id="loan-heading" class="mb-1 text-lg font-semibold">Loan</h2>
+  <h2 id="loan-heading" class="mb-1 text-lg font-semibold">借出</h2>
   <ErrorMessage {error} />
   {#if loan}
     <p class="text-sm">
-      {#if mine || loan.borrower.id}Lent to <strong>{mine ? 'you' : personName(loan.borrower)}</strong>{loan.borrower.archived ? ' (who has left)' : ''}{:else}Lent out{/if} since
-      {dueDate(loan.checked_out_at)}{loan.due_at ? `, due back ${dueDate(loan.due_at)}` : ''}.
-      {#if loan.overdue}<span class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-900 dark:bg-red-900 dark:text-red-100">Overdue</span>{/if}
+      {#if mine || loan.borrower.id}已借给 <strong>{mine ? '你' : personName(loan.borrower)}</strong>{loan.borrower.archived ? '（已离开）' : ''}{:else}已借出{/if}，借出于
+      {dueDate(loan.checked_out_at)}{loan.due_at ? `，应还日期 ${dueDate(loan.due_at)}` : ''}。
+      {#if loan.overdue}<span class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-900 dark:bg-red-900 dark:text-red-100">已逾期</span>{/if}
     </p>
     {#if canLend || (canBorrow && mine)}
       <div class="mt-3 flex flex-wrap items-end gap-2">
         {#if asset.asset.stock}
           <div>
-            <label class="label" for="loan-left">Left now{asset.asset.stock.unit ? ` (${asset.asset.stock.unit})` : ''}, if weighed</label>
+            <label class="label" for="loan-left">现剩数量{asset.asset.stock.unit ? `（${asset.asset.stock.unit}）` : ''}（如已称重）</label>
             <input id="loan-left" class="input w-32" type="number" min="0" step="1" bind:value={left} />
           </div>
         {/if}
-        <button type="button" class="btn-secondary" disabled={busy} onclick={checkIn}>Return</button>
+        <button type="button" class="btn-secondary" disabled={busy} onclick={checkIn}>归还</button>
       </div>
     {/if}
     {#if session.user}
@@ -101,8 +101,8 @@
             path="/loans/{encodeURIComponent(loan.id)}/comments"
             uploadPath={session.canOn(asset.scopes, 'comments.write') ? `${path}/comments/attachments` : undefined}
             canWrite={session.canOn(asset.scopes, 'comments.write')}
-            own="this loan’s"
-            heading="Comments on this loan"
+            own="此借出的"
+            heading="此借出的评论"
             compact
           />
         {/key}
@@ -111,25 +111,25 @@
   {:else if blocked}
     <p class="text-sm">{blocked}</p>
   {:else}
-    <p class="text-sm">Available to borrow.</p>
+    <p class="text-sm">可借出。</p>
     {#if canLend || canBorrow}
       <div class="mt-3 flex flex-wrap items-end gap-2">
         <div>
-          <label class="label" for="loan-due">Due back (optional)</label>
+          <label class="label" for="loan-due">应还日期（可选）</label>
           <input id="loan-due" class="input" type="date" min={today} bind:value={due} />
         </div>
         {#if canBorrow}
-          <button type="button" class="btn-secondary" disabled={busy} onclick={() => checkOut()}>Borrow</button>
+          <button type="button" class="btn-secondary" disabled={busy} onclick={() => checkOut()}>借用</button>
         {/if}
         {#if canLend}
           <div>
-            <label class="label" for="loan-borrower">Lend to</label>
+            <label class="label" for="loan-borrower">借给</label>
             <select id="loan-borrower" class="input" bind:value={borrowerId}>
-              <option value="">Choose someone…</option>
+              <option value="">选择人员…</option>
               {#each people as p (p.id)}<option value={p.id}>{names.get(p.id)}</option>{/each}
             </select>
           </div>
-          <button type="button" class="btn-secondary" disabled={busy || !borrowerId} onclick={() => checkOut(borrowerId)}>Lend</button>
+          <button type="button" class="btn-secondary" disabled={busy || !borrowerId} onclick={() => checkOut(borrowerId)}>借出</button>
         {/if}
       </div>
     {/if}

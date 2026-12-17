@@ -12,27 +12,27 @@ describe('displayName', () => {
 describe('personName', () => {
   it('never falls back to an email', () => {
     expect(personName({ name: ' Ada Lovelace ' })).toBe('Ada Lovelace');
-    expect(personName({ name: '' })).toBe('Unnamed user');
-    expect(personName({})).toBe('Unnamed user');
+    expect(personName({ name: '' })).toBe('未命名用户');
+    expect(personName({})).toBe('未命名用户');
   });
 });
 
 describe('actorName', () => {
   it('names API tokens as such, and people by name', () => {
-    expect(actorName({ name: 'Dashboard', token: true })).toBe('API token “Dashboard”');
+    expect(actorName({ name: 'Dashboard', token: true })).toBe('API 令牌 “Dashboard”');
     // A machine's kiosk job is a token of its name: it is said to be the kiosk.
-    expect(actorName({ name: 'wood-shop', token: true, machine: true })).toBe('kiosk “wood-shop”');
-    expect(actorName({ id: 't1', name: 'wood-shop', token: true, machine: true, via: 'flow “Leave something”' }, 't1')).toBe('kiosk “wood-shop”, via flow “Leave something”');
+    expect(actorName({ name: 'wood-shop', token: true, machine: true })).toBe('自助机 “wood-shop”');
+    expect(actorName({ id: 't1', name: 'wood-shop', token: true, machine: true, via: 'flow “Leave something”' }, 't1')).toBe('自助机 “wood-shop”，经由 flow “Leave something”');
     expect(actorName({ name: 'Ada' })).toBe('Ada');
-    expect(actorName({ name: 'Ada', via: 'Claude Desktop' })).toBe('Ada, via Claude Desktop');
-    expect(actorName({ id: 'u1', name: 'Ada', via: 'MCP' }, 'u1')).toBe('you, via MCP');
-    expect(actorName({ name: 'Front desk', token: true, via: 'Claude Code' })).toBe('API token “Front desk”, via Claude Code');
-    expect(actorName({})).toBe('Unnamed user');
+    expect(actorName({ name: 'Ada', via: 'Claude Desktop' })).toBe('Ada，经由 Claude Desktop');
+    expect(actorName({ id: 'u1', name: 'Ada', via: 'MCP' }, 'u1')).toBe('你，经由 MCP');
+    expect(actorName({ name: 'Front desk', token: true, via: 'Claude Code' })).toBe('API 令牌 “Front desk”，经由 Claude Code');
+    expect(actorName({})).toBe('未命名用户');
   });
 
   it('names incoming hooks as such, and the flow they ran', () => {
-    expect(actorName({ id: 'h1', name: 'Scale', incoming: true })).toBe('incoming hook “Scale”');
-    expect(actorName({ id: 'h1', name: 'Form', incoming: true, via: 'flow “Leave something”' }, 'h1')).toBe('incoming hook “Form”, via flow “Leave something”');
+    expect(actorName({ id: 'h1', name: 'Scale', incoming: true })).toBe('传入钩子 “Scale”');
+    expect(actorName({ id: 'h1', name: 'Form', incoming: true, via: 'flow “Leave something”' }, 'h1')).toBe('传入钩子 “Form”，经由 flow “Leave something”');
   });
 });
 
@@ -49,8 +49,8 @@ describe('choiceNames', () => {
 
 describe('actorName, for the signed-in user', () => {
   it('says "you" for what they did, and names others as before', () => {
-    expect(actorName({ id: 'u1', name: '' }, 'u1')).toBe('you');
-    expect(actorName({ id: 'u2', name: '' }, 'u1')).toBe('Unnamed user');
-    expect(actorName({ id: 'u1', name: 'Kiosk', token: true }, 'u1')).toBe('API token “Kiosk”');
+    expect(actorName({ id: 'u1', name: '' }, 'u1')).toBe('你');
+    expect(actorName({ id: 'u2', name: '' }, 'u1')).toBe('未命名用户');
+    expect(actorName({ id: 'u1', name: 'Kiosk', token: true }, 'u1')).toBe('API 令牌 “Kiosk”');
   });
 });

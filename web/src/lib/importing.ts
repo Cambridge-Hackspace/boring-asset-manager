@@ -16,13 +16,13 @@ export interface TargetOption {
 /** Everywhere a column can go, grouped for a select. */
 export function targetOptions(fields: Field[], generators: GeneratorInfo[]): TargetOption[] {
   return [
-    { value: 'id', label: 'ID (updates that asset)', group: 'Asset' },
-    { value: 'name', label: 'Name', group: 'Asset' },
-    { value: 'categories', label: 'Categories', group: 'Asset' },
-    { value: 'links', label: 'Links (verb:asset, such as contained_in:Bin A3)', group: 'Asset' },
-    { value: 'quantity', label: 'Quantity', group: 'Stock' },
-    { value: 'unit', label: 'Unit', group: 'Stock' },
-    { value: 'low_stock_threshold', label: 'Low stock threshold', group: 'Stock' },
+    { value: 'id', label: 'ID（更新该资产）', group: 'Asset' },
+    { value: 'name', label: '名称', group: 'Asset' },
+    { value: 'categories', label: '分类', group: 'Asset' },
+    { value: 'links', label: '链接（动词:资产，例如 contained_in:Bin A3）', group: 'Asset' },
+    { value: 'quantity', label: '数量', group: 'Stock' },
+    { value: 'unit', label: '单位', group: 'Stock' },
+    { value: 'low_stock_threshold', label: '低库存阈值', group: 'Stock' },
     ...generators.map((g) => ({ value: `code.${g.type}`, label: g.name, group: 'Codes' as const })),
     ...[...fields]
       .sort((a, b) => a.label.localeCompare(b.label))
@@ -101,28 +101,28 @@ export function duplicateTargets(mapping: string[]): Set<string> {
 
 /** A problem as one line of text. */
 export function describeProblem(p: ImportProblem): string {
-  const where = p.row === 1 ? 'Header' : `Line ${p.row}`;
-  return p.column ? `${where}, ${p.column}: ${p.message}` : `${where}: ${p.message}`;
+  const where = p.row === 1 ? '表头' : `第 ${p.row} 行`;
+  return p.column ? `${where}，${p.column}：${p.message}` : `${where}：${p.message}`;
 }
 
 /** A plan's outcome in a sentence. */
 export function summarize(plan: ImportPlan): string {
-  const rows = plan.rows === 1 ? '1 row' : `${plan.rows} rows`;
+  const rows = `${plan.rows} 行`;
   const links = linkCounts(plan.links_added, plan.links_moved, plan.links_removed);
-  return `${rows}: ${plan.create} new, ${plan.update} updated, ${plan.unchanged} unchanged${links ? `; ${links}` : ''}.`;
+  return `${rows}：新增 ${plan.create} 个，更新 ${plan.update} 个，保持不变 ${plan.unchanged} 个${links ? `；${links}` : ''}。`;
 }
 
 /** Link changes in words, or '' for none. */
 export function linkCounts(added = 0, moved = 0, removed = 0): string {
   const parts: string[] = [];
-  if (added) parts.push(`${added} ${added === 1 ? 'link' : 'links'} added`);
-  if (moved) parts.push(`${moved} moved`);
-  if (removed) parts.push(`${removed} removed`);
-  return parts.join(', ');
+  if (added) parts.push(`新增 ${added} 个链接`);
+  if (moved) parts.push(`移动 ${moved} 个`);
+  if (removed) parts.push(`移除 ${removed} 个`);
+  return parts.join('，');
 }
 
 /** A link change as a line of the preview. */
 export function describeLinkChange(c: LinkChange): string {
-  const what = { add: 'Add', move: 'Move', remove: 'Remove' }[c.change];
-  return `${what}: ${c.asset} ${c.label} ${c.other}${c.row ? ` (line ${c.row})` : ''}`;
+  const what = { add: '新增', move: '移动', remove: '移除' }[c.change];
+  return `${what}：${c.asset} ${c.label} ${c.other}${c.row ? `（第 ${c.row} 行）` : ''}`;
 }

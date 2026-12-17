@@ -46,18 +46,18 @@
 
 <div class="space-y-2">
   <p class="text-sm">
-    {#if value}In <strong>{value.name}</strong>.
-      <button type="button" class="inline-flex min-h-11 items-center underline" onclick={() => pick(null)}>Not in anything</button>
-    {:else}Not set.{/if}
+    {#if value}位于 <strong>{value.name}</strong>。
+      <button type="button" class="inline-flex min-h-11 items-center underline" onclick={() => pick(null)}>不在任何位置</button>
+    {:else}未设置。{/if}
   </p>
   <div class="flex flex-wrap items-end gap-2">
     <div class="grow">
-      <label class="label" for="{id}-search">{value ? 'Move it to' : 'Put it in'}</label>
+      <label class="label" for="{id}-search">{value ? '移到' : '放入'}</label>
       <input
         id="{id}-search"
         class="input"
         type="search"
-        placeholder="Shelf, box or room, by name or code"
+        placeholder="按名称或编号查找架子、箱子或房间"
         bind:value={search}
         onkeydown={(e) => {
           if (e.key === 'Enter') {
@@ -67,18 +67,18 @@
         }}
       />
     </div>
-    <button type="button" class="btn-secondary" onclick={find} disabled={!search.trim()}>Find</button>
+    <button type="button" class="btn-secondary" onclick={find} disabled={!search.trim()}>查找</button>
   </div>
   {#if error}<p class="error-text">{error}</p>{/if}
   {#if found}
     {#if found.length === 0}
-      <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing matches.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400">没有匹配项。</p>
     {:else}
-      <ul class="space-y-1 text-sm" aria-label="Places found">
+      <ul class="space-y-1 text-sm" aria-label="找到的位置">
         {#each found as f (f.id)}
           <li>
             <button type="button" class="underline" onclick={() => pick({ id: f.id, name: f.name })}>{f.name}</button>
-            {#if f.where}<span class="text-zinc-600 dark:text-zinc-400"> in {f.where}</span>{/if}
+            {#if f.where}<span class="text-zinc-600 dark:text-zinc-400">，位于 {f.where}</span>{/if}
           </li>
         {/each}
       </ul>

@@ -5,7 +5,7 @@ import { layerName, type TemplateDoc } from '../../../lib/template';
 import { gridOf } from './snapping';
 
 const tidy = (n: number) => String(+n.toFixed(2));
-const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const count = (n: number, one: string) => `${n} 个${one}`;
 
 /** The summaries of the panels that have one, by panel. */
 export function panelSummaries(doc: TemplateDoc, selected: readonly number[], changes: number): Record<string, string> {
@@ -13,10 +13,10 @@ export function panelSummaries(doc: TemplateDoc, selected: readonly number[], ch
   const only = selected.length === 1 ? doc.elements[selected[0]!] : undefined;
   return {
     label: `${tidy(doc.width)} × ${tidy(doc.height)} ${doc.units}`,
-    layers: count(doc.elements.length, 'layer'),
+    layers: count(doc.elements.length, '图层'),
     // Nothing selected, its panel says so itself.
-    properties: only ? layerName(only) : selected.length ? `${selected.length} selected` : '',
-    history: changes ? count(changes, 'change') : 'No changes',
-    grid: doc.grid?.visible ? `${tidy(grid.x)} × ${tidy(grid.y)} ${doc.units}` : 'Hidden',
+    properties: only ? layerName(only) : selected.length ? `已选择 ${selected.length} 个` : '',
+    history: changes ? `${changes} 次更改` : '无更改',
+    grid: doc.grid?.visible ? `${tidy(grid.x)} × ${tidy(grid.y)} ${doc.units}` : '已隐藏',
   };
 }

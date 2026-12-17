@@ -48,20 +48,20 @@
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
   <div>
-    <h1 class="text-2xl font-bold">Categories</h1>
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">Subcategories inherit their parents’ fields.</p>
+    <h1 class="text-2xl font-bold">分类</h1>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">子分类会继承上级分类的字段。</p>
   </div>
   {#if session.can('categories.manage')}
-    <a class="btn-primary" href="/categories/new">New category</a>
+    <a class="btn-primary" href="/categories/new">新建分类</a>
   {/if}
 </div>
 
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading categories…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载分类…</p>
 {:else}
-  <ul class="space-y-1" aria-label="Category tree">
+  <ul class="space-y-1" aria-label="分类树">
     {#each tree as row (row.category.id)}
       <li class="flex flex-wrap items-center gap-2" style="padding-left: {row.depth * 1.5}rem">
         {#if row.depth > 0}<span aria-hidden="true" class="text-zinc-400">└</span>{/if}
@@ -69,28 +69,28 @@
         <CategoryBadge category={row.category} href="/categories/{encodeURIComponent(row.category.id)}" />
         {#if counts[row.category.id]}
           {@const n = counts[row.category.id]!}
-          <a class="inline-flex min-h-11 min-w-11 items-center text-xs text-zinc-600 underline dark:text-zinc-400" href="/assets?category={encodeURIComponent(row.category.id)}">{n} asset{n === 1 ? '' : 's'}</a>
+          <a class="inline-flex min-h-11 min-w-11 items-center text-xs text-zinc-600 underline dark:text-zinc-400" href="/assets?category={encodeURIComponent(row.category.id)}">{n} 个资产</a>
         {/if}
         {#if row.category.is_running_low}
-          <span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">Running low</span>
+          <span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">库存偏低</span>
         {:else if row.category.is_consumable}
-          <span class="text-xs text-zinc-600 dark:text-zinc-400">Consumable</span>
+          <span class="text-xs text-zinc-600 dark:text-zinc-400">可计数</span>
         {/if}
         {#if conflicts[row.category.id]}
-          <a href="/assets?conflict=scan_template" class="inline-flex min-h-11 min-w-11 items-center text-xs"><ConflictMark label="Ties with another category over the scan template of {conflicts[row.category.id]} {conflicts[row.category.id] === 1 ? 'asset' : 'assets'}" /></a>
+          <a href="/assets?conflict=scan_template" class="inline-flex min-h-11 min-w-11 items-center text-xs"><ConflictMark label="与另一个分类在扫描模板上冲突（涉及 {conflicts[row.category.id]} 个资产）" /></a>
         {/if}
         {#if labelConflicts[row.category.id]}
-          <a href="/assets?conflict=label_template" class="inline-flex min-h-11 min-w-11 items-center text-xs"><ConflictMark label="Ties with another category over the label template of {labelConflicts[row.category.id]} {labelConflicts[row.category.id] === 1 ? 'asset' : 'assets'}" /></a>
+          <a href="/assets?conflict=label_template" class="inline-flex min-h-11 min-w-11 items-center text-xs"><ConflictMark label="与另一个分类在标签模板上冲突（涉及 {labelConflicts[row.category.id]} 个资产）" /></a>
         {/if}
-        {#if row.depth > 0}<span class="sr-only">(level {row.depth + 1})</span>{/if}
+        {#if row.depth > 0}<span class="sr-only">（第 {row.depth + 1} 级）</span>{/if}
       </li>
     {:else}
-      <li class="text-sm text-zinc-600 dark:text-zinc-400">No categories yet.</li>
+      <li class="text-sm text-zinc-600 dark:text-zinc-400">还没有分类。</li>
     {/each}
   </ul>
   {#if uncategorized}
     <p class="mt-6 flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-      <CategoryBadge category={uncategorized} href="/categories/{UNCATEGORIZED}" /> holds assets with no other category.
+      <CategoryBadge category={uncategorized} href="/categories/{UNCATEGORIZED}" /> 用于存放没有其他分类的资产。
     </p>
   {/if}
 {/if}

@@ -122,7 +122,7 @@ describe('icons on pages', () => {
     let closed = false;
     render(IconPicker, { value: 'switch-l2', onpick: (n: string) => picked.push(n), onclose: () => (closed = true) });
     expect(screen.getByRole('button', { name: 'switch-l2' }).getAttribute('aria-pressed')).toBe('true');
-    const search = screen.getByRole('searchbox', { name: 'Search icons' });
+    const search = screen.getByRole('searchbox', { name: '搜索图标' });
     search.focus();
     await fireEvent.input(search, { target: { value: 'poe-d' } });
     expect(screen.getAllByRole('button', { pressed: false }).map((b) => b.textContent?.trim())).toEqual(['switch-poe-down']);

@@ -16,8 +16,8 @@ describe('scoped permissions', () => {
   });
 
   it('describes keys in words', () => {
-    expect(describeKey('assets.read')).toBe('Read assets');
-    expect(describeKey('tools:assets.write')).toBe('Edit assets in tools');
+    expect(describeKey('assets.read')).toBe('查看资产');
+    expect(describeKey('tools:assets.write')).toBe('tools 中的编辑资产');
     expect(describeKey('mystery.key')).toBe('mystery.key');
   });
 });
@@ -26,16 +26,16 @@ describe('permissions', () => {
   it('lists managing vendors among the catalog’s, in words', () => {
     const keys = permissions.map((p) => p.key);
     expect(keys.indexOf('vendors.manage')).toBe(keys.indexOf('categories.manage') + 1);
-    expect(describeKey('workshop:vendors.manage')).toBe('Manage vendors in workshop');
+    expect(describeKey('workshop:vendors.manage')).toBe('workshop 中的管理供应商');
   });
 });
 
 describe('describeHeld', () => {
   it('says what someone may do in words, and where when only in some scopes', () => {
     expect(describeHeld(['assets.borrow', 'public:assets.read', 'tools:assets.read', 'users.manage'])).toEqual([
-      { label: 'Read assets', description: expect.stringContaining('See assets'), where: ['public', 'tools'] },
-      { label: 'Borrow', description: expect.stringContaining('Check lendable'), where: [] },
-      { label: 'Manage users', description: expect.stringContaining('Create and archive'), where: [] },
+      { label: '查看资产', description: expect.stringContaining('查看资产、分类'), where: ['public', 'tools'] },
+      { label: '借用', description: expect.stringContaining('将可借出'), where: [] },
+      { label: '管理用户', description: expect.stringContaining('创建和归档'), where: [] },
     ]);
   });
 });
@@ -59,10 +59,10 @@ describe('narrowedOut', () => {
   it('keeps writing and moderating comments in the scopes named, as comments are on things in scopes', () => {
     expect(scopable).toEqual(expect.arrayContaining(['comments.write', 'comments.moderate']));
     expect(narrowedOut(['comments.write', 'comments.moderate'], ['tools'])).toEqual([]);
-    expect(describeKey('workshop:comments.moderate')).toBe('Moderate comments in workshop');
+    expect(describeKey('workshop:comments.moderate')).toBe('workshop 中的管理评论');
   });
   it('describes a role as held', () => {
     expect(describeAssignment('Editor', [])).toBe('Editor');
-    expect(describeAssignment('Editor', ['tools', 'kitchen'])).toBe('Editor in tools, kitchen');
+    expect(describeAssignment('Editor', ['tools', 'kitchen'])).toBe('Editor（范围：tools、kitchen）');
   });
 });

@@ -54,27 +54,27 @@ describe('LoanPanel', () => {
     });
     const changes: string[] = [];
     const { rerender } = render(LoanPanel, { asset: drill, onchange: (_a: AssetWithDetails, done: string) => changes.push(done) });
-    expect(screen.queryByLabelText('Lend to')).toBeNull();
-    await fireEvent.input(screen.getByLabelText('Due back (optional)'), { target: { value: '2026-10-20' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Borrow' }));
-    await vi.waitFor(() => expect(changes).toEqual(['Borrowed.']));
+    expect(screen.queryByLabelText('借给')).toBeNull();
+    await fireEvent.input(screen.getByLabelText('应还日期（可选）'), { target: { value: '2026-10-20' } });
+    await fireEvent.click(screen.getByRole('button', { name: '借用' }));
+    await vi.waitFor(() => expect(changes).toEqual(['已借出。']));
     const body = sent[0]!.body as { due_at: string; borrower_id?: string };
     expect(body.borrower_id).toBeUndefined();
     expect(new Date(body.due_at).getHours()).toBe(23);
 
     await rerender({ asset: lentTo('me', 'Me') });
-    expect(screen.getByText(/Lent to/).textContent).toContain('you');
-    await fireEvent.click(screen.getByRole('button', { name: 'Return' }));
-    await vi.waitFor(() => expect(changes).toEqual(['Borrowed.', 'Returned.']));
+    expect(screen.getByText(/已借给/).textContent).toContain('你');
+    await fireEvent.click(screen.getByRole('button', { name: '归还' }));
+    await vi.waitFor(() => expect(changes).toEqual(['已借出。', '已归还。']));
   });
 
   it('does not let a member check in someone else’s loan', async () => {
     session.permissions = ['assets.read', 'assets.borrow'];
     fakeApi({});
     render(LoanPanel, { asset: lentTo('bo', 'Bo', true), onchange: () => {} });
-    expect(screen.getByText(/Lent to/).textContent).toContain('Bo');
-    expect(screen.getByText('Overdue')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Return' })).toBeNull();
+    expect(screen.getByText(/已借给/).textContent).toContain('Bo');
+    expect(screen.getByText('已逾期')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '归还' })).toBeNull();
   });
 
   it('lets a lender lend to someone they choose', async () => {
@@ -85,12 +85,12 @@ describe('LoanPanel', () => {
     });
     const changes: string[] = [];
     render(LoanPanel, { asset: drill, onchange: (_a: AssetWithDetails, done: string) => changes.push(done) });
-    expect(screen.queryByRole('button', { name: 'Borrow' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '借用' })).toBeNull();
     // By name; emails show only to tell apart two people of one name.
     await screen.findByRole('option', { name: 'Bo' });
-    await fireEvent.change(screen.getByLabelText('Lend to'), { target: { value: 'bo' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Lend' }));
-    await vi.waitFor(() => expect(changes).toEqual(['Lent to Bo.']));
+    await fireEvent.change(screen.getByLabelText('借给'), { target: { value: 'bo' } });
+    await fireEvent.click(screen.getByRole('button', { name: '借出' }));
+    await vi.waitFor(() => expect(changes).toEqual(['已借给 Bo。']));
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ borrower_id: 'bo' });
   });
 
@@ -98,8 +98,8 @@ describe('LoanPanel', () => {
     session.permissions = ['assets.read', 'assets.lend'];
     fakeApi({ 'GET /people': () => ({ people: [] }) });
     render(LoanPanel, { asset: { ...drill, asset: { ...drill.asset, condition: 'out_of_service' } }, onchange: () => {} });
-    expect(screen.getByText(/out of service, so it cannot be lent/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Lend' })).toBeNull();
+    expect(screen.getByText(/已停用，修好前不能借出/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '借出' })).toBeNull();
   });
 });
 
@@ -114,12 +114,12 @@ describe('LoanPanel, weighed', () => {
     });
     const done: string[] = [];
     const { rerender } = render(LoanPanel, { asset: spool, onchange: (_a: AssetWithDetails, d: string) => done.push(d) });
-    expect(screen.getByText('Available to borrow.')).toBeTruthy();
+    expect(screen.getByText('可借出。')).toBeTruthy();
 
     await rerender({ asset: { ...lentTo('bo', 'Bo'), weighed: true, asset: { ...drill.asset, stock } } });
-    await fireEvent.input(screen.getByLabelText('Left now (g), if weighed'), { target: { value: '250' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Return' }));
-    await vi.waitFor(() => expect(done).toEqual(['Returned.']));
+    await fireEvent.input(screen.getByLabelText('现剩数量（g）（如已称重）'), { target: { value: '250' } });
+    await fireEvent.click(screen.getByRole('button', { name: '归还' }));
+    await vi.waitFor(() => expect(done).toEqual(['已归还。']));
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ left: 250 });
   });
 
@@ -128,14 +128,14 @@ describe('LoanPanel, weighed', () => {
     fakeApi({ 'GET /people': () => ({ people: [] }) });
     const stock = { quantity: 20, unit: 'pcs', low_stock_threshold: null, is_running_low: false };
     render(LoanPanel, { asset: { ...drill, asset: { ...drill.asset, stock } }, onchange: () => {} });
-    expect(screen.getByText(/counted by quantity, so it cannot be lent/)).toBeTruthy();
+    expect(screen.getByText(/按数量计数，因此不能借出/)).toBeTruthy();
   });
 
   it('says only that it is lent out when the borrower is hidden', async () => {
     session.permissions = ['assets.read'];
     // Without assets.track the server leaves the borrower out.
     render(LoanPanel, { asset: lentTo('', ''), onchange: () => {} });
-    expect(screen.getByText(/^Lent out since/)).toBeTruthy();
-    expect(screen.queryByText(/Lent to/)).toBeNull();
+    expect(screen.getByText(/^已借出，借出于/)).toBeTruthy();
+    expect(screen.queryByText(/已借给/)).toBeNull();
   });
 });

@@ -35,28 +35,28 @@ describe('CatalogPanel', () => {
     });
     const changed = vi.fn();
     render(CatalogPanel, { vendor: acme, canAdd: true, onchange: changed });
-    const item = await screen.findByRole('listitem', { name: 'SC-100 for Screws' });
-    expect(item.textContent).toContain('4.50 GBP for 100 screws, checked 2026-11-01');
-    expect(item.textContent).toContain('Preferred');
+    const item = await screen.findByRole('listitem', { name: 'SC-100（用于 Screws）' });
+    expect(item.textContent).toContain('4.50 GBP / 100 screws，核实于 2026-11-01');
+    expect(item.textContent).toContain('优先');
     expect(within(item).getByRole('link', { name: 'Screws' }).getAttribute('href')).toBe('/categories/screws');
-    expect(within(item).getByRole('link', { name: 'Product page of SC-100 for Screws' }).getAttribute('target')).toBe('_blank');
+    expect(within(item).getByRole('link', { name: 'SC-100（用于 Screws） 的产品页面' }).getAttribute('target')).toBe('_blank');
     expect(sent[0]?.path).toBe('/catalog');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Add a catalog entry' }));
-    const form = await screen.findByRole('form', { name: 'Add a catalog entry' });
-    const add = within(form).getByRole('button', { name: 'Add entry' }) as HTMLButtonElement;
+    await fireEvent.click(screen.getByRole('button', { name: '添加目录条目' }));
+    const form = await screen.findByRole('form', { name: '添加目录条目' });
+    const add = within(form).getByRole('button', { name: '添加条目' }) as HTMLButtonElement;
     await within(form).findByRole('option', { name: 'Glue' });
-    await fireEvent.change(within(form).getByLabelText('A category, for things counted by items'), { target: { value: 'glue' } });
+    await fireEvent.change(within(form).getByLabelText('分类（按件计数的物品）'), { target: { value: 'glue' } });
     expect(add.disabled).toBe(true);
-    await fireEvent.input(within(form).getByLabelText('Part number'), { target: { value: 'G-1' } });
-    await fireEvent.input(within(form).getByLabelText('Pack size (optional)'), { target: { value: '6' } });
-    await fireEvent.input(within(form).getByLabelText('Price of a pack (optional)'), { target: { value: '3' } });
-    await fireEvent.input(within(form).getByLabelText('Currency'), { target: { value: 'GBP' } });
+    await fireEvent.input(within(form).getByLabelText('料号'), { target: { value: 'G-1' } });
+    await fireEvent.input(within(form).getByLabelText('包装规格（可选）'), { target: { value: '6' } });
+    await fireEvent.input(within(form).getByLabelText('每包价格（可选）'), { target: { value: '3' } });
+    await fireEvent.input(within(form).getByLabelText('货币'), { target: { value: 'GBP' } });
     expect(add.disabled).toBe(false);
     await fireEvent.click(add);
-    await screen.findByRole('listitem', { name: 'G-1 for Glue' });
+    await screen.findByRole('listitem', { name: 'G-1（用于 Glue）' });
     expect(sent.find((r) => r.method === 'POST')?.body).toMatchObject({ vendor_id: 'v1', category_id: 'glue', asset_id: '', part_number: 'G-1', pack_size: 6, price: '3', currency: 'GBP', preferred: false });
-    expect(changed).toHaveBeenCalledWith('Catalog entry added.');
+    expect(changed).toHaveBeenCalledWith('目录条目已添加。');
   });
 
   it('chooses the preferred vendor of a category, and keeps hidden prices out of the form', async () => {
@@ -69,17 +69,17 @@ describe('CatalogPanel', () => {
       'PUT /catalog/e2': () => ({ entry: entries[1] }),
     });
     render(CatalogPanel, { category: { id: 'screws', name: 'Screws' } });
-    const shop = await screen.findByRole('listitem', { name: 'CS-9 from Corner shop' });
-    expect(shop.textContent).toContain('Its price is hidden');
-    expect(within(screen.getByRole('listitem', { name: 'SC-100 from Acme' })).queryByRole('button', { name: /^Prefer/ })).toBeNull();
-    await fireEvent.click(within(shop).getByRole('button', { name: 'Prefer CS-9 from Corner shop' }));
+    const shop = await screen.findByRole('listitem', { name: 'CS-9（来自 Corner shop）' });
+    expect(shop.textContent).toContain('其价格已隐藏');
+    expect(within(screen.getByRole('listitem', { name: 'SC-100（来自 Acme）' })).queryByRole('button', { name: /^将/ })).toBeNull();
+    await fireEvent.click(within(shop).getByRole('button', { name: '将 CS-9（来自 Corner shop） 设为优先' }));
     await vi.waitFor(() => expect(sent.find((r) => r.method === 'PUT')?.body).toMatchObject({ vendor_id: 'v2', category_id: 'screws', preferred: true }));
 
-    await fireEvent.click(within(shop).getByRole('button', { name: 'Edit CS-9 from Corner shop' }));
-    const form = await screen.findByRole('form', { name: 'Change the catalog entry' });
-    expect(within(form).queryByLabelText('Price of a pack (optional)')).toBeNull();
-    expect(form.textContent).toContain('Its price is hidden from you, and stays as it is.');
+    await fireEvent.click(within(shop).getByRole('button', { name: '编辑 CS-9（来自 Corner shop）' }));
+    const form = await screen.findByRole('form', { name: '修改目录条目' });
+    expect(within(form).queryByLabelText('每包价格（可选）')).toBeNull();
+    expect(form.textContent).toContain('其价格对你隐藏，并将保持不变。');
     // No one may add without being offered to.
-    expect(screen.queryByRole('button', { name: 'Add a catalog entry' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '添加目录条目' })).toBeNull();
   });
 });

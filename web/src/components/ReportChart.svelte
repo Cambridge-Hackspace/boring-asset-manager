@@ -16,7 +16,7 @@
   const summary = $derived(
     kind === 'line'
       ? series.map((s) => `${s.label}: ${s.points.map((p) => `${p.label} ${p.value}`).join(', ')}`).join('; ')
-      : points.map((p) => `${p.label} ${p.value}`).join(', ') || 'nothing to show',
+      : points.map((p) => `${p.label} ${p.value}`).join(', ') || '没有可显示的内容',
   );
 
   // The donut's slices, as arcs of a circle of radius 40 around (50, 50).
@@ -48,7 +48,7 @@
 
 <figure class="max-w-2xl">
   {#if kind === 'bar'}
-    <div role="img" aria-label="Bar chart of {title || series[0]?.label}: {summary}" class="space-y-1">
+    <div role="img" aria-label="{title || series[0]?.label} 的柱状图：{summary}" class="space-y-1">
       {#each points as p, i (p.label)}
         <div class="grid grid-cols-[minmax(6rem,35%)_1fr_auto] items-center gap-2 text-sm" aria-hidden="true">
           <span class="truncate" title={p.label}>{p.label}</span>
@@ -58,12 +58,12 @@
           <span class="tabular-nums">{p.value}</span>
         </div>
       {:else}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing to show.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">没有可显示的内容。</p>
       {/each}
     </div>
   {:else if kind === 'donut'}
     <div class="flex flex-wrap items-center gap-6">
-      <svg viewBox="0 0 100 100" class="h-40 w-40" role="img" aria-label="Donut chart of {title || series[0]?.label}: {summary}">
+      <svg viewBox="0 0 100 100" class="h-40 w-40" role="img" aria-label="{title || series[0]?.label} 的环形图：{summary}">
         <circle cx="50" cy="50" r="40" class="fill-none stroke-zinc-200 dark:stroke-zinc-700" stroke-width="18" />
         {#each slices as s (s.label)}
           <path d={s.d} class="fill-none {strokes[s.colour]}" stroke-width="18" />
@@ -79,7 +79,7 @@
       </ul>
     </div>
   {:else}
-    <svg viewBox="0 0 {width} {height + 18}" class="w-full" role="img" aria-label="Line chart of {title || 'history'}: {summary}">
+    <svg viewBox="0 0 {width} {height + 18}" class="w-full" role="img" aria-label="{title || '历史'} 的折线图：{summary}">
       <line x1="10" y1={height - 10} x2={width - 10} y2={height - 10} class="stroke-zinc-300 dark:stroke-zinc-600" stroke-width="0.5" />
       {#each series as s, si (s.label)}
         <polyline
@@ -108,11 +108,11 @@
   {/if}
 
   <details class="mt-2 text-sm print:hidden">
-    <summary class="cursor-pointer">Data</summary>
+    <summary class="cursor-pointer">数据</summary>
     <table class="mt-1 text-left">
       <thead>
         <tr>
-          <th scope="col" class="pr-4">{kind === 'line' ? 'Period' : 'Group'}</th>
+          <th scope="col" class="pr-4">{kind === 'line' ? '时段' : '分组'}</th>
           {#each series as s (s.label)}<th scope="col" class="pr-4">{s.label}</th>{/each}
         </tr>
       </thead>

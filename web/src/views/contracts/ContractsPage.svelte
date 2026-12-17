@@ -66,42 +66,42 @@
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
   <div>
-    <h1 class="text-2xl font-bold">Contracts</h1>
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">Warranties, service and maintenance agreements, leases and licenses, by when they end.</p>
+    <h1 class="text-2xl font-bold">合同</h1>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">保修、服务与维护协议、租赁和许可，按结束时间排列。</p>
   </div>
   {#if session.can('vendors.manage')}
-    <a class="btn-primary" href="/contracts/new">New contract</a>
+    <a class="btn-primary" href="/contracts/new">新建合同</a>
   {/if}
 </div>
 
 <form class="mb-4 flex flex-wrap items-end gap-3" role="search" onsubmit={applySearch}>
   <div class="min-w-48 flex-1">
-    <label class="label" for="contract-search">Search</label>
-    <input id="contract-search" class="input" type="search" placeholder="Name, kind, reference, vendor or notes" bind:value={search} />
+    <label class="label" for="contract-search">搜索</label>
+    <input id="contract-search" class="input" type="search" placeholder="名称、类型、参考编号、供应商或备注" bind:value={search} />
   </div>
-  <button type="submit" class="btn-secondary">Search</button>
+  <button type="submit" class="btn-secondary">搜索</button>
 </form>
 
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading contracts…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载合同…</p>
 {:else if contracts.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">{applied ? 'No contracts match.' : 'No contracts yet.'}</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">{applied ? '没有匹配的合同。' : '还没有合同。'}</p>
 {:else}
   <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm" aria-label="Contracts">
+    <table class="w-full text-left text-sm" aria-label="合同">
       <thead>
         <tr class="border-b border-zinc-300 dark:border-zinc-700">
-          <th scope="col" class="py-2 pr-4 font-semibold">Contract</th>
-          <th scope="col" class="py-2 pr-4 font-semibold">Kind</th>
-          <th scope="col" class="py-2 pr-4 font-semibold">Vendor</th>
+          <th scope="col" class="py-2 pr-4 font-semibold">合同</th>
+          <th scope="col" class="py-2 pr-4 font-semibold">类型</th>
+          <th scope="col" class="py-2 pr-4 font-semibold">供应商</th>
           <th scope="col" class="py-2 pr-4 font-semibold" aria-sort={descending ? 'descending' : 'ascending'}>
             <button type="button" class="inline-flex min-h-11 items-center gap-1 font-semibold underline" onclick={turn}>
-              Ends <span aria-hidden="true">{descending ? '↓' : '↑'}</span><span class="sr-only">{descending ? ', latest first' : ', soonest first'}</span>
+              结束日期 <span aria-hidden="true">{descending ? '↓' : '↑'}</span><span class="sr-only">{descending ? '，最晚结束的在前' : '，最早结束的在前'}</span>
             </button>
           </th>
-          <th scope="col" class="py-2 font-semibold">Covers</th>
+          <th scope="col" class="py-2 font-semibold">覆盖范围</th>
         </tr>
       </thead>
       <tbody>
@@ -112,12 +112,12 @@
             <td class="pr-4">{c.vendor_name}</td>
             <td class="pr-4">
               {#if c.end_date}
-                <span class={contractEnded(c) ? 'text-zinc-600 dark:text-zinc-400' : ''}>{c.end_date}{contractEnded(c) ? ' (ended)' : ''}</span>
+                <span class={contractEnded(c) ? 'text-zinc-600 dark:text-zinc-400' : ''}>{c.end_date}{contractEnded(c) ? '（已结束）' : ''}</span>
                 {#if c.auto_renews}
-                  <span class="block text-xs text-zinc-600 dark:text-zinc-400">Renews automatically{c.notice_deadline ? `; notice by ${c.notice_deadline}` : ''}</span>
+                  <span class="block text-xs text-zinc-600 dark:text-zinc-400">自动续约{c.notice_deadline ? `；须在 ${c.notice_deadline} 前通知` : ''}</span>
                 {/if}
               {:else}
-                <span class="text-zinc-600 dark:text-zinc-400">No end</span>
+                <span class="text-zinc-600 dark:text-zinc-400">无结束日期</span>
               {/if}
             </td>
             <td>{coverageText(c)}</td>

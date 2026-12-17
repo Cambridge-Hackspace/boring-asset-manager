@@ -29,14 +29,14 @@ describe('SetupChecklist', () => {
   it('ticks what is done, links the rest, and can be hidden', async () => {
     setUp(1, 0);
     render(SetupChecklist);
-    expect(await screen.findByRole('heading', { name: 'Setting up' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Give yourself a name, which history shows' }).getAttribute('href')).toBe('/account');
-    expect(screen.queryByRole('link', { name: 'Add a label printer' })).toBeNull();
-    expect(screen.getByText('Add a label printer')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Create a role for members, saying what they may do' }).getAttribute('href')).toBe('/roles');
-    expect(screen.getByRole('link', { name: 'Add the people who use it' })).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
-    expect(screen.queryByRole('heading', { name: 'Setting up' })).toBeNull();
+    expect(await screen.findByRole('heading', { name: '初始设置' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '填写你的姓名，方便历史记录显示' }).getAttribute('href')).toBe('/account');
+    expect(screen.queryByRole('link', { name: '添加标签打印机' })).toBeNull();
+    expect(screen.getByText('添加标签打印机')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '为成员创建一个角色，说明他们能做什么' }).getAttribute('href')).toBe('/roles');
+    expect(screen.getByRole('link', { name: '添加使用系统的人员' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '隐藏' }));
+    expect(screen.queryByRole('heading', { name: '初始设置' })).toBeNull();
     expect(localStorage.getItem('bam.setup-hidden')).toBe('1');
   });
 
@@ -46,6 +46,6 @@ describe('SetupChecklist', () => {
     setUp(1, 0);
     render(SetupChecklist);
     await new Promise((r) => setTimeout(r, 50));
-    expect(screen.queryByRole('heading', { name: 'Setting up' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: '初始设置' })).toBeNull();
   });
 });

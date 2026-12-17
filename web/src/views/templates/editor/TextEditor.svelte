@@ -27,7 +27,7 @@
     if (!el) return;
     // One step in the history for all the typing.
     if (!begun) {
-      editor.begin('Type');
+      editor.begin('输入');
       begun = true;
     }
     editor.doc.elements[index] = { ...el, content_binding: event.currentTarget.value };
@@ -54,7 +54,7 @@
   >
     <textarea
       bind:this={area}
-      aria-label="Text of {e.content_binding || 'the new text'}"
+      aria-label="文本：{e.content_binding || '新文本'}"
       class="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none"
       class:nowrap={!e.wrap}
       rows={Math.max(1, (e.content_binding ?? '').split('\n').length)}

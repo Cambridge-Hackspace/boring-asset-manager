@@ -129,8 +129,8 @@
       const form = new FormData();
       form.append('file', file);
       const out = await request<{ save: IconSave; created: number; updated: number; skipped: { path: string; reason: string }[] }>('POST', '/icon-library/import', form);
-      const skipped = out.skipped?.length ? ` Skipped ${out.skipped.length}: ${out.skipped.map((s) => `${s.path} (${s.reason})`).join('; ')}.` : '';
-      imported = `Imported ${out.created} new file${out.created === 1 ? '' : 's'} and replaced ${out.updated}.${skipped}`;
+      const skipped = out.skipped?.length ? `已跳过 ${out.skipped.length} 个：${out.skipped.map((s) => `${s.path}（${s.reason}）`).join('；')}。` : '';
+      imported = `已导入 ${out.created} 个新文件，并替换 ${out.updated} 个。${skipped}`;
       await changed();
     } catch (err) {
       importError = messageOf(err);
@@ -144,11 +144,11 @@
   // In tabs (#161), all on the page and hidden but for one, so a change not
   // saved in one survives looking at another.
   const tabs = $derived([
-    { key: 'icons', label: 'Every icon' },
-    { key: 'library', label: 'Library' },
-    { key: 'palette', label: 'Palette' },
-    ...(states ? [{ key: 'states', label: 'Asset states' }] : []),
-    { key: 'settings', label: 'Settings' },
+    { key: 'icons', label: '所有图标' },
+    { key: 'library', label: '图库' },
+    { key: 'palette', label: '调色板' },
+    ...(states ? [{ key: 'states', label: '资产状态' }] : []),
+    { key: 'settings', label: '设置' },
   ]);
   const tab = $derived(currentTab(router.search, tabs.map((t) => t.key)));
 </script>
@@ -157,69 +157,69 @@
 
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
   <div>
-    <h1 class="mb-1 text-3xl font-bold">Icons</h1>
+    <h1 class="mb-1 text-3xl font-bold">图标</h1>
     <p class="max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
-      Each category's icon is drawn on its own page. Here are all the icons, what needs attention, and what every icon is drawn with. See
-      <a class="underline" href="/help/icons">Icons</a> in help.
+      每个分类的图标都在其分类页面上绘制。这里列出所有图标、需要注意的问题，以及每个图标的绘制规范。参见帮助中的
+      <a class="underline" href="/help/icons">图标</a>。
     </p>
   </div>
-  {#if status}<a class="btn-secondary" href="/api/v1/icons/export" download>Export as a zip</a>{/if}
+  {#if status}<a class="btn-secondary" href="/api/v1/icons/export" download>导出为 zip 压缩包</a>{/if}
 </div>
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
 {:else if status}
-  <TabLinks label="Parts of the icons" {tabs} />
+  <TabLinks label="图标页面分区" {tabs} />
   <div class="mt-6 space-y-6" hidden={tab !== 'icons'}>
     <section class="card max-w-3xl" aria-labelledby="status-heading">
-      <h2 id="status-heading" class="text-lg font-semibold">The build</h2>
+      <h2 id="status-heading" class="text-lg font-semibold">构建结果</h2>
       <p class="text-sm">
         {#if status.build}
-          {status.build.icons.length} icon{status.build.icons.length === 1 ? '' : 's'}, built {new Date(status.build.built_at).toLocaleString()} by isolex {status.build.isolex_version}.
+          {status.build.icons.length} 个图标，由 isolex {status.build.isolex_version} 于 {new Date(status.build.built_at).toLocaleString()} 构建。
         {:else}
-          Nothing built yet: no category has an icon.
+          尚未构建任何内容：还没有分类拥有图标。
         {/if}
-        {#if !status.available}This server cannot compile icons, so they cannot change here.{/if}
+        {#if !status.available}此服务器无法编译图标，因此无法在这里修改图标。{/if}
       </p>
     </section>
 
     <section class="card max-w-3xl" aria-labelledby="attention-heading">
-      <h2 id="attention-heading" class="text-lg font-semibold">Needs attention</h2>
+      <h2 id="attention-heading" class="text-lg font-semibold">需要注意</h2>
       {#if !drafts.length && !libraryDrafts.length && !warnings.length && !missing.length}
-        <p class="text-sm">Nothing: every icon is published as it was last saved, the build has no warnings, and every asset's own icon is drawn.</p>
+        <p class="text-sm">一切正常：每个图标都按上次保存的内容发布，构建没有警告，并且每个资产的自定义图标都已绘制。</p>
       {:else}
         <ul class="mt-1 space-y-1 text-sm">
           {#each drafts as d (`${d.category_id}/${d.rendition}`)}
             {@const c = categoryOf(d.category_id)}
             <li>
-              <span aria-hidden="true">⚠ </span><a class="underline" href="/categories/{encodeURIComponent(d.category_id)}?tab=icon">{c?.name ?? d.icon_name}</a>{d.rendition === 'label' ? "'s label icon" : ''}:
-              a draft{d.source ? '' : ', never published,'} with {d.draft_errors.length} problem{d.draft_errors.length === 1 ? '' : 's'}.
+              <span aria-hidden="true">⚠ </span><a class="underline" href="/categories/{encodeURIComponent(d.category_id)}?tab=icon">{c?.name ?? d.icon_name}</a>{d.rendition === 'label' ? ' 的标签图标' : ''}：
+              草稿{d.source ? '' : '，从未发布，'}，有 {d.draft_errors.length} 个问题。
             </li>
           {/each}
           {#each libraryDrafts as f (f.id)}
-            <li><span aria-hidden="true">⚠ </span><span class="font-mono">{f.path}</span>, in the library: a draft with {f.draft_errors.length} problem{f.draft_errors.length === 1 ? '' : 's'}.</li>
+            <li><span aria-hidden="true">⚠ </span><span class="font-mono">{f.path}</span>（图库中）：草稿，有 {f.draft_errors.length} 个问题。</li>
           {/each}
           {#each missing as m (m.name)}
             <li>
-              <span aria-hidden="true">⚠ </span><a class="underline" href="/assets?icon={encodeURIComponent(m.name)}">{m.assets} asset{m.assets === 1 ? '' : 's'}</a>
-              {m.assets === 1 ? 'has' : 'have'} the icon <span class="font-mono">{m.name}</span> as {m.assets === 1 ? 'its' : 'their'} own, which nothing draws, so {m.assets === 1 ? 'it shows' : 'they show'} as unknown.
+              <span aria-hidden="true">⚠ </span><a class="underline" href="/assets?icon={encodeURIComponent(m.name)}">{m.assets} 个资产</a>
+              将图标 <span class="font-mono">{m.name}</span> 作为自定义图标，但没有任何内容绘制它，因此显示为未知图标。
             </li>
           {/each}
         </ul>
         {#if warnings.length}
-          <h3 class="mt-3 text-sm font-medium">Warnings</h3>
+          <h3 class="mt-3 text-sm font-medium">警告</h3>
           <div class="text-sm"><IconDiagList diags={warnings} {categories} {icons} /></div>
         {/if}
       {/if}
     </section>
 
     <section aria-labelledby="gallery-heading">
-      <h2 id="gallery-heading" class="text-lg font-semibold">Every icon</h2>
+      <h2 id="gallery-heading" class="text-lg font-semibold">所有图标</h2>
       {#if build?.icons.length}
         <div class="my-2 max-w-sm">
-          <label class="sr-only" for="icon-search">Search icons</label>
-          <input id="icon-search" class="input" type="search" placeholder="Search by name or description" bind:value={search} />
+          <label class="sr-only" for="icon-search">搜索图标</label>
+          <input id="icon-search" class="input" type="search" placeholder="按名称或描述搜索" bind:value={search} />
         </div>
         {#each groups as [group, list] (group)}
           <h3 class="mt-3 mb-1 text-sm font-medium">{group}</h3>
@@ -233,18 +233,18 @@
                 </div>
                 <span class="mt-1 block truncate font-mono">{icon.name}</span>
                 <span class="block">
-                  <a class="underline" href={imageUrl(icon.name, 'svg')} download="{icon.name}.svg" aria-label="{icon.name} as SVG">SVG</a> ·
-                  <a class="underline" href={imageUrl(icon.name, 'png')} download="{icon.name}.png" aria-label="{icon.name} as PNG">PNG</a>
+                  <a class="underline" href={imageUrl(icon.name, 'svg')} download="{icon.name}.svg" aria-label="{icon.name} 的 SVG">SVG</a> ·
+                  <a class="underline" href={imageUrl(icon.name, 'png')} download="{icon.name}.png" aria-label="{icon.name} 的 PNG">PNG</a>
                 </span>
                 {#if cat}<a class="block min-h-11 truncate leading-[2.75rem] underline" href="/categories/{encodeURIComponent(cat.id)}?tab=icon">{cat.name}</a>{/if}
               </li>
             {/each}
           </ul>
         {:else}
-          <p class="text-sm">No icon matches.</p>
+          <p class="text-sm">没有匹配的图标。</p>
         {/each}
       {:else}
-        <p class="text-sm">No icons yet. Draw one on a category's page.</p>
+        <p class="text-sm">还没有图标。请在分类页面上绘制一个。</p>
       {/if}
     </section>
 
@@ -253,10 +253,10 @@
     {#if canManage}
       <form class="flex flex-wrap items-end gap-2" onsubmit={importArchive}>
         <div>
-          <label class="label" for="icon-archive">Import library files from a zip</label>
+          <label class="label" for="icon-archive">从 zip 压缩包导入图库文件</label>
           <input id="icon-archive" type="file" accept=".zip,application/zip" class="block min-h-11 py-2.5 text-sm" bind:files={archive} />
         </div>
-        <button class="btn-secondary" disabled={importing || !archive?.length}>{importing ? 'Importing…' : 'Import'}</button>
+        <button class="btn-secondary" disabled={importing || !archive?.length}>{importing ? '正在导入…' : '导入'}</button>
       </form>
     {/if}
     {#if imported}<p role="status" class="text-sm text-green-700 dark:text-green-400">{imported}</p>{/if}
@@ -281,7 +281,7 @@
   </div>
 
   <p class="mt-8 max-w-3xl text-xs text-zinc-600 dark:text-zinc-400">
-    Icons are compiled by <a class="underline" href="https://forge.axonibyte.com/axonibyte/isolex">isolex</a>, the work of Axonibyte Innovations, LLC, under the
-    <a class="underline" href="https://forge.axonibyte.com/axonibyte/isolex/src/branch/main/LICENSE">Apache License 2.0</a>.
+    图标由 <a class="underline" href="https://forge.axonibyte.com/axonibyte/isolex">isolex</a> 编译，这是 Axonibyte Innovations, LLC 的作品，依据
+    <a class="underline" href="https://forge.axonibyte.com/axonibyte/isolex/src/branch/main/LICENSE">Apache License 2.0</a> 授权。
   </p>
 {/if}

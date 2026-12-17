@@ -162,7 +162,7 @@
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (!body.trim()) {
-      error = 'Write something first.';
+      error = '请先写点内容。';
       return;
     }
     error = '';
@@ -183,9 +183,9 @@
 <form class="space-y-2" onsubmit={save}>
   <div class="flex flex-wrap items-end justify-between gap-2">
     <label class="label mb-0" for="{id}-body">{label}</label>
-    <div class="flex gap-1" role="group" aria-label="Write or preview">
-      <button type="button" class="inline-flex min-h-11 items-center rounded px-3 text-sm aria-pressed:bg-zinc-200 aria-pressed:font-semibold dark:aria-pressed:bg-zinc-700" aria-pressed={tab === 'write'} onclick={() => (tab = 'write')}>Write</button>
-      <button type="button" class="inline-flex min-h-11 items-center rounded px-3 text-sm aria-pressed:bg-zinc-200 aria-pressed:font-semibold dark:aria-pressed:bg-zinc-700" aria-pressed={tab === 'preview'} onclick={showPreview}>Preview</button>
+    <div class="flex gap-1" role="group" aria-label="撰写或预览">
+      <button type="button" class="inline-flex min-h-11 items-center rounded px-3 text-sm aria-pressed:bg-zinc-200 aria-pressed:font-semibold dark:aria-pressed:bg-zinc-700" aria-pressed={tab === 'write'} onclick={() => (tab = 'write')}>撰写</button>
+      <button type="button" class="inline-flex min-h-11 items-center rounded px-3 text-sm aria-pressed:bg-zinc-200 aria-pressed:font-semibold dark:aria-pressed:bg-zinc-700" aria-pressed={tab === 'preview'} onclick={showPreview}>预览</button>
     </div>
   </div>
   <div class="relative" hidden={tab !== 'write'}>
@@ -208,7 +208,7 @@
       onblur={() => (typing = null)}
     ></textarea>
     {#if suggestions.length}
-      <ul id={listID} role="listbox" aria-label="People to mention" class="absolute left-0 z-20 mt-1 max-h-64 w-full max-w-sm overflow-y-auto rounded border border-zinc-300 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+      <ul id={listID} role="listbox" aria-label="可提及的人" class="absolute left-0 z-20 mt-1 max-h-64 w-full max-w-sm overflow-y-auto rounded border border-zinc-300 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
         {#each suggestions as person, i (person.id)}
           <li
             id="{listID}-{i}"
@@ -227,26 +227,26 @@
     {/if}
   </div>
   {#if tab === 'preview'}
-    <div class="comment-body min-h-28 rounded border border-zinc-300 p-3 dark:border-zinc-700" aria-label="Preview">
+    <div class="comment-body min-h-28 rounded border border-zinc-300 p-3 dark:border-zinc-700" aria-label="预览">
       {#if preview}
         <!-- Rendered and sanitized on the server (internal/markdown). -->
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         {@html preview}
       {:else}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing to preview.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">没有可预览的内容。</p>
       {/if}
     </div>
   {/if}
   <p id="{id}-hint" class="text-xs text-zinc-600 dark:text-zinc-400">
-    Markdown: **bold**, lists, tables, `code`, [links](https://example.com) and - [ ] task lists. Images from other sites show as links.{#if peoplePath}
-      Type @ to mention someone who can see this.{/if}
+    支持 Markdown：**粗体**、列表、表格、`代码`、[链接](https://example.com) 和 - [ ] 任务列表。来自其他站点的图片会显示为链接。{#if peoplePath}
+      输入 @ 可提及能看到此内容的人。{/if}
   </p>
   <ErrorMessage {error} />
   <div class="flex flex-wrap items-center gap-2">
     <button type="submit" class="btn-secondary" disabled={busy}>{saveLabel}</button>
-    {#if oncancel}<button type="button" class="btn-secondary" disabled={busy} onclick={oncancel}>Cancel</button>{/if}
+    {#if oncancel}<button type="button" class="btn-secondary" disabled={busy} onclick={oncancel}>取消</button>{/if}
     {#if uploadPath}
-      <label class="btn-secondary cursor-pointer" for="{id}-file">Attach a file</label>
+      <label class="btn-secondary cursor-pointer" for="{id}-file">添加附件</label>
       <input id="{id}-file" class="sr-only" type="file" disabled={busy} onchange={attach} />
     {/if}
   </div>

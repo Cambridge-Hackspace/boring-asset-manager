@@ -54,8 +54,8 @@ describe('AssistantPanel', () => {
     expect(await screen.findByText('Add a lathe')).toBeTruthy();
     // Markup the model writes is shown as it is, never rendered.
     expect(screen.getByText('<b>Adding</b> it.')).toBeTruthy();
-    expect(screen.getByText('Used Add assets')).toBeTruthy();
-    expect(screen.getByText('From Band saw')).toBeTruthy();
+    expect(screen.getByText('使用工具：Add assets')).toBeTruthy();
+    expect(screen.getByText('来自 Band saw')).toBeTruthy();
   });
 
   it('confirms the change waiting, and the page reads itself again after it', async () => {
@@ -68,22 +68,22 @@ describe('AssistantPanel', () => {
         `{"type":"done","conversation":${JSON.stringify(conversation)},"pending":null}\n`,
     });
     render(AssistantPanel);
-    expect(await screen.findByText('Confirm: Add assets')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText('确认：Add assets')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '确认' }));
     expect(await screen.findByText('Done.')).toBeTruthy();
     expect(sent.find((s) => s.method === 'POST')?.body).toEqual({ call: 't1', approve: true });
     expect(panel.version).toBe(before + 1);
-    expect(screen.queryByText('Confirm: Add assets')).toBeNull();
+    expect(screen.queryByText('确认：Add assets')).toBeNull();
   });
 
   it('says when a limit resets', async () => {
     fake({ 'POST /assistant/conversations/c1/messages': '{"error":"You have sent the 2 messages a day each person may send to the assistant. It resets at 00:00 UTC on 10 November.","resets_at":"2026-11-10T00:00:00Z"}' });
     render(AssistantPanel);
     await screen.findByText('Add a lathe');
-    await fireEvent.input(screen.getByLabelText('Message to Helper'), { target: { value: 'More' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await fireEvent.input(screen.getByLabelText('发给 Helper 的消息'), { target: { value: 'More' } });
+    await fireEvent.click(screen.getByRole('button', { name: '发送' }));
     const alert = await screen.findByText(/You have sent the 2 messages a day/);
-    expect(alert.textContent).toMatch(/It resets .+\./);
+    expect(alert.textContent).toMatch(/将在 .+ 重置。/);
     expect(alert.textContent).not.toContain('UTC on 10 November');
   });
 });

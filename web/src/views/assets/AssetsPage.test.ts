@@ -60,7 +60,7 @@ describe('AssetsPage', () => {
     });
     render(AssetsPage, { params: {} });
     await vi.waitFor(() => expect(calls).toBe(1));
-    await fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'tools' } });
+    await fireEvent.change(screen.getByRole('combobox', { name: '分类' }), { target: { value: 'tools' } });
     expect(await screen.findByRole('link', { name: 'Drill' })).toBeTruthy();
 
     answerFirst({ assets: [asset('a1', 'Drill'), asset('a2', 'Saw')] });
@@ -82,13 +82,13 @@ describe('AssetsPage', () => {
     });
     render(AssetsPage, { params: {} });
     const why = await screen.findByTestId('match-why');
-    expect(why.textContent).toBe('Found as TPU, narrower than Flexible filament');
+    expect(why.textContent).toBe('命中方式：TPU, narrower than Flexible filament');
     expect(why.closest('tr')!.textContent).toContain('Black TPU');
     expect(screen.getAllByTestId('match-why')).toHaveLength(1);
 
     await fireEvent.click(within(screen.getByTestId('search-suggestions')).getByRole('button', { name: 'TPE' }));
     expect(await screen.findByRole('link', { name: 'TPE spool' })).toBeTruthy();
-    expect((screen.getByLabelText('Search') as HTMLInputElement).value).toBe('TPE');
+    expect((screen.getByLabelText('搜索') as HTMLInputElement).value).toBe('TPE');
     expect(screen.queryByTestId('search-suggestions')).toBeNull();
   });
 
@@ -103,7 +103,7 @@ describe('AssetsPage', () => {
       }),
     });
     render(AssetsPage, { params: {} });
-    const marks = await screen.findAllByRole('img', { name: 'Scan template chosen by a tie between categories' });
+    const marks = await screen.findAllByRole('img', { name: '扫码模板由并列分类选定' });
     expect(marks).toHaveLength(1);
     expect(marks[0]!.closest('tr')!.textContent).toContain('Kettle');
   });
@@ -117,12 +117,12 @@ describe('AssetsPage', () => {
       'POST /spool': () => ({ status: 201, body: { added: [{ id: 'e1' }], already_waiting: [], skipped: [] } }),
     });
     render(AssetsPage, { params: {} });
-    expect(await screen.findByRole('img', { name: 'Label template chosen by a tie between categories' })).toBeTruthy();
-    await fireEvent.change(screen.getByLabelText('Condition'), { target: { value: 'problem' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Add all 2 to the print queue' }));
-    expect(await screen.findByText('Added 1 label to the print queue.')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Select Saw' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Add 1 to the print queue' }));
+    expect(await screen.findByRole('img', { name: '标签模板由并列分类选定' })).toBeTruthy();
+    await fireEvent.change(screen.getByLabelText('状态'), { target: { value: 'problem' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '将全部 2 个加入打印队列' }));
+    expect(await screen.findByText('已将 1 个标签加入打印队列。')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('checkbox', { name: '选择 Saw' }));
+    await fireEvent.click(screen.getByRole('button', { name: '将 1 个加入打印队列' }));
     const spooled = () => sent.filter((r) => r.method === 'POST' && r.path === '/spool');
     await vi.waitFor(() => expect(spooled().length).toBe(2));
     expect(spooled().map((r) => r.body)).toEqual([{ filter: { condition: 'problem' } }, { asset_ids: ['a2'] }]);
@@ -139,8 +139,8 @@ describe('AssetsPage', () => {
     await screen.findByRole('link', { name: 'Drill' });
     // The star sits in a column of its own: the name's cell is named by the name alone.
     expect(screen.getByRole('cell', { name: 'Drill' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Favorite Drill' }).closest('td')).not.toBe(screen.getByRole('cell', { name: 'Drill' }));
-    await fireEvent.change(screen.getByLabelText('Favorites'), { target: { value: 'true' } });
+    expect(screen.getByRole('button', { name: '收藏 Drill' }).closest('td')).not.toBe(screen.getByRole('cell', { name: 'Drill' }));
+    await fireEvent.change(screen.getByLabelText('收藏'), { target: { value: 'true' } });
     await vi.waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('favorite=true'))).toBe(true));
     expect(location.search).toContain('favorite=true');
     session.user = null;
@@ -159,8 +159,8 @@ describe('AssetsPage', () => {
     });
     render(AssetsPage, { params: {} });
     await screen.findByRole('link', { name: 'Saw' });
-    expect(screen.getByText('Confirmed, review overdue').className).toContain('chip-red');
-    await fireEvent.change(screen.getByLabelText('Review'), { target: { value: 'due' } });
+    expect(screen.getByText('已确认，审核已逾期').className).toContain('chip-red');
+    await fireEvent.change(screen.getByRole('combobox', { name: '审核' }), { target: { value: 'due' } });
     await vi.waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('review=due'))).toBe(true));
     expect(location.search).toContain('review=due');
   });
@@ -170,14 +170,14 @@ describe('AssetsPage', () => {
     fakeApi({ 'GET /categories': () => ({ categories: [category] }), 'GET /assets': () => ({ assets: [asset('a1', 'Drill')] }) });
     render(AssetsPage, { params: {} });
     await screen.findByRole('link', { name: 'Drill' });
-    expect(screen.queryByLabelText('Review')).toBeNull();
+    expect(screen.queryByLabelText('审核')).toBeNull();
   });
 
   it('offers the spool only to those who print labels', async () => {
     fakeApi({ 'GET /categories': () => ({ categories: [category] }), 'GET /assets': () => ({ assets: [asset('a1', 'Drill')] }) });
     render(AssetsPage, { params: {} });
     await screen.findByRole('link', { name: 'Drill' });
-    expect(screen.queryByRole('button', { name: /to the print queue/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /加入打印队列/ })).toBeNull();
   });
   it('underlines a query mistake under the search box, and builds queries', async () => {
     navigate('/assets', true);
@@ -197,9 +197,9 @@ describe('AssetsPage', () => {
     });
     render(AssetsPage, { params: {} });
     await screen.findByRole('link', { name: 'Drill' });
-    const box = screen.getByLabelText('Search');
+    const box = screen.getByLabelText('搜索');
     await fireEvent.input(box, { target: { value: 'field.colour = red' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await fireEvent.click(screen.getByRole('button', { name: '搜索' }));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('no field has the key "colour"');
     expect(document.querySelector('mark.query-fault')?.textContent).toBe('field.colour');
@@ -208,11 +208,11 @@ describe('AssetsPage', () => {
     expect(screen.queryByRole('link', { name: 'Drill' })).toBeNull();
 
     // The builder writes a query into the box, and searches with it.
-    await fireEvent.click(screen.getByRole('button', { name: 'Build a query' }));
-    await fireEvent.change(await screen.findByLabelText('Condition 1: what to search by'), { target: { value: 'field.size' } });
-    await fireEvent.change(screen.getByLabelText('Condition 1: how to compare'), { target: { value: '>' } });
-    await fireEvent.input(screen.getByLabelText('Condition 1: value'), { target: { value: '2' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Search with this query' }));
+    await fireEvent.click(screen.getByRole('button', { name: '构建查询' }));
+    await fireEvent.change(await screen.findByLabelText('条件 1：搜索字段'), { target: { value: 'field.size' } });
+    await fireEvent.change(screen.getByLabelText('条件 1：比较方式'), { target: { value: '>' } });
+    await fireEvent.input(screen.getByLabelText('条件 1：值'), { target: { value: '2' } });
+    await fireEvent.click(screen.getByRole('button', { name: '用此查询搜索' }));
     await screen.findByRole('link', { name: 'Drill' });
     expect((box as HTMLInputElement).value).toBe('field.size > 2');
     expect(searched.at(-1)).toBe('field.size > 2');
@@ -228,12 +228,12 @@ describe('AssetsPage', () => {
     });
     render(AssetsPage, { params: {} });
     await screen.findByRole('link', { name: 'Drill' });
-    const scanLinks = screen.getAllByRole('link', { name: 'Scan page' });
+    const scanLinks = screen.getAllByRole('link', { name: '扫码页' });
     expect(scanLinks.map((l) => l.getAttribute('href'))).toEqual(['/scan/a1']);
     expect(scanLinks[0]!.closest('tr')!.textContent).toContain('Drill');
     // In a column of its own, so the name's cell is named by the name alone.
     expect(screen.getByRole('cell', { name: 'Drill' })).toBeTruthy();
-    expect(screen.getByRole('columnheader', { name: 'Scan page' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: '扫码页' })).toBeTruthy();
   });
 
   describe('a search that finds one asset', () => {
@@ -281,8 +281,8 @@ describe('AssetsPage', () => {
       fakeApi(one());
       render(AssetsPage, { params: {} });
       await screen.findByRole('link', { name: 'Drill' });
-      await fireEvent.input(screen.getByLabelText('Search'), { target: { value: 'dri' } });
-      await fireEvent.change(screen.getByLabelText('Condition'), { target: { value: 'ok' } });
+      await fireEvent.input(screen.getByLabelText('搜索'), { target: { value: 'dri' } });
+      await fireEvent.change(screen.getByLabelText('状态'), { target: { value: 'ok' } });
       await new Promise((r) => setTimeout(r, 20));
       expect(location.pathname).toBe('/assets');
       await fireEvent.submit(screen.getByRole('search'));

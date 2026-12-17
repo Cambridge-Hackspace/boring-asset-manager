@@ -51,11 +51,11 @@ const described = (list: Described[] | undefined) => (list ?? []).map((c) => ({ 
 /** Says why a passkey did not answer, in words for the person. */
 export function passkeyMessage(err: unknown): string {
   if (err instanceof DOMException) {
-    if (err.name === 'NotAllowedError') return 'The passkey did not answer: it was cancelled, or took too long. Try again.';
-    if (err.name === 'InvalidStateError') return 'That passkey is registered already.';
-    if (err.name === 'SecurityError') return 'This browser refused the passkey for this address. Use BAM! at the address it was set up at.';
+    if (err.name === 'NotAllowedError') return '通行密钥没有响应：操作被取消，或等待时间过长。请重试。';
+    if (err.name === 'InvalidStateError') return '这把通行密钥已经注册过了。';
+    if (err.name === 'SecurityError') return '此浏览器拒绝为此地址使用通行密钥。请使用最初设置它时的地址访问 BAM!。';
   }
-  return err instanceof Error ? err.message : 'The passkey did not answer.';
+  return err instanceof Error ? err.message : '通行密钥没有响应。';
 }
 
 /** Registers a passkey: the browser makes one from the server's options. */
@@ -68,7 +68,7 @@ export async function createPasskey(options: CreationOptions): Promise<{ client_
       excludeCredentials: described(options.excludeCredentials),
     } as unknown as PublicKeyCredentialCreationOptions,
   })) as PublicKeyCredential | null;
-  if (!cred) throw new Error('No passkey was made.');
+  if (!cred) throw new Error('未能创建通行密钥。');
   const res = cred.response as AuthenticatorAttestationResponse;
   return { client_data_json: toBase64url(res.clientDataJSON), attestation_object: toBase64url(res.attestationObject) };
 }
@@ -82,7 +82,7 @@ export async function getPasskey(options: RequestOptions): Promise<PasskeyAssert
       allowCredentials: described(options.allowCredentials),
     } as unknown as PublicKeyCredentialRequestOptions,
   })) as PublicKeyCredential | null;
-  if (!cred) throw new Error('No passkey answered.');
+  if (!cred) throw new Error('没有收到通行密钥的响应。');
   const res = cred.response as AuthenticatorAssertionResponse;
   return {
     id: toBase64url(cred.rawId),

@@ -29,10 +29,10 @@
 
   function drawn(state: string): string {
     const these = drawnIn(names, (variants[state] ?? '').trim());
-    if (!(variants[state] ?? '').trim()) return 'Drawn plain.';
-    if (!these.length) return 'No icon is drawn in this variant yet.';
+    if (!(variants[state] ?? '').trim()) return '按普通图标绘制。';
+    if (!these.length) return '还没有图标使用此变体绘制。';
     const shown = these.slice(0, 3).join(', ') + (these.length > 3 ? ', …' : '');
-    return `${these.length} icon${these.length === 1 ? '' : 's'}: ${shown}.`;
+    return `${these.length} 个图标：${shown}。`;
   }
 
   async function save(event: SubmitEvent) {
@@ -41,7 +41,7 @@
     const out = Object.fromEntries(states.states.map((st) => [st, (variants[st] ?? '').trim()]));
     try {
       await request('PUT', '/icons/states', { variants: out });
-      status = 'The states are saved.';
+      status = '资产状态已保存。';
       onsaved();
     } catch (err) {
       error = messageOf(err);
@@ -50,11 +50,11 @@
 </script>
 
 <section class="card max-w-3xl" aria-labelledby="states-heading">
-  <h2 id="states-heading" class="text-lg font-semibold">Asset states</h2>
+  <h2 id="states-heading" class="text-lg font-semibold">资产状态</h2>
   <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
-    An asset in one of these states is drawn as its icon's variant for it, such as <span class="font-mono">switch-down</span>, when the build draws one, and as its
-    plain icon otherwise. In several, it shows the first, from the top, that its icon has. An icon has variants by opting into an axis, such as the one the
-    library's state badges start.
+    处于这些状态之一的资产，在构建中存在对应变体时（例如 <span class="font-mono">switch-down</span>）会以其图标的该变体绘制，否则以
+    普通图标绘制。若同时处于多个状态，则显示其图标从上到下拥有的第一个变体。图标通过加入轴来获得变体，例如
+    图库中状态徽标所起始的轴。
   </p>
   <form class="space-y-3" onsubmit={save}>
     <div class="grid gap-x-4 gap-y-3 sm:grid-cols-[auto_1fr]">
@@ -65,7 +65,7 @@
             id="state-{st}"
             class="input w-48 font-mono"
             bind:value={variants[st]}
-            placeholder="none"
+            placeholder="无"
             disabled={!canManage}
             aria-describedby="state-{st}-drawn"
           />
@@ -77,8 +77,8 @@
     {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
     {#if canManage}
       <div class="flex flex-wrap gap-2">
-        <button class="btn-primary">Save the states</button>
-        <button type="button" class="btn-secondary" onclick={() => (variants = { ...states.defaults })}>Use bam's defaults</button>
+        <button class="btn-primary">保存资产状态</button>
+        <button type="button" class="btn-secondary" onclick={() => (variants = { ...states.defaults })}>使用 bam 的默认值</button>
       </div>
     {/if}
   </form>

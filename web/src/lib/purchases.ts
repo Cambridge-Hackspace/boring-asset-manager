@@ -34,8 +34,8 @@ export function purchaseRequest(p: Purchase | undefined): PurchaseRequest {
 export function priceProblem(r: PurchaseRequest): string {
   const price = r.price.trim();
   if (!price) return '';
-  if (!/^\d*\.?\d+$/.test(price)) return 'Write the price as a number, such as 12.50, without a currency symbol.';
-  if (!/^[A-Za-z]{3}$/.test(r.currency.trim())) return 'Give the price’s currency, as its three-letter code, such as GBP.';
+  if (!/^\d*\.?\d+$/.test(price)) return '请将价格写为数字（例如 12.50），不要带货币符号。';
+  if (!/^[A-Za-z]{3}$/.test(r.currency.trim())) return '请填写价格所用币种的三字母代码，例如 GBP。';
   return '';
 }
 

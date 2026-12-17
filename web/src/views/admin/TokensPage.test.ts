@@ -45,25 +45,25 @@ describe('TokensPage', () => {
     render(TokensPage, { params: {} });
 
     const oldRow = (await screen.findByRole('cell', { name: 'Old script' })).closest('tr')!;
-    expect(oldRow.textContent).toContain('Revoked');
+    expect(oldRow.textContent).toContain('撤销');
     expect(within(oldRow).queryByRole('button')).toBeNull();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'New token' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Dashboard' } });
+    await fireEvent.click(screen.getByRole('button', { name: '新建令牌' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Dashboard' } });
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Counters' }));
-    await fireEvent.change(screen.getByLabelText('Expires after'), { target: { value: '' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
+    await fireEvent.change(screen.getByLabelText('有效期'), { target: { value: '' } });
+    await fireEvent.click(screen.getByRole('button', { name: '创建令牌' }));
 
-    expect(((await screen.findByLabelText('The new token')) as HTMLInputElement).value).toBe('bam_secret');
+    expect(((await screen.findByLabelText('新令牌')) as HTMLInputElement).value).toBe('bam_secret');
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ name: 'Dashboard', roles: [{ role_id: 'counters', scope_ids: [] }], expires_at: null });
     const row = (await screen.findByRole('cell', { name: 'Dashboard' })).closest('tr')!;
-    expect(row.textContent).toContain('Never expires');
-    await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.queryByLabelText('The new token')).toBeNull();
+    expect(row.textContent).toContain('永不过期');
+    await fireEvent.click(screen.getByRole('button', { name: '完成' }));
+    expect(screen.queryByLabelText('新令牌')).toBeNull();
 
-    await fireEvent.click(within(row).getByRole('button', { name: 'Revoke' }));
-    await fireEvent.click(within(within(row).getByRole('group')).getByRole('button', { name: 'Revoke' }));
-    await screen.findByText('Revoked Dashboard.');
+    await fireEvent.click(within(row).getByRole('button', { name: '撤销' }));
+    await fireEvent.click(within(within(row).getByRole('group')).getByRole('button', { name: '撤销' }));
+    await screen.findByText('已撤销 Dashboard。');
   });
 
   it('sends an expiry when one is chosen', async () => {
@@ -73,12 +73,12 @@ describe('TokensPage', () => {
       'POST /tokens': () => ({ status: 201, body: { token: { ...old, revoked_at: null }, secret: 'bam_x' } }),
     });
     render(TokensPage, { params: {} });
-    await screen.findByText('No tokens yet.');
-    await fireEvent.click(screen.getByRole('button', { name: 'New token' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Monthly' } });
-    await fireEvent.change(screen.getByLabelText('Expires after'), { target: { value: '30' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
-    await screen.findByLabelText('The new token');
+    await screen.findByText('尚无令牌。');
+    await fireEvent.click(screen.getByRole('button', { name: '新建令牌' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Monthly' } });
+    await fireEvent.change(screen.getByLabelText('有效期'), { target: { value: '30' } });
+    await fireEvent.click(screen.getByRole('button', { name: '创建令牌' }));
+    await screen.findByLabelText('新令牌');
     const expires = new Date((sent.find((r) => r.method === 'POST')!.body as { expires_at: string }).expires_at);
     const days = (expires.getTime() - Date.now()) / 86_400_000;
     expect(days).toBeGreaterThan(29.9);
@@ -100,7 +100,7 @@ describe('TokensPage', () => {
     });
     render(TokensPage, { params: {} });
     const row = (await screen.findByRole('cell', { name: 'Cabinet A' })).closest('tr')!;
-    expect(row.textContent).toContain('2 live connections, since');
-    expect(screen.getByRole('cell', { name: 'Old script' }).closest('tr')!.textContent).not.toContain('live');
+    expect(row.textContent).toContain('2 个实时连接，自');
+    expect(screen.getByRole('cell', { name: 'Old script' }).closest('tr')!.textContent).not.toContain('实时连接');
   });
 });
