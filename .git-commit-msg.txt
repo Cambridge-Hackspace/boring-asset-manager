@@ -1,7 +1,0 @@
-feat(i18n): translate the web UI and help topics into Simplified Chinese
-
-- Translate Svelte views, shared components, client-side messages and
-  built-in help content to Simplified Chinese
-- Update Vitest expectations and help/MCP tests for translated strings
-- Translate server-generated spool warnings shown in the print queue
-- Unify the "relay" terminology as 中继 across navigation and tests
