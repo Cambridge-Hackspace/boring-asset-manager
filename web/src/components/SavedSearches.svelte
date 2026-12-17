@@ -73,16 +73,16 @@
 {#if canSave || list.length}
   <div class="mb-4 space-y-2">
     <div class="flex flex-wrap items-start gap-3">
-      {#if canSave && !saving}<button type="button" class="btn-secondary" onclick={open}>Save as…</button>{/if}
+      {#if canSave && !saving}<button type="button" class="btn-secondary" onclick={open}>另存为…</button>{/if}
       {#if list.length}
         <details class="min-w-48 flex-1">
-          <summary class="inline-flex min-h-11 cursor-pointer items-center font-medium">Saved searches ({list.length})</summary>
+          <summary class="inline-flex min-h-11 cursor-pointer items-center font-medium">已保存的搜索 ({list.length})</summary>
           <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700">
             {#each list as s (s.id)}
               <li class="flex flex-wrap items-center gap-2 py-1">
                 <a class="inline-flex min-h-11 items-center underline" href={savedSearchHref(s)} title={s.search} onclick={(e) => choose(e, s)}>{s.name}</a>
                 {#if savedSearchNote(s)}<span class={s.problem ? 'chip-red' : 'text-xs text-zinc-600 dark:text-zinc-400'} title={s.problem?.message}>{savedSearchNote(s)}</span>{/if}
-                {#if s.mine}<span class="ml-auto"><ConfirmButton label="Delete" confirmLabel="Delete {s.name}" question="Delete the saved search {s.name}?" onconfirm={() => remove(s)} /></span>{/if}
+                {#if s.mine}<span class="ml-auto"><ConfirmButton label="删除" confirmLabel="删除 {s.name}" question="删除已保存的搜索 {s.name}？" onconfirm={() => remove(s)} /></span>{/if}
               </li>
             {/each}
           </ul>
@@ -90,16 +90,16 @@
       {/if}
     </div>
     {#if saving}
-      <form class="flex flex-wrap items-end gap-3" aria-label="Save as" onsubmit={save}>
+      <form class="flex flex-wrap items-end gap-3" aria-label="另存为" onsubmit={save}>
         <div>
-          <label class="label" for="saved-search-name">Title</label>
+          <label class="label" for="saved-search-name">标题</label>
           <input id="saved-search-name" class="input" required maxlength="100" bind:this={nameInput} bind:value={name} />
         </div>
         {#if canShare}
-          <label class="inline-flex min-h-11 items-center gap-2"><input type="checkbox" class="h-5 w-5" bind:checked={shared} /> Share with everyone who can read assets</label>
+          <label class="inline-flex min-h-11 items-center gap-2"><input type="checkbox" class="h-5 w-5" bind:checked={shared} /> 与所有能查看资产的人共享</label>
         {/if}
-        <button type="submit" class="btn-secondary">Save</button>
-        <button type="button" class="btn-secondary" onclick={() => (saving = false)}>Cancel</button>
+        <button type="submit" class="btn-secondary">保存</button>
+        <button type="button" class="btn-secondary" onclick={() => (saving = false)}>取消</button>
       </form>
     {/if}
     <ErrorMessage {error} />

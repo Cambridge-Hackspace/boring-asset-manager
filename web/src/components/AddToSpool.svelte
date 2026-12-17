@@ -4,7 +4,7 @@
 
   // Adds labels to the print queue (docs/printing.md), and says what that did. Only
   // for those with labels.print; the caller checks.
-  let { what, label = 'Add to the print queue' }: { what: () => SpoolAddRequest; label?: string } = $props();
+  let { what, label = '加入打印队列' }: { what: () => SpoolAddRequest; label?: string } = $props();
 
   let busy = $state(false);
   let status = $state('');
@@ -26,7 +26,7 @@
 <span class="inline-flex flex-wrap items-center gap-2">
   <button type="button" class="btn-secondary" disabled={busy} onclick={add}>{label}</button>
   <span class="text-sm" aria-live="polite">
-    {#if status}<span class="text-green-700 dark:text-green-400">{status}</span> <a class="underline" href="/spool">Open the print queue</a>{/if}
+    {#if status}<span class="text-green-700 dark:text-green-400">{status}</span> <a class="underline" href="/spool">打开打印队列</a>{/if}
     {#if error}<span class="text-red-700 dark:text-red-400">{error}</span>{/if}
   </span>
 </span>

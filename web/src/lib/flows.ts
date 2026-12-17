@@ -19,14 +19,14 @@ export type QuestionType = 'text' | 'long_text' | 'number' | 'date' | 'yes_no' |
 
 /** The types of question, in the order the editor offers them. */
 export const questionTypes: [QuestionType, string][] = [
-  ['text', 'Text'],
-  ['long_text', 'Long text'],
-  ['number', 'Number'],
-  ['date', 'Date'],
-  ['yes_no', 'Yes or no'],
-  ['choice', 'A choice'],
-  ['person', 'People'],
-  ['photo', 'A photo'],
+  ['text', '文本'],
+  ['long_text', '长文本'],
+  ['number', '数字'],
+  ['date', '日期'],
+  ['yes_no', '是或否'],
+  ['choice', '单选'],
+  ['person', '人员'],
+  ['photo', '照片'],
 ];
 
 /** One choice of a choice question: its value, the answer, and how it is shown (as the value, when empty). */

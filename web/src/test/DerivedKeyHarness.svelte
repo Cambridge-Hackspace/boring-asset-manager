@@ -8,7 +8,7 @@
   let key = $state(untrack(() => start));
 </script>
 
-<label for="q-label">Label</label>
+<label for="q-label">标签</label>
 <input id="q-label" bind:value={label} />
-<DerivedKey id="q-key" bind:value={key} from={label} {follows} what="key of question 1" lead="Used as" format={(k) => `{${k}}`} {warning} />
+<DerivedKey id="q-key" bind:value={key} from={label} {follows} what="问题 1 的键" lead="用作" format={(k) => `{${k}}`} {warning} />
 <output data-testid="key">{key}</output>

@@ -27,7 +27,7 @@
   const size = 12;
   const template = (icon: string): TemplateDoc => ({
     id: '',
-    name: 'Label icon',
+    name: '标签图标',
     units: 'mm',
     width: size * 2 + 2,
     height: size,
@@ -73,11 +73,11 @@
 </script>
 
 <div>
-  <h3 class="mb-2 text-sm font-medium">As it prints</h3>
+  <h3 class="mb-2 text-sm font-medium">打印效果</h3>
   {#if liveState === 'failed'}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">The label preview cannot be drawn in this browser.</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">此浏览器无法绘制标签预览。</p>
   {:else}
-    <div role="img" aria-label="{name} as it prints in black and white on a 12 mm label: shaded, and as an outline" class="w-fit">
+    <div role="img" aria-label="{name} 在 12 毫米标签上的黑白打印效果：阴影和轮廓" class="w-fit">
       <canvas
         bind:this={canvas}
         class="block rounded border border-zinc-300 bg-white [image-rendering:pixelated]"
@@ -85,7 +85,7 @@
       ></canvas>
     </div>
     <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-      {drawn ? 'Shaded, and as an outline, at 203 dots an inch, enlarged.' : 'Drawing…'}
+      {drawn ? '阴影与轮廓，203 DPI，已放大显示。' : '正在绘制…'}
     </p>
   {/if}
 </div>

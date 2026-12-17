@@ -36,7 +36,7 @@
   });
 
   const href = (l: SuggestedLine) => (l.asset_id ? `/assets/${encodeURIComponent(l.asset_id)}` : `/categories/${encodeURIComponent(l.category_id ?? '')}`);
-  const level = (l: SuggestedLine) => `${l.level}${l.unit ? ` ${l.unit}` : ''}${l.threshold ? ` of ${l.threshold}` : ''}`;
+  const level = (l: SuggestedLine) => `${l.level}${l.unit ? ` ${l.unit}` : ''}${l.threshold ? `（阈值 ${l.threshold}）` : ''}`;
 
   async function create(event: SubmitEvent) {
     event.preventDefault();
@@ -60,20 +60,20 @@
   }
 </script>
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm">
-  <a class="underline" href="/orders">Orders</a>
+<nav aria-label="面包屑导航" class="mb-2 text-sm">
+  <a class="underline" href="/orders">采购单</a>
 </nav>
-<h1 class="mb-1 text-3xl font-bold">Start orders</h1>
-<p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">What is running low, by the vendor of its preferred catalog entry, with enough packs to bring it back to its threshold. Each vendor gets a draft order.</p>
+<h1 class="mb-1 text-3xl font-bold">开始采购</h1>
+<p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">库存偏低的物品，按其优先目录条目的供应商分组，并给出足以恢复到阈值的包数。每个供应商生成一张草稿采购单。</p>
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
 {:else}
   {#if groups.length === 0}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing running low has a preferred catalog entry from a vendor you order from.</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">库存偏低的物品中，没有来自你向其下单的供应商的优先目录条目。</p>
   {:else}
-    <form class="max-w-3xl space-y-6" aria-label="Orders to start" onsubmit={create}>
+    <form class="max-w-3xl space-y-6" aria-label="待创建的采购单" onsubmit={create}>
       {#each groups as g (g.vendor_id)}
         <fieldset class="card space-y-2">
           <legend class="text-lg font-semibold">{g.vendor_name}</legend>
@@ -82,28 +82,28 @@
               <label class="flex min-h-11 grow items-center gap-2 text-sm">
                 <input type="checkbox" bind:checked={c.on} />
                 <span>
-                  <span class="font-medium">{c.line.name}</span>: {level(c.line)}.
+                  <span class="font-medium">{c.line.name}</span>：{level(c.line)}。
                   {#if c.line.part_number}<span class="font-mono">{c.line.part_number}</span>{/if}
                   {c.line.description}{c.line.pack_size || c.line.pack_unit ? ` (${[c.line.pack_size ?? '', c.line.pack_unit ?? ''].join(' ').trim()})` : ''}{c.line.unit_price
-                    ? `, ${c.line.unit_price} ${c.line.currency ?? ''} a pack`
+                    ? `，每包 ${c.line.unit_price} ${c.line.currency ?? ''}`
                     : ''}
                 </span>
               </label>
               <div class="w-24">
-                <label class="label" for="start-{g.vendor_id}-{i}">Packs</label>
+                <label class="label" for="start-{g.vendor_id}-{i}">包数</label>
                 <input id="start-{g.vendor_id}-{i}" class="input" type="number" min="1" max="1000000" disabled={!c.on} bind:value={c.quantity} />
               </div>
             </div>
           {/each}
         </fieldset>
       {/each}
-      <button type="submit" class="btn-primary" disabled={busy || chosen === 0}>Create drafts</button>
+      <button type="submit" class="btn-primary" disabled={busy || chosen === 0}>创建草稿</button>
     </form>
   {/if}
 
   {#if onOrder.length}
     <section class="mt-6 max-w-3xl" aria-labelledby="on-order-heading">
-      <h2 id="on-order-heading" class="section-title mb-2">Already on order</h2>
+      <h2 id="on-order-heading" class="section-title mb-2">已列入采购单</h2>
       <ul class="text-sm">
         {#each onOrder as l, i (i)}
           <li class="flex min-h-11 flex-wrap items-center gap-x-2">
@@ -116,8 +116,8 @@
   {/if}
   {#if without.length}
     <section class="mt-6 max-w-3xl" aria-labelledby="without-heading">
-      <h2 id="without-heading" class="section-title mb-2">No preferred catalog entry</h2>
-      <p class="mb-1 text-sm text-zinc-600 dark:text-zinc-400">Running low, but not from a vendor you order from: choose a preferred entry on its Catalog tab.</p>
+      <h2 id="without-heading" class="section-title mb-2">没有优先目录条目</h2>
+      <p class="mb-1 text-sm text-zinc-600 dark:text-zinc-400">库存偏低，但不是来自你向其下单的供应商：请在其“采购目录”页签中选择一个优先条目。</p>
       <ul class="text-sm">
         {#each without as l, i (i)}
           <li><a class="inline-flex min-h-11 items-center underline" href={href(l)}>{l.name}</a></li>

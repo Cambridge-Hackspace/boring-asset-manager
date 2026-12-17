@@ -1,9 +1,9 @@
-# Reports
+# 报表
 
-A report finds assets with a filter, such as everything running low or everything lent out, and shows them as tables and charts. Open **Reports** to run one; it prints without the menus, and each table downloads as CSV or as an Excel workbook. **Download all as Excel** puts every table in one workbook. **PDF…** downloads the whole report as a PDF, with its charts, on Letter or A4, upright or turned, and, if you ask, each asset's photo and label beside it.
+报表通过筛选条件查找资产，例如所有库存偏低的或所有已借出的资产，并以表格和图表展示结果。打开 **报表** 运行报表；打印时会隐藏菜单，每张表格都可以下载为 CSV 或 Excel 工作簿。**全部下载为 Excel** 会将所有表格放入同一个工作簿。**PDF…** 可将整份报表（包括图表）下载为 PDF，可选择 Letter 或 A4、纵向或横向；如有需要，还可以附上每项资产的照片和标签。
 
-**PDF…** on the asset list also makes a **sheet per asset**, a page each with its photo, its codes drawn, its label, where it is, its condition, its loan, its fields and its recent history, for insurance or a machine's binder; **Sheet PDF** on an asset's page makes its own. Or it makes a **stocktake checklist**: the assets grouped by where they are, in order, so you can walk the rooms ticking each one found and writing down how many.
+资产列表中的 **PDF…** 还可以生成 **每项资产一页的文档**，每页包含照片、绘制出的编号、标签、存放位置、状态、借出记录、字段和近期历史记录，适合保险理赔或机器档案；资产页面上的 **单页 PDF** 则生成该资产自己的页面。它还可以生成 **盘点清单**：资产按存放位置分组并排序，方便你逐间巡查，勾选找到的每一项，并写下数量。
 
-Those who manage reports create and edit them. A report can keep the assets bought from a vendor, those bought between two dates, or those whose warranty ends before a date, or those a contract covers. A table's columns use the same placeholders as labels, among them where an asset came from, such as `{{asset.purchase.price}}`, which is blank for those who may not see prices, the contract covering it, such as `{{asset.contract.end_date}}`, and how many assets need it through links such as *depends on*, `{{asset.needed_by_all}}`, to rank what would stop most if it did ([Links](/help/links)); a chart groups and counts assets, or shows stock used and loans made over time.
+管理报表的人可以创建和编辑报表。报表可以只保留从某个供应商购买的资产、在某个日期区间内购买的资产、保修在某个日期前结束的资产，或某份合同覆盖的资产。表格列使用与标签相同的占位符，其中包括资产的来源信息，例如 `{{asset.purchase.price}}`（无权查看价格的人看不到它）、覆盖该资产的合同，例如 `{{asset.contract.end_date}}`，以及通过 *依赖于* 这类链接依赖该资产的资产数量 `{{asset.needed_by_all}}`，用于排列一旦缺失影响最大的资产（[链接](/help/links)）；图表可以对资产分组并计数，也可以展示一段时间内的库存使用量和借出次数。
 
-**Scan templates** are kept here too: what scanning an asset shows. See [Scanning](/help/scanning).
+**扫码模板** 也保存在这里：它们决定扫描资产时显示的内容。参见[扫码](/help/scanning)。

@@ -60,15 +60,15 @@
   }
 </script>
 
-<form class="card max-w-2xl space-y-4" onsubmit={save} aria-label={start ? `Edit ${start.name}` : 'New channel'}>
+<form class="card max-w-2xl space-y-4" onsubmit={save} aria-label={start ? `编辑 ${start.name}` : '新建渠道'}>
   <ErrorMessage {error} />
   <div class="grid gap-4 sm:grid-cols-2">
     <div>
-      <label class="label" for="{prefix}-name">Name</label>
+      <label class="label" for="{prefix}-name">名称</label>
       <input id="{prefix}-name" class="input" required maxlength="255" bind:value={name} />
     </div>
     <div>
-      <label class="label" for="{prefix}-driver">Service</label>
+      <label class="label" for="{prefix}-driver">服务</label>
       <select id="{prefix}-driver" class="input" bind:value={driver} onchange={changeDriver}>
         {#each drivers as d (d.driver)}<option value={d.driver}>{d.label}</option>{/each}
       </select>
@@ -77,7 +77,7 @@
 
   {#each info?.options ?? [] as o (o.name)}
     <div>
-      <label class="label" for="{prefix}-opt-{o.name}">{o.label}{o.required ? '' : ' (optional)'}</label>
+      <label class="label" for="{prefix}-opt-{o.name}">{o.label}{o.required ? '' : '（可选）'}</label>
       {#if o.multiline}
         <textarea
           id="{prefix}-opt-{o.name}"
@@ -86,7 +86,7 @@
           autocomplete="off"
           spellcheck="false"
           required={o.required && !keeps(o.name)}
-          placeholder={keeps(o.name) ? 'Set; leave blank to keep it' : ''}
+          placeholder={keeps(o.name) ? '已设置；留空则保留' : ''}
           aria-describedby="{prefix}-opt-{o.name}-help"
           bind:value={options[o.name]}
         ></textarea>
@@ -97,27 +97,27 @@
           type={o.secret ? 'password' : 'text'}
           autocomplete="off"
           required={o.required && !keeps(o.name)}
-          placeholder={keeps(o.name) ? 'Set; leave blank to keep it' : ''}
+          placeholder={keeps(o.name) ? '已设置；留空则保留' : ''}
           aria-describedby="{prefix}-opt-{o.name}-help"
           bind:value={options[o.name]}
         />
       {/if}
       <p id="{prefix}-opt-{o.name}-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-        {o.description}{o.secret ? ' It is never shown again once saved.' : ''}
+        {o.description}{o.secret ? ' 保存后将不再显示。' : ''}
       </p>
     </div>
   {/each}
 
   <fieldset class="space-y-2">
-    <legend class="label">Send a message when</legend>
+    <legend class="label">发送消息的时机</legend>
     {#each events as e (e.kind)}
       <label class="flex items-center gap-2 text-sm"><input type="checkbox" value={e.kind} bind:group={subscribed} /> {e.label}</label>
     {/each}
   </fieldset>
-  <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={enabled} /> Enabled</label>
+  <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={enabled} /> 已启用</label>
 
   <div class="flex flex-wrap gap-2">
-    <button type="submit" class="btn-primary" disabled={busy}>{start ? 'Save channel' : 'Create channel'}</button>
-    <button type="button" class="btn-secondary" onclick={oncancel}>Cancel</button>
+    <button type="submit" class="btn-primary" disabled={busy}>{start ? '保存渠道' : '创建渠道'}</button>
+    <button type="button" class="btn-secondary" onclick={oncancel}>取消</button>
   </div>
 </form>

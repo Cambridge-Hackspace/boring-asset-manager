@@ -1,18 +1,18 @@
-# Getting started
+# 入门指南
 
-BAM! keeps track of a space's things: what there is, where it is, who has it, and how much is left.
+BAM! 可以记录一个空间里的物品：有哪些、放在哪里、在谁手上，以及还剩多少。
 
-- **Assets** are the things themselves: a drill, a bin of screws, a spool of filament. See [Assets](/help/assets).
-- **Categories** group assets and give them fields to fill in, such as a serial number. See [Categories and fields](/help/categories).
-- **Labels** print an asset's name and codes, to stick on it. See [Labels and printing](/help/labels).
-- **Scanning** a label's code shows what the asset is and what you can do with it. See [Scanning](/help/scanning).
+- **资产**就是物品本身：电钻、一盒螺丝、一卷耗材。参见[资产](/help/assets)。
+- **分类**用于归类资产，并为它们指定需要填写的字段，例如序列号。参见[分类与字段](/help/categories)。
+- **标签**用于打印资产的名称和编号，再贴到资产上。参见[标签与打印](/help/labels)。
+- **扫码**读取标签上的编码后，会显示资产是什么，以及你可以对它做什么。参见[扫码](/help/scanning)。
 
-What you see depends on your roles: the menu at the top shows the parts you can use. On a phone they are behind **Menu**. Everyday pages sit on their own. The rest are gathered under **Catalog** (categories, fields, link types, hooks and icons), **Labels** (templates, images and printers) and **Admin** (users, roles, API tokens, notifications, backups, and import and export). Each of those opens its first page, with a row of its pages beneath the menu, and the home page lists them the same way. If something you need is missing, ask whoever manages users.
+你能看到哪些内容取决于你的角色：顶部菜单只显示你可以使用的部分。在手机上，它们都在 **菜单** 下。常用页面单独排列，其余页面分别归在 **基础数据**（分类、字段、关联类型、钩子和图标）、**标签打印**（模板、图片和打印机）和 **管理**（用户、角色、API 令牌、通知、备份以及导入和导出）下。点击其中一组会打开它的第一个页面，菜单下方会显示该组各页面的入口，首页也以相同方式列出。如果找不到需要的功能，请询问管理用户的人。
 
-Setting BAM! up for the first time, the home page lists the steps, ticking each off as it is done: naming yourself, adding a printer, creating categories, a role for members and the people who use it, and, if you like, making some categories public and adding a notification channel.
+首次设置 BAM! 时，首页会列出步骤，并在完成每一项后打勾：为自己命名、添加打印机、创建分类、为普通成员和使用者设置角色；如果愿意，还可以将某些分类设为公开，并添加通知渠道。
 
-The home page opens with a **Search** field, which finds assets as the asset list does and shows them there. Press `/` anywhere on the home page to go to it. A search that finds exactly one asset can open it straight away instead, on its scan page or its own page, as [the asset list](/help/assets) explains.
+首页打开时有一个 **搜索** 字段，它的查找方式与资产列表相同，也会在那里显示结果。在首页任意位置按 `/` 即可跳到该字段。如果一次搜索恰好找到一个资产，可以直接打开它，而不是显示结果列表：可以打开它的扫码页面，或打开它自己的页面，具体说明见[资产列表](/help/assets)。
 
-Every page has a **Help** link at the top that opens the help for that page.
+每个页面顶部都有 **帮助** 链接，点击即可打开对应页面的帮助。
 
-BAM! is light or dark as your device is. To choose for yourself, use **Light**, **System** or **Dark** at the bottom of any page. Signed in, the choice follows you to every device you sign in on.
+BAM! 会跟随设备设置使用浅色或深色外观。如需自行选择，请使用任意页面底部的 **浅色**、**跟随系统** 或 **深色**。登录后，你的选择会同步到所有已登录的设备。

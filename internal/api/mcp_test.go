@@ -164,7 +164,7 @@ func TestMCPFirstTools(t *testing.T) {
 		}
 	}
 	read, err := cs.ReadResource(context.Background(), &mcp.ReadResourceParams{URI: "bam://help/start"})
-	if err != nil || len(read.Contents) != 1 || !strings.HasPrefix(read.Contents[0].Text, "# Getting started\n") {
+	if err != nil || len(read.Contents) != 1 || !strings.HasPrefix(read.Contents[0].Text, "# 入门指南\n") {
 		t.Errorf("help: %v %+v", err, read)
 	}
 	if init := cs.InitializeResult(); init == nil || !strings.Contains(init.Instructions, mcpserver.GuideURI) || !strings.Contains(init.Instructions, `"Assistant"`) {

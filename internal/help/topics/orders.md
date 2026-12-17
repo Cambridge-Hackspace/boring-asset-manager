@@ -1,36 +1,36 @@
-# Orders
+# 采购单
 
-A **purchase order** is what your space orders from one of its vendors: lines drawn from the vendor's catalog or written freely, with how many packs of each and what each costs. Find them under **Orders**, in **Catalog**, newest first. Choose a state to see only those, or search by number, the vendor's reference, the vendor, or a line.
+**采购单**记录你所在空间向某个供应商订购的内容：可以从供应商的采购目录中选取条目，也可以自由填写，包括每种物品要买几包以及每包的价格。在 **基础数据** 的 **采购单** 下查看，最新的排在最前。选择状态可以只看对应状态的采购单，也可以按采购单号、供应商参考编号、供应商或某一条明细搜索。
 
-## Starting an order
+## 创建采购单
 
-- **New order** makes a draft: choose the vendor, then add lines **From the vendor's catalog**, which brings each entry's part number, pack and price, or **Add a line** for anything else, such as delivery.
-- **Start orders from what is low**, on the **Orders** page or the home page's **Running low** list, suggests a draft for each vendor: everything running low with a preferred catalog entry, with enough packs to bring it back to its threshold. Untick what you don't want, change the packs, and choose **Create drafts**. What is already on an open order is listed apart, so nothing is ordered twice.
-- A new order is delivered where the last one was, unless you change it.
+- **新建采购单** 会创建草稿：选择供应商，然后通过 **从目录添加** 添加明细，它会带入每个条目的料号、包装规格和价格；其他内容（例如运费）则用 **添加明细行** 添加。
+- **采购单** 页面或首页 **库存偏低** 列表上的 **从库存偏低的物品开始采购**，会为每个供应商建议一份草稿：包含所有库存偏低且已有首选目录条目的物品，并给出足够恢复到阈值的包数。取消勾选不需要的条目，修改包数，然后选择 **创建草稿**。已经在未完成采购单上的物品会单独列出，以免重复订购。
+- 新采购单默认送货到上次使用的地址，除非你更改它。
 
-An order has one currency. A catalog entry priced in another comes without its price.
+一张采购单只能使用一种货币。以其他货币计价的目录条目在加入时不会带价格。
 
-## Placing, receiving and canceling
+## 下单、收货和取消
 
-1. **Place order** marks a draft as sent to the vendor. **PDF** downloads it to send: to whom, where to deliver it, its lines and total.
-2. **Receive…** opens the delivery. Each line still to come shows the packs arriving, all of them unless you change it, and what that does:
-   - a line for something **counted by quantity** restocks it, by the packs times the pack's size unless you say otherwise;
-   - a line for a **category** makes its assets, one per pack unless you say otherwise, **like** one already there (its fields, place, and the next codes in its series) or with a name you give. Each gets the order's vendor, dates, number and price in its **Purchase** section;
-   - anything else is counted in.
+1. **下单** 会将草稿标记为已发送给供应商。**PDF** 可下载后发给供应商：其中包含收件方、送货地址、明细和合计。
+2. **收货…** 会打开发货单。每条仍待收货的明细会显示本次到达的包数（默认全部到达，除非你修改），以及这样会产生什么结果：
+   - 按**数量计数**的物品明细会增加库存，除非另有填写，否则增加数量为包数乘以每包数量；
+   - **分类**明细会创建资产，除非另有填写，每个包创建一项资产，可**类似**一项已有资产（沿用其字段、存放位置以及该系列接下来的编号），或使用你指定的名称。每项新资产都会在其 **购买** 部分写入采购单的供应商、日期、单号和价格；
+   - 其他内容只记录数量。
 
-   Tick **Add the new assets' labels to the print queue** to print them. An order received in parts is **Partly received** until the last comes.
-3. **Cancel order** stops one that has been placed: what came stays, and the rest is not expected. A draft is deleted instead.
+   勾选 **将新资产的标签加入打印队列** 可打印它们。分批收货的采购单会保持 **部分收货** 状态，直到全部到齐。
+3. **取消采购单**会停止一张已下单的采购单：已到货的保留，其余不再收货。草稿则会被删除。
 
-While an order is on its way you can still add lines, change quantities and prices, and set when it is expected; a line something has come of keeps at least what came. Once received or canceled, only its reference and notes change.
+采购单在途中时，你仍然可以添加明细、修改数量和价格，以及设置预计到货时间；已经有到货的明细至少会保留已到货的数量。一旦收货或取消，就只能修改参考编号和备注。
 
-## Numbers
+## 编号
 
-Orders are numbered one after another, shown as **PO-0012** unless whoever manages settings chose another prefix or padding, under **Admin › Import & export**. Changing it changes how every order is shown from then on; assets already received keep the order number they were given.
+采购单按顺序编号，显示为 **PO-0012**，除非管理设置的人在 **管理 › 导入与导出** 下选择了其他前缀或补零位数。更改编号设置会改变之后所有采购单的显示方式；已经收货的资产会保留当时获得的采购单号。
 
-## Who can see and change them
+## 谁可以查看和修改采购单
 
-An order follows its vendor: anyone who can see the vendor sees its orders. Its prices show only to those who may see prices, the **See prices** permission, in the vendor's scopes, or in every scope for a vendor in none.
+采购单跟随其供应商：能看到供应商的人就能看到它的采购单。价格只对在供应商的范围内拥有 **查看价格** 权限的人可见；若供应商不属于任何范围，则只对在所有范围内拥有该权限的人可见。
 
-Making, changing, placing, canceling and deleting orders takes the **Manage vendors** permission, in the vendor's scopes. Receiving takes **Record stock** for what it restocks, and **Edit assets** where the assets it makes go. See [People and permissions](/help/people).
+创建、修改、下单、取消和删除采购单需要供应商范围内的 **管理供应商** 权限。收货会补充库存时，需要相应物品的 **记录库存** 权限；会创建资产时，需要在资产归档到的位置拥有 **编辑资产** 权限。参见[人员与权限](/help/people)。
 
-A notification channel can tell you when an order is placed, or a delivery is received (see [Notifications](/help/notifications)).
+通知渠道可以在采购单已下单或发货已收货时通知你（参见[通知](/help/notifications)）。

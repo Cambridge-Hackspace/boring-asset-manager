@@ -54,7 +54,7 @@
       const wrap = (j: number) => (contours[c]!.closed ? nodes[(j + nodes.length) % nodes.length] : nodes[j]);
       const t = toggled(nodes[k]!, wrap(k + 1), wrap(k - 1));
       next[c]!.nodes[k] = { ...t, ...(t.in ? { in: kept(e, t.in) } : {}), ...(t.out ? { out: kept(e, t.out) } : {}) };
-      editor.update(index, withContours(doc, e, next), 'Make a point ' + (nodes[k]!.smooth ? 'sharp' : 'smooth'));
+      editor.update(index, withContours(doc, e, next), '将节点变为' + (nodes[k]!.smooth ? '尖角' : '平滑'));
       return;
     }
     const start = $state.snapshot(e) as TemplateElement;
@@ -68,7 +68,7 @@
     if (!d.moved) {
       if (Math.abs(event.clientX - d.x0) + Math.abs(event.clientY - d.y0) < 2) return;
       d.moved = true;
-      editor.begin('Move a point');
+      editor.begin('移动节点');
     }
     const node = d.contours[d.c]!.nodes[d.k]!;
     const from = d.what === 'p' ? node.p : (node[d.what] ?? node.p);
@@ -118,7 +118,7 @@
     const least = e.shape === 'polygon' ? (c.closed ? 3 : 2) : 2;
     if (c.nodes.length <= least) return false;
     const next = contours.map((ct, i) => (i === chosen!.c ? { ...ct, nodes: ct.nodes.filter((_, k) => k !== chosen!.k) } : ct));
-    editor.update(index, withContours(doc, e, next), 'Delete a point');
+    editor.update(index, withContours(doc, e, next), '删除节点');
     chosen = null;
     return true;
   }
@@ -144,7 +144,7 @@
     nodes[b.k] = split.a;
     nodes[(b.k + 1) % n] = split.b;
     nodes.splice(b.k + 1, 0, split.mid);
-    editor.update(index, withContours(doc, e, next), 'Add a point');
+    editor.update(index, withContours(doc, e, next), '添加节点');
     chosen = { c: b.c, k: b.k + 1 };
     return true;
   }

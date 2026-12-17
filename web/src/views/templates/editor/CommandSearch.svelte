@@ -49,19 +49,19 @@
     class="mx-auto mt-24 w-[min(32rem,calc(100%-2rem))] rounded-md border border-zinc-300 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
     role="dialog"
     aria-modal="true"
-    aria-label="Search actions"
+    aria-label="搜索操作"
   >
     <input
       bind:this={input}
       bind:value={query}
       class="w-full border-b border-zinc-200 bg-transparent px-3 py-2 text-sm outline-none dark:border-zinc-800"
       role="combobox"
-      aria-label="Search actions"
+      aria-label="搜索操作"
       aria-expanded="true"
       aria-controls="command-list"
       aria-autocomplete="list"
       aria-activedescendant={found.length ? `command-${active}` : undefined}
-      placeholder="Search actions…"
+      placeholder="搜索操作…"
       autocomplete="off"
       spellcheck="false"
       onkeydown={keydown}
@@ -69,7 +69,7 @@
         if (!(e.relatedTarget instanceof Element && e.relatedTarget.closest('#command-list'))) onclose();
       }}
     />
-    <ul id="command-list" role="listbox" aria-label="Actions" class="max-h-80 overflow-y-auto py-1 text-sm">
+    <ul id="command-list" role="listbox" aria-label="操作" class="max-h-80 overflow-y-auto py-1 text-sm">
       {#each found as c, i (c.name)}
         <li
           id="command-{i}"
@@ -86,7 +86,7 @@
           {#if c.keys}<kbd class="font-sans text-xs opacity-70">{c.keys}</kbd>{/if}
         </li>
       {:else}
-        <li class="px-3 py-1 text-zinc-600 dark:text-zinc-400">No action by that name.</li>
+        <li class="px-3 py-1 text-zinc-600 dark:text-zinc-400">没有找到该名称的操作。</li>
       {/each}
     </ul>
   </div>

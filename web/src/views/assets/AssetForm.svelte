@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ApiError, request } from '../../lib/api';
-  import { assetPayload, type AssetCopy, type CopiedLink, errorTarget, inputType, keptValues, placeLink, placeOf, stockDraft, type StockDraft } from '../../lib/assets';
+  import { assetPayload, codeRulesLabel, codeTypeLabel, type AssetCopy, type CopiedLink, errorTarget, inputType, keptValues, placeLink, placeOf, stockDraft, type StockDraft } from '../../lib/assets';
   import { messageOf } from '../../lib/errors';
   import { nfcAvailable, readTagSerial } from '../../lib/nfc';
   import { attachmentUrl, UNCATEGORIZED, type Attachment, type AssetWithDetails, type Category, type EffectiveField, type Field, type GeneratorInfo, type PurchaseRequest, type RelationType, type Vendor } from '../../lib/models';
@@ -230,7 +230,7 @@
     try {
       const { code } = await request<{ code: string }>('GET', `/generators/${encodeURIComponent(genType)}/next-code`);
       if (code) codes[genType] = code;
-      else codeNotes = { ...codeNotes, [genType]: 'No code of this type ends in a number yet: type the first, such as HS-001, and the next follow it.' };
+      else codeNotes = { ...codeNotes, [genType]: '此类型的编号还没有以数字结尾的：请先输入第一个，例如 HS-001，之后会自动接续。' };
     } catch (err) {
       codeNotes = { ...codeNotes, [genType]: messageOf(err) };
     }
@@ -244,7 +244,7 @@
     }
     const stop = new AbortController();
     tagListening = stop;
-    codeNotes = { ...codeNotes, [genType]: 'Hold the tag to the back of the phone.' };
+    codeNotes = { ...codeNotes, [genType]: '将标签贴在手机背面。' };
     try {
       codes[genType] = await readTagSerial(stop.signal);
       codeNotes = { ...codeNotes, [genType]: '' };
@@ -355,38 +355,38 @@
     [help, errorFor === target ? `${target}-error` : undefined].filter(Boolean).join(' ') || undefined;
 </script>
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm">
-  <a class="underline" href="/assets">Assets</a>
+<nav aria-label="面包屑导航" class="mb-2 text-sm">
+  <a class="underline" href="/assets">资产</a>
   {#if original}<span aria-hidden="true" class="mx-1 text-zinc-400">/</span><a class="underline" href="/assets/{encodeURIComponent(id)}">{original.asset.name}</a>{/if}
   {#if likeName}<span aria-hidden="true" class="mx-1 text-zinc-400">/</span><a class="underline" href="/assets/{encodeURIComponent(like)}">{likeName}</a>{/if}
 </nav>
-<h1 class="mb-4 text-2xl font-bold">{isNew ? (like ? 'New asset like this one' : 'New asset') : 'Edit asset'}</h1>
+<h1 class="mb-4 text-2xl font-bold">{isNew ? (like ? '新建类似资产' : '新建资产') : '编辑资产'}</h1>
 {#if likeName}
   <p class="-mt-2 mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-    Filled in from {likeName}, to change what differs. Its condition, loans and history are its own; nothing is saved until you create it.
+    已从 {likeName} 预填，只需修改不同之处。它的状态、借出和历史记录独立；创建之前不会保存任何内容。
   </p>
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
 {:else}
   <form class="max-w-3xl space-y-6" onsubmit={save} novalidate>
     {#if made.length}
       <p role="status" class="text-sm text-green-700 dark:text-green-400">
-        Created {#each made as m, i (m.id)}{#if i > 0}, {/if}<a class="underline" href="/assets/{encodeURIComponent(m.id)}">{m.name}</a>{/each}. The form is ready for the next.
+        已创建 {#each made as m, i (m.id)}{#if i > 0}、{/if}<a class="underline" href="/assets/{encodeURIComponent(m.id)}">{m.name}</a>{/each}。表单已为下一个资产准备好。
       </p>
     {/if}
     {#if error && !errorFor}<ErrorMessage {error} />{/if}
 
     <div class="card space-y-4">
       <div>
-        <label class="label" for="asset-name">Name</label>
+        <label class="label" for="asset-name">名称</label>
         <input id="asset-name" class="input" required bind:this={nameInput} bind:value={name} />
       </div>
       <fieldset>
-        <legend class="label">Categories</legend>
+        <legend class="label">分类</legend>
         {#if tree.length === 0}
-          <p class="text-sm text-zinc-600 dark:text-zinc-400">No categories yet; the asset will be Uncategorized.</p>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">还没有分类；该资产将归入未分类。</p>
         {:else}
           <ul class="max-h-64 space-y-1 overflow-y-auto">
             {#each tree as row (row.category.id)}
@@ -406,22 +406,22 @@
       </fieldset>
       {#if iconset.all.length || ownIcon || ownLabelIcon}
         <fieldset>
-          <legend class="label">Icon</legend>
+          <legend class="label">图标</legend>
           <div class="flex flex-wrap items-center gap-3">
             <span class="grid h-14 w-14 shrink-0 place-items-center rounded border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950">
               {#if shownIcon}<IsoIcon icon={shownIcon} height={44} categoryColor={iconColor} />{/if}
             </span>
             <p class="text-sm" id="asset-icon-note">
               {#if ownIcon}
-                Its own, <span class="font-mono">{ownIcon}</span>{#if !iconset.all.some((i) => i.name === ownIcon)}: no icon is drawn by that name any more{/if}.
+                自有图标 <span class="font-mono">{ownIcon}</span>{#if !iconset.all.some((i) => i.name === ownIcon)}：已没有用这个名称绘制的图标{/if}。
               {:else if categoryIcon}
-                From {categoryIcon.category.name}.
+                来自 {categoryIcon.category.name}。
               {:else}
-                None: none of its categories has an icon.
+                无：它的分类都没有图标。
               {/if}
             </p>
-            <button type="button" class="btn-secondary" aria-expanded={pickingIcon} aria-describedby="asset-icon-note" onclick={() => ((pickingIcon = !pickingIcon), (pickingLabelIcon = false))}>Choose another…</button>
-            {#if ownIcon}<button type="button" class="btn-secondary" onclick={() => (ownIcon = '')}>Use the category's</button>{/if}
+            <button type="button" class="btn-secondary" aria-expanded={pickingIcon} aria-describedby="asset-icon-note" onclick={() => ((pickingIcon = !pickingIcon), (pickingLabelIcon = false))}>选择其他图标…</button>
+            {#if ownIcon}<button type="button" class="btn-secondary" onclick={() => (ownIcon = '')}>使用分类图标</button>{/if}
           </div>
           {#if pickingIcon}
             <IconPicker
@@ -436,26 +436,26 @@
           {/if}
           <div class="mt-3 flex flex-wrap items-center gap-3">
             <span class="grid h-14 w-14 shrink-0 place-items-center rounded border border-zinc-200 bg-white grayscale">
-              {#if shownLabelIcon}<IsoIcon icon={shownLabelIcon} height={44} categoryColor={iconColor} label="On its labels" />{/if}
+              {#if shownLabelIcon}<IsoIcon icon={shownLabelIcon} height={44} categoryColor={iconColor} label="标签上" />{/if}
             </span>
             <p class="text-sm" id="asset-label-icon-note">
-              On its labels:
+              标签上：
               {#if ownLabelIcon}
-                its own label icon, <span class="font-mono">{ownLabelIcon}</span>{#if !iconset.all.some((i) => i.name === ownLabelIcon)}: no icon is drawn by that name any more{/if}.
+                自有标签图标 <span class="font-mono">{ownLabelIcon}</span>{#if !iconset.all.some((i) => i.name === ownLabelIcon)}：已没有用这个名称绘制的图标{/if}。
               {:else if ownIcon}
-                its own icon, as above.
+                它的自有图标，同上。
               {:else if categoryLabelIcon && categoryLabelIcon.name === categoryIcon?.name}
-                the same as above.
+                与上面相同。
               {:else if categoryLabelIcon}
-                <span class="font-mono">{categoryLabelIcon.name}</span>, from {categoryLabelIcon.category.name}.
+                <span class="font-mono">{categoryLabelIcon.name}</span>，来自 {categoryLabelIcon.category.name}。
               {:else}
-                none.
+                无。
               {/if}
             </p>
             <button type="button" class="btn-secondary" aria-expanded={pickingLabelIcon} aria-describedby="asset-label-icon-note" onclick={() => ((pickingLabelIcon = !pickingLabelIcon), (pickingIcon = false))}
-              >Choose a label icon…</button
+              >选择标签图标…</button
             >
-            {#if ownLabelIcon}<button type="button" class="btn-secondary" onclick={() => (ownLabelIcon = '')}>Don't use its own on labels</button>{/if}
+            {#if ownLabelIcon}<button type="button" class="btn-secondary" onclick={() => (ownLabelIcon = '')}>标签上不使用自有图标</button>{/if}
           </div>
           {#if pickingLabelIcon}
             <IconPicker
@@ -472,13 +472,13 @@
       {/if}
       {#if locationType}
         <fieldset>
-          <legend class="label">Where is it?</legend>
+          <legend class="label">存放位置？</legend>
           <LocationPicker value={place} exclude={id || undefined} onchange={(p) => (place = p)} />
         </fieldset>
       {/if}
       {#if startLinks.length}
         <fieldset>
-          <legend class="label">{likeName ? `Links, as ${likeName} has them` : 'Links'}</legend>
+          <legend class="label">{likeName ? `${likeName} 的关联` : '关联'}</legend>
           <ul class="space-y-1">
             {#each startLinks as l, i (l.type_id + l.asset.id + l.outgoing)}
               <li><label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={startLinks[i]!.keep} /> {l.label} {l.asset.name}</label></li>
@@ -488,13 +488,13 @@
       {/if}
       {#if likeFiles.length}
         <fieldset>
-          <legend class="label">{allImages ? 'Photos' : 'Attachments'}</legend>
+          <legend class="label">{allImages ? '照片' : '附件'}</legend>
           <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" bind:checked={copyFiles} />
             {#if allImages}
-              {likeFiles.length === 1 ? 'Copy its photo' : `Copy its ${likeFiles.length} photos`}
+              {likeFiles.length === 1 ? '复制它的照片' : `复制它的 ${likeFiles.length} 张照片`}
             {:else}
-              {likeFiles.length === 1 ? 'Copy its attachment' : `Copy its ${likeFiles.length} attachments`}
+              {likeFiles.length === 1 ? '复制它的附件' : `复制它的 ${likeFiles.length} 个附件`}
             {/if}
           </label>
           <ul class="mt-2 flex flex-wrap gap-2" class:opacity-40={!copyFiles} aria-hidden="true">
@@ -510,28 +510,27 @@
     </div>
 
     <fieldset class="card space-y-4">
-      <legend class="text-lg font-semibold">Stock</legend>
+      <legend class="text-lg font-semibold">库存</legend>
       <div>
         <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" bind:checked={stock.counted} aria-describedby="stock-help" /> Count stock by quantity
+          <input type="checkbox" bind:checked={stock.counted} aria-describedby="stock-help" /> 按数量统计库存
         </label>
         <p id="stock-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          For things kept in bulk, such as screws or solder, where this one asset stands for many. Leave it off for things
-          labeled one by one, such as filament spools: a consumable category counts those.
+          适用于批量存放的物品，例如螺丝或焊锡，此时一个资产代表许多件。逐件贴标签的物品不要勾选，例如耗材卷：可计数分类会统计它们。
         </p>
       </div>
       {#if stock.counted}
         <div class="grid gap-4 sm:grid-cols-3">
           <div>
-            <label class="label" for="stock-quantity">Quantity</label>
+            <label class="label" for="stock-quantity">数量</label>
             <input id="stock-quantity" class="input" type="number" min="0" step="1" bind:value={stock.quantity} />
           </div>
           <div>
-            <label class="label" for="stock-unit">Unit (optional)</label>
-            <input id="stock-unit" class="input" placeholder="pcs, g, m" bind:value={stock.unit} />
+            <label class="label" for="stock-unit">单位（可选）</label>
+            <input id="stock-unit" class="input" placeholder="件、克、米" bind:value={stock.unit} />
           </div>
           <div>
-            <label class="label" for="stock-threshold">Low stock threshold (optional)</label>
+            <label class="label" for="stock-threshold">低库存阈值（可选）</label>
             <input
               id="stock-threshold"
               class="input"
@@ -544,14 +543,14 @@
           </div>
         </div>
         <p id="stock-threshold-help" class="text-xs text-zinc-600 dark:text-zinc-400">
-          Flag it automatically when the quantity drops below the threshold, and clear the flag when there is enough again.
+          当数量低于阈值时自动标记，数量恢复后自动取消标记。
         </p>
       {/if}
     </fieldset>
 
     {#if effective.length || kept.length}
     <fieldset class="card space-y-4">
-      <legend class="text-lg font-semibold">Fields</legend>
+      <legend class="text-lg font-semibold">字段</legend>
       {#each effective as e (e.field.id)}
         {@const target = `field:${e.field.key}`}
         <div>
@@ -572,7 +571,7 @@
             />
           {:else if e.field.validation_type === 'select'}
             <select id={target} class="input" required={e.is_required} aria-invalid={errorFor === target} aria-describedby={describedBy(target)} bind:value={values[e.field.key]}>
-              <option value="">{e.is_required ? 'Choose…' : 'None'}</option>
+              <option value="">{e.is_required ? '请选择…' : '无'}</option>
               {#each e.field.options?.choices ?? [] as c (c.value)}
                 <option value={c.value}>{c.label}</option>
               {/each}
@@ -593,38 +592,38 @@
       {/each}
       {#if kept.length}
         <p class="text-sm text-zinc-600 dark:text-zinc-400">
-          Kept from former categories, unchanged: {kept.map((k) => k.label ?? k.key).join(', ')}.
+          从原分类保留、未修改：{kept.map((k) => k.label ?? k.key).join('、')}。
         </p>
       {/if}
-      {#if effective.some((e) => e.is_required)}<p class="text-xs text-zinc-600 dark:text-zinc-400"><span aria-hidden="true">*</span> Required</p>{/if}
+      {#if effective.some((e) => e.is_required)}<p class="text-xs text-zinc-600 dark:text-zinc-400"><span aria-hidden="true">*</span> 必填</p>{/if}
     </fieldset>
     {/if}
 
     <details class="card space-y-4" open={hasPurchaseDraft || errorFor === 'purchase-price'} data-purchase>
-      <summary class="cursor-pointer text-lg font-semibold">Purchase{hasPurchaseDraft ? '' : ' (none yet)'}</summary>
-      <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">Where it came from. Every detail is optional{like ? ', and a copy starts with none' : ''}.</p>
+      <summary class="cursor-pointer text-lg font-semibold">采购{hasPurchaseDraft ? '' : '（尚未填写）'}</summary>
+      <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">来源信息。所有细节都可选{like ? '，复制品不会带入任何采购信息' : ''}。</p>
       <div class="mt-3 grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="label" for="purchase-vendor">Vendor</label>
+          <label class="label" for="purchase-vendor">供应商</label>
           <select id="purchase-vendor" class="input" bind:value={purchase.vendor_id}>
-            <option value="">None</option>
+            <option value="">无</option>
             {#each vendors as v (v.id)}<option value={v.id}>{v.name}</option>{/each}
           </select>
         </div>
         <div>
-          <label class="label" for="purchase-order-number">Order or invoice number</label>
+          <label class="label" for="purchase-order-number">订单号或发票号</label>
           <input id="purchase-order-number" class="input" maxlength="255" disabled={pricesHidden} bind:value={purchase.order_number} />
         </div>
         <div>
-          <label class="label" for="purchase-ordered">Ordered</label>
+          <label class="label" for="purchase-ordered">下单日期</label>
           <input id="purchase-ordered" class="input" type="date" bind:value={purchase.order_date} />
         </div>
         <div>
-          <label class="label" for="purchase-received">Received</label>
+          <label class="label" for="purchase-received">到货日期</label>
           <input id="purchase-received" class="input" type="date" bind:value={purchase.received_date} />
         </div>
         <div>
-          <label class="label" for="purchase-price">Price</label>
+          <label class="label" for="purchase-price">价格</label>
           <input
             id="purchase-price"
             class="input"
@@ -638,38 +637,38 @@
           {#if errorFor === 'purchase-price'}<p id="purchase-price-error" class="error-text mt-1" role="alert">{error}</p>{/if}
         </div>
         <div>
-          <label class="label" for="purchase-currency">Currency</label>
+          <label class="label" for="purchase-currency">币种</label>
           <input id="purchase-currency" class="input uppercase" list="purchase-currencies" maxlength="3" placeholder="GBP" disabled={pricesHidden} bind:value={purchase.currency} />
           <datalist id="purchase-currencies">{#each currencies as c (c)}<option value={c}></option>{/each}</datalist>
         </div>
         <div>
-          <label class="label" for="purchase-warranty">Warranty ends</label>
+          <label class="label" for="purchase-warranty">保修截止</label>
           <input id="purchase-warranty" class="input" type="date" aria-describedby="purchase-warranty-help" bind:value={purchase.warranty_end} />
-          <p id="purchase-warranty-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Notification channels can be told before it ends.</p>
+          <p id="purchase-warranty-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">通知渠道可提前提醒。</p>
         </div>
         {#if !isNew}
           <div>
-            <label class="label" for="purchase-invoice">Invoice</label>
+            <label class="label" for="purchase-invoice">发票</label>
             <select id="purchase-invoice" class="input" disabled={pricesHidden} aria-describedby="purchase-invoice-help" bind:value={purchase.invoice_attachment_id}>
-              <option value="">None</option>
+              <option value="">无</option>
               {#each ownFiles as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
             </select>
-            <p id="purchase-invoice-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">One of its attachments, added on its page.</p>
+            <p id="purchase-invoice-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">它的某个附件，在资产页面添加。</p>
           </div>
         {/if}
       </div>
       {#if pricesHidden}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">Its price, order number and invoice are hidden from you, and stay as they are.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">价格、订单号和发票对你隐藏，并保持不变。</p>
       {/if}
     </details>
 
     <details class="card space-y-4" open={hasCodes || Boolean(errorFor?.startsWith('code:'))}>
-      <summary class="cursor-pointer text-lg font-semibold">Codes{hasCodes ? '' : ' (none yet)'}</summary>
-      <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">The codes its labels print, such as HS-106, for scanning. Leave blank for none; each code belongs to one asset at a time.</p>
+      <summary class="cursor-pointer text-lg font-semibold">编号{hasCodes ? '' : '（尚未设置）'}</summary>
+      <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">标签上打印的编号，如 HS-106，用于扫码。留空则没有；每个编号同一时间只属于一个资产。</p>
       {#each generators as g (g.type)}
         {@const target = `code:${g.type}`}
         <div class="mt-3">
-          <label class="label" for={target}>{g.name}</label>
+          <label class="label" for={target}>{codeTypeLabel(g.type, g.name)}</label>
           <div class="flex gap-2">
             <input
               id={target}
@@ -680,13 +679,13 @@
             />
             {#if !g.printable}
               {#if canReadTags}
-                <button type="button" class="btn-secondary whitespace-nowrap" onclick={() => addTag(g.type)}>{tagListening ? 'Stop' : 'Add tag'}</button>
+                <button type="button" class="btn-secondary whitespace-nowrap" onclick={() => addTag(g.type)}>{tagListening ? '停止' : '添加标签'}</button>
               {/if}
             {:else if !codes[g.type]?.trim()}
-              <button type="button" class="btn-secondary whitespace-nowrap" onclick={() => nextCode(g.type)}>Assign the next code</button>
+              <button type="button" class="btn-secondary whitespace-nowrap" onclick={() => nextCode(g.type)}>分配下一个编号</button>
             {/if}
           </div>
-          <p id="{target}-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{g.code_rules}</p>
+          <p id="{target}-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{codeRulesLabel(g.type, g.code_rules)}</p>
           {#if codeNotes[g.type]}<p class="mt-1 text-xs text-amber-900 dark:text-amber-200">{codeNotes[g.type]}</p>{/if}
           {#if errorFor === target}<p id="{target}-error" class="error-text mt-1" role="alert">{error}</p>{/if}
         </div>
@@ -694,17 +693,17 @@
     </details>
 
     {#if mayConfirm}
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={confirmIt} /> Confirm it: I have checked its record is right</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={confirmIt} /> 确认：我已检查记录无误</label>
     {/if}
     {#if canSpool}
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={queueLabel} /> Add a label to the print queue</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={queueLabel} /> 将标签加入打印队列</label>
     {/if}
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary" disabled={busy}>{isNew ? 'Create asset' : 'Save'}</button>
+      <button type="submit" class="btn-primary" disabled={busy}>{isNew ? '创建资产' : '保存'}</button>
       {#if isNew}
-        <button type="submit" class="btn-secondary" value="another" disabled={busy} title="Create it, and keep the form as it is for the next one">Create and add another</button>
+        <button type="submit" class="btn-secondary" value="another" disabled={busy} title="创建它，并保留表单以便继续添加下一个">创建并继续添加</button>
       {/if}
-      <a class="btn-secondary" href={cancelTo}>Cancel</a>
+      <a class="btn-secondary" href={cancelTo}>取消</a>
     </div>
   </form>
 {/if}

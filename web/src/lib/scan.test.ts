@@ -15,15 +15,15 @@ describe('scan templates', () => {
     expect(cleanedScanSpec(spec)).toEqual({
       filter: {},
       sections: [
-        { type: 'details', columns: [{ heading: 'Name', binding: '{{asset.name}}' }, { heading: 'Where', binding: '{{asset.location}}' }] },
-        { type: 'table', title: 'In it', source: 'contents', descending: true, columns: [{ heading: 'What', binding: '{{asset.name}}' }] },
+        { type: 'details', columns: [{ heading: '名称', binding: '{{asset.name}}' }, { heading: '位置', binding: '{{asset.location}}' }] },
+        { type: 'table', title: '内部物品', source: 'contents', descending: true, columns: [{ heading: '物品', binding: '{{asset.name}}' }] },
         { type: 'actions', actions: ['open', 'use'] },
       ],
     });
   });
 
   it('names actions', () => {
-    expect(scanActionLabel('return')).toBe('Return');
+    expect(scanActionLabel('return')).toBe('归还');
   });
 });
 

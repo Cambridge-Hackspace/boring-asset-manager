@@ -19,16 +19,16 @@ export function addToSpool(req: SpoolAddRequest): Promise<SpoolAddResult> {
   return request<SpoolAddResult>('POST', '/spool', req);
 }
 
-const labels = (n: number) => (n === 1 ? '1 label' : `${n} labels`);
+const labels = (n: number) => (n === 1 ? '1 个标签' : `${n} 个标签`);
 
 /** Says what adding to the print queue did. */
 export function addedMessage(r: SpoolAddResult): string {
-  const parts = [r.added.length ? `Added ${labels(r.added.length)} to the print queue` : 'Nothing new added to the print queue'];
-  if (r.already_waiting.length) parts.push(`${labels(r.already_waiting.length)} already waiting`);
+  const parts = [r.added.length ? `已将 ${r.added.length} 个标签加入打印队列` : '没有新标签加入打印队列'];
+  if (r.already_waiting.length) parts.push(`已有 ${r.already_waiting.length} 个标签在等待`);
   const archived = r.skipped.filter((s) => s.reason === 'archived').length;
-  if (archived) parts.push(`${archived} archived, never labeled`);
-  if (r.skipped.length > archived) parts.push(`${r.skipped.length - archived} not found`);
-  return parts.join('; ') + '.';
+  if (archived) parts.push(`${archived} 个已归档，从未打印标签`);
+  if (r.skipped.length > archived) parts.push(`${r.skipped.length - archived} 个未找到`);
+  return parts.join('；') + '。';
 }
 
 /** Entries going to one destination with one template. */
@@ -57,16 +57,16 @@ export function printing(destination: string): boolean {
   return destination.startsWith('printer:') || destination.startsWith('pool:');
 }
 
-/** A destination's name: its printer's or pool's, "Download", or that none is chosen. */
+/** A destination's name: its printer's or pool's, "下载", or that none is chosen. */
 export function destinationName(spool: Pick<Spool, 'printers' | 'pools'>, destination: SpoolDestination): string {
-  if (destination === 'download') return 'Download';
-  if (!destination) return 'No printer chosen';
+  if (destination === 'download') return '下载';
+  if (!destination) return '未选择打印机';
   if (destination.startsWith('pool:')) {
     const id = destination.slice('pool:'.length);
-    return spool.pools.find((p) => p.id === id)?.name ?? 'A deleted pool';
+    return spool.pools.find((p) => p.id === id)?.name ?? '已删除的打印机池';
   }
   const id = destination.slice('printer:'.length);
-  return spool.printers.find((p) => p.id === id)?.name ?? 'A deleted printer';
+  return spool.printers.find((p) => p.id === id)?.name ?? '已删除的打印机';
 }
 
 /** What to know before an entry prints where it is going: warnings, which never stop it. */
@@ -76,8 +76,8 @@ export function entryWarnings(spool: Pick<Spool, 'fit_warnings'>, e: Pick<SpoolE
 }
 
 export function templateName(spool: Pick<Spool, 'templates'>, templateId: string | null): string {
-  if (!templateId) return 'No template chosen';
-  return spool.templates.find((t) => t.id === templateId)?.name ?? 'A deleted template';
+  if (!templateId) return '未选择模板';
+  return spool.templates.find((t) => t.id === templateId)?.name ?? '已删除的模板';
 }
 
 /** The printers entries with this template can go to: those it suits, or every printer when it is not known. */
@@ -137,26 +137,26 @@ export function printedMessage(r: SpoolPrintResult): string {
   const total = r.jobs.reduce((n, j) => n + j.labels, 0);
   const parts = [
     r.jobs.length
-      ? `Sent ${labels(total)} to print in ${r.jobs.length === 1 ? '1 job' : `${r.jobs.length} jobs`}`
-      : 'Nothing was ready to print',
+      ? `已将 ${labels(total)}发送打印，共 ${r.jobs.length === 1 ? '1 个任务' : `${r.jobs.length} 个任务`}`
+      : '没有可打印的标签',
   ];
-  if (r.skipped.length) parts.push(`${labels(r.skipped.length)} left out: ${r.skipped.map((s) => `${s.asset_name} (${s.reason})`).join(', ')}`);
-  return [parts.join('; ') + '.', ...(r.warnings ?? []).map((w) => w + '.')].join(' ');
+  if (r.skipped.length) parts.push(`${labels(r.skipped.length)}被跳过：${r.skipped.map((s) => `${s.asset_name}（${s.reason}）`).join('、')}`);
+  return [parts.join('；') + '。', ...(r.warnings ?? []).map((w) => w + '。')].join(' ');
 }
 
 /** A job's state, as the jobs list says it. */
 export function jobStateName(j: Pick<SpoolJob, 'state' | 'download'>): string {
   switch (j.state) {
     case 'waiting':
-      return 'Waiting';
+      return '等待中';
     case 'sending':
-      return 'Sending';
+      return '发送中';
     case 'done':
-      return j.download ? 'Downloaded' : 'Printed';
+      return j.download ? '已下载' : '已打印';
     case 'failed':
-      return 'Failed';
+      return '失败';
     case 'canceled':
-      return 'Canceled';
+      return '已取消';
   }
 }
 

@@ -38,24 +38,24 @@ describe('RolesPage', () => {
     render(RolesPage, { params: {} });
 
     const adminCard = (await screen.findByRole('heading', { name: 'admin' })).closest('li')!;
-    expect(adminCard.textContent).toContain('always has every permission');
-    expect(adminCard.textContent).toContain('Requires two-factor sign-in.');
-    expect(within(adminCard).queryByRole('button', { name: /Edit|Delete/ })).toBeNull();
+    expect(adminCard.textContent).toContain('始终拥有所有权限');
+    expect(adminCard.textContent).toContain('要求双因素登录。');
+    expect(within(adminCard).queryByRole('button', { name: /编辑|删除/ })).toBeNull();
     const storesCard = screen.getByRole('heading', { name: 'Stores' }).closest('li')!;
-    expect(storesCard.textContent).toContain('Held by 2 users.');
-    expect(storesCard.textContent).toContain('Read assets, Record stock');
+    expect(storesCard.textContent).toContain('由 2 位用户 持有。');
+    expect(storesCard.textContent).toContain('查看资产、记录库存');
 
     // A new role starts with read access.
-    await fireEvent.click(screen.getByRole('button', { name: 'New role' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Readers' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Create role' }));
-    await screen.findByText('Created Readers.');
+    await fireEvent.click(screen.getByRole('button', { name: '新建角色' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Readers' } });
+    await fireEvent.click(screen.getByRole('button', { name: '创建角色' }));
+    await screen.findByText('已创建 Readers。');
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ name: 'Readers', description: '', permissions: ['assets.read'], requires_two_factor: false });
 
-    await fireEvent.click(within(storesCard).getByRole('button', { name: 'Edit Stores' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Print labels/ }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
-    await screen.findByText('Saved Stores.');
+    await fireEvent.click(within(storesCard).getByRole('button', { name: '编辑 Stores' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /打印标签/ }));
+    await fireEvent.click(screen.getByRole('button', { name: '保存角色' }));
+    await screen.findByText('已保存 Stores。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
       name: 'Stores',
       description: '',
@@ -64,10 +64,10 @@ describe('RolesPage', () => {
     });
 
     // Deleting warns how many hold it.
-    await fireEvent.click(within(storesCard).getByRole('button', { name: 'Delete' }));
-    const confirm = screen.getByRole('group', { name: 'Delete Stores? 2 users will lose what it allows.' });
-    await fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
-    await screen.findByText('Deleted Stores.');
+    await fireEvent.click(within(storesCard).getByRole('button', { name: '删除' }));
+    const confirm = screen.getByRole('group', { name: '删除 Stores？2 位用户将失去该角色允许的所有权限。' });
+    await fireEvent.click(within(confirm).getByRole('button', { name: '删除' }));
+    await screen.findByText('已删除 Stores。');
     await vi.waitFor(() => expect(screen.queryByText('Stores')).toBeNull());
   });
 
@@ -84,21 +84,21 @@ describe('RolesPage', () => {
     });
     render(RolesPage, { params: {} });
     const storesCard = (await screen.findByRole('heading', { name: 'Stores' })).closest('li')!;
-    await fireEvent.click(within(storesCard).getByRole('button', { name: 'Edit Stores' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Requires two-factor sign-in/ }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
-    await screen.findByText('Saved Stores.');
+    await fireEvent.click(within(storesCard).getByRole('button', { name: '编辑 Stores' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /要求双因素登录/ }));
+    await fireEvent.click(screen.getByRole('button', { name: '保存角色' }));
+    await screen.findByText('已保存 Stores。');
     expect((sent.find((r) => r.method === 'PUT')!.body as { requires_two_factor: boolean }).requires_two_factor).toBe(true);
 
     // Turning it off for admin warns first, and is said once done.
     const adminCard = screen.getByRole('heading', { name: 'admin' }).closest('li')!;
-    await fireEvent.click(within(adminCard).getByRole('button', { name: 'Stop requiring two-factor sign-in' }));
+    await fireEvent.click(within(adminCard).getByRole('button', { name: '停止要求双因素登录' }));
     expect(sent.some((r) => r.path === '/roles/admin/two-factor')).toBe(false);
-    const confirm = screen.getByRole('group', { name: /Let admins sign in with a password alone\?.*recorded in history/ });
-    await fireEvent.click(within(confirm).getByRole('button', { name: 'Stop requiring two-factor sign-in' }));
-    await screen.findByText('admin no longer requires two-factor sign-in.');
+    const confirm = screen.getByRole('group', { name: /让管理员仅凭密码登录？.*会记录在历史中/ });
+    await fireEvent.click(within(confirm).getByRole('button', { name: '停止要求双因素登录' }));
+    await screen.findByText('admin 不再要求双因素登录。');
     expect(sent.find((r) => r.path === '/roles/admin/two-factor')!.body).toEqual({ required: false });
-    expect(await screen.findByRole('button', { name: 'Require two-factor sign-in' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: '要求双因素登录' })).toBeTruthy();
   });
 
   it('explains an anti-lockout refusal', async () => {
@@ -109,9 +109,9 @@ describe('RolesPage', () => {
     });
     render(RolesPage, { params: {} });
     const card = (await screen.findByRole('heading', { name: 'Stores' })).closest('li')!;
-    await fireEvent.click(within(card).getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: 'Delete' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('would remove the last one');
+    await fireEvent.click(within(card).getByRole('button', { name: '删除' }));
+    await fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: '删除' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('此更改将移除最后一名');
   });
 
   it('gives permissions in some scopes only, and manages scopes', async () => {
@@ -134,23 +134,23 @@ describe('RolesPage', () => {
     render(RolesPage, { params: {} });
 
     const card = (await screen.findByRole('heading', { name: 'Keepers' })).closest('li')!;
-    expect(card.textContent).toContain('Read assets, Edit assets in tools');
+    expect(card.textContent).toContain('查看资产、tools 中的编辑资产');
 
     // Editing in the default scope as well as the tools.
-    await fireEvent.click(within(card).getByRole('button', { name: 'Edit Keepers' }));
-    expect((screen.getByRole('combobox', { name: 'Where: Read assets' }) as HTMLSelectElement).value).toBe('all');
-    expect((screen.getByRole('combobox', { name: 'Where: Edit assets' }) as HTMLSelectElement).value).toBe('some');
-    expect((screen.getByRole('checkbox', { name: 'Edit assets in tools' }) as HTMLInputElement).checked).toBe(true);
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Edit assets in default' }));
+    await fireEvent.click(within(card).getByRole('button', { name: '编辑 Keepers' }));
+    expect((screen.getByRole('combobox', { name: '适用范围：查看资产' }) as HTMLSelectElement).value).toBe('all');
+    expect((screen.getByRole('combobox', { name: '适用范围：编辑资产' }) as HTMLSelectElement).value).toBe('some');
+    expect((screen.getByRole('checkbox', { name: 'tools 中的 编辑资产' }) as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'default 中的 编辑资产' }));
     // Unscoped permissions offer no choice.
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Print labels/ }));
-    expect(screen.queryByRole('combobox', { name: 'Where: Print labels' })).toBeNull();
+    await fireEvent.click(screen.getByRole('checkbox', { name: /打印标签/ }));
+    expect(screen.queryByRole('combobox', { name: '适用范围：打印标签' })).toBeNull();
     // Narrowing reading to some scopes keeps it chosen until one is ticked.
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Where: Read assets' }), { target: { value: 'some' } });
-    expect((screen.getByRole('checkbox', { name: /^Read assets — / }) as HTMLInputElement).checked).toBe(true);
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Read assets in tools' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
-    await screen.findByText('Saved Keepers.');
+    await fireEvent.change(screen.getByRole('combobox', { name: '适用范围：查看资产' }), { target: { value: 'some' } });
+    expect((screen.getByRole('checkbox', { name: /^查看资产 — / }) as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'tools 中的 查看资产' }));
+    await fireEvent.click(screen.getByRole('button', { name: '保存角色' }));
+    await screen.findByText('已保存 Keepers。');
     expect((sent.find((r) => r.method === 'PUT')!.body as Role).permissions).toEqual([
       'tools:assets.write',
       'default:assets.write',
@@ -161,22 +161,22 @@ describe('RolesPage', () => {
     // Scopes: the default cannot be changed; others are added, renamed and deleted.
     const defaultCard = screen.getByRole('heading', { name: 'default' }).closest('li')!;
     expect(within(defaultCard).queryByRole('button')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'tools' }).closest('li')!.textContent).toContain('On 1 category; used by 1 role.');
-    await fireEvent.input(screen.getByLabelText('New scope'), { target: { value: 'kitchen' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Create scope' }));
-    await screen.findByText('Created the scope kitchen.');
+    expect(screen.getByRole('heading', { name: 'tools' }).closest('li')!.textContent).toContain('应用于 1 个分类；被 1 个角色 使用。');
+    await fireEvent.input(screen.getByLabelText('新建范围'), { target: { value: 'kitchen' } });
+    await fireEvent.click(screen.getByRole('button', { name: '创建范围' }));
+    await screen.findByText('已创建范围 kitchen。');
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ name: 'kitchen' });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Rename tools' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'workshop' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    await screen.findByText('Renamed the scope to workshop.');
+    await fireEvent.click(screen.getByRole('button', { name: '重命名 tools' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'workshop' } });
+    await fireEvent.click(screen.getByRole('button', { name: '重命名' }));
+    await screen.findByText('已将范围重命名为 workshop。');
     expect(sent.find((r) => r.method === 'PUT' && r.path === '/scopes/t')!.body).toEqual({ name: 'workshop' });
 
     const kitchen = (await screen.findByRole('heading', { name: 'kitchen' })).closest('li')!;
-    await fireEvent.click(within(kitchen).getByRole('button', { name: 'Delete scope' }));
-    await fireEvent.click(within(within(kitchen).getByRole('group')).getByRole('button', { name: 'Delete scope' }));
-    await screen.findByText('Deleted the scope kitchen.');
+    await fireEvent.click(within(kitchen).getByRole('button', { name: '删除范围' }));
+    await fireEvent.click(within(within(kitchen).getByRole('group')).getByRole('button', { name: '删除范围' }));
+    await screen.findByText('已删除范围 kitchen。');
   });
 
   it('gives managing vendors in some scopes only, and counts the vendors on a scope', async () => {
@@ -188,14 +188,14 @@ describe('RolesPage', () => {
     });
     render(RolesPage, { params: {} });
     const card = (await screen.findByRole('heading', { name: 'Keepers' })).closest('li')!;
-    expect(screen.getByRole('heading', { name: 'tools' }).closest('li')!.textContent).toContain('On 1 category and 2 vendors; used by 1 role.');
+    expect(screen.getByRole('heading', { name: 'tools' }).closest('li')!.textContent).toContain('应用于 1 个分类 和 2 个供应商；被 1 个角色 使用。');
 
-    await fireEvent.click(within(card).getByRole('button', { name: 'Edit Keepers' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: /^Manage vendors — / }));
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Where: Manage vendors' }), { target: { value: 'some' } });
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Manage vendors in tools' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
-    await screen.findByText('Saved Keepers.');
+    await fireEvent.click(within(card).getByRole('button', { name: '编辑 Keepers' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /^管理供应商 — / }));
+    await fireEvent.change(screen.getByRole('combobox', { name: '适用范围：管理供应商' }), { target: { value: 'some' } });
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'tools 中的 管理供应商' }));
+    await fireEvent.click(screen.getByRole('button', { name: '保存角色' }));
+    await screen.findByText('已保存 Keepers。');
     expect((sent.find((r) => r.method === 'PUT')!.body as Role).permissions).toEqual(['assets.read', 'tools:vendors.manage']);
   });
 
@@ -209,18 +209,18 @@ describe('RolesPage', () => {
     render(RolesPage, { params: {} });
     // The role, then the scope of the same name.
     const card = (await screen.findAllByRole('heading', { name: 'public' }))[0]!.closest('li')!;
-    expect(card.textContent).toContain('Held by everyone, signed in or not.');
-    expect(card.textContent).toContain('Read assets in public');
-    expect(within(card).queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(card.textContent).toContain('无论是否登录，每个人都拥有此角色。');
+    expect(card.textContent).toContain('public 中的查看资产');
+    expect(within(card).queryByRole('button', { name: '删除' })).toBeNull();
 
-    await fireEvent.click(within(card).getByRole('button', { name: 'Edit public' }));
-    expect((screen.getByLabelText('Name') as HTMLInputElement).readOnly).toBe(true);
+    await fireEvent.click(within(card).getByRole('button', { name: '编辑 public' }));
+    expect((screen.getByLabelText('名称') as HTMLInputElement).readOnly).toBe(true);
     const offered = screen.getAllByRole('checkbox', { name: / — / });
     // Looking, scanning and seeing prices, nothing else.
-    expect(offered.map((c) => c.parentElement!.textContent!.trim().split(' — ')[0])).toEqual(['Read assets', 'Scan codes', 'See prices']);
+    expect(offered.map((c) => c.parentElement!.textContent!.trim().split(' — ')[0])).toEqual(['查看资产', '扫描代码', '查看价格']);
 
     const scopeCard = screen.getAllByRole('heading', { name: 'public' })[1]!.closest('li')!;
-    expect(scopeCard.textContent).toContain('make their assets public. On 2 categories.');
+    expect(scopeCard.textContent).toContain('将其用于分类可使分类中的资产公开。应用于 2 个分类。');
     expect(within(scopeCard).queryByRole('button')).toBeNull();
   });
 });

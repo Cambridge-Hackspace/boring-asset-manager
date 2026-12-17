@@ -17,7 +17,7 @@
   let loaded = $state(false);
   // A link through a provider comes back here, saying how it went.
   let error = $state(router.query.get('identity_error') ?? '');
-  let status = $state(router.query.get('linked') ? `Linked your ${router.query.get('linked')} account.` : '');
+  let status = $state(router.query.get('linked') ? `已关联你的 ${router.query.get('linked')} 账号。` : '');
 
   const linked = (key: string) => identities.some((i) => i.provider_key === key);
   const when = (iso?: string) => (iso ? new Date(iso).toLocaleDateString() : '');
@@ -42,7 +42,7 @@
     error = status = '';
     try {
       await request('DELETE', `/auth/me/identities/${encodeURIComponent(i.id)}`);
-      status = `Unlinked your ${i.provider_name} account.`;
+      status = `已取消关联你的 ${i.provider_name} 账号。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -52,23 +52,23 @@
 
 {#if loaded && (identities.length || providers.length)}
   <section class="card space-y-3" aria-labelledby="identities-heading">
-    <h2 id="identities-heading" class="text-lg font-semibold">Signing in elsewhere</h2>
+    <h2 id="identities-heading" class="text-lg font-semibold">其他登录方式</h2>
     {#if identities.length}
       <ul class="space-y-2 text-sm">
         {#each identities as i (i.id)}
           <li class="flex flex-wrap items-center justify-between gap-2">
             <span>
-              <strong>{i.provider_name}</strong>{i.email ? `, as ${i.email}` : ''}{#if i.last_used_at}; last used {when(i.last_used_at)}{/if}.
+              <strong>{i.provider_name}</strong>{i.email ? `，邮箱为 ${i.email}` : ''}{#if i.last_used_at}；上次使用 {when(i.last_used_at)}{/if}。
             </span>
-            <ConfirmButton label="Unlink" question="Unlink your {i.provider_name} account? You can no longer sign in through it." onconfirm={() => unlink(i)} />
+            <ConfirmButton label="取消关联" question="取消关联你的 {i.provider_name} 账号？之后你将无法通过它登录。" onconfirm={() => unlink(i)} />
           </li>
         {/each}
       </ul>
     {:else}
-      <p class="text-sm">No accounts elsewhere are linked to yours.</p>
+      <p class="text-sm">没有与你账号关联的其他登录账号。</p>
     {/if}
     {#each providers.filter((p) => !linked(p.key)) as p (p.key)}
-      <a class="btn-secondary" href="/api/v1/auth/providers/{encodeURIComponent(p.key)}/start?link=1">Link {p.label.replace(/^Sign in with /, '')}</a>
+      <a class="btn-secondary" href="/api/v1/auth/providers/{encodeURIComponent(p.key)}/start?link=1">关联 {p.label.replace(/^Sign in with /, '')}</a>
     {/each}
     <ErrorMessage {error} />
     {#if status}<p class="text-sm text-green-700 dark:text-green-400" role="status">{status}</p>{/if}

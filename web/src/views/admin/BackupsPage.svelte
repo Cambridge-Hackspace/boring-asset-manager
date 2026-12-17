@@ -73,47 +73,44 @@
   const when = (iso: string) => new Date(iso).toLocaleString();
 </script>
 
-<PageHeader title="Backups" lede="The whole instance as one archive: to keep somewhere safe, or to replace this instance with." />
+<PageHeader title="备份" lede="将整个实例打包为一个存档：可存放在安全的地方，或用于替换当前实例。" />
 
 {#if !allowed}
-  <p class="max-w-2xl text-sm">Backing up and replacing this instance needs both users.manage and settings.manage.</p>
+  <p class="max-w-2xl text-sm">备份和替换此实例需要同时拥有 users.manage 和 settings.manage 权限。</p>
 {:else}
   <section class="card mb-6 max-w-2xl space-y-3" aria-labelledby="download-heading">
-    <h2 id="download-heading" class="text-lg font-semibold">Download a backup</h2>
+    <h2 id="download-heading" class="text-lg font-semibold">下载备份</h2>
     <p class="text-sm">
-      A backup holds everything in this instance (assets, the catalog, labels, people’s names and emails, settings, and every
-      attachment and image) as one file, however large: your browser saves it as it is made. Keep it as carefully as the database.
+      备份包含此实例中的所有内容（资产、目录、标签、人员的姓名和邮箱、设置，以及所有附件和图片），保存为单个文件，无论多大；浏览器会在生成时保存它。请像保管数据库一样谨慎保管备份。
     </p>
     <label class="flex items-center gap-2 text-sm">
       <input type="checkbox" bind:checked={withoutDocuments} />
-      Leave out documents: keep only images among the attachments
+      不包含文档：附件中只保留图片
     </label>
     <p class="text-sm text-zinc-600 dark:text-zinc-400">
-      It never holds passwords, sessions or tokens, or notification channels’ passwords. <code>bam backup</code>, on the server,
-      makes one that does.
+      它从不包含密码、会话或令牌，也不包含通知渠道的密码。在服务器上运行 <code>bam backup</code> 可生成包含这些内容的备份。
     </p>
-    <a class="btn-primary inline-block" href={withoutDocuments ? '/api/v1/backup?without_documents=1' : '/api/v1/backup'} download data-testid="download-backup">Download a backup</a>
+    <a class="btn-primary inline-block" href={withoutDocuments ? '/api/v1/backup?without_documents=1' : '/api/v1/backup'} download data-testid="download-backup">下载备份</a>
   </section>
 
   <section class="card mb-6 max-w-2xl space-y-4" aria-labelledby="replace-heading">
-    <h2 id="replace-heading" class="text-lg font-semibold">Replace from a backup</h2>
+    <h2 id="replace-heading" class="text-lg font-semibold">从备份替换</h2>
     <p class="text-sm">
-      Put back what a backup of this instance holds: all of it, or only some kinds, such as its assets. What you do not choose
-      stays as it is. A backup of what is replaced is taken first, so it can be put back.
+      恢复此实例备份中的内容：可以恢复全部，或只恢复某些类别，例如资产。未选择的内容保持不变。被替换的内容会先做备份，以便之后恢复。
     </p>
 
-    <ArchiveUpload label="Choose a backup" onuploaded={(up) => check(up)} />
+    <ArchiveUpload label="选择备份" onuploaded={(up) => check(up)} />
 
     {#if checking}
-      <p class="text-sm" role="status">Checking the backup, every byte of it…</p>
+      <p class="text-sm" role="status">正在检查备份的每一个字节…</p>
     {/if}
 
     {#if checked && uploaded}
       <div class="space-y-3" data-testid="checked">
         <p class="text-sm">
-          A backup made {when(checked.header.created_at)} by bam {checked.header.bam_version || '(a build from source)'}:
-          {total(checked.tables).toLocaleString()} rows and {checked.files.toLocaleString()} files ({formatBytes(checked.file_bytes)}).
-          {#if checked.parts > 1}It is part {checked.header.set.part} of {checked.parts}.{/if}
+          备份创建于 {when(checked.header.created_at)}，由 bam {checked.header.bam_version || '（从源码构建的版本）'} 创建：
+          {total(checked.tables).toLocaleString()} 行，{checked.files.toLocaleString()} 个文件（{formatBytes(checked.file_bytes)}）。
+          {#if checked.parts > 1}它是第 {checked.header.set.part} 部分，共 {checked.parts} 部分。{/if}
         </p>
         {#each checked.warnings as w (w)}
           <p class="rounded border border-amber-300 bg-amber-50 p-2 text-sm dark:border-amber-700 dark:bg-amber-950" role="note">{w}</p>
@@ -121,34 +118,33 @@
 
         {#if !checked.schema_current}
           <p class="text-sm" role="alert">
-            This backup was made by another version of bam. Restore it into a new instance with <code>bam restore</code> instead, then
-            back that up.
+            此备份由另一个版本的 bam 创建。请改用 <code>bam restore</code> 将其恢复到新实例，然后再备份该实例。
           </p>
         {:else if firstPart}
           <fieldset class="space-y-2">
-            <legend class="text-sm font-medium">What to replace</legend>
+            <legend class="text-sm font-medium">要替换的内容</legend>
             {#each replaceable(checked.header) as k (k)}
               <label class="flex gap-2 text-sm">
                 <input type="checkbox" class="mt-1" value={k} bind:group={chosen} />
-                <span><span class="font-medium">{kinds[k].label}</span>: {kinds[k].replacing}</span>
+                <span><span class="font-medium">{kinds[k].label}</span>：{kinds[k].replacing}</span>
               </label>
             {/each}
           </fieldset>
           <p class="text-sm text-zinc-600 dark:text-zinc-400">
-            Everything not ticked stays exactly as it is now.
-            {#if checked.parts > 1}Its files come in the other parts: upload each after this, in any order.{/if}
+            所有未勾选的内容都完全保持现状。
+            {#if checked.parts > 1}其文件位于其他部分中：请在之后上传每一部分，顺序不限。{/if}
           </p>
           <label class="block text-sm">
-            Type <code class="font-semibold">{checked.instance_host}</code> to confirm
+            输入 <code class="font-semibold">{checked.instance_host}</code> 以确认
             <input class="input mt-1" bind:value={confirm} autocomplete="off" spellcheck="false" data-testid="confirm" />
           </label>
           <button type="button" class="btn-danger" disabled={!canReplace} onclick={() => replace(uploaded!.id, chosen, 1)}>
-            {replacing ? 'Replacing…' : 'Replace'}
+            {replacing ? '替换中…' : '替换'}
           </button>
         {:else}
-          <p class="text-sm">This part adds the files the first part’s rows name.</p>
+          <p class="text-sm">此部分会添加第一部分的数据行所引用的文件。</p>
           <button type="button" class="btn-primary" disabled={!canReplace} onclick={() => replace(uploaded!.id, [], checked!.header.set.part)}>
-            {replacing ? 'Adding its files…' : 'Add its files'}
+            {replacing ? '正在添加文件…' : '添加其文件'}
           </button>
         {/if}
       </div>
@@ -158,21 +154,21 @@
       <div class="space-y-2 rounded border border-green-300 bg-green-50 p-3 text-sm dark:border-green-800 dark:bg-green-950" role="status" data-testid="replaced">
         {#if result.summary.kinds?.length}
           <p class="font-medium">
-            Replaced {result.summary.kinds.map((k) => kinds[k].label.toLowerCase()).join(', ')}: {total(result.summary.tables).toLocaleString()}
-            rows and {result.summary.files.toLocaleString()} files.
+            已替换 {result.summary.kinds.map((k) => kinds[k].label.toLowerCase()).join(', ')}：{total(result.summary.tables).toLocaleString()} 行，
+            {result.summary.files.toLocaleString()} 个文件。
           </p>
           {#if total(result.summary.removed) + total(result.summary.lost) > 0}
-            <p>Removed {(total(result.summary.removed) + total(result.summary.lost)).toLocaleString()} rows the backup did not have.</p>
+            <p>移除了备份中不存在的 {(total(result.summary.removed) + total(result.summary.lost)).toLocaleString()} 行数据。</p>
           {/if}
         {:else}
-          <p class="font-medium">Added {result.summary.files.toLocaleString()} files ({formatBytes(result.summary.file_bytes)}).</p>
+          <p class="font-medium">已添加 {result.summary.files.toLocaleString()} 个文件（{formatBytes(result.summary.file_bytes)}）。</p>
         {/if}
         {#each result.summary.warnings ?? [] as w (w)}<p>{w}</p>{/each}
         {#if result.before_upload_id}
           <p>
-            What it replaced was backed up first, and is kept for a day:
-            <a class="underline" href={`/api/v1/uploads/${result.before_upload_id}/content`} download>download it</a>, or
-            <button type="button" class="underline" onclick={putBack} disabled={replacing}>put it back</button>.
+            被替换的内容已先行备份，并保留一天：
+            <a class="underline" href={`/api/v1/uploads/${result.before_upload_id}/content`} download>下载</a>，或
+            <button type="button" class="underline" onclick={putBack} disabled={replacing}>恢复它</button>。
           </p>
         {/if}
       </div>

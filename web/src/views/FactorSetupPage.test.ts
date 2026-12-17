@@ -29,17 +29,17 @@ describe('FactorSetupPage', () => {
     session.user = ada as never;
     session.factorSetup = true;
     render(FactorSetupPage);
-    expect(screen.getByRole('heading', { name: 'Set up two-factor sign-in', level: 1 })).toBeTruthy();
-    expect(screen.getByText(/A role you hold requires signing in with a second factor/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '设置两步验证', level: 1 })).toBeTruthy();
+    expect(screen.getByText(/你拥有的某个角色要求使用第二重因素登录/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '退出登录' })).toBeTruthy();
 
-    await fireEvent.click(await screen.findByRole('button', { name: 'Set up an authenticator app' }));
-    await fireEvent.input(await screen.findByLabelText('Code from the app'), { target: { value: '123456' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
-    await screen.findByRole('heading', { name: 'Your recovery codes' });
+    await fireEvent.click(await screen.findByRole('button', { name: '设置验证器应用' }));
+    await fireEvent.input(await screen.findByLabelText('验证器应用中的验证码'), { target: { value: '123456' } });
+    await fireEvent.click(screen.getByRole('button', { name: '开启' }));
+    await screen.findByRole('heading', { name: '你的恢复码' });
     // Held until the codes are put away, so they are not lost.
     expect(session.factorSetup).toBe(true);
-    await fireEvent.click(screen.getByRole('button', { name: 'I have saved them' }));
+    await fireEvent.click(screen.getByRole('button', { name: '我已保存' }));
     await vi.waitFor(() => expect(session.factorSetup).toBe(false));
   });
 });

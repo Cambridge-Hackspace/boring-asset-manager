@@ -48,7 +48,7 @@
     refusal = [];
     const parsed = parseWidths(widths);
     if ('error' in parsed) {
-      error = `Stroke widths: ${parsed.error}.`;
+      error = `线宽：${parsed.error}。`;
       return;
     }
     const out: Record<string, number> = {};
@@ -59,7 +59,7 @@
     }
     try {
       await request('PUT', '/icons/settings', { stroke_widths: parsed.widths, reserved, limits: out });
-      status = 'The settings are saved.';
+      status = '设置已保存。';
       onsaved();
     } catch (err) {
       error = messageOf(err);
@@ -70,17 +70,17 @@
 </script>
 
 <section class="card max-w-3xl" aria-labelledby="settings-heading">
-  <h2 id="settings-heading" class="text-lg font-semibold">Settings</h2>
-  <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">What every icon is held to.</p>
+  <h2 id="settings-heading" class="text-lg font-semibold">设置</h2>
+  <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">每个图标都必须遵守的规则。</p>
   <form class="space-y-4" onsubmit={save}>
     <div>
-      <label class="label" for="icon-widths">Stroke widths</label>
+      <label class="label" for="icon-widths">线宽</label>
       <input id="icon-widths" class="input max-w-sm font-mono" bind:value={widths} disabled={!canManage} aria-describedby="icon-widths-help" />
-      <p id="icon-widths-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">The widths lines may be drawn at, such as 1.2, 1.5. Empty for any.</p>
+      <p id="icon-widths-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">线条可使用的宽度，例如 1.2、1.5。留空表示任意宽度。</p>
     </div>
     <fieldset>
-      <legend class="label">Reserved colors</legend>
-      <p class="mb-1 text-xs text-zinc-600 dark:text-zinc-400">Only an icon that grants itself one, saying why, may paint with it: for a warning red, say.</p>
+      <legend class="label">保留颜色</legend>
+      <p class="mb-1 text-xs text-zinc-600 dark:text-zinc-400">只有声明使用某个保留颜色并说明原因的图标才能使用它：例如用红色表示警告。</p>
       <div class="flex flex-wrap gap-x-4 gap-y-1">
         {#each tokens as t (t)}
           <label class="flex items-center gap-1 text-sm font-mono"><input type="checkbox" value={t} bind:group={reserved} disabled={!canManage} />{t}</label>
@@ -88,8 +88,8 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend class="label">Limits</legend>
-      <p class="mb-1 text-xs text-zinc-600 dark:text-zinc-400">How much the compiler does before it stops an icon. Empty for its default.</p>
+      <legend class="label">限制</legend>
+      <p class="mb-1 text-xs text-zinc-600 dark:text-zinc-400">编译器在停止处理图标之前允许的用量。留空使用默认值。</p>
       <div class="grid gap-2 sm:grid-cols-2">
         {#each iconLimits as l (l.key)}
           <div>
@@ -107,7 +107,7 @@
               />
               <label class="flex items-center gap-1 text-xs">
                 <input type="checkbox" checked={limits[l.key] === 'none'} disabled={!canManage} onchange={(e) => (limits[l.key] = (e.currentTarget as HTMLInputElement).checked ? 'none' : '')} />
-                No limit
+                无限制
               </label>
             </div>
           </div>
@@ -121,6 +121,6 @@
       </div>
     {/if}
     {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
-    {#if canManage}<button class="btn-primary">Save the settings</button>{/if}
+    {#if canManage}<button class="btn-primary">保存设置</button>{/if}
   </form>
 </section>

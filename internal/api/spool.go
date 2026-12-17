@@ -227,17 +227,17 @@ func (o *spoolOptions) problems(e models.SpoolEntry) []string {
 func (o *spoolOptions) blockers(e models.SpoolEntry) []string {
 	out := []string{}
 	if e.AssetArchived {
-		out = append(out, "Its asset is archived, and archived assets are never labeled")
+		out = append(out, "该资产已归档，已归档的资产无法打印标签")
 	}
 	t := (*labels.Template)(nil)
 	if e.TemplateID == nil {
-		out = append(out, "No template chosen")
+		out = append(out, "未选择模板")
 	} else {
 		t = o.templates[*e.TemplateID]
 	}
 	switch {
 	case e.Destination == "":
-		out = append(out, "No printer chosen")
+		out = append(out, "未选择打印机")
 	case strings.HasPrefix(e.Destination, models.DestinationPrinterPrefix) && t != nil:
 		id := strings.TrimPrefix(e.Destination, models.DestinationPrinterPrefix)
 		if why, ok := o.unfit[t.ID][id]; ok {

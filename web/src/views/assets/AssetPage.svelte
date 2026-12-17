@@ -2,7 +2,7 @@
   import { flowHref, type FlowLink } from '../../lib/flows';
   import { onMount, untrack } from 'svelte';
   import { request } from '../../lib/api';
-  import { amount, conditionLabel, contentsOf, describeChange, describeEvent, isWebURL, keptValues, placeLink } from '../../lib/assets';
+  import { amount, codeTypeLabel, conditionLabel, contentsOf, describeChange, describeEvent, isWebURL, keptValues, placeLink } from '../../lib/assets';
   import { messageOf } from '../../lib/errors';
   import { actorName } from '../../lib/people';
   import { fieldPeopleText } from '../../lib/fieldPeople';
@@ -123,7 +123,7 @@
         r = await request('DELETE', `${path}/links/${encodeURIComponent(link.id)}`);
       }
       moving = false;
-      assetChanged(r.asset, place ? `Moved to ${place.name}.` : 'No longer in anything.');
+      assetChanged(r.asset, place ? `已移到 ${place.name}。` : '已移出原位置。');
     } catch (err) {
       error = messageOf(err);
     }
@@ -150,12 +150,12 @@
 
   // Its graph of followed links is a tab of its own, for those signed in.
   const tabs = [
-    { key: 'asset', label: 'Asset' },
-    { key: 'graph', label: 'Graph' },
+    { key: 'asset', label: '资产' },
+    { key: 'graph', label: '图谱' },
   ];
   const tab = $derived(session.user ? currentTab(router.search, tabs.map((t) => t.key)) : 'asset');
 
-  const generatorName = (type: string) => generators.find((g) => g.type === type)?.name ?? type;
+  const generatorName = (type: string) => codeTypeLabel(type, generators.find((g) => g.type === type)?.name ?? type);
 
   // Runs a stock action, then shows the asset and history as they are now.
   async function stockAction(action: () => Promise<{ asset: AssetWithDetails }>, done: string) {
@@ -176,13 +176,13 @@
   function adjust(sign: 1 | -1) {
     const n = howMany ?? 0;
     if (!Number.isInteger(n) || n < 1) {
-      error = 'Enter a whole number of at least 1.';
+      error = '请输入不小于 1 的整数。';
       return;
     }
     const unit = asset?.asset.stock?.unit;
     void stockAction(
       () => request('POST', `${path}/quantity`, { adjust: sign * n }),
-      sign < 0 ? `Used ${amount(n, unit)}.` : `Added ${amount(n, unit)}.`,
+      sign < 0 ? `已领用 ${amount(n, unit)}。` : `已增加 ${amount(n, unit)}。`,
     );
   }
 
@@ -200,7 +200,7 @@
     const n = moveAmount ?? 0;
     const other = places.find((p) => p.asset_id === movePlace);
     if (!other || !Number.isInteger(n) || n < 1) {
-      error = 'Choose where, and a whole number of at least 1.';
+      error = '请选择位置，并输入不小于 1 的整数。';
       return;
     }
     const [from, to] = moveDirection === 'to' ? [asset.asset.id, other.asset_id] : [other.asset_id, asset.asset.id];
@@ -211,7 +211,7 @@
       await request('POST', `/assets/${encodeURIComponent(from)}/move`, { to, amount: n });
       // Read again, for the pools as they are now.
       asset = (await request<{ asset: AssetWithDetails }>('GET', path)).asset;
-      saved = moveDirection === 'to' ? `Moved ${amount(n, unit)} to ${placeName(other)}.` : `Moved ${amount(n, unit)} here from ${placeName(other)}.`;
+      saved = moveDirection === 'to' ? `已将 ${amount(n, unit)} 移到 ${placeName(other)}。` : `已从 ${placeName(other)} 移入 ${amount(n, unit)}。`;
       movingStock = false;
       moveAmount = null;
       await loadHistory();
@@ -225,7 +225,7 @@
   function setRunningLow(low: boolean) {
     void stockAction(
       () => request('PUT', `${path}/running-low`, { running_low: low }),
-      low ? 'Marked as running low.' : 'Marked as restocked.',
+      low ? '已标记为库存偏低。' : '已标记为已补货。',
     );
   }
 
@@ -238,7 +238,7 @@
     const r = await request<{ asset: AssetWithDetails }>('PUT', `${path}/condition`, { condition, note });
     asset = r.asset;
     reporting = false;
-    saved = `Reported: ${conditionLabel(condition).toLowerCase()}.`;
+    saved = `已报告：${conditionLabel(condition)}。`;
     await loadHistory();
   }
 
@@ -267,7 +267,7 @@
   }
 
   function markWorking() {
-    void stockAction(() => request('PUT', `${path}/condition`, { condition: 'ok' }), 'Marked as working.');
+    void stockAction(() => request('PUT', `${path}/condition`, { condition: 'ok' }), '已标记为正常。');
   }
 
   async function restore() {
@@ -278,7 +278,7 @@
       const r = await request<{ asset: AssetWithDetails; skipped_codes: GeneratorKey[] }>('POST', `${path}/restore`);
       asset = r.asset;
       const skipped = (r.skipped_codes ?? []).map((k) => `${generatorName(k.generator_type)} ${k.assigned_code}`);
-      saved = skipped.length ? `Restored. Other assets have taken ${skipped.join(', ')}, so it did not get them back.` : 'Restored.';
+      saved = skipped.length ? `已恢复。其他资产已占用 ${skipped.join(', ')}，因此这些编号未能取回。` : '已恢复。';
       await loadHistory();
     } catch (err) {
       error = messageOf(err);
@@ -297,12 +297,12 @@
   }
 </script>
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm"><a class="underline" href="/assets">Assets</a></nav>
+<nav aria-label="面包屑导航" class="mb-2 text-sm"><a class="underline" href="/assets">资产</a></nav>
 {#if asset || session.user}<ErrorMessage {error} />{/if}
 {#if saved}<p class="mb-2 text-sm text-green-700 dark:text-green-400" role="status">{saved}</p>{/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
 {:else if asset}
   <BackToResults />
   <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
@@ -312,7 +312,7 @@
         <FavoriteStar kind="asset" id={asset.asset.id} name={asset.asset.name} />
       </div>
       {#if asset.generator_keys.length}
-        <p class="mt-2 flex flex-wrap gap-2" aria-label="Its codes">
+        <p class="mt-2 flex flex-wrap gap-2" aria-label="编号">
           {#each asset.generator_keys as k, i (k.generator_type)}<span class={i === 0 ? 'chip-yellow' : 'chip'} title={generatorName(k.generator_type)}>{k.assigned_code}</span>{/each}
         </p>
       {/if}
@@ -320,32 +320,32 @@
     <div class="flex flex-wrap gap-2">
       {#if archived}
         {#if session.canOn(asset.scopes, 'assets.delete')}
-          <button type="button" class="btn-primary" disabled={busy} onclick={restore}>Restore</button>
+          <button type="button" class="btn-primary" disabled={busy} onclick={restore}>恢复</button>
         {/if}
       {:else}
-        {#if asset.holds}<a class="btn-secondary" href="/assets/{encodeURIComponent(id)}/scene">See inside</a>{/if}
-        <a class="btn-secondary" href="/api/v1/assets/{encodeURIComponent(id)}/sheet.pdf" download>Sheet PDF</a>
+        {#if asset.holds}<a class="btn-secondary" href="/assets/{encodeURIComponent(id)}/scene">查看内部</a>{/if}
+        <a class="btn-secondary" href="/api/v1/assets/{encodeURIComponent(id)}/sheet.pdf" download>资产单 PDF</a>
         {#if session.canOn(asset.scopes, 'assets.write')}
-          <a class="btn-secondary" href="/assets/{encodeURIComponent(id)}/edit">Edit</a>
+          <a class="btn-secondary" href="/assets/{encodeURIComponent(id)}/edit">编辑</a>
         {/if}
         {#if session.canAnyOn(asset.scopes, 'assets.report', 'assets.write') && !reporting}
-          <button type="button" class="btn-secondary" onclick={() => (reporting = true)}>{asset.asset.condition === 'ok' ? 'Report a problem' : 'Update the problem'}</button>
+          <button type="button" class="btn-secondary" onclick={() => (reporting = true)}>{asset.asset.condition === 'ok' ? '报告问题' : '更新问题'}</button>
         {/if}
         {#if asset.asset.condition !== 'ok' && session.canOn(asset.scopes, 'assets.write')}
-          <button type="button" class="btn-secondary" disabled={busy} onclick={markWorking}>Mark as working</button>
+          <button type="button" class="btn-secondary" disabled={busy} onclick={markWorking}>标记为正常</button>
         {/if}
       {/if}
     </div>
   </div>
   {#if asset.location.length}
-    <nav aria-label="Location" class="-mt-2 mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-      In
+    <nav aria-label="位置" class="-mt-2 mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+      位于
       {#each asset.location as place, i (place.id)}{#if i > 0}{' › '}{/if}<a class="underline" href="/assets/{encodeURIComponent(place.id)}">{place.name}</a>{/each}
     </nav>
   {/if}
   {#if asset.asset.archived_at}
     <p class="mb-4 rounded border border-zinc-300 bg-zinc-100 p-3 text-sm dark:border-zinc-700 dark:bg-zinc-800">
-      Archived {when(asset.asset.archived_at)}. Its codes were released for other assets; restoring it gives back those no other asset has taken.
+      已于 {when(asset.asset.archived_at)} 归档。其编号已释放供其他资产使用；恢复后会取回未被其他资产占用的编号。
     </p>
   {/if}
   {#if asset.asset.condition !== 'ok'}
@@ -364,11 +364,11 @@
   {/if}
 
   {#if session.user}
-    <div class="mb-6"><TabLinks label="Asset page sections" {tabs} /></div>
+    <div class="mb-6"><TabLinks label="资产页面分区" {tabs} /></div>
   {/if}
   {#if tab === 'graph'}
     <section aria-labelledby="graph-heading">
-      <h2 id="graph-heading" class="section-title mb-3">What it needs, and what needs it</h2>
+      <h2 id="graph-heading" class="section-title mb-3">需要什么，以及谁需要它</h2>
       <GraphView assetId={asset.asset.id} />
     </section>
   {/if}
@@ -377,20 +377,20 @@
     <div class="space-y-10">
       {#key attachedByComments}<AttachmentsPanel owner="asset" ownerId={asset.asset.id} ownerName={asset.asset.name} canEdit={session.canOn(asset.scopes, 'assets.write') && !asset.asset.archived_at} onchange={attachmentsChanged} />{/key}
       <section aria-labelledby="details-heading">
-        <h2 id="details-heading" class="section-title mb-3">Details</h2>
+        <h2 id="details-heading" class="section-title mb-3">详情</h2>
         <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
-          <dt class="text-zinc-600 dark:text-zinc-400">Categories</dt>
+          <dt class="text-zinc-600 dark:text-zinc-400">分类</dt>
           <dd class="flex flex-wrap gap-1">
             {#each asset.categories as c (c.id)}<CategoryBadge category={c} href="/categories/{encodeURIComponent(c.id)}" />{/each}
           </dd>
           {#if asset.counts_in?.length}
-            <dt class="text-zinc-600 dark:text-zinc-400">Counts in</dt>
+            <dt class="text-zinc-600 dark:text-zinc-400">计入</dt>
             <dd>
-              <ul class="space-y-0.5" aria-label="Counts in">
+              <ul class="space-y-0.5" aria-label="计入">
                 {#each asset.counts_in as c (c.category_id)}
                   <li>
                     <a class="underline" href="/categories/{encodeURIComponent(c.category_id)}">{categoryPath(allCategories, c.category_id, c.category_name)}</a>
-                    <span class="text-zinc-600 dark:text-zinc-400">(through {categoryPath(allCategories, c.through_id, c.through_name)})</span>
+                    <span class="text-zinc-600 dark:text-zinc-400">（经由 {categoryPath(allCategories, c.through_id, c.through_name)}）</span>
                   </li>
                 {/each}
               </ul>
@@ -398,12 +398,12 @@
           {/if}
           {#if asset.resolved_icon}
             {@const icon = asset.resolved_icon}
-            <dt class="text-zinc-600 dark:text-zinc-400">Icon</dt>
+            <dt class="text-zinc-600 dark:text-zinc-400">图标</dt>
             <dd>
               {#if icon.from === 'asset'}
-                Its own, <span class="font-mono">{plainIcon(icon)}</span>{#if icon.missing}: no icon is drawn by that name any more, so it shows as unknown{/if}.
+                自定义图标，<span class="font-mono">{plainIcon(icon)}</span>{#if icon.missing}：该名称的图标已不存在，显示为未知{/if}。
               {:else}
-                From <a class="underline" href="/categories/{encodeURIComponent(icon.source_category_id ?? '')}?tab=icon">{icon.source_category_name}</a>.
+                来自 <a class="underline" href="/categories/{encodeURIComponent(icon.source_category_id ?? '')}?tab=icon">{icon.source_category_name}</a>。
               {/if}
               {#if paramsNote(icon)}<span data-icon-params>{paramsNote(icon)}</span>{/if}
               {#if textsNote(icon)}<span data-icon-texts>{textsNote(icon)}</span>{/if}
@@ -411,25 +411,24 @@
             </dd>
           {/if}
           {#if asset.scopes && !(asset.scopes.length === 1 && asset.scopes[0] === DEFAULT_SCOPE)}
-            <dt class="text-zinc-600 dark:text-zinc-400">Scopes</dt>
+            <dt class="text-zinc-600 dark:text-zinc-400">权限范围</dt>
             <dd>{asset.scopes.join(', ')}</dd>
           {/if}
           {#if session.canOn(asset.scopes, 'assets.scan')}
-            <dt class="text-zinc-600 dark:text-zinc-400">Scan page</dt>
+            <dt class="text-zinc-600 dark:text-zinc-400">扫码页</dt>
             <dd>
-              <a class="inline-flex min-h-11 items-center underline" href="/scan/{encodeURIComponent(asset.asset.id)}">What scanning it shows</a>
+              <a class="inline-flex min-h-11 items-center underline" href="/scan/{encodeURIComponent(asset.asset.id)}">扫码时显示的内容</a>
               {#if !archived && session.can('labels.print')}<div class="mt-1"><WriteTag assetId={asset.asset.id} /></div>{/if}
               {#if asset.scan_template?.conflict}
-                <span class="block"><ConflictMark /> Its template was chosen by a tie between categories as close to it as each other.
-                <a class="underline" href="/categories">Name a template on one of them</a> to settle it.</span>
+                <span class="block"><ConflictMark /> 其模板由距离相同的多个分类并列选中。
+                <a class="underline" href="/categories">在其中一个分类上指定模板</a>即可确定。</span>
               {/if}
             </dd>
           {/if}
           {#if asset.label_template?.conflict && session.can('labels.print')}
-            <dt class="text-zinc-600 dark:text-zinc-400">Label template</dt>
+            <dt class="text-zinc-600 dark:text-zinc-400">标签模板</dt>
             <dd>
-              <ConflictMark label="Label template chosen by a tie between categories" /> Chosen by a tie between categories as close to it as
-              each other. <a class="underline" href="/categories">Name a template on one of them</a> to settle it.
+              <ConflictMark label="标签模板由距离相同的多个分类并列选中" /> 由距离相同的多个分类并列选中。<a class="underline" href="/categories">在其中一个分类上指定模板</a>即可确定。
             </dd>
           {/if}
           {#each asset.effective_fields as e (e.field.id)}
@@ -447,7 +446,7 @@
                   {value}
                 {/if}
               {:else}
-                <span class="text-zinc-600 dark:text-zinc-400">{e.is_required ? 'Missing' : '—'}</span>
+                <span class="text-zinc-600 dark:text-zinc-400">{e.is_required ? '必填' : '—'}</span>
               {/if}
             </dd>
           {/each}
@@ -458,7 +457,7 @@
         </dl>
         {#if kept.length}
           <details class="mt-4 text-sm">
-            <summary class="cursor-pointer">Values kept from former categories</summary>
+            <summary class="cursor-pointer">旧分类保留的值</summary>
             <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
               {#each kept as k (k.key)}
                 <dt class={k.label ? '' : 'font-mono'}>{k.label ?? k.key}</dt>
@@ -479,10 +478,10 @@
       <LinksPanel {asset} onchange={assetChanged} />
       {#if contents.length}
         <section aria-labelledby="contents-heading">
-          <h2 id="contents-heading" class="section-title mb-3">Contents</h2>
+          <h2 id="contents-heading" class="section-title mb-3">包含的物品</h2>
           <ul class="space-y-1 text-sm">
             {#each contents as l (l.id)}
-              <li><a class="underline" href="/assets/{encodeURIComponent(l.asset.id)}">{l.asset.name}</a>{#if l.asset.archived}<span class="text-xs text-zinc-600 dark:text-zinc-400"> (archived)</span>{/if}</li>
+              <li><a class="underline" href="/assets/{encodeURIComponent(l.asset.id)}">{l.asset.name}</a>{#if l.asset.archived}<span class="text-xs text-zinc-600 dark:text-zinc-400">（已归档）</span>{/if}</li>
             {/each}
           </ul>
         </section>
@@ -492,13 +491,13 @@
         path="{path}/comments"
         uploadPath={session.canOn(asset.scopes, 'comments.write') && !archived ? `${path}/comments/attachments` : undefined}
         canWrite={session.canOn(asset.scopes, 'comments.write') && !archived}
-        own="this asset’s"
+        own="此资产的"
         onchange={commented}
         onattached={() => attachedByComments++}
       />
       {#if history.length}
         <section aria-labelledby="history-heading">
-          <h2 id="history-heading" class="section-title mb-3">History</h2>
+          <h2 id="history-heading" class="section-title mb-3">历史记录</h2>
           <ul class="space-y-2 text-sm">
             {#each history as e (e.id)}
               <li>
@@ -515,25 +514,25 @@
             {/each}
           </ul>
           {#if olderHistory}
-            <button type="button" class="btn-secondary mt-3" onclick={showOlder}>Show older</button>
+            <button type="button" class="btn-secondary mt-3" onclick={showOlder}>显示更早</button>
           {/if}
         </section>
       {/if}
     </div>
-    <aside class="space-y-6" aria-label="About it">
+    <aside class="space-y-6" aria-label="关于它">
       <section class="card" aria-labelledby="where-heading">
-        <h2 id="where-heading" class="mb-2 text-lg font-semibold">Where it is</h2>
+        <h2 id="where-heading" class="mb-2 text-lg font-semibold">存放位置</h2>
         <p class="flex flex-wrap items-center gap-x-1 text-sm">
           {#if asset.location.length}
             {#each asset.location as place, i (place.id)}{#if i > 0}<span aria-hidden="true">›</span>{/if}<a class="inline-flex min-h-11 items-center underline" href="/assets/{encodeURIComponent(place.id)}">{place.name}</a>{/each}
           {:else}
-            <span class="text-zinc-600 dark:text-zinc-400">Not set</span>
+            <span class="text-zinc-600 dark:text-zinc-400">未设置</span>
           {/if}
         </p>
         <div class="mt-3 flex flex-wrap gap-2">
-          {#if asset.location.length}<a class="btn-secondary" href="/assets/{encodeURIComponent(asset.location.at(-1)!.id)}/scene?show={encodeURIComponent(id)}">Show in place</a>{/if}
+          {#if asset.location.length}<a class="btn-secondary" href="/assets/{encodeURIComponent(asset.location.at(-1)!.id)}/scene?show={encodeURIComponent(id)}">在位置上查看</a>{/if}
           {#if !archived && locationType && session.canOn(asset.scopes, 'assets.write')}
-            <button type="button" class="btn-secondary" aria-expanded={moving} onclick={() => (moving = !moving)}>{asset.location.length ? 'Move' : 'Set where it is'}</button>
+            <button type="button" class="btn-secondary" aria-expanded={moving} onclick={() => (moving = !moving)}>{asset.location.length ? '移动' : '设置位置'}</button>
           {/if}
         </div>
         {#if moving}
@@ -545,25 +544,25 @@
       {#if asset.asset.stock}
         {@const stock = asset.asset.stock}
         <section class="card" aria-labelledby="stock-heading">
-          <h2 id="stock-heading" class="mb-1 text-lg font-semibold">Stock</h2>
+          <h2 id="stock-heading" class="mb-1 text-lg font-semibold">库存</h2>
           <p class="text-sm">
-            <strong>{stock.is_running_low ? 'Running low.' : 'In stock.'}</strong>
-            {amount(stock.quantity, stock.unit)} left{stock.low_stock_threshold
-              ? `; flagged automatically below ${amount(stock.low_stock_threshold, stock.unit)}`
-              : ''}.
+            <strong>{stock.is_running_low ? '库存偏低。' : '有库存。'}</strong>
+            剩余 {amount(stock.quantity, stock.unit)}{stock.low_stock_threshold
+              ? `；低于 ${amount(stock.low_stock_threshold, stock.unit)} 时自动标记。`
+              : ''}
           </p>
           {#if session.canOn(asset.scopes, 'stock.record') && !archived}
             <div class="mt-3 flex flex-wrap items-end gap-2">
               <div>
-                <label class="label" for="stock-amount">How many{stock.unit ? ` (${stock.unit})` : ''}</label>
+                <label class="label" for="stock-amount">数量{stock.unit ? `（${stock.unit}）` : ''}</label>
                 <input id="stock-amount" class="input w-28" type="number" min="1" step="1" bind:value={howMany} />
               </div>
-              <button type="button" class="btn-secondary" disabled={busy} onclick={() => adjust(-1)}>Use</button>
-              <button type="button" class="btn-secondary" disabled={busy} onclick={() => adjust(1)}>Add</button>
+              <button type="button" class="btn-secondary" disabled={busy} onclick={() => adjust(-1)}>领用</button>
+              <button type="button" class="btn-secondary" disabled={busy} onclick={() => adjust(1)}>增加</button>
               {#if stock.is_running_low}
-                <button type="button" class="btn-secondary" disabled={busy} onclick={() => setRunningLow(false)}>Mark restocked</button>
+                <button type="button" class="btn-secondary" disabled={busy} onclick={() => setRunningLow(false)}>标记为已补货</button>
               {:else}
-                <button type="button" class="btn-secondary" disabled={busy} onclick={() => setRunningLow(true)}>Mark running low</button>
+                <button type="button" class="btn-secondary" disabled={busy} onclick={() => setRunningLow(true)}>标记为库存偏低</button>
               {/if}
             </div>
           {/if}
@@ -572,30 +571,30 @@
           {/if}
           {#if places.length && session.canOn(asset.scopes, 'stock.record') && !archived}
             {#if movingStock}
-              <form class="mt-3 space-y-2" aria-label="Move to another place" onsubmit={moveStock}>
+              <form class="mt-3 space-y-2" aria-label="移到其他位置" onsubmit={moveStock}>
                 <fieldset class="flex flex-wrap gap-4 text-sm">
-                  <legend class="sr-only">Which way</legend>
-                  <label class="flex items-center gap-2"><input type="radio" value="to" bind:group={moveDirection} /> From here to</label>
-                  <label class="flex items-center gap-2"><input type="radio" value="from" bind:group={moveDirection} /> To here from</label>
+                  <legend class="sr-only">方向</legend>
+                  <label class="flex items-center gap-2"><input type="radio" value="to" bind:group={moveDirection} /> 从这里移到</label>
+                  <label class="flex items-center gap-2"><input type="radio" value="from" bind:group={moveDirection} /> 从别处移到这里</label>
                 </fieldset>
                 <div class="flex flex-wrap items-end gap-2">
                   <div>
-                    <label class="label" for="move-place">Place</label>
+                    <label class="label" for="move-place">位置</label>
                     <select id="move-place" class="input" bind:value={movePlace} required>
-                      <option value="">Choose one</option>
+                      <option value="">请选择</option>
                       {#each places as p (p.asset_id)}<option value={p.asset_id}>{placeName(p)}{placeName(p) !== p.name ? ` (${p.name})` : ''}: {amount(p.quantity, stock.unit)}</option>{/each}
                     </select>
                   </div>
                   <div>
-                    <label class="label" for="move-amount">How many to move{stock.unit ? ` (${stock.unit})` : ''}</label>
+                    <label class="label" for="move-amount">移动数量{stock.unit ? `（${stock.unit}）` : ''}</label>
                     <input id="move-amount" class="input w-28" type="number" min="1" step="1" required bind:value={moveAmount} />
                   </div>
-                  <button type="submit" class="btn-primary" disabled={busy}>Move</button>
-                  <button type="button" class="btn-secondary" onclick={() => (movingStock = false)}>Cancel</button>
+                  <button type="submit" class="btn-primary" disabled={busy}>移动</button>
+                  <button type="button" class="btn-secondary" onclick={() => (movingStock = false)}>取消</button>
                 </div>
               </form>
             {:else}
-              <button type="button" class="btn-secondary mt-3" onclick={() => (movingStock = true)}>Move to another place</button>
+              <button type="button" class="btn-secondary mt-3" onclick={() => (movingStock = true)}>移到其他位置</button>
             {/if}
           {/if}
         </section>
@@ -605,20 +604,20 @@
       {/if}
       {#if filings.length}
         <section class="card" aria-labelledby="filings-heading">
-          <h2 id="filings-heading" class="mb-2 text-lg font-semibold">Filed by flows</h2>
+          <h2 id="filings-heading" class="mb-2 text-lg font-semibold">由流程归档</h2>
           <ul class="space-y-3 text-sm">
             {#each filings as f (f.flow_id)}
               <li>
                 <p>{f.flow_name}, {when(f.filed_at)}</p>
                 <details>
-                  <summary class="inline-flex min-h-11 cursor-pointer items-center">Comments on this filing ({f.comments})</summary>
+                  <summary class="inline-flex min-h-11 cursor-pointer items-center">此归档的评论（{f.comments}）</summary>
                   <CommentsPanel
                     id="filing-{f.flow_id}"
                     path="{path}/filings/{encodeURIComponent(f.flow_id)}/comments"
                     uploadPath={session.canOn(asset.scopes, 'comments.write') ? `${path}/comments/attachments` : undefined}
                     canWrite={session.canOn(asset.scopes, 'comments.write')}
-                    own="this filing’s"
-                    heading="Comments on the filing by {f.flow_name}"
+                    own="此归档的"
+                    heading="{f.flow_name} 归档的评论"
                     compact
                     onchange={commented}
                     onattached={() => attachedByComments++}
@@ -632,13 +631,13 @@
       {#if !archived && session.user}<LabelActions assetIds={[id]} spool />{/if}
       {#if !archived && asset.hooks?.length && session.canOn(asset.scopes, 'assets.hook')}
         <section class="card" aria-labelledby="hooks-heading">
-          <h2 id="hooks-heading" class="mb-3 text-lg font-semibold">Hooks</h2>
+          <h2 id="hooks-heading" class="mb-3 text-lg font-semibold">钩子</h2>
           <HookButtons assetId={id} hooks={asset.hooks} />
         </section>
       {/if}
       {#if !archived && offeredFlows.length}
         <section class="card" aria-labelledby="flows-heading">
-          <h2 id="flows-heading" class="mb-3 text-lg font-semibold">Flows</h2>
+          <h2 id="flows-heading" class="mb-3 text-lg font-semibold">流程</h2>
           <div class="flex flex-wrap gap-2">
             {#each offeredFlows as f (f.slug)}<a class="btn-secondary" href={flowHref(f.slug, id)}>{f.name}</a>{/each}
           </div>
@@ -646,14 +645,14 @@
       {/if}
       {#if !archived && (session.canOn(asset.scopes, 'assets.write') || session.canOn(asset.scopes, 'assets.delete'))}
         <section class="card" aria-labelledby="more-heading">
-          <h2 id="more-heading" class="mb-3 text-lg font-semibold">More</h2>
+          <h2 id="more-heading" class="mb-3 text-lg font-semibold">更多</h2>
           <div class="flex flex-wrap gap-2">
             {#if session.canOn(asset.scopes, 'assets.write')}
-              <a class="btn-secondary" href="/assets/new?like={encodeURIComponent(id)}" title="A new asset like this one, to change before it is created">Duplicate…</a>
-              {#if locationType}<a class="btn-secondary" href="/assets/new?in={encodeURIComponent(id)}" title="A new asset, in this one">Add something inside…</a>{/if}
+              <a class="btn-secondary" href="/assets/new?like={encodeURIComponent(id)}" title="新建一个与此类似的资产，创建前可修改">复制…</a>
+              {#if locationType}<a class="btn-secondary" href="/assets/new?in={encodeURIComponent(id)}" title="新建一个放在此资产内的资产">添加内部物品…</a>{/if}
             {/if}
             {#if session.canOn(asset.scopes, 'assets.delete')}
-              <ConfirmButton label="Archive" question="Archive this asset? Its codes become free for reuse." onconfirm={archive} />
+              <ConfirmButton label="归档" question="归档此资产？其编号将释放供其他资产复用。" onconfirm={archive} />
             {/if}
           </div>
         </section>

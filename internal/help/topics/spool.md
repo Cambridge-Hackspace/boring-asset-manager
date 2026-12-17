@@ -1,48 +1,48 @@
-# The print queue
+# 打印队列
 
-The **Print queue** (the spool, to the API) holds labels waiting to be printed. Add labels over the day as things come in, then sort and print them together. Everyone who prints labels shares one queue; tick **Only labels I added** to see just yours.
+**打印队列**（API 中称为 spool）保存等待打印的标签。可以在物品到达时陆续添加标签，然后排序并一起打印。所有打印标签的人共用同一个队列；勾选 **仅我添加的标签** 可只看自己的标签。
 
-## Adding labels
+## 添加标签
 
-- On the asset list, **Add all to the print queue** adds every asset the filters show, and with some ticked, **Add to the print queue** adds those.
-- On a category's **Labels** tab, **Add its assets to the print queue** adds its active assets, with its subcategories' unless you untick that.
-- An asset's page and its scan page each have **Add its label to the print queue**.
-- Making an asset, or importing a CSV file, can add the new assets' labels too. The choice starts ticked and remembers what you chose last.
+- 在资产列表上，**全部加入打印队列** 会添加筛选结果中显示的所有资产；勾选了部分资产时，**加入打印队列** 会添加所选的资产。
+- 在分类的 **标签** 标签页，**将其资产加入打印队列** 会添加其活动资产，也包括子分类的活动资产，除非取消勾选。
+- 资产页面和扫码页面都有 **将其标签加入打印队列**。
+- 创建资产或导入 CSV 文件时，也可以加入新资产的标签。该选项默认勾选，并会记住你上次的选择。
 
-An asset's label already waiting with the same template is not added twice. Archived assets are never labeled.
+使用相同模板且已在等待的资产标签不会被重复添加。已归档的资产绝不会打印标签。
 
-## Templates and printers
+## 模板和打印机
 
-Each label takes a template its category names, on the category's **Labels** tab; a subcategory takes its parent's unless it names its own. A category can name several, in order of preference, such as the same design for 29 mm and 62 mm tape: each label takes the first that suits the printer it goes to. If a printer's roll changes, waiting labels move to another of their category's templates that suits it; a template you chose by hand stays. When only one printer suits that template, the label goes to it; when only one pool does, and holds every printer that suits it, the label goes to the pool.
+每个标签采用其分类在 **标签** 标签页中指定的模板；子分类使用父分类的模板，除非指定了自己的模板。一个分类可以按优先顺序指定多个模板，例如同一设计分别用于 29 mm 和 62 mm 胶带：每个标签会选择第一个适合目标打印机的模板。如果打印机的卷材发生变化，等待中的标签会改用其分类中适合新卷材的另一个模板；你手动选择的模板则保持不变。如果只有一台打印机适合该模板，标签会发送给它；如果只有一个打印机池适合，且其中包含所有适合该模板的打印机，标签会发送到该池。
 
-In the print queue, labels are grouped by printer and template. Tick some, or a whole group, then set their template, printer or copies together. Only printers and pools a template suits are offered, and only templates a printer or pool takes. **Download** stands in for a printer, for labels printed on sheets.
+在打印队列中，标签按打印机和模板分组。勾选部分标签或整组标签，即可一起设置它们的模板、打印机或份数。只会提供模板适合的打印机和打印机池，以及能处理该打印机或打印机池的模板。**下载** 可以代替打印机，用于在纸张上打印标签。
 
-Anything that keeps a label from printing is marked beside it: no template or printer, a template the printer does not suit, or an archived asset. So is why it failed last time, such as a printer that could not be reached; that does not stop it printing again, and changing the label clears it. Warnings, such as part of the template where its printer does not print, are shown beside labels that are ready; they never stop them printing.
+任何妨碍标签打印的问题都会标在旁边：没有模板或打印机、打印机不适合模板，或资产已归档。上次打印失败的原因也会标注，例如无法访问打印机；这不会阻止再次打印，修改标签会清除该记录。警告（例如模板中一部分内容无法在打印机上打印）会显示在已就绪的标签旁，但绝不会阻止打印。
 
-## Printing
+## 打印
 
-**Print everything ready** sends every label that can print as it stands; a group's **Print** sends that group's, and with labels ticked, **Print** sends those. Each printer and template becomes a job, of at most 500 labels.
+**打印所有就绪标签** 会发送所有当前可以打印的标签；某个组的 **打印** 会发送该组中的标签；勾选标签后，**打印** 会发送所选标签。每台打印机与每个模板的组合会组成一个任务，每个任务最多包含 500 个标签。
 
-Jobs print in the background, so you can go on working. Each printer takes one job at a time, so jobs never get mixed up on it, and different printers print at the same time. Printing straight from an asset's page waits its turn with them. Labels in a job show it beside them until it is done, and cannot be changed meanwhile.
+任务会在后台打印，因此你可以继续工作。每台打印机一次只处理一个任务，所以任务不会在打印机上混在一起，不同打印机则可以同时打印。从资产页面直接打印也会与它们一起排队等待。任务中的标签会在完成前于旁边显示该任务，期间不能修改。
 
-If a label cannot be produced, it stays in the print queue with the reason, and the rest print. If the printer cannot be reached, the job's labels all stay, with the error, to print again. If the server stops while sending, they stay marked as perhaps printed: look at the printer before printing them again.
+如果无法生成某个标签，它会留在打印队列中并注明原因，其余标签仍会打印。如果无法连接打印机，该任务的所有标签都会连同错误信息保留下来，以便重新打印。如果服务器在发送过程中停止，它们会保留“可能已打印”的标记：请先检查打印机，再重新打印。
 
-## Pools
+## 打印机池
 
-A **pool** is a set of printers loaded with the same labels, such as three Rollos with 4 × 6 in labels, set up under **Pools** on the **Printers** page. Send labels to a pool rather than a printer, and its printers share them.
+**打印机池**是一组装有相同标签纸的打印机，例如三台装有 4 × 6 in 标签纸的 Rollo，可在 **打印机** 页面上的 **打印机池** 中设置。把标签发送到打印机池而不是某一台打印机，池中的打印机会分担打印任务。
 
-A pool's job is cut into batches, 10 labels each unless the pool says otherwise. Each printer takes the next batch as soon as it has sent its last, so a faster printer ends up printing more and none waits for another. A label's copies always come out of one printer. Printers behind a spooler (IPP or Windows) take every job at once whatever their speed, so they get a fixed share of the batches instead, by their share; tick **Every printer takes a fixed share** to share out every pool job that way.
+打印机池的任务会被切分成批次，除非池另有设置，否则每批 10 个标签。每台打印机在发完上一批后立即领取下一批，因此更快的打印机会打印更多，而不会有打印机空等。某个标签的所有份数始终由同一台打印机打印。位于后台打印程序之后的打印机（IPP 或 Windows）无论速度如何都会立即接收全部任务，因此会按各自份额获得固定比例的批次；勾选 **每台打印机获得固定份额** 可让每个打印机池任务都按这种方式分配。
 
-A printer whose labels do not suit a job's template sits that job out, with a warning when you print. A printer that cannot be reached hands its batch to the rest of the pool and drops out of that job; the job fails only when every printer has. A printer can be in several pools, and still be used on its own.
+如果某台打印机的标签不适合任务的模板，它会退出该任务，并在打印时给出警告。无法连接的打印机会将其批次交给池中其他打印机，并退出该任务；只有所有打印机都失败时，任务才会失败。一台打印机可以属于多个池，也仍然可以单独使用。
 
-## Jobs
+## 任务
 
-**Jobs** lists the print jobs and downloads of the last 30 days: the printer or pool, the template, how many labels, and how each went; a pool's job shows how many each of its printers has printed. **Cancel** stops a job not yet started, and its labels wait in the print queue again. **Send again** sends what a finished job printed once more, to the same printer, to another, or as a download: its labels go back in the print queue and, to a printer, print at once.
+**任务** 会列出最近 30 天的打印任务和下载：打印机或打印机池、模板、标签数量以及每个任务的结果；打印机池的任务还会显示每台打印机打印了多少。**取消** 会停止尚未开始的任务，其标签会重新回到打印队列等待。**重新发送** 会再次发送已结束任务打印过的内容，可以发往同一台打印机、另一台打印机，或作为下载：它的标签会回到打印队列；发往打印机时会立即打印。
 
-## Downloading
+## 下载
 
-A group going to **Download** has **Download PDF** and **Download ZIP**: one file with every label ready, each as many times as its copies. Downloaded labels count as printed, and the download is listed under **Jobs**. Labels that cannot be produced, such as one whose template needs a code the asset lacks, stay in the print queue with the reason.
+发送到 **下载** 的组提供 **下载 PDF** 和 **下载 ZIP**：前者是一个包含所有就绪标签的文件，每个标签按份数重复。下载的标签视为已打印，下载也会列在 **任务** 下。无法生成的标签（例如模板需要资产缺少的编号）会留在打印队列中并注明原因。
 
-## Printed
+## 已打印
 
-**Printed** lists what was printed or downloaded, with the template, the printer and who printed it, from the last 30 days unless you ask for older. Tick some and **Put back in the queue** to print them again. Every printed label is also recorded in its asset's history, as are labels printed straight from an asset's page.
+**已打印** 列出所有已打印或下载的内容，包括模板、打印机和打印者，默认显示最近 30 天，除非你要求查看更早的记录。勾选部分记录并选择 **放回队列** 即可再次打印。每张已打印的标签也会记录在其资产的历史记录中，从资产页面直接打印的标签同样如此。

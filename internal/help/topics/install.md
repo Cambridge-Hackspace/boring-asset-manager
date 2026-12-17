@@ -1,35 +1,35 @@
-# Installing on a phone
+# 在手机上安装
 
-BAM! installs on a phone, a tablet or a computer straight from this site, as an app of its own: an icon on the home screen, a window without the browser's bar, and pages that open at once. Nothing comes from an app store, and it is always the release this site runs.
+BAM! 可以直接从本站安装到手机、平板或电脑上，成为一个独立应用：主屏幕上有图标，窗口不显示浏览器栏，页面打开迅速。它不来自任何应用商店，并且始终是本站运行的版本。
 
 ## Android
 
-Chrome offers **Install app** in its menu, and the home page shows an **Install** button when it can. Other browsers on Android have **Add to Home screen** in their menu.
+Chrome 会在菜单中提供 **安装应用**，在可以安装时首页也会显示 **安装** 按钮。Android 上的其他浏览器可在菜单中找到 **添加到主屏幕**。
 
-## iPhone and iPad
+## iPhone 和 iPad
 
-Open the site in Safari, tap **Share**, then **Add to Home Screen**. The home page says so when it is opened on an iPhone or iPad.
+在 Safari 中打开本站，点按 **分享**，然后选择 **添加到主屏幕**。在 iPhone 或 iPad 上打开首页时会看到相应说明。
 
-## Using it
+## 使用应用
 
-Press and hold the icon for **Scan**, the **Shopping list** and **Loans**. The **Scan** page reads labels with the camera where the browser can read codes, as Chrome on Android does; on an iPhone, type the code, or open the label with the Camera app, which opens it in Safari.
+长按图标可使用 **扫码**、**购物清单** 和 **借还**。当浏览器能够读取编码时，**扫码** 页面会用摄像头读取标签，例如 Android 上的 Chrome；在 iPhone 上，可以输入编号，或用“相机”应用打开标签，它会在 Safari 中打开对应页面。
 
-The app keeps its own pages, so it opens with no signal. It also keeps a copy of what you can see, so that with no signal you can still scan a label and see what it is, where and how many, find things on **Offline copy**, and use the **Shopping list**. What it shows from the copy says when the copy was made, as it may be out of date. Other pages say they need a connection.
+应用会保存自己的页面，因此即使没有信号也能打开。它还会保存一份你能查看内容的副本，因此没有信号时，你仍然可以扫描标签并查看它是什么、在哪里、有多少，在 **离线副本** 中查找物品，并使用 **购物清单**。使用副本显示的内容会注明副本生成的时间，因为它可能已经过期。其他页面会提示需要连接网络。
 
-## The offline copy
+## 离线副本
 
-The installed app keeps one unless you turn **Keep a copy on this device** off on the **Offline copy** page, linked from **Your account**; in a browser, it keeps one only if you turn it on. You can keep thumbnails of photos in it too. It holds only what you can see, is refreshed while the app is open and online, and is removed when you sign out.
+安装后的应用默认会保留副本，除非在 **离线副本** 页面关闭 **在此设备上保留副本**；该页面可从 **你的账号** 进入。在浏览器中，只有手动开启后才会保留。你也可以在副本中保留照片缩略图。副本只包含你能看到的内容，在应用打开且联网时刷新，并在退出登录时删除。
 
-Restocks you check off, and stock you use, with no signal are kept on the phone and sent when it is next open and online. If someone else restocked the same thing meanwhile, the app asks whether yours was another purchase (**Record mine too**) or the same one (**Drop mine**), rather than adding them up. Borrowing and returning need a connection, so that nothing is lent twice.
+离线时勾选补货以及使用的库存会保存在手机上，等应用下次打开并联网时发送。如果期间别人也补了同样的物品，应用会询问你的是另一次购买（**也记录我的这次**）还是同一次（**放弃我的记录**），而不会直接相加。借用和归还需要联网，以免同一件物品被借出两次。
 
-## Updates
+## 更新
 
-A new release is fetched in the background. **Reload to update** appears at the bottom of the window when it is ready; until then, the app stays as it is.
+新版本会在后台获取。准备好后，窗口底部会出现 **重新加载以更新**；在此之前，应用保持原样。
 
-## Its name, icon and colors
+## 应用名称、图标和颜色
 
-Admins set them under **Admin › Installed app**: the name under its icon (the instance's name, unless another is given), an icon drawn from a logo, and the colors of the bar above it in light and dark. Phones that installed it pick a change up when they next check, which can take a day.
+管理员可在 **管理 › 已安装应用** 下设置：图标下方显示的名称（默认是实例名称，除非另行指定）、根据标志绘制的图标，以及顶部栏在浅色和深色模式下的颜色。安装过它的手机下次检查更新时会取得更改，这可能最长需要一天。
 
-The same page sets whether apps keep offline copies at all, how often they refresh them, and whether people may keep thumbnails in them.
+同一页面还决定应用是否保留离线副本、多久刷新一次，以及用户是否可以在副本中保留缩略图。
 
-It also sets the instance's **time zone**: the zone the space is in, which the day a flow calls today, today in a search, and the dates on labels and documents are told in.
+它还设置实例的**时区**：所在空间使用的时区，流程中提到的今天、搜索中的今天，以及标签和文档上的日期都按此时区确定。

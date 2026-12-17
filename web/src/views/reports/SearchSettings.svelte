@@ -32,7 +32,7 @@
     busy = true;
     try {
       direct = (await request<SearchSettings>('PUT', '/settings/search', { direct })).direct;
-      status = 'Saved.';
+      status = '已保存。';
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -42,18 +42,18 @@
 </script>
 
 <section class="card mt-8 max-w-3xl space-y-3" aria-labelledby="search-settings-heading">
-  <h2 id="search-settings-heading" class="text-lg font-semibold">Searching</h2>
+  <h2 id="search-settings-heading" class="text-lg font-semibold">搜索</h2>
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    When a search finds exactly one asset, it can open on its scan page, or its own page where no scan template applies, instead of
-    being listed. Each person can choose otherwise on their account.
+    当搜索仅找到一个资产时，可以直接打开其扫码页；如果没有适用的扫码模板，则打开资产自己的页面，而不是列出结果。
+    每个人都可以在自己的账户中选择不同的行为。
   </p>
   <ErrorMessage {error} />
   <form class="flex flex-wrap items-end gap-3" onsubmit={save}>
     <label class="flex min-h-11 items-center gap-2 text-sm">
       <input type="checkbox" bind:checked={direct} disabled={!loaded} />
-      <span>Open a search's one result straight away</span>
+      <span>搜索仅有一个结果时直接打开</span>
     </label>
-    <button type="submit" class="btn-secondary" disabled={busy || !loaded}>Save search settings</button>
+    <button type="submit" class="btn-secondary" disabled={busy || !loaded}>保存搜索设置</button>
     {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
   </form>
 </section>

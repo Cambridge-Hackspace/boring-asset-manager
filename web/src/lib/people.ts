@@ -7,7 +7,7 @@ export function displayName(person: { name?: string; email: string }): string {
 
 /** A person as asset pages show them: by name, never by email (docs/access.md). */
 export function personName(person: { name?: string }): string {
-  return person.name?.trim() || 'Unnamed user';
+  return person.name?.trim() || '未命名用户';
 }
 
 /**
@@ -18,15 +18,15 @@ export function personName(person: { name?: string }): string {
  */
 export function actorName(actor: { id?: string; name?: string; token?: boolean; machine?: boolean; incoming?: boolean; via?: string }, me?: string): string {
   const who = actor.machine
-    ? `kiosk “${actor.name ?? ''}”`
+    ? `自助机 “${actor.name ?? ''}”`
     : actor.token
-      ? `API token “${actor.name ?? ''}”`
+      ? `API 令牌 “${actor.name ?? ''}”`
       : actor.incoming
-        ? `incoming hook “${actor.name ?? ''}”`
+        ? `传入钩子 “${actor.name ?? ''}”`
         : me && actor.id === me
-          ? 'you'
+          ? '你'
           : personName(actor);
-  return actor.via ? `${who}, via ${actor.via}` : who;
+  return actor.via ? `${who}，经由 ${actor.via}` : who;
 }
 
 /**

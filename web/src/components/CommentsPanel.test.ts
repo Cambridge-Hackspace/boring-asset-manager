@@ -38,18 +38,18 @@ describe('CommentsPanel', () => {
         ],
       }),
     });
-    render(CommentsPanel, { id: 'comments', path: '/assets/a1/comments', canWrite: false, own: 'this asset’s' });
+    render(CommentsPanel, { id: 'comments', path: '/assets/a1/comments', canWrite: false, own: '此资产的' });
 
-    const first = await screen.findByRole('article', { name: 'Comment by Ada' });
+    const first = await screen.findByRole('article', { name: '评论者：Ada' });
     expect(first.id).toBe('comment-c1');
     expect(within(first).getByText('whines').tagName).toBe('STRONG');
-    expect(within(first).getByText('(edited)')).toBeTruthy();
+    expect(within(first).getByText('（已编辑）')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Drills' });
     expect(link.getAttribute('href')).toBe('/categories/k1?tab=comments#comment-c2');
-    expect(screen.getByText(/Deleted by Mo/)).toBeTruthy();
-    expect(screen.queryByLabelText('Add a comment')).toBeNull();
+    expect(screen.getByText(/由 Mo 删除/)).toBeTruthy();
+    expect(screen.queryByLabelText('添加评论')).toBeNull();
 
-    await fireEvent.click(screen.getByLabelText('Only this asset’s'));
+    await fireEvent.click(screen.getByLabelText('仅看此资产的'));
     expect(screen.queryByRole('link', { name: 'Drills' })).toBeNull();
     expect(screen.getByText(/whines/)).toBeTruthy();
   });
@@ -73,34 +73,34 @@ describe('CommentsPanel', () => {
       path: '/assets/a1/comments',
       uploadPath: '/assets/a1/comments/attachments',
       canWrite: true,
-      own: 'this asset’s',
+      own: '此资产的',
       onchange: (d: string) => done.push(d),
     });
-    expect(await screen.findByText('No comments yet.')).toBeTruthy();
+    expect(await screen.findByText('暂无评论。')).toBeTruthy();
 
-    const box = screen.getByLabelText('Add a comment') as HTMLTextAreaElement;
+    const box = screen.getByLabelText('添加评论') as HTMLTextAreaElement;
     await fireEvent.input(box, { target: { value: 'Belt ordered' } });
-    await fireEvent.change(screen.getByLabelText('Attach a file'), { target: { files: [new File(['png'], 'belt.png', { type: 'image/png' })] } });
+    await fireEvent.change(screen.getByLabelText('添加附件'), { target: { files: [new File(['png'], 'belt.png', { type: 'image/png' })] } });
     await vi.waitFor(() => expect(box.value).toBe('Belt ordered\n![belt.png](/api/v1/assets/a1/attachments/f1)\n'));
     expect(sent.find((r) => r.path === '/assets/a1/comments/attachments')!.body).toBeInstanceOf(FormData);
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    await fireEvent.click(screen.getByRole('button', { name: '预览' }));
     expect((await screen.findByText('preview')).tagName).toBe('EM');
-    await fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
-    await vi.waitFor(() => expect(done).toContain('Comment added.'));
+    await fireEvent.click(screen.getByRole('button', { name: '发表评论' }));
+    await vi.waitFor(() => expect(done).toContain('评论已添加。'));
     expect(sent.find((r) => r.method === 'POST' && r.path === '/assets/a1/comments')!.body).toEqual({ body: 'Belt ordered\n![belt.png](/api/v1/assets/a1/attachments/f1)\n' });
 
-    const mine = await screen.findByRole('article', { name: 'Comment by You' });
-    await fireEvent.click(within(mine).getByRole('button', { name: 'Edit' }));
-    await fireEvent.input(screen.getByLabelText('Edit the comment'), { target: { value: 'Fitted' } });
-    await fireEvent.click(within(mine).getByRole('button', { name: 'Save' }));
-    await vi.waitFor(() => expect(done).toContain('Comment edited.'));
-    expect(await within(mine).findByText('(edited)')).toBeTruthy();
+    const mine = await screen.findByRole('article', { name: '评论者：你' });
+    await fireEvent.click(within(mine).getByRole('button', { name: '编辑' }));
+    await fireEvent.input(screen.getByLabelText('编辑评论'), { target: { value: 'Fitted' } });
+    await fireEvent.click(within(mine).getByRole('button', { name: '保存' }));
+    await vi.waitFor(() => expect(done).toContain('评论已编辑。'));
+    expect(await within(mine).findByText('（已编辑）')).toBeTruthy();
 
-    await fireEvent.click(within(mine).getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(within(within(mine).getByRole('group')).getByRole('button', { name: 'Delete' }));
-    await vi.waitFor(() => expect(done).toContain('Comment deleted.'));
-    expect(await within(mine).findByText(/Deleted by Ada/)).toBeTruthy();
+    await fireEvent.click(within(mine).getByRole('button', { name: '删除' }));
+    await fireEvent.click(within(within(mine).getByRole('group')).getByRole('button', { name: '删除' }));
+    await vi.waitFor(() => expect(done).toContain('评论已删除。'));
+    expect(await within(mine).findByText(/由 Ada 删除/)).toBeTruthy();
   });
 
   it('offers the people to mention on @, shows them by name, and stores them by ID', async () => {
@@ -115,30 +115,30 @@ describe('CommentsPanel', () => {
       },
       'PUT /comments/c9': (body) => ({ comment: { ...added!, body: (body as { body: string }).body } }),
     });
-    render(CommentsPanel, { id: 'comments', path: '/assets/a1/comments', canWrite: true, own: 'this asset’s' });
-    expect(await screen.findByText('No comments yet.')).toBeTruthy();
+    render(CommentsPanel, { id: 'comments', path: '/assets/a1/comments', canWrite: true, own: '此资产的' });
+    expect(await screen.findByText('暂无评论。')).toBeTruthy();
 
-    const box = screen.getByLabelText('Add a comment') as HTMLTextAreaElement;
+    const box = screen.getByLabelText('添加评论') as HTMLTextAreaElement;
     await fireEvent.input(box, { target: { value: 'Ask @bo' } });
-    const list = await screen.findByRole('listbox', { name: 'People to mention' });
+    const list = await screen.findByRole('listbox', { name: '可提及的人' });
     expect(within(list).getAllByRole('option').map((o) => o.textContent?.trim())).toEqual(['Bob', 'Ada Bobbins']);
     expect(screen.queryByRole('option', { name: 'Cy' })).toBeNull();
     await fireEvent.keyDown(box, { key: 'Enter' });
     expect(box.value).toBe('Ask @Bob ');
     expect(screen.queryByRole('listbox')).toBeNull();
     await fireEvent.input(box, { target: { value: 'Ask @Bob to look' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+    await fireEvent.click(screen.getByRole('button', { name: '发表评论' }));
     await vi.waitFor(() => expect(added).not.toBeNull());
     expect(sent.find((r) => r.method === 'POST' && r.path === '/assets/a1/comments')!.body).toEqual({ body: `Ask <@${bob}> to look` });
     expect(sent.filter((r) => r.path === '/assets/a1/comments/people').length).toBe(1);
 
     // Edited, its mention shows by name, and is stored by ID again.
-    const mine = await screen.findByRole('article', { name: 'Comment by You' });
-    await fireEvent.click(within(mine).getByRole('button', { name: 'Edit' }));
-    const edit = screen.getByLabelText('Edit the comment') as HTMLTextAreaElement;
+    const mine = await screen.findByRole('article', { name: '评论者：你' });
+    await fireEvent.click(within(mine).getByRole('button', { name: '编辑' }));
+    const edit = screen.getByLabelText('编辑评论') as HTMLTextAreaElement;
     expect(edit.value).toBe('Ask @Bob to look');
     await fireEvent.input(edit, { target: { value: 'Ask @Bob to look again' } });
-    await fireEvent.click(within(mine).getByRole('button', { name: 'Save' }));
+    await fireEvent.click(within(mine).getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.find((r) => r.method === 'PUT')).toBeTruthy());
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ body: `Ask <@${bob}> to look again` });
   });

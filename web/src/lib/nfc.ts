@@ -40,17 +40,17 @@ export function nfcMessage(err: unknown): string {
   const name = err instanceof Error || (typeof err === 'object' && err !== null && 'name' in err) ? (err as { name: string }).name : '';
   switch (name) {
     case 'NotAllowedError':
-      return 'This site isn’t allowed to use NFC. Allow it in the browser’s site settings, and turn NFC on in the phone’s settings.';
+      return '此站点无权使用 NFC。请在浏览器站点设置中允许 NFC，并在手机设置中开启 NFC。';
     case 'NotSupportedError':
-      return 'This phone can’t write that tag. Use a blank NTAG213, NTAG215 or NTAG216 tag.';
+      return '此手机无法写入该标签。请使用空白 NTAG213、NTAG215 或 NTAG216 标签。';
     case 'AbortError':
-      return 'Stopped.';
+      return '已停止。';
     case 'NetworkError':
-      return 'The tag moved away before it was done. Hold it still against the phone and try again.';
+      return '操作完成前标签已移开。请将标签贴在手机上保持不动再试。';
     case 'InvalidStateError':
-      return 'Another NFC request is still waiting. Wait for it, or reload the page.';
+      return '另一个 NFC 请求仍在等待。请等待它完成或刷新页面。';
   }
-  return err instanceof Error && err.message ? err.message : 'The tag couldn’t be written.';
+  return err instanceof Error && err.message ? err.message : '无法写入标签。';
 }
 
 /** The part of Web NFC's NDEFReader that reads serial numbers. */
@@ -100,7 +100,7 @@ export function normalizeUID(s: string): string {
  */
 export async function readTagSerial(signal?: AbortSignal): Promise<string> {
   const Ctor = readerClass();
-  if (!Ctor) throw new Error('This browser cannot read NFC tags: type the serial number.');
+  if (!Ctor) throw new Error('此浏览器无法读取 NFC 标签：请手动输入序列号。');
   const reader = new Ctor();
   const inner = new AbortController();
   const stop = () => inner.abort();
@@ -110,10 +110,10 @@ export async function readTagSerial(signal?: AbortSignal): Promise<string> {
       reader.addEventListener('reading', (e) => {
         const uid = normalizeUID(e.serialNumber ?? '');
         if (uid) resolve(uid);
-        else reject(new Error('That tag reports no serial number BAM! can keep: type it instead.'));
+        else reject(new Error('该标签未提供 BAM! 可保存的序列号：请手动输入。'));
       });
-      reader.addEventListener('readingerror', () => reject(new Error('That tag could not be read: hold it still against the back of the phone.')));
-      inner.signal.addEventListener('abort', () => reject(new Error('Stopped listening for a tag.')));
+      reader.addEventListener('readingerror', () => reject(new Error('无法读取该标签：请将标签紧贴手机背面并保持不动。')));
+      inner.signal.addEventListener('abort', () => reject(new Error('已停止监听标签。')));
       reader.scan({ signal: inner.signal }).catch((err: unknown) => reject(err instanceof Error ? err : new Error(String(err))));
     });
   } finally {
@@ -197,7 +197,7 @@ type ListeningReader = Omit<Reader, 'addEventListener'> & {
  */
 export function listenForTags(onread: (tag: TagRead) => void, onerror: (err: unknown) => void, doc: Document = document): TagListener {
   const Ctor = readerClass() as (new () => ListeningReader) | undefined;
-  if (!Ctor) throw new Error('This browser cannot read NFC tags.');
+  if (!Ctor) throw new Error('此浏览器无法读取 NFC 标签。');
   let running: AbortController | null = null;
   let stopped = false;
 
@@ -210,7 +210,7 @@ export function listenForTags(onread: (tag: TagRead) => void, onerror: (err: unk
       if (!ctl.signal.aborted) onread({ serial: normalizeUID(e.serialNumber ?? ''), links: tagLinks(e.message?.records) });
     });
     reader.addEventListener('readingerror', () => {
-      if (!ctl.signal.aborted) onerror(new Error('That tag could not be read: hold it still against the back of the phone.'));
+      if (!ctl.signal.aborted) onerror(new Error('无法读取该标签：请将标签紧贴手机背面并保持不动。'));
     });
     reader.scan({ signal: ctl.signal }).catch((err: unknown) => {
       if (ctl.signal.aborted) return;

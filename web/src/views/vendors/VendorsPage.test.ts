@@ -38,7 +38,7 @@ describe('VendorsPage', () => {
   it('lists vendors, each with its website and main contact', async () => {
     fakeApi({ 'GET /vendors': () => ({ vendors: [acme, zed] }) });
     render(VendorsPage, { params: {} });
-    const list = await screen.findByRole('list', { name: 'Vendors' });
+    const list = await screen.findByRole('list', { name: '供应商' });
     const [first, second] = within(list).getAllByRole('listitem');
     expect(within(first!).getByRole('link', { name: 'Acme' }).getAttribute('href')).toBe('/vendors/v1');
     const site = within(first!).getByRole('link', { name: 'acme.example' });
@@ -49,18 +49,18 @@ describe('VendorsPage', () => {
     expect(within(first!).getByRole('link', { name: '+44 1223 555010' }).getAttribute('href')).toBe('tel:+441223555010');
     expect(within(second!).getAllByRole('link').map((a) => a.textContent)).toEqual(['Zed Supplies']);
     // Only those who manage vendors make them.
-    expect(screen.queryByRole('link', { name: 'New vendor' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '新建供应商' })).toBeNull();
   });
 
   it('searches, keeping the search in the address', async () => {
     const { fetchMock } = fakeApi({ 'GET /vendors': () => ({ vendors: [] }) });
     at('?q=drill+bits');
     render(VendorsPage, { params: {} });
-    expect(await screen.findByText('No vendors match.')).toBeTruthy();
-    expect((screen.getByRole('searchbox', { name: 'Search' }) as HTMLInputElement).value).toBe('drill bits');
+    expect(await screen.findByText('没有匹配的供应商。')).toBeTruthy();
+    expect((screen.getByRole('searchbox', { name: '搜索' }) as HTMLInputElement).value).toBe('drill bits');
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/vendors?q=drill%20bits');
 
-    await fireEvent.input(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: ' acme ' } });
+    await fireEvent.input(screen.getByRole('searchbox', { name: '搜索' }), { target: { value: ' acme ' } });
     await fireEvent.submit(screen.getByRole('search'));
     await vi.waitFor(() => expect(fetchMock.mock.calls.at(-1)![0]).toBe('/api/v1/vendors?q=acme'));
     expect(router.search).toBe('?q=acme');
@@ -70,7 +70,7 @@ describe('VendorsPage', () => {
     session.permissions = ['assets.read', 'tools:vendors.manage'];
     fakeApi({ 'GET /vendors': () => ({ vendors: [] }) });
     render(VendorsPage, { params: {} });
-    expect(await screen.findByText('No vendors yet.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'New vendor' }).getAttribute('href')).toBe('/vendors/new');
+    expect(await screen.findByText('还没有供应商。')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '新建供应商' }).getAttribute('href')).toBe('/vendors/new');
   });
 });

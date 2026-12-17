@@ -1,29 +1,29 @@
-# Categories and fields
+# 分类与字段
 
-**Categories** group assets, and an asset can be in several. A category can sit inside another: *Power tools* inside *Tools*. A subcategory inherits from the categories above it.
+**分类**用于归类资产，一项资产可以属于多个分类。分类可以嵌套在另一个分类中：*电动工具* 属于 *工具*。子分类会继承其上各级分类。
 
-## Fields
+## 字段
 
-**Fields** are the details assets carry, such as a serial number or a purchase date. Create them once on the **Fields** page, then give them to categories: an asset fills in every field its categories, and the categories above them, ask for. A field can be required. A field that is a **choice from a list** has a box for each choice; the value stored for it is made from what you type, and shown under it, with **Change** to set another. Values already stored never change by themselves.
+**字段**是资产携带的详细信息，例如序列号或购买日期。先在 **字段** 页面创建字段，再将它们分配给分类：资产需要填写它所属分类及其各级上级分类要求的全部字段。字段可以设为必填。类型为**从列表中选择**的字段会为每个选项显示一个输入框；保存的值由你输入的内容生成，并显示在其下方，可通过 **更改** 设为另一个值。已经保存的值不会自行改变。
 
-If an asset leaves a category, the values it had for that category's fields are kept, and listed on its page under **Values kept from former categories**, by their fields' labels, or by key where a field no longer exists.
+如果资产离开某个分类，它为该分类字段保存过的值会保留下来，并在资产页面的 **保留自原分类的值** 下按字段标签列出；字段已不存在时按字段键列出。
 
-## A category's page
+## 分类页面
 
-A category's page is in tabs, and each part of it saves with its own button. A tab with changes not saved says so, and they are kept while you look at another.
+分类页面分为多个标签页，每个部分都有各自的保存按钮。有未保存更改的标签页会给出提示，切换查看其他标签页时这些更改会保留。
 
-- **About**: its name, the category it sits in, and its color.
-- **Fields**: what its assets fill in, its own and those it inherits.
-- **Stock and lending**: whether it is consumable, with an optional unit and threshold (see [Stock](/help/stock)), and whether its assets can be lent (see [Lending](/help/loans)).
-- **Counts in**: the other categories its assets count in, and those whose assets count in it, for totals, thresholds, filters and reports, such as one pool for stock kept in several places. Nothing else comes through a link. See [Stock](/help/stock).
-- **Labels**: the templates its assets' labels are printed with, and a button that adds them all to the print queue.
-- **Icon**: a small drawing of what its assets are, which its subcategories inherit. See [Icons](/help/icons).
-- **Links and hooks**: the kinds of link offered first for its assets, what scanning them shows (see [Scanning](/help/scanning)), and the [hooks](/help/hooks) offered on them: buttons such as Identify.
-- **Attachments**: files about all its assets, such as a manual or a data sheet: photos, PDFs, text, Markdown and CSV files. Those who manage categories add, rename, order and remove them; documents download when opened.
-- **Who can see it**: its scopes, which decide who can see and change its assets; **public** lets anyone see them, even signed out. See [People and permissions](/help/people).
+- **关于**：名称、所属分类和颜色。
+- **字段**：其资产需要填写的字段，包括自身及继承的字段。
+- **库存与借出**：是否为消耗品（可设置单位与阈值，参见[库存](/help/stock)），以及其资产是否可以借出（参见[借用与归还](/help/loans)）。
+- **计入**：其资产还计入哪些其他分类，以及哪些分类的资产计入本分类，用于合计、阈值、筛选和报表，例如在不同地点分别存放的同一批库存。除此之外，其他信息不会沿该关系传递。参见[库存](/help/stock)。
+- **标签**：打印其资产标签所用的模板，以及一个将它们全部加入打印队列的按钮。
+- **图标**：表示其资产是什么的小幅图画，子分类会继承该图标。参见[图标](/help/icons)。
+- **关联与钩子**：首先为其资产提供的关联类型、扫描这些资产时显示的内容（参见[扫码](/help/scanning)），以及为其资产提供的[钩子](/help/hooks)，例如 Identify 之类的按钮。
+- **附件**：关于该分类全部资产的文件，例如手册或数据表：照片、PDF、文本、Markdown 和 CSV 文件。管理分类的人可以添加、重命名、排序和移除这些附件；文档打开时会下载。
+- **可见范围**：它的权限范围，决定谁能查看和修改其资产；**public** 让任何人都能查看，即使未登录。参见[人员与权限](/help/people)。
 
-## Duplicating one
+## 复制分类
 
-**Duplicate**, on a category's **About** tab, makes a copy beside it, named *… copy*, with everything it sets and its own fields, but none of its subcategories or assets. It copies the category as saved, so save any changes first. The copy uses the same scan and label templates, rather than copies of them.
+分类的 **关于** 标签页中的 **复制** 会在它旁边创建一个副本，名称为 *… 副本*，包含它的所有设置和自有字段，但不包含子分类或资产。复制的是已保存的分类，因此请先保存所有更改。副本会使用相同的扫码模板和标签模板，而不是复制这些模板。
 
-A yellow triangle marks a category that ties with another over which scan template some assets show.
+如果某个分类与另一个分类在某些资产应显示哪个扫码模板上并列，该分类会显示一个黄色三角形标记。

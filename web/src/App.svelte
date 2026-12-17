@@ -126,7 +126,7 @@
   });
 
   $effect(() => {
-    const title = router.path === '/sign-in' || router.path === '/signin/local' ? 'Sign in' : match ? match.route.title : 'Not found';
+    const title = router.path === '/sign-in' || router.path === '/signin/local' ? '登录' : match ? match.route.title : '页面不存在';
     document.title = `${title} · BAM!`;
   });
 </script>
@@ -136,11 +136,11 @@
   <OfflinePage onretry={load} />
 {:else if loadError}
   <main class="mx-auto max-w-md p-8">
-    <h1 class="text-xl font-semibold">BAM! could not start</h1>
+    <h1 class="text-xl font-semibold">BAM! 无法启动</h1>
     <p class="error-text mt-2" role="alert">{loadError}</p>
   </main>
 {:else if !session.loaded || !started}
-  <p class="p-8 text-sm text-zinc-600 dark:text-zinc-400" role="status">Loading…</p>
+  <p class="p-8 text-sm text-zinc-600 dark:text-zinc-400" role="status">加载中…</p>
 {:else if router.path === '/sign-in' || router.path === '/signin/local'}
   <SignIn local={router.path === '/signin/local'} />
 {:else if accountLinkPaths.includes(router.path)}
@@ -157,7 +157,7 @@
       <NeedsConnection />
     {:else}
       {#if staleForm}
-        <p class="notice mb-4 text-sm" role="status">The assistant changed things; reload to see them.</p>
+        <p class="notice mb-4 text-sm" role="status">助手已做出更改；重新加载以查看。</p>
       {/if}
       {#key `${router.path}#${pageVersion}`}
         <match.route.component params={match.params} />

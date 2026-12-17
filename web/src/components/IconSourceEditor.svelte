@@ -286,7 +286,7 @@
         <ul
           id={listId}
           role="listbox"
-          aria-label="Suggestions"
+          aria-label="建议"
           class="absolute z-10 max-h-56 min-w-56 overflow-auto rounded-md border border-zinc-300 bg-white py-1 font-sans text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
           style="left: {popup.left}px; top: {popup.top}px"
         >
@@ -313,10 +313,10 @@
   <p id={helpId} class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
     Tab indents; Esc, then Tab, leaves the editor. Ctrl+Space suggests what fits; Ctrl+/ comments lines out.
   </p>
-  <div role="status" class="sr-only">{completion ? `${completion.items.length} suggestions` : ''}</div>
+  <div role="status" class="sr-only">{completion ? `${completion.items.length} 条建议` : ''}</div>
   {#if problems.length}
     <div id={problemsId} class="mt-2">
-      <h3 class="text-sm font-medium">Problems</h3>
+      <h3 class="text-sm font-medium">问题</h3>
       <ul class="mt-1 space-y-0.5 text-sm">
         {#each problems as p, k (k)}
           <li>

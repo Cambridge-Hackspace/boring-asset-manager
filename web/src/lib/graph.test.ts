@@ -61,7 +61,7 @@ describe('placing a graph', () => {
 describe('the graph as a list', () => {
   it('lists what it needs and what needs it, by hops, with every asset the drawing has', () => {
     const parts = nested(extractor);
-    expect(parts.map((p) => p.heading)).toEqual(['What Extractor needs', 'What needs Extractor']);
+    expect(parts.map((p) => p.heading)).toEqual(['Extractor所需的资产', '需要Extractor的资产']);
     expect(parts[0]!.items.map((i) => i.asset.name)).toEqual(['Supply']);
     expect(parts[0]!.items[0]!.children.map((i) => i.asset.name)).toEqual(['Breaker']);
     expect(parts[1]!.items.map((i) => i.asset.name)).toEqual(['Laser', 'Saw']);
@@ -73,20 +73,21 @@ describe('the graph as a list', () => {
     const map: AssetGraph = { ...extractor, root: undefined };
     const parts = nested(map);
     expect(parts).toHaveLength(1);
+    expect(parts[0]!.heading).toBe('每个资产及其所需');
     expect(parts[0]!.items.map((i) => i.asset.name)).toEqual(['Bench', 'Laser', 'Saw', 'Extractor', 'Supply', 'Breaker']);
     expect(parts[0]!.items[3]!.children.map((i) => i.asset.name)).toEqual(['Supply']);
     expect(listed(parts)).toEqual(new Set(map.assets.map((x) => x.id)));
   });
 
   it('notes conditions, and what the graph leaves out', () => {
-    expect(assetNote(extractor.assets[4]!)).toBe('Out of service');
-    expect(assetNote(extractor.assets[5]!)).toBe('Archived, More not shown');
+    expect(assetNote(extractor.assets[4]!)).toBe('已停用');
+    expect(assetNote(extractor.assets[5]!)).toBe('已归档，还有更多未显示');
     expect(summary({ ...extractor, hidden: 2, truncated: true, truncated_at: 2, loops: [['x', 'supply']] })).toEqual([
-      '2 assets you may not see are left out, and not followed through.',
-      'A loop: Extractor → Supply, and round again. Following stops where it comes back.',
-      'Cut short at 2 hops, at 6 assets.',
+      '有 2 个你可能看不到的资产未列出，也未沿它们继续追踪。',
+      '存在循环：Extractor → Supply，又绕了回来。追踪在回到原处时停止。',
+      '追踪到第 2 跳时截断，共 6 个资产。',
     ]);
-    expect(summary({ ...extractor, assets: [extractor.assets[0]!], links: [] })).toEqual(['No followed links.']);
+    expect(summary({ ...extractor, assets: [extractor.assets[0]!], links: [] })).toEqual(['没有已追踪的链接。']);
   });
 
   it('links the asset list filters to the Graph page', () => {

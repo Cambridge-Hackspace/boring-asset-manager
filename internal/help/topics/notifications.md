@@ -1,9 +1,9 @@
-# Notifications
+# 通知
 
-The **Notifications** page sends news to chat or other services: when stock runs low, when something is overdue, when someone [comments](/help/comments), when a warranty or a [contract](/help/contracts) is about to end, when an [order](/help/orders) is placed or received, and other events you choose. Each channel says what it subscribes to, and you can send a test to check that it works. Deliveries that fail are retried. **Recent deliveries** shows what went where, and for a webhook what the receiver answered; **Deliveries** on a channel shows its own, and **Send again** sends a failed one once it is fixed. A channel that fails every attempt for a day is turned off, saying why; edit it to turn it on again.
+**通知** 页面会把消息发送到聊天工具或其他服务：当库存偏低时、有物品逾期时、有人[评论](/help/comments)时、保修或[合同](/help/contracts)即将到期时、[采购单](/help/orders)已提交或已收货时，以及你选择的其他事件发生时。每个渠道都会说明自己订阅了哪些事件；你也可以发送测试消息来检查渠道是否可用。发送失败的投递会重试。**最近投递** 会显示消息发往了哪里，对于 webhook 还会显示接收方的响应；渠道里的 **投递记录** 会显示该渠道自己的投递，**重新发送** 可以在修复后重发失败的投递。如果渠道连续一天所有尝试都失败，它会被自动停用并说明原因；编辑该渠道即可重新启用。
 
-Channels can go to **Discord**, to **email**, to any URL as a **webhook**, or to an **MQTT** broker, such as Home Assistant's. An MQTT channel publishes each event to a topic under its prefix, such as `bam/asset.hook/…` for a [hook](/help/hooks) triggered. Give it the broker's address as `mqtts://` to encrypt the connection, the user name and password the broker asks for, and, for a broker with a certificate of its own, its CA certificate.
+通知渠道可以发到 **Discord**、**电子邮件**、任意 URL 的 **webhook**，或 **MQTT** broker（例如 Home Assistant 使用的）。MQTT 渠道会把每个事件发布到其前缀下的主题，例如触发[钩子](/help/hooks)时发布到 `bam/asset.hook/…`。将 broker 地址写成 `mqtts://` 即可加密连接；还需提供 broker 要求的用户名和密码，如果 broker 有自己的证书，也要提供其 CA 证书。
 
-A **webhook** posts each event as JSON to its URL, signed with a secret if you give one, so the receiver can check it came from BAM. It can send a body of your own instead, from a template. Addresses on a private network, such as `192.168.1.20` or this machine, are refused unless you tick **Allow private networks**, so that a webhook cannot be used to reach what sits behind BAM.
+**webhook** 会把每个事件以 JSON 格式 POST 到其 URL；如果提供了密钥，会附带签名，让接收方能够验证消息确实来自 BAM!。它也可以改用模板发送自定义的正文。除非勾选 **允许私有网络**，否则会拒绝私有网络中的地址（例如 `192.168.1.20` 或本机），以防有人利用 webhook 访问 BAM! 背后的服务。
 
-Channels can also hear about BAM! itself: when it is **upgraded** (or downgraded) to another release, when an automatic update **failed and was rolled back**, and, when the update check is turned on in the configuration, when a **newer release is available**. Each names the versions and links to the release notes. Sent by email through a role, these reach only those holding the role everywhere, not those whose role is narrowed to some places.
+通知渠道还可以获知 BAM! 自身的动态：**升级**（或降级）到另一个版本时、自动更新**失败并回滚**时，以及在配置中开启更新检查后**有新版本可用**时。每条通知都会注明版本号，并链接到发布说明。通过角色发送的邮件只会送达在所有范围内都拥有该角色的人，不会送达角色被限定在部分范围的人。

@@ -62,7 +62,7 @@
     busy = true;
     try {
       show(await request<TimeSettings>('PUT', '/settings/time', { time_zone: zone.trim() }));
-      status = 'Saved.';
+      status = '已保存。';
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -72,15 +72,14 @@
 </script>
 
 <section class="card mt-6 max-w-2xl space-y-3" aria-labelledby="time-zone-heading">
-  <h2 id="time-zone-heading" class="text-lg font-semibold">Time zone</h2>
+  <h2 id="time-zone-heading" class="text-lg font-semibold">时区</h2>
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    The zone the space is in. Dates BAM! works out are told in it: the day a flow calls today, today in a search, the day something left past its
-    date is overdue, and the dates on labels and documents.
+    此空间所在的时区。BAM! 推算的日期均按该时区显示：流程中作为今天的日期、搜索中的今天、物品超过其日期而逾期的日期，以及标签和文档上的日期。
   </p>
   <ErrorMessage {error} />
   <form class="flex flex-wrap items-end gap-3" onsubmit={save}>
     <div>
-      <label class="label" for="time-zone">Time zone</label>
+      <label class="label" for="time-zone">时区</label>
       <input
         id="time-zone"
         class="input w-64"
@@ -97,13 +96,13 @@
       </datalist>
     </div>
     {#if loaded && here && here !== zone}
-      <button type="button" class="btn-secondary" onclick={() => (zone = here)}>Use {here}</button>
+      <button type="button" class="btn-secondary" onclick={() => (zone = here)}>使用 {here}</button>
     {/if}
-    <button type="submit" class="btn-secondary" disabled={busy || !loaded}>Set time zone</button>
+    <button type="submit" class="btn-secondary" disabled={busy || !loaded}>设置时区</button>
     {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
   </form>
   <p id="time-zone-hint" class="text-xs text-zinc-600 dark:text-zinc-400">
-    A name from the tz database, such as America/Chicago or Europe/London. Left empty, it is UTC.
-    {#if loaded}In {kept} it is now {now}.{/if}
+    tz 数据库中的时区名称，例如 America/Chicago 或 Europe/London。留空则为 UTC。
+    {#if loaded}在 {kept} 中，当前时间为 {now}。{/if}
   </p>
 </section>

@@ -33,11 +33,11 @@
   });
 </script>
 
-<div class="mt-2 rounded border border-zinc-300 p-2 dark:border-zinc-700" role="group" aria-label="Choose an icon">
+<div class="mt-2 rounded border border-zinc-300 p-2 dark:border-zinc-700" role="group" aria-label="选择图标">
   <div class="mb-2 flex items-center gap-2">
     <!-- svelte-ignore a11y_autofocus -->
-    <input type="search" class="input" aria-label="Search icons" placeholder="Search by name or description" bind:value={search} onkeydown={escape} autofocus />
-    <button type="button" class="btn-secondary" onclick={onclose}>Close</button>
+    <input type="search" class="input" aria-label="搜索图标" placeholder="按名称或说明搜索" bind:value={search} onkeydown={escape} autofocus />
+    <button type="button" class="btn-secondary" onclick={onclose}>关闭</button>
   </div>
   {#if shown.length}
     <ul class="grid max-h-64 grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2 overflow-y-auto p-0.5">
@@ -58,6 +58,6 @@
       {/each}
     </ul>
   {:else}
-    <p class="text-sm">No icon matches.</p>
+    <p class="text-sm">没有匹配的图标。</p>
   {/if}
 </div>

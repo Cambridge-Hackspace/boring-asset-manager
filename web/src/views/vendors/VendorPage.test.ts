@@ -66,9 +66,9 @@ describe('VendorPage', () => {
   it('shows its details, contacts, safe notes and the categories it is preferred for', async () => {
     api(false);
     render(VendorPage, { params: { id: 'v1' } });
-    const tabs = await screen.findByRole('navigation', { name: 'Parts of this vendor' });
+    const tabs = await screen.findByRole('navigation', { name: '供应商页面分区' });
     // Those who do not manage vendors, categories or users see no scopes.
-    expect(within(tabs).getAllByRole('link').map((a) => a.textContent?.trim())).toEqual(['Details', 'Catalog', 'Assets', 'Contracts', 'Orders', 'Attachments', 'History']);
+    expect(within(tabs).getAllByRole('link').map((a) => a.textContent?.trim())).toEqual(['详情', '采购目录', '资产', '合同', '订单', '附件', '历史记录']);
 
     const site = screen.getByRole('link', { name: 'https://acme.example' });
     expect([site.getAttribute('href'), site.getAttribute('rel'), site.getAttribute('target')]).toEqual(['https://acme.example', 'noopener noreferrer', '_blank']);
@@ -77,51 +77,51 @@ describe('VendorPage', () => {
     expect(screen.getByRole('link', { name: '+44 1223 555010' }).getAttribute('href')).toBe('tel:+441223555010');
 
     // Notes are Markdown, with nothing written becoming markup or a script link.
-    const notes = screen.getByRole('heading', { name: 'Notes' }).closest('section')!;
+    const notes = screen.getByRole('heading', { name: '备注' }).closest('section')!;
     expect(within(notes).getByText('trade').tagName).toBe('STRONG');
     expect(within(notes).getByRole('link', { name: 'Price list' }).getAttribute('href')).toBe('https://acme.example/prices');
     expect(within(notes).queryByRole('link', { name: 'Bad' })).toBeNull();
     expect(notes.querySelector('script')).toBeNull();
     expect(notes.textContent).toContain('<script>alert(1)</script>');
 
-    const preferred = screen.getByRole('heading', { name: 'Preferred for' }).closest('section')!;
+    const preferred = screen.getByRole('heading', { name: '优先用于' }).closest('section')!;
     expect(within(preferred).getAllByRole('link').map((a) => a.textContent?.trim())).toEqual(['Paint', 'Tape']);
     // Only those who may change it are offered to.
-    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '编辑' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '删除' })).toBeNull();
   });
 
   it('shows its history, as an asset’s', async () => {
     api(false);
     at('history');
     render(VendorPage, { params: { id: 'v1' } });
-    const section = (await screen.findByRole('heading', { name: 'History' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '历史记录' })).closest('section')!;
     const items = within(section).getAllByRole('listitem');
-    expect(items[0]!.textContent).toContain('Edited');
-    expect(items[0]!.textContent).toContain('Account number: ACC-1 → ACC-42');
-    expect(items[0]!.textContent).toContain('Notes changed');
+    expect(items[0]!.textContent).toContain('已编辑');
+    expect(items[0]!.textContent).toContain('账户编号：ACC-1 → ACC-42');
+    expect(items[0]!.textContent).toContain('备注已更改');
     expect(items[0]!.textContent).toContain('Ada');
-    expect(section.textContent).toContain('Name: Acme');
+    expect(section.textContent).toContain('名称：Acme');
   });
 
   it('edits its details and contacts: adding, reordering and removing them, keeping their IDs', async () => {
     session.permissions = ['assets.read', 'vendors.manage'];
     const { sent } = api(true, { 'PUT /vendors/v1': (body) => ({ vendor: { ...acme, ...(body as object) } }) });
     render(VendorPage, { params: { id: 'v1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    await fireEvent.input(screen.getByLabelText('Account number (optional)'), { target: { value: 'ACC-43' } });
-    expect(await screen.findByText(/Not saved yet: its details\./)).toBeTruthy();
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑' }));
+    await fireEvent.input(screen.getByLabelText('账户编号（可选）'), { target: { value: 'ACC-43' } });
+    expect(await screen.findByText(/尚未保存：详情/)).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Add a contact' }));
-    const form = screen.getByRole('form', { name: 'Its details' });
-    const names = () => within(form).getAllByLabelText('Name').slice(1) as HTMLInputElement[];
+    await fireEvent.click(screen.getByRole('button', { name: '添加联系人' }));
+    const form = screen.getByRole('form', { name: '其详情' });
+    const names = () => within(form).getAllByLabelText('名称').slice(1) as HTMLInputElement[];
     await fireEvent.input(names()[2]!, { target: { value: 'Cy' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Move Cy up' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Remove Ada' }));
+    await fireEvent.click(screen.getByRole('button', { name: '上移 Cy' }));
+    await fireEvent.click(screen.getByRole('button', { name: '移除 Ada' }));
     expect(names().map((n) => n.value)).toEqual(['Cy', 'Bob']);
 
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText('Saved.');
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
+    await screen.findByText('已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
       name: 'Acme',
       website: 'https://acme.example',
@@ -135,8 +135,8 @@ describe('VendorPage', () => {
       scope_ids: ['w'],
     });
     // Saved, it shows as it is again.
-    expect(screen.queryByRole('form', { name: 'Its details' })).toBeNull();
-    expect(screen.queryByText(/Not saved yet/)).toBeNull();
+    expect(screen.queryByRole('form', { name: '其详情' })).toBeNull();
+    expect(screen.queryByText(/尚未保存/)).toBeNull();
   });
 
   it('puts it in scopes, leaving the default out, and saves them alone', async () => {
@@ -144,12 +144,12 @@ describe('VendorPage', () => {
     const { sent } = api(true, { 'PUT /vendors/v1': (body) => ({ vendor: { ...acme, ...(body as object) } }) });
     at('scopes');
     render(VendorPage, { params: { id: 'v1' } });
-    const section = (await screen.findByRole('heading', { name: 'Who can see it' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '谁可以查看' })).closest('section')!;
     const boxes = within(section).getAllByRole('checkbox') as HTMLInputElement[];
     expect(boxes.map((b) => [b.parentElement!.textContent!.trim(), b.checked])).toEqual([['workshop', true], ['kitchen', false]]);
     await fireEvent.click(within(section).getByRole('checkbox', { name: 'kitchen' }));
-    await fireEvent.submit(within(section).getByRole('button', { name: 'Save scopes' }));
-    await screen.findByText('Scopes saved.');
+    await fireEvent.submit(within(section).getByRole('button', { name: '保存权限范围' }));
+    await screen.findByText('权限范围已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toMatchObject({ name: 'Acme', contacts: acme.contacts, scope_ids: ['w', 'k'] });
   });
 
@@ -158,7 +158,7 @@ describe('VendorPage', () => {
     api(false);
     at('scopes');
     render(VendorPage, { params: { id: 'v1' } });
-    const section = (await screen.findByRole('heading', { name: 'Who can see it' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '谁可以查看' })).closest('section')!;
     expect((within(section).getAllByRole('checkbox') as HTMLInputElement[]).every((b) => b.disabled)).toBe(true);
     expect(within(section).queryByRole('button')).toBeNull();
   });
@@ -167,8 +167,8 @@ describe('VendorPage', () => {
     session.permissions = ['assets.read', 'vendors.manage'];
     const { sent } = api(true, { 'DELETE /vendors/v1': () => ({ message: 'Vendor deleted' }) });
     render(VendorPage, { params: { id: 'v1' } });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
-    await fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: 'Delete' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '删除' }));
+    await fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: '删除' }));
     await vi.waitFor(() => expect(router.path).toBe('/vendors'));
     expect(sent.some((r) => r.method === 'DELETE' && r.path === '/vendors/v1')).toBe(true);
   });
@@ -177,14 +177,14 @@ describe('VendorPage', () => {
     session.permissions = ['assets.read', 'workshop:vendors.manage'];
     const { sent } = api(true, { 'POST /vendors': (body) => ({ status: 201, body: { vendor: { ...acme, ...(body as object), id: 'v9' } } }) });
     render(VendorPage, { params: {} });
-    expect(await screen.findByRole('heading', { level: 1, name: 'New vendor' })).toBeTruthy();
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: ' Zed Supplies ' } });
-    await fireEvent.input(screen.getByLabelText('Website (optional)'), { target: { value: 'https://zed.example' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add a contact' }));
-    await fireEvent.input(screen.getAllByLabelText('Name')[1]!, { target: { value: 'Zoe' } });
-    await fireEvent.input(screen.getByLabelText('Email (optional)'), { target: { value: 'zoe@zed.example' } });
+    expect(await screen.findByRole('heading', { level: 1, name: '新建供应商' })).toBeTruthy();
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: ' Zed Supplies ' } });
+    await fireEvent.input(screen.getByLabelText('网站（可选）'), { target: { value: 'https://zed.example' } });
+    await fireEvent.click(screen.getByRole('button', { name: '添加联系人' }));
+    await fireEvent.input(screen.getAllByLabelText('名称')[1]!, { target: { value: 'Zoe' } });
+    await fireEvent.input(screen.getByLabelText('邮箱（可选）'), { target: { value: 'zoe@zed.example' } });
     await fireEvent.click(screen.getByRole('checkbox', { name: 'workshop' }));
-    await fireEvent.submit(screen.getByRole('button', { name: 'Create vendor' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '创建供应商' }));
     await vi.waitFor(() => expect(router.path).toBe('/vendors/v9'));
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({
       name: 'Zed Supplies',
@@ -217,7 +217,7 @@ describe('VendorPage assets', () => {
     });
     at('assets');
     render(VendorPage, { params: { id: 'v1' } });
-    const section = (await screen.findByRole('heading', { name: 'Bought from it' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '从其采购的资产' })).closest('section')!;
     await vi.waitFor(() => expect(within(section).getAllByRole('row')).toHaveLength(3));
     const rows = within(section).getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell').map((c) => c.textContent?.trim()).join('|'));
     expect(rows[0]).toBe('Drill|2026-01-05|129.99 GBP|2028-01-09');
@@ -230,7 +230,7 @@ describe('VendorPage assets', () => {
     api(false, { 'GET /assets': () => ({ assets: [] }) });
     at('assets');
     render(VendorPage, { params: { id: 'v1' } });
-    expect(await screen.findByText(/No asset you can see was bought from it/)).toBeTruthy();
+    expect(await screen.findByText(/你可见的资产中没有从此供应商采购的/)).toBeTruthy();
   });
 });
 
@@ -244,12 +244,12 @@ describe('VendorPage contracts', () => {
     const { sent } = api(true, { 'GET /contracts': () => ({ contracts: [contract] }) });
     at('contracts');
     render(VendorPage, { params: { id: 'v1' } });
-    const section = (await screen.findByRole('heading', { name: 'Contracts with it' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '与此供应商的合同' })).closest('section')!;
     await vi.waitFor(() => expect(within(section).getAllByRole('row')).toHaveLength(2));
     const cells = within(within(section).getAllByRole('row')[1]!).getAllByRole('cell').map((c) => c.textContent?.trim());
-    expect(cells).toEqual(['Laser upkeep', 'Maintenance', '2027-06-30', '1 asset']);
+    expect(cells).toEqual(['Laser upkeep', '维护', '2027-06-30', '1 个资产']);
     expect(within(section).getByRole('link', { name: 'Laser upkeep' }).getAttribute('href')).toBe('/contracts/k1');
-    expect(within(section).getByRole('link', { name: 'New contract' }).getAttribute('href')).toBe('/contracts/new?vendor_id=v1');
+    expect(within(section).getByRole('link', { name: '新建合同' }).getAttribute('href')).toBe('/contracts/new?vendor_id=v1');
     expect(sent.some((r) => r.method === 'GET' && r.path === '/contracts')).toBe(true);
   });
 });
@@ -264,11 +264,11 @@ describe('VendorPage orders', () => {
     const { sent } = api(true, { 'GET /purchase-orders': () => ({ orders: [order] }) });
     at('orders');
     render(VendorPage, { params: { id: 'v1' } });
-    const section = (await screen.findByRole('heading', { name: 'Orders to it' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '给此供应商的订单' })).closest('section')!;
     await vi.waitFor(() => expect(within(section).getAllByRole('row')).toHaveLength(2));
     const cells = within(within(section).getAllByRole('row')[1]!).getAllByRole('cell').map((c) => c.textContent?.trim());
-    expect(cells).toEqual(['PO-0012', 'Ordered', '2026-11-01', '13.50 GBP']);
-    expect(within(section).getByRole('link', { name: 'New order' }).getAttribute('href')).toBe('/orders/new?vendor_id=v1');
+    expect(cells).toEqual(['PO-0012', '已下单', '2026-11-01', '13.50 GBP']);
+    expect(within(section).getByRole('link', { name: '新建订单' }).getAttribute('href')).toBe('/orders/new?vendor_id=v1');
     expect(sent.some((r) => r.method === 'GET' && r.path === '/purchase-orders')).toBe(true);
   });
 });

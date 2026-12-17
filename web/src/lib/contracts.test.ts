@@ -23,32 +23,32 @@ const today = '2026-11-06';
 
 describe('contracts', () => {
   it('says what covers an asset, by kind, and when it ends or ended', () => {
-    expect(coverSentence({ kind: 'maintenance', vendor_name: 'X', end_date: '2027-06-30' }, today)).toBe('Under maintenance contract with X until June 2027');
-    expect(coverSentence({ kind: 'service', vendor_name: 'X', end_date: '' }, today)).toBe('Under service contract with X');
-    expect(coverSentence({ kind: 'warranty', vendor_name: 'X', end_date: '2027-01-31' }, today)).toBe('Under warranty with X until January 2027');
-    expect(coverSentence({ kind: 'lease', vendor_name: 'X', end_date: '2027-01-31' }, today)).toBe('Leased from X until January 2027');
-    expect(coverSentence({ kind: 'license', vendor_name: 'X', end_date: '' }, today)).toBe('Licensed from X');
-    expect(coverSentence({ kind: 'other', vendor_name: 'X', end_date: '2027-01-31' }, today)).toBe('Under contract with X until January 2027');
+    expect(coverSentence({ kind: 'maintenance', vendor_name: 'X', end_date: '2027-06-30' }, today)).toBe('与 X 签有维护合同，有效期至 2027 年 6 月');
+    expect(coverSentence({ kind: 'service', vendor_name: 'X', end_date: '' }, today)).toBe('与 X 签有服务合同');
+    expect(coverSentence({ kind: 'warranty', vendor_name: 'X', end_date: '2027-01-31' }, today)).toBe('享有 X 的保修，有效期至 2027 年 1 月');
+    expect(coverSentence({ kind: 'lease', vendor_name: 'X', end_date: '2027-01-31' }, today)).toBe('从 X 租赁，有效期至 2027 年 1 月');
+    expect(coverSentence({ kind: 'license', vendor_name: 'X', end_date: '' }, today)).toBe('从 X 获得许可');
+    expect(coverSentence({ kind: 'other', vendor_name: 'X', end_date: '2027-01-31' }, today)).toBe('与 X 签有合同，有效期至 2027 年 1 月');
     // Ended, it says so.
-    expect(coverSentence({ kind: 'maintenance', vendor_name: 'X', end_date: '2025-05-31' }, today)).toBe('Maintenance contract with X ended May 2025');
-    expect(coverSentence({ kind: 'warranty', vendor_name: 'X', end_date: '2025-05-31' }, today)).toBe('Warranty with X ended May 2025');
-    expect(coverSentence({ kind: 'other', vendor_name: 'X', end_date: '2025-05-31' }, today)).toBe('Contract with X ended May 2025');
+    expect(coverSentence({ kind: 'maintenance', vendor_name: 'X', end_date: '2025-05-31' }, today)).toBe('与 X 的维护合同已于 2025 年 5 月结束');
+    expect(coverSentence({ kind: 'warranty', vendor_name: 'X', end_date: '2025-05-31' }, today)).toBe('与 X 的保修已于 2025 年 5 月结束');
+    expect(coverSentence({ kind: 'other', vendor_name: 'X', end_date: '2025-05-31' }, today)).toBe('与 X 的合同已于 2025 年 5 月结束');
     // It is in force through its last day.
     expect(contractEnded({ end_date: today }, today)).toBe(false);
     expect(contractEnded({ end_date: '' }, today)).toBe(false);
   });
 
   it('writes months, kinds, billing, costs and coverage', () => {
-    expect(monthYear('2027-12-01')).toBe('December 2027');
+    expect(monthYear('2027-12-01')).toBe('2027 年 12 月');
     expect(monthYear('soon')).toBe('soon');
-    expect(kindLabel('license')).toBe('License');
-    expect(billingLabel('quarterly')).toBe('Quarterly');
+    expect(kindLabel('license')).toBe('许可');
+    expect(billingLabel('quarterly')).toBe('每季度');
     expect(billingLabel('')).toBe('');
-    expect(costText({ cost: '120.00', currency: 'GBP', billing: 'yearly' })).toBe('120.00 GBP, yearly');
+    expect(costText({ cost: '120.00', currency: 'GBP', billing: 'yearly' })).toBe('120.00 GBP，每年');
     expect(costText({ cost: '5', currency: 'JPY' })).toBe('5 JPY');
     expect(costText({})).toBe('');
-    expect(coverageText(contract({ asset_ids: ['a'], category_ids: ['c', 'd'] }))).toBe('1 asset, 2 categories');
-    expect(coverageText(contract())).toBe('Nothing yet');
+    expect(coverageText(contract({ asset_ids: ['a'], category_ids: ['c', 'd'] }))).toBe('1 个资产、2 个分类');
+    expect(coverageText(contract())).toBe('暂无');
   });
 
   it('orders by end, soonest first or last, those with none last either way', () => {
@@ -60,25 +60,27 @@ describe('contracts', () => {
   it('checks the form before it is sent', () => {
     const ok = contractRequest(contract());
     expect(contractProblem(ok)).toBe('');
-    expect(contractProblem({ ...ok, name: ' ' })).toMatch(/name/);
-    expect(contractProblem({ ...ok, vendor_id: '' })).toMatch(/vendor/);
-    expect(contractProblem({ ...ok, start_date: '2028-01-01' })).toMatch(/before it starts/);
-    expect(contractProblem({ ...ok, auto_renews: true, end_date: '' })).toMatch(/needs an end date/);
-    expect(contractProblem({ ...ok, cost: '£5' })).toMatch(/number/);
-    expect(contractProblem({ ...ok, cost: '5' })).toMatch(/currency/);
+    expect(contractProblem({ ...ok, name: ' ' })).toMatch(/名称/);
+    expect(contractProblem({ ...ok, vendor_id: '' })).toMatch(/供应商/);
+    expect(contractProblem({ ...ok, start_date: '2028-01-01' })).toMatch(/早于/);
+    expect(contractProblem({ ...ok, auto_renews: true, end_date: '' })).toMatch(/需要填写结束日期/);
+    expect(contractProblem({ ...ok, cost: '£5' })).toMatch(/数字/);
+    expect(contractProblem({ ...ok, cost: '5' })).toMatch(/币种/);
     expect(contractProblem({ ...ok, cost: '5', currency: 'gbp' })).toBe('');
     expect(contractRequest(null, 'v9')).toMatchObject({ vendor_id: 'v9', kind: 'service', name: '' });
   });
 
   it('describes its history', () => {
-    expect(describeContractEvent({ id: 'e', kind: 'contract.created', created_at: '', payload: {} })).toBe('Created');
-    expect(describeContractEvent({ id: 'e', kind: 'contract.expired', created_at: '', payload: {} })).toBe('Ended');
-    expect(describeContractEvent({ id: 'e', kind: 'contract.expiring', created_at: '', payload: { due_at: '2027-06-30T00:00:00Z' } })).toBe('Reminder: ends or needs notice by 2027-06-30');
-    expect(describeContractChange({ what: 'kind', from: 'service', to: 'maintenance' })).toBe('Kind: Service → Maintenance');
-    expect(describeContractChange({ what: 'end_date', to: '2027-06-30' })).toBe('Ends: 2027-06-30');
-    expect(describeContractChange({ what: 'asset', key: 'a1', to: 'Laser' })).toBe('Covers the asset Laser');
-    expect(describeContractChange({ what: 'category', key: 'c1', from: 'Tools' })).toBe('No longer covers the category Tools');
-    expect(describeContractChange({ what: 'notes' })).toBe('Notes changed');
-    expect(describeContractChange({ what: 'attachment', to: 'contract.pdf' })).toBe('Attachment added: contract.pdf');
+    expect(describeContractEvent({ id: 'e', kind: 'contract.created', created_at: '', payload: {} })).toBe('已创建');
+    expect(describeContractEvent({ id: 'e', kind: 'contract.expired', created_at: '', payload: {} })).toBe('已结束');
+    expect(describeContractEvent({ id: 'e', kind: 'contract.expiring', created_at: '', payload: { due_at: '2027-06-30T00:00:00Z' } })).toBe(
+      '提醒：到期或发出通知的截止日期为 2027-06-30',
+    );
+    expect(describeContractChange({ what: 'kind', from: 'service', to: 'maintenance' })).toBe('类型：服务 → 维护');
+    expect(describeContractChange({ what: 'end_date', to: '2027-06-30' })).toBe('结束日期：2027-06-30');
+    expect(describeContractChange({ what: 'asset', key: 'a1', to: 'Laser' })).toBe('已覆盖资产：Laser');
+    expect(describeContractChange({ what: 'category', key: 'c1', from: 'Tools' })).toBe('不再覆盖分类：Tools');
+    expect(describeContractChange({ what: 'notes' })).toBe('备注已更改');
+    expect(describeContractChange({ what: 'attachment', to: 'contract.pdf' })).toBe('已添加附件：contract.pdf');
   });
 });

@@ -40,23 +40,23 @@
 </script>
 
 <form class="card max-w-xl space-y-3" onsubmit={submit} aria-labelledby="report-heading">
-  <h2 id="report-heading" class="text-lg font-semibold">Report a problem</h2>
+  <h2 id="report-heading" class="text-lg font-semibold">报告问题</h2>
   <fieldset>
-    <legend class="label">How bad is it?</legend>
+    <legend class="label">问题有多严重？</legend>
     <label class="mr-4 inline-flex items-center gap-2 text-sm">
-      <input type="radio" name="condition" value="needs_maintenance" bind:group={condition} /> Needs maintenance, still usable
+      <input type="radio" name="condition" value="needs_maintenance" bind:group={condition} /> 需要维护，仍可使用
     </label>
     <label class="inline-flex items-center gap-2 text-sm">
-      <input type="radio" name="condition" value="out_of_service" bind:group={condition} /> Out of service, do not use
+      <input type="radio" name="condition" value="out_of_service" bind:group={condition} /> 已停用，请勿使用
     </label>
   </fieldset>
   <div>
-    <label class="label" for="condition-note">What is wrong?</label>
-    <input id="condition-note" class="input" maxlength="255" placeholder="The chuck slips" bind:value={note} />
+    <label class="label" for="condition-note">哪里有问题？</label>
+    <input id="condition-note" class="input" maxlength="255" placeholder="夹头打滑" bind:value={note} />
   </div>
   <ErrorMessage {error} />
   <div class="flex gap-2">
-    <button type="submit" class="btn-primary" disabled={busy}>Report</button>
-    <button type="button" class="btn-secondary" onclick={oncancel}>Cancel</button>
+    <button type="submit" class="btn-primary" disabled={busy}>提交报告</button>
+    <button type="button" class="btn-secondary" onclick={oncancel}>取消</button>
   </div>
 </form>

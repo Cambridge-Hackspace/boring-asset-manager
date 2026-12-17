@@ -58,41 +58,41 @@ describe('CategoryPage', () => {
   it('links to its assets, and says which parts have changes not saved', async () => {
     api({ 'GET /assets': () => ({ assets: [{}, {}, {}] }) });
     render(CategoryPage, { params: { id: 'power' } });
-    const link = await screen.findByRole('link', { name: 'See its 3 assets' });
+    const link = await screen.findByRole('link', { name: '查看其 3 个资产' });
     expect(link.getAttribute('href')).toBe('/assets?category=power');
-    expect(screen.queryByText(/Not saved yet/)).toBeNull();
-    await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Big tools' } });
-    expect(await screen.findByText(/Not saved yet: its details\./)).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Power tools' } });
-    await vi.waitFor(() => expect(screen.queryByText(/Not saved yet/)).toBeNull());
+    expect(screen.queryByText(/尚未保存/)).toBeNull();
+    await fireEvent.input(await screen.findByLabelText('名称'), { target: { value: 'Big tools' } });
+    expect(await screen.findByText(/尚未保存：基本信息。/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Power tools' } });
+    await vi.waitFor(() => expect(screen.queryByText(/尚未保存/)).toBeNull());
   });
 
   it('shows one part at a time, keeping changes not saved in another, and marks its tab', async () => {
     api();
     render(CategoryPage, { params: { id: 'power' } });
-    const tabs = await screen.findByRole('navigation', { name: 'Parts of this category' });
-    expect(within(tabs).getAllByRole('link').map((a) => a.textContent?.trim())).toEqual(['About', 'Fields', 'Stock and lending', 'Icon', 'Counts in', 'Review', 'Catalog', 'Attachments', 'Comments']);
-    expect(within(tabs).getByRole('link', { name: 'About' }).getAttribute('aria-current')).toBe('page');
-    expect(within(tabs).getByRole('link', { name: 'Fields' }).getAttribute('href')).toBe('/?tab=fields');
+    const tabs = await screen.findByRole('navigation', { name: '分类页面分区' });
+    expect(within(tabs).getAllByRole('link').map((a) => a.textContent?.trim())).toEqual(['关于', '字段', '库存与借出', '图标', '计入', '审核', '采购目录', '附件', '评论']);
+    expect(within(tabs).getByRole('link', { name: '关于' }).getAttribute('aria-current')).toBe('page');
+    expect(within(tabs).getByRole('link', { name: '字段' }).getAttribute('href')).toBe('/?tab=fields');
     expect(screen.queryByRole('table')).toBeNull();
 
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Big tools' } });
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Big tools' } });
     at('fields');
     expect(await screen.findByRole('table')).toBeTruthy();
-    expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull();
-    expect(within(tabs).getByRole('link', { name: 'About (not saved)' })).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: '名称' })).toBeNull();
+    expect(within(tabs).getByRole('link', { name: '关于（未保存）' })).toBeTruthy();
     at('');
-    expect(((await screen.findByRole('textbox', { name: 'Name' })) as HTMLInputElement).value).toBe('Big tools');
+    expect(((await screen.findByRole('textbox', { name: '名称' })) as HTMLInputElement).value).toBe('Big tools');
   });
 
   it('duplicates it as saved, and opens the copy', async () => {
     const { sent } = api({ 'POST /categories/power/clone': () => ({ status: 201, body: { category: cat('copy', 'Power tools copy', 'tools') } }) });
     render(CategoryPage, { params: { id: 'power' } });
-    const button = await screen.findByRole('button', { name: 'Duplicate' });
+    const button = await screen.findByRole('button', { name: '复制' });
     // Not with changes waiting: the copy is of what is saved.
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Big tools' } });
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Big tools' } });
     expect((button as HTMLButtonElement).disabled).toBe(true);
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Power tools' } });
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Power tools' } });
     await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
     await fireEvent.click(button);
     await vi.waitFor(() => expect(router.path).toBe('/categories/copy'));
@@ -105,25 +105,25 @@ describe('CategoryPage', () => {
     render(CategoryPage, { params: { id: 'power' } });
     const table = await screen.findByRole('table');
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows[0]!.textContent).toContain('Inherited from');
+    expect(rows[0]!.textContent).toContain('继承自');
     expect(rows[0]!.textContent).toContain('Tools');
-    expect(within(rows[0]!).queryByRole('button', { name: 'Remove' })).toBeNull();
-    expect(rows[1]!.textContent).toContain('This category');
-    expect(within(rows[1]!).getByRole('button', { name: 'Remove' })).toBeTruthy();
+    expect(within(rows[0]!).queryByRole('button', { name: '移除' })).toBeNull();
+    expect(rows[1]!.textContent).toContain('此分类');
+    expect(within(rows[1]!).getByRole('button', { name: '移除' })).toBeTruthy();
     // Only fields not already its own can be added.
-    const options = within(screen.getByLabelText('Add a field')).getAllByRole('option').map((o) => o.textContent);
-    expect(options).toEqual(['Choose a field…', 'Serial', 'Notes']);
+    const options = within(screen.getByLabelText('添加字段')).getAllByRole('option').map((o) => o.textContent);
+    expect(options).toEqual(['选择字段…', 'Serial', 'Notes']);
   });
 
   it('cannot become its own descendant, and always sends its parent', async () => {
     const { sent } = api({ 'PUT /categories/power': () => ({ category: categories[1] }) });
     render(CategoryPage, { params: { id: 'power' } });
-    const parent = (await screen.findByLabelText('Parent')) as HTMLSelectElement;
+    const parent = (await screen.findByLabelText('上级分类')) as HTMLSelectElement;
     const choices = [...parent.options].map((o) => o.value);
     expect(choices).toEqual(['', 'paint', 'tools']); // not itself, Drills or Uncategorized
 
     await fireEvent.change(parent, { target: { value: '' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
       name: 'Power tools', parent_id: null, color_hex: '#1d4ed8', is_consumable: false, unit: '', is_lendable: false, is_running_low: false, low_stock_threshold: null,
@@ -134,9 +134,9 @@ describe('CategoryPage', () => {
     api();
     at('stock');
     render(CategoryPage, { params: { id: 'power' } });
-    const low = (await screen.findByLabelText('Running low')) as HTMLInputElement;
+    const low = (await screen.findByLabelText('库存偏低')) as HTMLInputElement;
     expect(low.disabled).toBe(true);
-    await fireEvent.click(screen.getByLabelText('Consumable'));
+    await fireEvent.click(screen.getByLabelText('可计数（消耗品）'));
     expect(low.disabled).toBe(false);
   });
 
@@ -144,16 +144,16 @@ describe('CategoryPage', () => {
     const { sent } = api({ 'PUT /categories/paint': () => ({ category: categories[3] }) });
     at('stock');
     render(CategoryPage, { params: { id: 'paint' } });
-    const input = (await screen.findByLabelText('Low stock threshold (optional)')) as HTMLInputElement;
+    const input = (await screen.findByLabelText('低库存阈值（可选）')) as HTMLInputElement;
     expect(input.value).toBe('3');
     await fireEvent.input(input, { target: { value: '5' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save stock and lending' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存库存与借出设置' }));
     await vi.waitFor(() => expect(sent.filter((r) => r.method === 'PUT')).toHaveLength(1));
     expect(sent.find((r) => r.method === 'PUT')!.body).toMatchObject({ is_consumable: true, unit: '', low_stock_threshold: 5 });
 
-    await fireEvent.click(screen.getByLabelText('Consumable'));
+    await fireEvent.click(screen.getByLabelText('可计数（消耗品）'));
     expect(input.disabled).toBe(true);
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save stock and lending' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '保存库存与借出设置' }));
     await vi.waitFor(() => expect(sent.filter((r) => r.method === 'PUT')).toHaveLength(2));
     expect(sent.filter((r) => r.method === 'PUT')[1]!.body).toMatchObject({ is_consumable: false, unit: '', is_running_low: false, low_stock_threshold: null });
   });
@@ -163,14 +163,14 @@ describe('CategoryPage', () => {
     const { sent } = api({ 'PUT /categories/paint/running-low': () => ({ category: categories[3], changed: true }) });
     at('stock');
     render(CategoryPage, { params: { id: 'paint' } });
-    const stock = await screen.findByRole('region', { name: 'Stock' });
-    expect(stock.textContent).toContain('Running low.');
-    expect(stock.textContent).toContain('2 active assets here and in its subcategories; flagged automatically below 3.');
+    const stock = await screen.findByRole('region', { name: '库存' });
+    expect(stock.textContent).toContain('库存偏低。');
+    expect(stock.textContent).toContain('此处及其子分类中有 2 个活跃资产；低于 3 时自动标记。');
     expect(screen.queryByLabelText('Name')).toBeNull();
-    await fireEvent.click(within(stock).getByRole('button', { name: 'Mark restocked' }));
+    await fireEvent.click(within(stock).getByRole('button', { name: '标记为已补货' }));
     await vi.waitFor(() => expect(sent.some((r) => r.path === '/categories/paint/running-low')).toBe(true));
     expect(sent.find((r) => r.path === '/categories/paint/running-low')!.body).toEqual({ running_low: false });
-    expect(await screen.findByText('Marked as restocked.')).toBeTruthy();
+    expect(await screen.findByText('已标记为已补货。')).toBeTruthy();
   });
 
   it('offers no stock actions without stock.record, and none for non-consumables', async () => {
@@ -179,14 +179,14 @@ describe('CategoryPage', () => {
     api();
     at('stock');
     render(CategoryPage, { params: { id: 'paint' } });
-    const stock = await screen.findByRole('region', { name: 'Stock' });
+    const stock = await screen.findByRole('region', { name: '库存' });
     expect(within(stock).queryByRole('button')).toBeNull();
     cleanup();
     at('fields');
     render(CategoryPage, { params: { id: 'power' } });
     await screen.findByRole('table');
-    expect(screen.queryByRole('region', { name: 'Stock' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Stock and lending' })).toBeNull();
+    expect(screen.queryByRole('region', { name: '库存' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '库存与借出' })).toBeNull();
   });
 
   it('is read-only without categories.manage', async () => {
@@ -196,7 +196,7 @@ describe('CategoryPage', () => {
     render(CategoryPage, { params: { id: 'power' } });
     await screen.findByRole('table');
     expect(screen.queryByLabelText('Name')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '移除' })).toBeNull();
   });
 
   it('puts it in scopes, for those who manage users, and shows them to category managers', async () => {
@@ -218,20 +218,20 @@ describe('CategoryPage', () => {
     scopeApi();
     at('scopes');
     render(CategoryPage, { params: { id: 'power' } });
-    const section = (await screen.findByRole('heading', { name: 'Who can see its assets' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '谁可以看到其资产' })).closest('section')!;
     const boxes = within(section).getAllByRole('checkbox') as HTMLInputElement[];
     // The default scope is not offered: it is where assets in no other are.
     expect(boxes.map((b) => b.parentElement!.textContent!.trim())).toEqual(['workshop', 'kitchen']);
     expect(boxes.map((b) => [b.checked, b.disabled])).toEqual([[true, true], [false, true]]);
-    expect(within(section).queryByRole('button', { name: 'Save scopes' })).toBeNull();
+    expect(within(section).queryByRole('button', { name: '保存权限范围' })).toBeNull();
     cleanup();
 
     session.permissions = ['assets.read', 'categories.manage', 'users.manage'];
     const { sent } = scopeApi();
     render(CategoryPage, { params: { id: 'power' } });
     await fireEvent.click(await screen.findByRole('checkbox', { name: 'kitchen' }));
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save scopes' }));
-    await screen.findByText('Scopes saved.');
+    await fireEvent.submit(screen.getByRole('button', { name: '保存权限范围' }));
+    await screen.findByText('权限范围已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ scope_ids: ['w', 'k'] });
   });
 
@@ -264,13 +264,13 @@ describe('CategoryPage', () => {
       return realFetch(url, init);
     });
     render(CategoryPage, { params: { id: 'power' } });
-    const select = (await screen.findByLabelText('Shows')) as HTMLSelectElement;
-    expect([...select.options].map((o) => o.textContent)).toEqual(['Its parent’s, or the default', 'Scanned (default)', 'Bins']);
+    const select = (await screen.findByLabelText('显示')) as HTMLSelectElement;
+    expect([...select.options].map((o) => o.textContent)).toEqual(['沿用上级分类或默认', 'Scanned（默认）', 'Bins']);
     await fireEvent.change(select, { target: { value: 'bins' } });
-    expect(await screen.findByText(/Saving this ties Paint with this category/)).toBeTruthy();
+    expect(await screen.findByText(/保存后会使 Paint 与此分类在某些资产上并列/)).toBeTruthy();
     expect(asked).toBe(1);
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save scan template' }));
-    await screen.findByText('Scan template saved.');
+    await fireEvent.submit(screen.getByRole('button', { name: '保存扫码模板' }));
+    await screen.findByText('扫码模板已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ scan_template_id: 'bins' });
   });
 
@@ -279,8 +279,8 @@ describe('CategoryPage', () => {
     at('links');
     render(CategoryPage, { params: { id: 'power' } });
     const note = await screen.findByRole('note');
-    expect(note.textContent).toContain('3 assets here show a scan template chosen by a tie');
-    expect(within(note).getByRole('link', { name: 'See which' }).getAttribute('href')).toBe('/assets?conflict=scan_template');
+    expect(note.textContent).toContain('此处有 3 个资产显示的扫码模板由距离相同的分类并列选中');
+    expect(within(note).getByRole('link', { name: '查看是哪些' }).getAttribute('href')).toBe('/assets?conflict=scan_template');
   });
 
   it('lists label templates in order of preference, warning first when they would tie with another category', async () => {
@@ -301,24 +301,24 @@ describe('CategoryPage', () => {
       return realFetch(url, init);
     });
     render(CategoryPage, { params: { id: 'power' } });
-    const add = (await screen.findByLabelText('Add a template')) as HTMLSelectElement;
-    expect([...add.options].map((o) => o.textContent)).toEqual(['Choose one', 'Shelf', 'Tag', 'Wide']);
-    expect(screen.getByText('None: its parent’s, if it names any.')).toBeTruthy();
+    const add = (await screen.findByLabelText('添加模板')) as HTMLSelectElement;
+    expect([...add.options].map((o) => o.textContent)).toEqual(['请选择', 'Shelf', 'Tag', 'Wide']);
+    expect(screen.getByText('无：若上级分类指定了模板，则沿用上级。')).toBeTruthy();
 
     for (const id of ['tag', 'wide']) {
       await fireEvent.change(add, { target: { value: id } });
-      await fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+      await fireEvent.click(screen.getByRole('button', { name: '添加' }));
     }
     // Added ones are no longer offered; the second moves up to first.
-    expect([...add.options].map((o) => o.textContent)).toEqual(['Choose one', 'Shelf']);
-    await fireEvent.click(screen.getByRole('button', { name: 'Move Wide up' }));
-    const list = within(screen.getByRole('form', { name: 'Label templates' })).getByRole('list');
+    expect([...add.options].map((o) => o.textContent)).toEqual(['请选择', 'Shelf']);
+    await fireEvent.click(screen.getByRole('button', { name: '上移 Wide' }));
+    const list = within(screen.getByRole('form', { name: '标签模板' })).getByRole('list');
     expect(within(list).getAllByRole('listitem').map((li) => li.textContent?.split('↑')[0]?.trim())).toEqual(['1. Wide', '2. Tag']);
     expect(asked.at(-1)).toBe('category_id=power&label_template_ids=wide,tag');
-    expect(await screen.findByText(/Saving this ties Paint with this category/)).toBeTruthy();
+    expect(await screen.findByText(/保存后会使 Paint 与此分类在某些资产上并列/)).toBeTruthy();
 
-    await fireEvent.submit(screen.getByRole('button', { name: 'Save label templates' }));
-    await screen.findByText('Label templates saved.');
+    await fireEvent.submit(screen.getByRole('button', { name: '保存标签模板' }));
+    await screen.findByText('标签模板已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ label_template_ids: ['wide', 'tag'] });
   });
 
@@ -333,21 +333,21 @@ describe('CategoryPage', () => {
     });
     at('vendors');
     render(CategoryPage, { params: { id: 'power' } });
-    const form = await screen.findByRole('form', { name: 'Preferred vendors' });
-    const add = within(form).getByLabelText('Add a vendor') as HTMLSelectElement;
-    expect([...add.options].map((o) => o.textContent)).toEqual(['Choose one', 'Acme', 'Zed Supplies']);
-    expect((within(form).getByRole('button', { name: 'Save vendors' }) as HTMLButtonElement).disabled).toBe(true);
+    const form = await screen.findByRole('form', { name: '优先供应商' });
+    const add = within(form).getByLabelText('添加供应商') as HTMLSelectElement;
+    expect([...add.options].map((o) => o.textContent)).toEqual(['请选择', 'Acme', 'Zed Supplies']);
+    expect((within(form).getByRole('button', { name: '保存供应商' }) as HTMLButtonElement).disabled).toBe(true);
 
     await fireEvent.change(add, { target: { value: 'acme' } });
-    await fireEvent.click(within(form).getByRole('button', { name: 'Add vendor' }));
-    await fireEvent.click(within(form).getByRole('button', { name: 'Move Acme up' }));
+    await fireEvent.click(within(form).getByRole('button', { name: '添加供应商' }));
+    await fireEvent.click(within(form).getByRole('button', { name: '上移 Acme' }));
     const list = within(form).getByRole('list');
     expect(within(list).getAllByRole('listitem').map((li) => li.textContent?.split('↑')[0]?.trim())).toEqual(['1. Acme', '2. Corner shop']);
-    expect(await screen.findByText(/Not saved yet: its vendors\./)).toBeTruthy();
-    expect(within(screen.getByRole('navigation', { name: 'Parts of this category' })).getByRole('link', { name: 'Vendors (not saved)' })).toBeTruthy();
+    expect(await screen.findByText(/尚未保存：供应商。/)).toBeTruthy();
+    expect(within(screen.getByRole('navigation', { name: '分类页面分区' })).getByRole('link', { name: '供应商（未保存）' })).toBeTruthy();
 
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save vendors' }));
-    await screen.findByText('Vendors saved.');
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存供应商' }));
+    await screen.findByText('供应商已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ vendor_ids: ['acme', 'corner'] });
   });
 
@@ -360,7 +360,7 @@ describe('CategoryPage', () => {
     });
     at('vendors');
     render(CategoryPage, { params: { id: 'power' } });
-    const section = (await screen.findByRole('heading', { name: 'Vendors' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '供应商' })).closest('section')!;
     expect(within(section).getByRole('link', { name: 'Acme' }).getAttribute('href')).toBe('/vendors/acme');
     expect(within(section).getByRole('link', { name: 'acme.example' }).getAttribute('href')).toBe('https://www.acme.example/');
     expect(within(section).queryByRole('button')).toBeNull();
@@ -371,8 +371,8 @@ describe('CategoryPage', () => {
     at('labels');
     render(CategoryPage, { params: { id: 'power' } });
     const note = await screen.findByRole('note');
-    expect(note.textContent).toContain('2 assets here take a label template chosen by a tie');
-    expect(within(note).getByRole('link', { name: 'See which' }).getAttribute('href')).toBe('/assets?conflict=label_template');
+    expect(note.textContent).toContain('此处有 2 个资产使用的标签模板由距离相同的分类并列选中');
+    expect(within(note).getByRole('link', { name: '查看是哪些' }).getAttribute('href')).toBe('/assets?conflict=label_template');
   });
 
   it('adds its assets to the print queue, with or without its subcategories’', async () => {
@@ -384,11 +384,11 @@ describe('CategoryPage', () => {
     at('labels');
     render(CategoryPage, { params: { id: 'power' } });
     // Without categories.manage there is no template to choose, only the spool.
-    const add = await screen.findByRole('button', { name: 'Add its assets to the print queue' });
+    const add = await screen.findByRole('button', { name: '把其资产加入打印队列' });
     expect(screen.queryByLabelText('Add a template')).toBeNull();
     await fireEvent.click(add);
-    expect(await screen.findByText('Added 2 labels to the print queue; 1 label already waiting.')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('checkbox', { name: /With its subcategories/ }));
+    expect(await screen.findByText('已将 2 个标签加入打印队列；已有 1 个标签在等待。')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('checkbox', { name: /包含其子分类的资产/ }));
     await fireEvent.click(add);
     await vi.waitFor(() => expect(sent.filter((r) => r.method === 'POST').length).toBe(2));
     expect(sent.filter((r) => r.method === 'POST').map((r) => r.body)).toEqual([
@@ -406,12 +406,12 @@ describe('CategoryPage', () => {
     });
     at('links');
     render(CategoryPage, { params: { id: 'power' } });
-    const section = (await screen.findByRole('heading', { name: 'Hooks' })).closest('section')!;
+    const section = (await screen.findByRole('heading', { name: '钩子' })).closest('section')!;
     expect((within(section).getByRole('checkbox', { name: 'Open drawer' }) as HTMLInputElement).checked).toBe(true);
-    expect((within(section).getByRole('checkbox', { name: 'On its subcategories’ assets too' }) as HTMLInputElement).checked).toBe(false);
+    expect((within(section).getByRole('checkbox', { name: '也应用到其子分类的资产' }) as HTMLInputElement).checked).toBe(false);
     await fireEvent.click(within(section).getByRole('checkbox', { name: 'Identify' }));
-    await fireEvent.submit(within(section).getByRole('button', { name: 'Save hooks' }));
-    await screen.findByText('Hooks saved.');
+    await fireEvent.submit(within(section).getByRole('button', { name: '保存钩子' }));
+    await screen.findByText('钩子已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
       hooks: [
         { hook_id: 'identify', cascades: true },
@@ -430,12 +430,12 @@ describe('CategoryPage contracts', () => {
     const { sent } = api({ 'GET /contracts': () => ({ contracts: [contract] }) });
     at('contracts');
     render(CategoryPage, { params: { id: 'power' } });
-    const list = await screen.findByRole('list', { name: 'Contracts naming it' });
+    const list = await screen.findByRole('list', { name: '提及此分类的合同' });
     expect(within(list).getByRole('link', { name: 'Tool servicing' }).getAttribute('href')).toBe('/contracts/k1');
-    expect(list.textContent).toContain('Service: Under service contract with Acme until June 2099');
+    expect(list.textContent).toContain('服务: 与 Acme 签有服务合同，有效期至 2099 年 6 月');
     expect(sent.find((r) => r.path === '/contracts')).toBeTruthy();
-    const tabs = screen.getByRole('navigation', { name: 'Parts of this category' });
-    expect(within(tabs).getByRole('link', { name: 'Contracts' })).toBeTruthy();
+    const tabs = screen.getByRole('navigation', { name: '分类页面分区' });
+    expect(within(tabs).getByRole('link', { name: '合同' })).toBeTruthy();
   });
 });
 
@@ -459,21 +459,21 @@ describe('CategoryPage links', () => {
     });
     at('counts');
     render(CategoryPage, { params: { id: 'power' } });
-    const form = await screen.findByRole('form', { name: 'What it counts in' });
-    expect(within(within(form).getByRole('list', { name: 'Also counts in' })).getByRole('link', { name: 'Paint' }).getAttribute('href')).toBe('/categories/paint');
+    const form = await screen.findByRole('form', { name: '计入范围' });
+    expect(within(within(form).getByRole('list', { name: '还计入' })).getByRole('link', { name: 'Paint' }).getAttribute('href')).toBe('/categories/paint');
     // Not itself, Uncategorized, what it already counts in, nor what is inside it.
-    const addImplied = within(form).getByLabelText('Add a category it counts in') as HTMLSelectElement;
-    expect([...addImplied.options].map((o) => o.textContent)).toEqual(['Choose one', 'Tools']);
+    const addImplied = within(form).getByLabelText('添加它计入的分类') as HTMLSelectElement;
+    expect([...addImplied.options].map((o) => o.textContent)).toEqual(['请选择', 'Tools']);
     // Nor, from the other side, what is above it.
-    const addIncluded = within(form).getByLabelText('Add a category it includes') as HTMLSelectElement;
-    expect([...addIncluded.options].map((o) => o.textContent)).toEqual(['Choose one', 'Tools › Power tools › Drills', 'Paint']);
+    const addIncluded = within(form).getByLabelText('添加它包含的分类') as HTMLSelectElement;
+    expect([...addIncluded.options].map((o) => o.textContent)).toEqual(['请选择', 'Tools › Power tools › Drills', 'Paint']);
 
     await fireEvent.change(addIncluded, { target: { value: 'drills' } });
-    await fireEvent.click(within(form).getAllByRole('button', { name: 'Add' })[1]!);
-    await fireEvent.click(within(form).getByRole('button', { name: 'Remove Paint from also counts in' }));
-    expect(await screen.findByText(/Not saved yet: what it counts in\./)).toBeTruthy();
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save links' }));
-    await screen.findByText('Links saved.');
+    await fireEvent.click(within(form).getAllByRole('button', { name: '添加' })[1]!);
+    await fireEvent.click(within(form).getByRole('button', { name: '从「还计入」中移除 Paint' }));
+    expect(await screen.findByText(/尚未保存：计入关系。/)).toBeTruthy();
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存关联' }));
+    await screen.findByText('关联已保存。');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ implies: [], included_by: ['drills'] });
   });
 
@@ -490,9 +490,9 @@ describe('CategoryPage links', () => {
     at('counts');
     render(CategoryPage, { params: { id: 'paint' } });
     expect(await screen.findByText("None of Tools' assets count in pcs, so they add nothing to Paint's total.")).toBeTruthy();
-    const list = screen.getByRole('list', { name: 'Also includes' });
+    const list = screen.getByRole('list', { name: '还包含' });
     expect(within(list).getByRole('link', { name: 'Tools' })).toBeTruthy();
     expect(within(list).queryByRole('button')).toBeNull();
-    expect(screen.queryByLabelText('Add a category it includes')).toBeNull();
+    expect(screen.queryByLabelText('添加它包含的分类')).toBeNull();
   });
 });

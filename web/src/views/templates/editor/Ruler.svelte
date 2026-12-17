@@ -58,7 +58,7 @@
 <div
   bind:clientWidth={w}
   bind:clientHeight={h}
-  title="Drag onto the label for a guide. Right-click for its units."
+  title="拖到标签上以创建参考线。右键点击可更改标尺单位。"
   class="relative h-full w-full cursor-default overflow-hidden bg-zinc-100 text-[0.6rem] text-zinc-600 select-none dark:bg-zinc-900 dark:text-zinc-400"
   aria-hidden="true"
   data-ruler={axis}
@@ -98,13 +98,13 @@
 {#if menu}
   <div
     role="menu"
-    aria-label="Ruler units"
+    aria-label="标尺单位"
     tabindex="-1"
     class="fixed z-50 min-w-36 rounded border border-zinc-300 bg-white py-1 text-xs shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
     style="left:{menu.x}px;top:{menu.y}px"
     onpointerdown={(e) => e.stopPropagation()}
   >
-    {#each [['mm', 'Millimeters'], ['in', 'Inches']] as const as [u, name] (u)}
+    {#each [['mm', '毫米'], ['in', '英寸']] as const as [u, name] (u)}
       <button type="button" role="menuitemradio" aria-checked={units === u} class="block w-full px-3 py-1 text-left hover:bg-zinc-100 aria-checked:font-semibold dark:hover:bg-zinc-800" onclick={() => choose(u)}>{name}</button>
     {/each}
   </div>

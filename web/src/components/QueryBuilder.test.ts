@@ -13,32 +13,32 @@ describe('QueryBuilder', () => {
     const onuse = vi.fn();
     render(QueryBuilder, { fields: [diameter], categories: [], signedIn: true, onuse });
     const built = screen.getByTestId('built-query');
-    const use = screen.getByRole('button', { name: 'Search with this query' }) as HTMLButtonElement;
+    const use = screen.getByRole('button', { name: '用此查询搜索' }) as HTMLButtonElement;
     expect(use.disabled).toBe(true);
 
-    await fireEvent.change(screen.getByLabelText('Condition 1: what to search by'), { target: { value: 'field.diameter' } });
-    await fireEvent.change(screen.getByLabelText('Condition 1: how to compare'), { target: { value: '>=' } });
-    await fireEvent.input(screen.getByLabelText('Condition 1: value'), { target: { value: '1.75' } });
+    await fireEvent.change(screen.getByLabelText('条件 1：搜索字段'), { target: { value: 'field.diameter' } });
+    await fireEvent.change(screen.getByLabelText('条件 1：比较方式'), { target: { value: '>=' } });
+    await fireEvent.input(screen.getByLabelText('条件 1：值'), { target: { value: '1.75' } });
     expect(built.textContent).toBe('field.diameter >= 1.75');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Add a condition' }));
-    await fireEvent.change(screen.getByLabelText('Condition 2: what to search by'), { target: { value: 'condition' } });
-    await fireEvent.click(screen.getByLabelText('any'));
+    await fireEvent.click(screen.getByRole('button', { name: '添加条件' }));
+    await fireEvent.change(screen.getByLabelText('条件 2：搜索字段'), { target: { value: 'condition' } });
+    await fireEvent.click(screen.getByLabelText('任意'));
     expect(built.textContent).toBe('field.diameter >= 1.75 OR condition = ok');
 
-    await fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'name' } });
+    await fireEvent.change(screen.getByLabelText('排序方式'), { target: { value: 'name' } });
     expect(built.textContent).toBe('field.diameter >= 1.75 OR condition = ok ORDER BY name');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Remove condition 2' }));
+    await fireEvent.click(screen.getByRole('button', { name: '移除条件 2' }));
     await fireEvent.click(use);
     expect(onuse).toHaveBeenCalledWith('field.diameter >= 1.75 ORDER BY name');
   });
 
   it('asks for no value where a comparison takes none', async () => {
     render(QueryBuilder, { fields: [diameter], categories: [], signedIn: false, onuse: () => {} });
-    await fireEvent.change(screen.getByLabelText('Condition 1: what to search by'), { target: { value: 'field.diameter' } });
-    await fireEvent.change(screen.getByLabelText('Condition 1: how to compare'), { target: { value: 'IS EMPTY' } });
-    expect(screen.queryByLabelText('Condition 1: value')).toBeNull();
+    await fireEvent.change(screen.getByLabelText('条件 1：搜索字段'), { target: { value: 'field.diameter' } });
+    await fireEvent.change(screen.getByLabelText('条件 1：比较方式'), { target: { value: 'IS EMPTY' } });
+    expect(screen.queryByLabelText('条件 1：值')).toBeNull();
     expect(screen.getByTestId('built-query').textContent).toBe('field.diameter IS EMPTY');
   });
 });

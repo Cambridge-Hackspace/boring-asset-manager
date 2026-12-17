@@ -22,7 +22,7 @@ describe('CodeScanner', () => {
     camera();
     vi.stubGlobal('BarcodeDetector', undefined);
     render(CodeScanner, { onfound: () => {} });
-    expect(screen.getByRole('button', { name: 'Scan with the camera' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '用摄像头扫码' })).toBeTruthy();
   });
 
   it('says it cannot scan only where the browser has no camera to offer', () => {
@@ -36,8 +36,8 @@ describe('CodeScanner', () => {
     camera();
     reader.detectorClass.mockReturnValue(new Promise(() => {}));
     render(CodeScanner, { onfound: () => {} });
-    await fireEvent.click(screen.getByRole('button', { name: 'Scan with the camera' }));
-    const button = await screen.findByRole('button', { name: 'Starting the camera…' });
+    await fireEvent.click(screen.getByRole('button', { name: '用摄像头扫码' }));
+    const button = await screen.findByRole('button', { name: '正在启动摄像头…' });
     expect((button as HTMLButtonElement).disabled).toBe(true);
     await fireEvent.click(button);
     expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1);
@@ -47,9 +47,9 @@ describe('CodeScanner', () => {
     const track = camera();
     reader.detectorClass.mockRejectedValue(new TypeError('Failed to fetch'));
     render(CodeScanner, { onfound: () => {} });
-    await fireEvent.click(screen.getByRole('button', { name: 'Scan with the camera' }));
-    expect(await screen.findByText(/The code reader could not be loaded/)).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '用摄像头扫码' }));
+    expect(await screen.findByText(/无法加载扫码器/)).toBeTruthy();
     expect(track.stop).toHaveBeenCalled();
-    expect(await screen.findByRole('button', { name: 'Scan with the camera' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: '用摄像头扫码' })).toBeTruthy();
   });
 });

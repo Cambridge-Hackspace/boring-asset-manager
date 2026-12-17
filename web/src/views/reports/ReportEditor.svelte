@@ -38,7 +38,7 @@
   const bindingChoices = $derived(placeholders(fields.map((f) => f.key), generators.map((g) => g.type)));
 
   function newTable(): ReportSection {
-    return { type: 'table', title: '', columns: [{ heading: 'Asset', binding: '{{asset.name}}' }], sort_by: 0, descending: false, group_by: '' };
+    return { type: 'table', title: '', columns: [{ heading: '资产', binding: '{{asset.name}}' }], sort_by: 0, descending: false, group_by: '' };
   }
 
   onMount(async () => {
@@ -172,225 +172,225 @@
   }
 </script>
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm"><a class="underline" href="/reports">Reports</a></nav>
-<h1 class="mb-4 text-2xl font-bold">{id ? 'Edit report' : 'New report'}</h1>
+<nav aria-label="面包屑导航" class="mb-2 text-sm"><a class="underline" href="/reports">报表</a></nav>
+<h1 class="mb-4 text-2xl font-bold">{id ? '编辑报表' : '新建报表'}</h1>
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
 {:else}
   <datalist id="report-bindings">
     {#each bindingChoices as b (b)}<option value={b}></option>{/each}
   </datalist>
   <form class="space-y-6" onsubmit={save}>
     <div class="max-w-md">
-      <label class="label" for="report-name">Name</label>
+      <label class="label" for="report-name">名称</label>
       <input id="report-name" class="input" required maxlength="255" bind:value={name} />
     </div>
 
     <fieldset class="card max-w-3xl space-y-3">
-      <legend class="px-1 text-lg font-semibold">Which assets</legend>
+      <legend class="px-1 text-lg font-semibold">要包含哪些资产</legend>
       <div class="grid gap-4 sm:grid-cols-3">
         <div>
-          <label class="label" for="report-search">Search</label>
-          <input id="report-search" class="input" type="search" placeholder="Name or code" bind:value={spec.filter.search} />
+          <label class="label" for="report-search">搜索</label>
+          <input id="report-search" class="input" type="search" placeholder="名称或编号" bind:value={spec.filter.search} />
         </div>
         <div>
-          <label class="label" for="report-loan">Loans</label>
+          <label class="label" for="report-loan">借出</label>
           <select id="report-loan" class="input" bind:value={spec.filter.loan}>
-            <option value="">Any</option>
-            <option value="open">Lent out</option>
-            <option value="overdue">Overdue</option>
+            <option value="">任意</option>
+            <option value="open">借出中</option>
+            <option value="overdue">已逾期</option>
           </select>
         </div>
         <div>
-          <label class="label" for="report-condition">Condition</label>
+          <label class="label" for="report-condition">状态</label>
           <select id="report-condition" class="input" bind:value={spec.filter.condition}>
-            <option value="">Any</option>
-            <option value="problem">Needs attention</option>
-            <option value="needs_maintenance">Needs maintenance</option>
-            <option value="out_of_service">Out of service</option>
-            <option value="ok">Working</option>
+            <option value="">任意</option>
+            <option value="problem">需要关注</option>
+            <option value="needs_maintenance">需要维护</option>
+            <option value="out_of_service">停用</option>
+            <option value="ok">正常</option>
           </select>
         </div>
       </div>
       <div class="grid gap-4 sm:grid-cols-4">
         <div>
-          <label class="label" for="report-vendor">Bought from</label>
+          <label class="label" for="report-vendor">购自</label>
           <select id="report-vendor" class="input" bind:value={spec.filter.vendor}>
-            <option value="">Any vendor</option>
+            <option value="">任意供应商</option>
             {#each vendors as v (v.id)}<option value={v.id}>{v.name}</option>{/each}
           </select>
         </div>
         <div>
-          <label class="label" for="report-bought-from">Bought on or after</label>
+          <label class="label" for="report-bought-from">购买日期不早于</label>
           <input id="report-bought-from" class="input" type="date" bind:value={boughtFrom} />
         </div>
         <div>
-          <label class="label" for="report-bought-to">Bought on or before</label>
+          <label class="label" for="report-bought-to">购买日期不晚于</label>
           <input id="report-bought-to" class="input" type="date" bind:value={boughtTo} />
         </div>
         <div>
-          <label class="label" for="report-warranty">Warranty ends before</label>
+          <label class="label" for="report-warranty">保修截止早于</label>
           <input id="report-warranty" class="input" type="date" bind:value={spec.filter.warranty_ends_before} />
         </div>
       </div>
       <div class="max-w-md">
-        <label class="label" for="report-contract">Covered by contract</label>
+        <label class="label" for="report-contract">受合同保障</label>
         <select id="report-contract" class="input" aria-describedby="report-contract-help" bind:value={spec.filter.contract}>
-          <option value="">Any, or none</option>
+          <option value="">任意或不限</option>
           {#each contracts as c (c.id)}<option value={c.id}>{c.name} ({c.vendor_name})</option>{/each}
         </select>
-        <p id="report-contract-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Its fields then fill {'{{asset.contract.*}}'}.</p>
+        <p id="report-contract-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">其字段随后会填充 {'{{asset.contract.*}}'}。</p>
       </div>
       {#if personFields.length}
         <div class="max-w-md">
-          <label class="label" for="report-assigned">Assigned to</label>
+          <label class="label" for="report-assigned">分配给</label>
           <select id="report-assigned" class="input" bind:value={assigned} onchange={() => (spec.filter.person = undefined)}>
-            <option value="">Anyone</option>
-            <option value="me">Whoever runs it</option>
+            <option value="">任何人</option>
+            <option value="me">运行报表的人</option>
             {#if personFields.length > 1}
-              {#each personFields as f (f.key)}<option value="me:{f.key}">Whoever runs it, as {f.label}</option>{/each}
+              {#each personFields as f (f.key)}<option value="me:{f.key}">运行报表的人，作为 {f.label}</option>{/each}
             {/if}
           </select>
         </div>
       {/if}
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={spec.filter.running_low} /> Only what is running low, or in a category running low</label>
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={spec.filter.archived} /> Archived assets instead of active ones</label>
-      <CategoryPicker id="report-categories" label="In these categories, or below them (none for all)" categories={categoryChoices} bind:value={categoryIds} />
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={spec.filter.running_low} /> 仅显示库存不足的资产，或属于库存不足类别的资产</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={spec.filter.archived} /> 显示已归档资产，而非在用资产</label>
+      <CategoryPicker id="report-categories" label="这些类别或其子类别中（不选则显示全部）" categories={categoryChoices} bind:value={categoryIds} />
     </fieldset>
 
     {#each spec.sections as section, s (s)}
       <fieldset class="card max-w-3xl space-y-3">
-        <legend class="px-1 text-lg font-semibold">{section.type === 'chart' ? 'Chart' : 'Table'} {s + 1}</legend>
+        <legend class="px-1 text-lg font-semibold">{section.type === 'chart' ? '图表' : '表格'} {s + 1}</legend>
         {#if section.type === 'chart'}
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label class="label" for="section-{s}-title">Title (optional)</label>
+              <label class="label" for="section-{s}-title">标题（可选）</label>
               <input id="section-{s}-title" class="input" maxlength="255" bind:value={section.title} />
             </div>
             <div>
-              <label class="label" for="section-{s}-chart">Chart</label>
+              <label class="label" for="section-{s}-chart">图表</label>
               <select id="section-{s}-chart" class="input" bind:value={section.chart} onchange={() => chartKindChanged(section)}>
-                <option value="bar">Bars</option>
-                <option value="donut">Donut</option>
-                <option value="line">Line over time</option>
+                <option value="bar">柱状图</option>
+                <option value="donut">环形图</option>
+                <option value="line">随时间变化的折线图</option>
               </select>
             </div>
             {#if section.chart === 'line'}
               <div>
-                <label class="label" for="section-{s}-measure">Shows</label>
+                <label class="label" for="section-{s}-measure">显示内容</label>
                 <select id="section-{s}-measure" class="input" bind:value={section.measure}>
-                  <option value="used">Stock used</option>
-                  <option value="restocked">Stock restocked</option>
-                  <option value="loans">Loans made</option>
+                  <option value="used">已用库存</option>
+                  <option value="restocked">已补充库存</option>
+                  <option value="loans">借出次数</option>
                 </select>
               </div>
               <div>
-                <label class="label" for="section-{s}-period">Per</label>
+                <label class="label" for="section-{s}-period">统计周期</label>
                 <select id="section-{s}-period" class="input" bind:value={section.period}>
-                  <option value="week">Week, for 12 weeks</option>
-                  <option value="month">Month, for 12 months</option>
+                  <option value="week">按周，最近 12 周</option>
+                  <option value="month">按月，最近 12 个月</option>
                 </select>
               </div>
             {:else}
               <div>
-                <label class="label" for="section-{s}-groups">Grouped by</label>
+                <label class="label" for="section-{s}-groups">分组依据</label>
                 <select id="section-{s}-groups" class="input" bind:value={section.group_by}>
-                  <option value="category">Category</option>
-                  <option value="condition">Condition</option>
-                  <option value="borrower">Who has it</option>
-                  <option value="location">Where it is</option>
-                  <option value="unit">Unit</option>
+                  <option value="category">类别</option>
+                  <option value="condition">状态</option>
+                  <option value="borrower">持有人</option>
+                  <option value="location">存放位置</option>
+                  <option value="unit">单位</option>
                   {#each fields as f (f.id)}<option value="field:{f.key}">{f.label}</option>{/each}
                 </select>
               </div>
               <div>
-                <label class="label" for="section-{s}-measure">Counting</label>
+                <label class="label" for="section-{s}-measure">计数方式</label>
                 <select id="section-{s}-measure" class="input" bind:value={section.measure}>
-                  <option value="assets">Assets</option>
-                  <option value="quantity">Quantity in stock, by unit</option>
-                  <option value="loans">Assets on loan</option>
+                  <option value="assets">资产数</option>
+                  <option value="quantity">库存数量（按单位）</option>
+                  <option value="loans">在借资产数</option>
                 </select>
               </div>
             {/if}
           </div>
-          <p class="text-xs text-zinc-600 dark:text-zinc-400">Charts over time read the history of the assets the report finds, as it was recorded.</p>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400">随时间变化的图表会读取报表所匹配资产的历史记录，按当时的记录显示。</p>
         {:else}
         <div class="grid gap-4 sm:grid-cols-3">
           <div>
-            <label class="label" for="section-{s}-title">Title (optional)</label>
+            <label class="label" for="section-{s}-title">标题（可选）</label>
             <input id="section-{s}-title" class="input" maxlength="255" bind:value={section.title} />
           </div>
           <div>
-            <label class="label" for="section-{s}-sort">Sort by</label>
+            <label class="label" for="section-{s}-sort">排序依据</label>
             <select id="section-{s}-sort" class="input" bind:value={section.sort_by}>
-              {#each section.columns as c, i (i)}<option value={i}>{c.heading || `Column ${i + 1}`}</option>{/each}
+              {#each section.columns as c, i (i)}<option value={i}>{c.heading || `第 ${i + 1} 列`}</option>{/each}
             </select>
-            <label class="mt-1 flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={section.descending} /> Largest or last first</label>
+            <label class="mt-1 flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={section.descending} /> 最大值或最新项排在前</label>
           </div>
           <div>
-            <label class="label" for="section-{s}-group">Group</label>
+            <label class="label" for="section-{s}-group">分组</label>
             <select id="section-{s}-group" class="input" bind:value={section.group_by}>
-              <option value="">No groups (by bin)</option>
-              <option value="category">By category</option>
-              <option value="pool">By pool, with its total and threshold</option>
+              <option value="">不分组（按存放位置）</option>
+              <option value="category">按类别</option>
+              <option value="pool">按池分组，显示合计与阈值</option>
             </select>
           </div>
         </div>
         <table class="w-full text-left text-sm">
           <thead>
             <tr>
-              <th scope="col" class="pr-2">Heading</th>
-              <th scope="col" class="pr-2">Shows</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
+              <th scope="col" class="pr-2">表头</th>
+              <th scope="col" class="pr-2">显示内容</th>
+              <th scope="col"><span class="sr-only">操作</span></th>
             </tr>
           </thead>
           <tbody>
             {#each section.columns as column, i (i)}
               <tr>
                 <td class="py-1 pr-2">
-                  <label class="sr-only" for="section-{s}-col-{i}-heading">Heading of column {i + 1}</label>
+                  <label class="sr-only" for="section-{s}-col-{i}-heading">第 {i + 1} 列的表头</label>
                   <input id="section-{s}-col-{i}-heading" class="input" required maxlength="255" bind:value={column.heading} />
                 </td>
                 <td class="py-1 pr-2">
-                  <label class="sr-only" for="section-{s}-col-{i}-binding">What column {i + 1} shows</label>
+                  <label class="sr-only" for="section-{s}-col-{i}-binding">第 {i + 1} 列的显示内容</label>
                   <input id="section-{s}-col-{i}-binding" class="input font-mono" list="report-bindings" placeholder={'{{asset.name}}'} bind:value={column.binding} />
                 </td>
                 <td class="py-1 whitespace-nowrap">
-                  <button type="button" class="btn-secondary px-2" aria-label="Move column {i + 1} left" disabled={i === 0} onclick={() => moveColumn(section, i, -1)}>←</button>
-                  <button type="button" class="btn-secondary px-2" aria-label="Move column {i + 1} right" disabled={i === section.columns.length - 1} onclick={() => moveColumn(section, i, 1)}>→</button>
-                  <button type="button" class="btn-secondary px-2" aria-label="Remove column {i + 1}" disabled={section.columns.length === 1} onclick={() => removeColumn(section, i)}>✕</button>
+                  <button type="button" class="btn-secondary px-2" aria-label="将第 {i + 1} 列左移" disabled={i === 0} onclick={() => moveColumn(section, i, -1)}>←</button>
+                  <button type="button" class="btn-secondary px-2" aria-label="将第 {i + 1} 列右移" disabled={i === section.columns.length - 1} onclick={() => moveColumn(section, i, 1)}>→</button>
+                  <button type="button" class="btn-secondary px-2" aria-label="移除第 {i + 1} 列" disabled={section.columns.length === 1} onclick={() => removeColumn(section, i)}>✕</button>
                 </td>
               </tr>
             {/each}
           </tbody>
         </table>
         <p class="text-xs text-zinc-600 dark:text-zinc-400">
-          A column shows text with placeholders, as labels do: <code>{'{{asset.name}}'}</code>, <code>{'{{stock.quantity}} {{stock.unit}}'}</code>,
-          <code>{'{{field.serial}}'}</code>. Suggestions appear as you type.
+          列与标签一样，通过占位符显示文本：<code>{'{{asset.name}}'}</code>、<code>{'{{stock.quantity}} {{stock.unit}}'}</code>、
+          <code>{'{{field.serial}}'}</code>。输入时会给出建议。
         </p>
         {/if}
         <div class="flex flex-wrap gap-2">
-          {#if section.type === 'table'}<button type="button" class="btn-secondary" onclick={() => addColumn(section)}>Add column</button>{/if}
+          {#if section.type === 'table'}<button type="button" class="btn-secondary" onclick={() => addColumn(section)}>添加列</button>{/if}
           {#if spec.sections.length > 1}
-            <button type="button" class="btn-secondary" onclick={() => spec.sections.splice(s, 1)}>Remove {section.type === 'chart' ? 'chart' : 'table'} {s + 1}</button>
+            <button type="button" class="btn-secondary" onclick={() => spec.sections.splice(s, 1)}>移除{section.type === 'chart' ? '图表' : '表格'} {s + 1}</button>
           {/if}
         </div>
       </fieldset>
     {/each}
 
     <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newTable())}>Add table</button>
-      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newChart())}>Add chart</button>
-      <button type="button" class="btn-secondary" disabled={busy} onclick={runPreview}>Preview</button>
-      <button type="submit" class="btn-primary" disabled={busy}>Save report</button>
+      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newTable())}>添加表格</button>
+      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newChart())}>添加图表</button>
+      <button type="button" class="btn-secondary" disabled={busy} onclick={runPreview}>预览</button>
+      <button type="submit" class="btn-primary" disabled={busy}>保存报表</button>
     </div>
   </form>
 
   {#if preview}
     <section class="mt-8" aria-labelledby="preview-heading">
-      <h2 id="preview-heading" class="mb-2 text-xl font-semibold">Preview</h2>
+      <h2 id="preview-heading" class="mb-2 text-xl font-semibold">预览</h2>
       <ReportTables result={preview} />
     </section>
   {/if}

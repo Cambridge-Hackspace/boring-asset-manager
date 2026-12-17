@@ -201,7 +201,7 @@ export function startLiveRenderer(fetchImage: (id: string) => Promise<ArrayBuffe
   if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') {
     const none: Port = { postMessage() {}, onmessage: null, onerror: null, terminate() {} };
     const live = new LiveRenderer(none, fetchImage);
-    none.onmessage?.({ data: { type: 'failed', message: 'this browser cannot run it' } } as MessageEvent<FromWorker>);
+    none.onmessage?.({ data: { type: 'failed', message: '此浏览器无法运行实时渲染器。' } } as MessageEvent<FromWorker>);
     return live;
   }
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });

@@ -42,7 +42,7 @@
     error = status = '';
     try {
       await request('POST', path, { provider_key: provider, subject });
-      status = `Linked ${subject}.`;
+      status = `已关联 ${subject}。`;
       subject = '';
       await load();
     } catch (err) {
@@ -54,7 +54,7 @@
     error = status = '';
     try {
       await request('DELETE', `${path}/${encodeURIComponent(i.id)}`);
-      status = `Unlinked ${i.provider_name}.`;
+      status = `已取消关联 ${i.provider_name}。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -62,38 +62,38 @@
   }
 </script>
 
-<div class="mt-2 space-y-2 rounded border border-zinc-300 p-3 text-left text-sm dark:border-zinc-700" role="group" aria-label="Identities of {email}">
+<div class="mt-2 space-y-2 rounded border border-zinc-300 p-3 text-left text-sm dark:border-zinc-700" role="group" aria-label="{email} 的身份">
   {#if identities.length}
     <ul class="space-y-1">
       {#each identities as i (i.id)}
         <li class="flex flex-wrap items-center justify-between gap-2">
           <span><strong>{i.provider_name}</strong>: <code class="font-mono break-all">{i.subject}</code>{i.email ? `, ${i.email}` : ''}</span>
-          <ConfirmButton label="Unlink" question="Unlink the {i.provider_name} identity of {email}?" onconfirm={() => unlink(i)} />
+          <ConfirmButton label="取消关联" question="取消关联 {email} 的 {i.provider_name} 身份？" onconfirm={() => unlink(i)} />
         </li>
       {/each}
     </ul>
   {:else}
-    <p>No identities at providers.</p>
+    <p>尚无身份提供商身份。</p>
   {/if}
   {#if providers.length}
     <form class="flex flex-wrap items-end gap-2" onsubmit={link}>
       <div>
-        <label class="label" for="idp-{userId}">Provider</label>
+        <label class="label" for="idp-{userId}">身份提供商</label>
         <select id="idp-{userId}" class="input w-auto" bind:value={provider}>
           {#each providers as p (p.key)}<option value={p.key}>{p.label}</option>{/each}
         </select>
       </div>
       <div>
-        <label class="label" for="subject-{userId}">Subject</label>
+        <label class="label" for="subject-{userId}">主体标识</label>
         <input id="subject-{userId}" class="input w-56" required aria-describedby="subject-{userId}-help" bind:value={subject} />
       </div>
-      <button type="submit" class="btn-secondary">Link</button>
+      <button type="submit" class="btn-secondary">关联</button>
       <p id="subject-{userId}-help" class="w-full text-xs text-zinc-600 dark:text-zinc-400">
-        The ID the provider names them by, such as OpenID Connect's sub: whoever signs in as it signs in as {email}.
+        身份提供商用来标识此人的 ID，例如 OpenID Connect 的 sub：凡以此 ID 登录者，都会以 {email} 的身份登录。
       </p>
     </form>
   {/if}
   <ErrorMessage {error} />
   {#if status}<p class="text-green-700 dark:text-green-400" role="status">{status}</p>{/if}
-  <button type="button" class="btn-secondary" onclick={onclose}>Close</button>
+  <button type="button" class="btn-secondary" onclick={onclose}>关闭</button>
 </div>

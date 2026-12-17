@@ -271,10 +271,10 @@ describe('layers', () => {
   });
 
   it('names layers by what they show', () => {
-    expect(layerName({ type: 'text', x: 0, y: 0, width: 1, height: 1, content_binding: '{{asset.name}}' })).toBe('Text: {{asset.name}}');
-    expect(layerName({ type: 'generator', generator_type: 'qr', x: 0, y: 0, width: 1, height: 1 })).toBe('QR code');
-    expect(layerName({ type: 'generator', generator_type: 'code128', content_binding: '{{asset.id}}', x: 0, y: 0, width: 1, height: 1 })).toBe('Code 128: {{asset.id}}');
-    expect(layerName({ type: 'static_image', x: 0, y: 0, width: 1, height: 1, image_id: 'x' })).toBe('Image');
+    expect(layerName({ type: 'text', x: 0, y: 0, width: 1, height: 1, content_binding: '{{asset.name}}' })).toBe('文本：{{asset.name}}');
+    expect(layerName({ type: 'generator', generator_type: 'qr', x: 0, y: 0, width: 1, height: 1 })).toBe('二维码');
+    expect(layerName({ type: 'generator', generator_type: 'code128', content_binding: '{{asset.id}}', x: 0, y: 0, width: 1, height: 1 })).toBe('Code 128：{{asset.id}}');
+    expect(layerName({ type: 'static_image', x: 0, y: 0, width: 1, height: 1, image_id: 'x' })).toBe('图片');
   });
 });
 
@@ -366,7 +366,7 @@ describe('shapes', () => {
     expect(newShape('rectangle', d)).toMatchObject({ type: 'shape', shape: 'rectangle', x: 22.5, y: 7.5, width: 15, height: 15, stroke: 'black', stroke_width: 0.25, fill: 'none' });
     expect(newShape('line', d)).toMatchObject({ height: 0, y: 15 });
     expect(newShape('polygon', d, { x: 1, y: 1, width: 4, height: 4 }).points).toEqual([[0.5, 0], [1, 1], [0, 1]]);
-    expect(layerName(newShape('ellipse', d))).toBe('Ellipse');
+    expect(layerName(newShape('ellipse', d))).toBe('椭圆');
   });
 
   it('knows a stroke thinner than one dot', () => {
@@ -474,9 +474,9 @@ describe('the workspace', () => {
 
   it('calls a layer by its name, or by what it is', () => {
     const e: TemplateElement = { type: 'text', x: 0, y: 0, width: 1, height: 1, content_binding: '{{asset.name}}' };
-    expect(layerName(e)).toBe('Text: {{asset.name}}');
+    expect(layerName(e)).toBe('文本：{{asset.name}}');
     expect(layerName({ ...e, name: 'Title' })).toBe('Title');
-    expect(kindName({ ...e, name: 'Title' })).toBe('Text: {{asset.name}}');
+    expect(kindName({ ...e, name: 'Title' })).toBe('文本：{{asset.name}}');
   });
 
   it('flips across and down, mirroring what can be and turning the rest', () => {
@@ -550,8 +550,8 @@ describe('printing mirrored and turned', () => {
       { type: 'generator', generator_type: 'qr', x: 14, y: 4, width: 12, height: 12, mirror: 'across' },
     ];
     expect(printWarnings(doc({ print_rotation: 10, elements }))).toEqual([
-      { index: 0, message: 'Turned 10° as it prints, “Corner” goes partly off the label and is cut off.' },
-      { index: 2, message: 'Barcode 3 (qr) is a mirrored code: it does not scan from the side the label is read from.' },
+      { index: 0, message: '打印时旋转了 10°，“Corner” 会有一部分超出标签并被裁掉。' },
+      { index: 2, message: '码 3（qr） 是镜像码：从标签阅读的一侧无法扫描。' },
     ]);
     expect(printWarnings(doc({ elements })).map((w) => w.index)).toEqual([2]);
   });

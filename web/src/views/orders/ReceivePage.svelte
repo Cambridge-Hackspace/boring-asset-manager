@@ -95,22 +95,22 @@
   }
 </script>
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm">
-  <a class="underline" href="/orders">Orders</a>
+<nav aria-label="面包屑导航" class="mb-2 text-sm">
+  <a class="underline" href="/orders">采购单</a>
   {#if order}› <a class="underline" href="/orders/{encodeURIComponent(order.id)}">{order.reference}</a>{/if}
 </nav>
-<h1 class="mb-1 text-3xl font-bold">Receive {order?.reference ?? 'an order'}</h1>
-{#if order}<p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">From {order.vendor_name}. Untick what has not come.</p>{/if}
+<h1 class="mb-1 text-3xl font-bold">收货：{order?.reference ?? '采购单'}</h1>
+{#if order}<p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">来自 {order.vendor_name}。未到的货物请取消勾选。</p>{/if}
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
 {:else if order && drafts.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">Nothing is still to come of this order.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">此采购单没有仍待收货的货物。</p>
 {:else if order}
-  <form class="max-w-3xl space-y-4" aria-label="The delivery" onsubmit={receive}>
+  <form class="max-w-3xl space-y-4" aria-label="本次收货" onsubmit={receive}>
     <div class="max-w-48">
-      <label class="label" for="receive-on">Received</label>
+      <label class="label" for="receive-on">收货日期</label>
       <input id="receive-on" class="input" type="date" required bind:value={receivedOn} />
     </div>
     {#each drafts as d, i (d.line.id)}
@@ -118,59 +118,59 @@
         <legend class="font-semibold">
           {#if d.line.part_number}<span class="font-mono">{d.line.part_number}</span>{' '}{/if}{d.line.description}{linePack(d.line) ? ` (${linePack(d.line)})` : ''}
         </legend>
-        <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={d.on} /> Came in this delivery</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={d.on} /> 本次到货</label>
         {#if d.on}
           <div class="flex flex-wrap items-end gap-3">
             <div class="w-28">
-              <label class="label" for="receive-{i}-packs">Packs</label>
+              <label class="label" for="receive-{i}-packs">包数</label>
               <input id="receive-{i}-packs" class="input" type="number" min="1" max={outstanding(d.line)} value={d.quantity} oninput={(e) => setQuantity(i, e.currentTarget.value)} />
-              <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">of {outstanding(d.line)} to come</p>
+              <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">共 {outstanding(d.line)} 包待收货</p>
             </div>
             {#if d.line.asset_id}
               <div class="w-36">
-                <label class="label" for="receive-{i}-restock">Restocks by</label>
+                <label class="label" for="receive-{i}-restock">补货数量</label>
                 <input id="receive-{i}-restock" class="input" type="number" min="0" required bind:value={d.restock} />
               </div>
             {:else if d.line.category_id}
               <div class="w-28">
-                <label class="label" for="receive-{i}-assets">Assets</label>
+                <label class="label" for="receive-{i}-assets">资产数量</label>
                 <input id="receive-{i}-assets" class="input" type="number" min="0" max="500" bind:value={d.assets} />
               </div>
               <div class="min-w-48 grow">
-                <label class="label" for="receive-{i}-like">Like</label>
+                <label class="label" for="receive-{i}-like">参照资产</label>
                 <select id="receive-{i}-like" class="input" bind:value={d.like}>
-                  <option value="">None: name them</option>
+                  <option value="">无：手动命名</option>
                   {#each likes[d.line.id] ?? [] as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
                 </select>
               </div>
               {#if !d.like}
                 <div class="min-w-48 grow">
-                  <label class="label" for="receive-{i}-name">Name</label>
+                  <label class="label" for="receive-{i}-name">名称</label>
                   <input id="receive-{i}-name" class="input" maxlength="255" bind:value={d.name} />
                 </div>
               {/if}
               {#if weighs[d.line.id]}
                 <div class="w-32">
-                  <label class="label" for="receive-{i}-each">Each holds, in {weighs[d.line.id]}</label>
+                  <label class="label" for="receive-{i}-each">每件含量（{weighs[d.line.id]}）</label>
                   <input id="receive-{i}-each" class="input" type="number" min="0" required bind:value={d.each} />
                 </div>
               {/if}
               <div class="w-44">
-                <label class="label" for="receive-{i}-warranty">Warranty ends (optional)</label>
+                <label class="label" for="receive-{i}-warranty">保修截止日期（可选）</label>
                 <input id="receive-{i}-warranty" class="input" type="date" bind:value={d.warranty_end} />
               </div>
             {/if}
           </div>
-          <p class="text-sm" aria-live="polite">{receiptEffect(d, units[d.line.id] ?? '')}{d.line.category_id && d.like ? ' Like the one chosen, with the next codes in its series and its place.' : ''}</p>
+          <p class="text-sm" aria-live="polite">{receiptEffect(d, units[d.line.id] ?? '')}{d.line.category_id && d.like ? ' 与所选资产相同，使用其系列中的后续编码及其位置。' : ''}</p>
         {/if}
       </fieldset>
     {/each}
     {#if canSpool}
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={queueLabels} /> Add the new assets’ labels to the print queue</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={queueLabels} /> 将新资产的标签加入打印队列</label>
     {/if}
     <div class="flex flex-wrap gap-2">
-      <button type="submit" class="btn-primary" disabled={busy || arriving === 0}>Receive</button>
-      <a class="btn-secondary" href="/orders/{encodeURIComponent(order.id)}">Cancel</a>
+      <button type="submit" class="btn-primary" disabled={busy || arriving === 0}>收货</button>
+      <a class="btn-secondary" href="/orders/{encodeURIComponent(order.id)}">取消</a>
     </div>
   </form>
 {/if}

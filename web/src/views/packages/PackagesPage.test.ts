@@ -60,14 +60,14 @@ describe('PackagesPage', () => {
 
     // Serial is needed: ticked, locked, and saying by what
     const fields = screen.getByTestId('group-field');
-    await waitFor(() => expect(within(fields).getByText('Needed by Tools')).toBeTruthy());
+    await waitFor(() => expect(within(fields).getByText('Tools 需要它')).toBeTruthy());
     const serial = within(fields).getByRole('checkbox', { name: 'Serial' }) as HTMLInputElement;
     expect(serial.checked && serial.disabled).toBe(true);
     expect(serial.getAttribute('aria-describedby')).toBe('needed-field-f');
     const bought = within(fields).getByRole('checkbox', { name: 'Bought' }) as HTMLInputElement;
     expect(bought.checked || bought.disabled).toBe(false);
-    expect(within(screen.getByTestId('group-flow')).getByText('Needed by Tools')).toBeTruthy();
-    expect(within(screen.getByTestId('left-out')).getByText(/printer Front desk, named by Lend a tool/)).toBeTruthy();
+    expect(within(screen.getByTestId('group-flow')).getByText('Tools 需要它')).toBeTruthy();
+    expect(within(screen.getByTestId('left-out')).getByText(/打印机 Front desk，被 Lend a tool 引用/)).toBeTruthy();
 
     // unticking Drills leaves Tools neither ticked nor not
     await fireEvent.click(within(tree).getByRole('checkbox', { name: 'Drills' }));
@@ -77,7 +77,7 @@ describe('PackagesPage', () => {
     await fireEvent.click(tools);
     expect(tools.checked && !tools.indeterminate).toBe(true);
     await fireEvent.click(tools);
-    await waitFor(() => expect(within(fields).queryByText('Needed by Tools')).toBeNull());
+    await waitFor(() => expect(within(fields).queryByText('Tools 需要它')).toBeNull());
     expect(serial.disabled).toBe(false);
   });
 
@@ -85,7 +85,7 @@ describe('PackagesPage', () => {
     server();
     render(PackagesPage, { params: {} });
     const fields = await screen.findByTestId('group-field');
-    const all = within(fields).getByRole('checkbox', { name: 'Fields' }) as HTMLInputElement;
+    const all = within(fields).getByRole('checkbox', { name: '字段' }) as HTMLInputElement;
     await fireEvent.click(all);
     expect((within(fields).getByRole('checkbox', { name: 'Bought' }) as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(within(fields).getByRole('checkbox', { name: 'Bought' }));
@@ -96,7 +96,7 @@ describe('PackagesPage', () => {
     const { sent } = server();
     render(PackagesPage, { params: {} });
     const vendors = await screen.findByTestId('group-vendor');
-    expect(within(vendors).getAllByRole('checkbox').map((c) => c.parentElement!.textContent!.trim())).toEqual(['Vendors', 'Acme', 'Zed Supplies']);
+    expect(within(vendors).getAllByRole('checkbox').map((c) => c.parentElement!.textContent!.trim())).toEqual(['供应商', 'Acme', 'Zed Supplies']);
     await fireEvent.click(within(vendors).getByRole('checkbox', { name: 'Acme' }));
     await waitFor(() => expect(sent.some((r) => r.path === '/exports/plan' && (r.body as { selection: Selection }).selection.vendors?.[0] === 'v1')).toBe(true));
   });
@@ -118,14 +118,14 @@ describe('PackagesPage', () => {
     });
     render(PackagesPage, { params: {} });
     await fireEvent.click(within(await screen.findByTestId('category-tree')).getByRole('checkbox', { name: 'Tools' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Those in the categories chosen' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Attachments, photos among them' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Leave out documents/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: '所选分类中的资产' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: '附件（包括照片）' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /不包含文档/ }));
     const button = screen.getByTestId('export') as HTMLButtonElement;
-    await waitFor(() => expect(screen.getByTestId('plan').querySelector('p')?.textContent).toBe('The package holds 4 things and 2 assets with 1 attachment. 1 asset you cannot see is left out.'));
+    await waitFor(() => expect(screen.getByTestId('plan').querySelector('p')?.textContent).toBe('包中包含 4 项内容，以及 2 个资产（含 1 个附件）。另有 1 个资产你看不到，未包含在内。'));
     expect(button.disabled).toBe(true);
-    await fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Workshop' } });
-    await fireEvent.input(screen.getByRole('textbox', { name: 'License' }), { target: { value: 'CC0-1.0' } });
+    await fireEvent.input(screen.getByRole('textbox', { name: '名称' }), { target: { value: 'Workshop' } });
+    await fireEvent.input(screen.getByRole('textbox', { name: '许可证' }), { target: { value: 'CC0-1.0' } });
     await waitFor(() => expect(button.disabled).toBe(false));
     await fireEvent.click(button);
     await waitFor(() => expect(clicked).toEqual(['/api/v1/exports/e1']));
@@ -135,7 +135,7 @@ describe('PackagesPage', () => {
     expect([...(posted.selection.categories ?? [])].sort()).toEqual(['d', 't']);
     expect(posted.selection.assets).toEqual({ all: false, photos: true, links: false, history: false });
     expect(posted.selection.no_documents).toBe(true);
-    expect(screen.getByText('Your browser is saving Workshop.')).toBeTruthy();
+    expect(screen.getByText('你的浏览器正在保存 Workshop。')).toBeTruthy();
     click.mockRestore();
   });
 });

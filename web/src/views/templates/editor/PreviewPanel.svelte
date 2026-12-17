@@ -35,16 +35,16 @@
 <div class="space-y-2">
   {#if asset}
     <p class="text-xs">
-      Showing <strong>{asset.name}</strong>.
-      <button type="button" class="underline" onclick={() => (asset = null)}>Use placeholders</button>
+      正在显示 <strong>{asset.name}</strong>。
+      <button type="button" class="underline" onclick={() => (asset = null)}>使用占位符</button>
     </p>
   {:else}
-    <p class="text-xs text-zinc-600 dark:text-zinc-400">Showing placeholders. Find an asset to see its values.</p>
+    <p class="text-xs text-zinc-600 dark:text-zinc-400">正在显示占位符。查找资产以查看其值。</p>
   {/if}
   <form class="flex gap-1" role="search" onsubmit={search}>
-    <label class="sr-only" for="preview-search">Find an asset</label>
-    <input id="preview-search" class="input-sm" type="search" placeholder="Name or code" bind:value={query} />
-    <button type="submit" class="btn-sm">Find</button>
+    <label class="sr-only" for="preview-search">查找资产</label>
+    <input id="preview-search" class="input-sm" type="search" placeholder="名称或代码" bind:value={query} />
+    <button type="submit" class="btn-sm">查找</button>
   </form>
   <ErrorMessage {error} />
   {#if results.length}
@@ -68,7 +68,7 @@
       <LabelActions assetIds={[asset.id]} templateId={editor.doc.id} />
     {/key}
   {:else if asset}
-    <p class="text-xs text-zinc-600 dark:text-zinc-400">Save the template to export or print this asset's label; Test print works as it is.</p>
+    <p class="text-xs text-zinc-600 dark:text-zinc-400">保存模板后即可导出或打印此资产的标签；“测试打印”可直接使用。</p>
   {/if}
   {#if editor.doc.sizing === 'adaptive'}
     <AdaptivePreview doc={editor.doc} />

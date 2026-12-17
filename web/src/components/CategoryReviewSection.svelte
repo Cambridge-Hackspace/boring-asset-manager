@@ -5,7 +5,7 @@
   import { request } from '../lib/api';
   import { messageOf } from '../lib/errors';
   import type { Category, CategoryReview, ReviewRules } from '../lib/models';
-  import { effectiveReview, inheritAll, monthsText } from '../lib/review';
+  import { effectiveReview, inheritAll } from '../lib/review';
   import ErrorMessage from './ErrorMessage.svelte';
 
   let {
@@ -36,9 +36,10 @@
   );
   const inEffect = $derived(category.effective_review ?? effectiveReview(categories, category.id));
 
-  const onOff = (b: boolean) => (b ? 'On' : 'Off');
-  const editText = (e: 'draft' | 'keep') => (e === 'draft' ? 'Returns it to draft' : 'Keeps its state');
-  const yesNo = (b: boolean) => (b ? 'Allowed' : 'Someone else verifies');
+  const onOff = (b: boolean) => (b ? '开启' : '关闭');
+  const editText = (e: 'draft' | 'keep') => (e === 'draft' ? '退回草稿' : '保持当前状态');
+  const yesNo = (b: boolean) => (b ? '允许' : '由他人验证');
+  const monthsZh = (months: number) => (months <= 0 ? '不设审核日期' : months === 1 ? '每月' : `每 ${months} 个月`);
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
@@ -62,58 +63,57 @@
 </script>
 
 <section class="mt-6 max-w-2xl space-y-3" aria-labelledby="review-heading">
-  <h2 id="review-heading" class="text-lg font-semibold">Review</h2>
+  <h2 id="review-heading" class="text-lg font-semibold">审核</h2>
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    With review states on, its assets, and those below it, are drafts until someone confirms them, and can be verified by someone
-    else. Each setting is its own, or taken from {category.parent_id ? 'its parent' : 'the defaults'}.
+    启用审核状态后，此分类及其下级分类中的资产在有人确认前为草稿，并可由他人验证。每项设置可自行指定，或{category.parent_id ? '继承上级分类' : '使用默认值'}。
   </p>
-  <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm" aria-label="In effect">
-    <dt class="text-zinc-600 dark:text-zinc-400">Review states</dt><dd>{onOff(inEffect.enabled)}</dd>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm" aria-label="当前生效">
+    <dt class="text-zinc-600 dark:text-zinc-400">审核状态</dt><dd>{onOff(inEffect.enabled)}</dd>
     {#if inEffect.enabled}
-      <dt class="text-zinc-600 dark:text-zinc-400">Review dates</dt><dd>{monthsText(inEffect.months)}</dd>
-      <dt class="text-zinc-600 dark:text-zinc-400">Editing a checked asset</dt><dd>{editText(inEffect.on_edit)}</dd>
-      <dt class="text-zinc-600 dark:text-zinc-400">Verifying one's own</dt><dd>{yesNo(inEffect.self_verify)}</dd>
+      <dt class="text-zinc-600 dark:text-zinc-400">审核周期</dt><dd>{monthsZh(inEffect.months)}</dd>
+      <dt class="text-zinc-600 dark:text-zinc-400">编辑已确认或已验证的资产</dt><dd>{editText(inEffect.on_edit)}</dd>
+      <dt class="text-zinc-600 dark:text-zinc-400">确认人可自行验证</dt><dd>{yesNo(inEffect.self_verify)}</dd>
     {/if}
   </dl>
   {#if canManage}
-    <form class="card space-y-3" onsubmit={save} aria-label="Review settings">
+    <form class="card space-y-3" onsubmit={save} aria-label="审核设置">
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
-          <label class="label" for="review-enabled">Review states</label>
+          <label class="label" for="review-enabled">审核状态</label>
           <select id="review-enabled" class="input" bind:value={enabled}>
-            <option value="">From above ({onOff(fromParent.enabled).toLowerCase()})</option>
-            <option value="on">On</option>
-            <option value="off">Off</option>
+            <option value="">继承上级（{onOff(fromParent.enabled)}）</option>
+            <option value="on">开启</option>
+            <option value="off">关闭</option>
           </select>
         </div>
         <div>
-          <label class="label" for="review-months">Review every (months)</label>
+          <label class="label" for="review-months">审核周期（月）</label>
           <select id="review-months" class="input" bind:value={months}>
-            <option value="">From above ({monthsText(fromParent.months).toLowerCase()})</option>
-            <option value="0">No review dates</option>
-            {#each [1, 3, 6, 12, 24, 36] as m (m)}<option value={String(m)}>{monthsText(m)}</option>{/each}
-            {#if months !== '' && ![0, 1, 3, 6, 12, 24, 36].includes(Number(months))}<option value={months}>{monthsText(Number(months))}</option>{/if}
+            <option value="">继承上级（{monthsZh(fromParent.months)}）</option>
+            <option value="0">不设审核日期</option>
+            {#each [1, 3, 6, 12, 24, 36] as m (m)}<option value={String(m)}>{monthsZh(m)}</option>{/each}
+            {#if months !== '' && ![0, 1, 3, 6, 12, 24, 36].includes(Number(months))}<option value={months}>{monthsZh(Number(months))}</option>{/if}
           </select>
         </div>
         <div>
-          <label class="label" for="review-on-edit">Editing a confirmed or verified asset</label>
+          <label class="label" for="review-on-edit">编辑已确认或已验证的资产</label>
           <select id="review-on-edit" class="input" bind:value={onEdit}>
-            <option value="">From above ({editText(fromParent.on_edit).toLowerCase()})</option>
-            <option value="draft">Returns it to draft</option>
-            <option value="keep">Keeps its state</option>
+            <option value="">继承上级（{editText(fromParent.on_edit)}）</option>
+            <option value="draft">退回草稿</option>
+            <option value="keep">保持当前状态</option>
           </select>
         </div>
         <div>
-          <label class="label" for="review-self-verify">Whoever confirmed it verifying it</label>
+          <label class="label" for="review-self-verify">确认人可自行验证</label>
           <select id="review-self-verify" class="input" bind:value={selfVerify}>
-            <option value="">From above ({yesNo(fromParent.self_verify).toLowerCase()})</option>
-            <option value="no">Someone else verifies</option>
-            <option value="yes">Allowed</option>
+            <option value="">继承上级（{yesNo(fromParent.self_verify)}）</option>
+            <option value="no">由他人验证</option>
+            <option value="yes">允许</option>
           </select>
         </div>
       </div>
       <ErrorMessage {error} />
-      <button type="submit" class="btn-secondary" disabled={busy}>Save review settings</button>
+      <button type="submit" class="btn-secondary" disabled={busy}>保存审核设置</button>
     </form>
   {/if}
 </section>

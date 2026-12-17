@@ -75,7 +75,7 @@
     const split = splitDiags(libFile(p), save.errors, save.warnings);
     problems = split.here;
     elsewhere = split.elsewhere;
-    status = save.published ? 'Published.' : `Kept as a draft: ${save.errors.length} problem${save.errors.length === 1 ? '' : 's'} to fix before it is published.`;
+    status = save.published ? '已发布。' : `已保留为草稿：发布前需修复 ${save.errors.length} 个问题。`;
   }
 
   async function save() {
@@ -126,26 +126,26 @@
 </script>
 
 <section class="card" aria-labelledby="library-heading">
-  <h2 id="library-heading" class="text-lg font-semibold">Library</h2>
-  <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">What icons share and no one category owns: bases to extend, fragments to insert, axes of variants.</p>
+  <h2 id="library-heading" class="text-lg font-semibold">图库</h2>
+  <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">图标共享且不属于任何单个分类的内容：可扩展的基础图标、可插入的片段，以及各种变体的轴。</p>
   {#if files.length}
     <ul class="mb-3 divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
       {#each files as f (f.id)}
         <li class="flex flex-wrap items-center gap-2 py-1.5">
           <span class="font-mono">{f.path}</span>
-          {#if f.draft}<span class="text-amber-900 dark:text-amber-200">draft, {f.draft_errors.length} problem{f.draft_errors.length === 1 ? '' : 's'}</span>{/if}
-          {#if f.source === null}<span class="text-zinc-600 dark:text-zinc-400">never published</span>{/if}
-          <button type="button" class="btn-secondary ml-auto" aria-label="Open {f.path}" onclick={() => show(f)}>Open</button>
+          {#if f.draft}<span class="text-amber-900 dark:text-amber-200">草稿，有 {f.draft_errors.length} 个问题</span>{/if}
+          {#if f.source === null}<span class="text-zinc-600 dark:text-zinc-400">从未发布</span>{/if}
+          <button type="button" class="btn-secondary ml-auto" aria-label="打开 {f.path}" onclick={() => show(f)}>打开</button>
         </li>
       {/each}
     </ul>
   {:else}
-    <p class="mb-3 text-sm">The library is empty.</p>
+    <p class="mb-3 text-sm">图库为空。</p>
   {/if}
   {#if canManage && open === null}
     <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn-secondary" onclick={() => show(null)}>New file</button>
-      {#if starter && !hasStates}<button type="button" class="btn-secondary" onclick={startStates}>Start the state badges</button>{/if}
+      <button type="button" class="btn-secondary" onclick={() => show(null)}>新建文件</button>
+      {#if starter && !hasStates}<button type="button" class="btn-secondary" onclick={startStates}>开始制作状态徽标</button>{/if}
     </div>
   {/if}
   {#if status && open === null}<p role="status" class="mt-2 text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
@@ -154,17 +154,17 @@
     <div class="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
       {#if open === 'new'}
         <div class="mb-3 max-w-sm">
-          <label class="label" for="library-path">Its path</label>
+          <label class="label" for="library-path">文件路径</label>
           <input id="library-path" class="input font-mono" bind:value={path} aria-describedby="library-path-help" />
-          <p id="library-path-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Such as shared/racks.ilx: names of letters, digits, -, _ and ., separated by /, ending .ilx.</p>
+          <p id="library-path-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">例如 shared/racks.ilx：名称由字母、数字、-、_ 和 . 组成，用 / 分隔，并以 .ilx 结尾。</p>
         </div>
       {:else}
         <h3 class="mb-2 font-mono text-sm">{file?.path}</h3>
       {/if}
-      <IconSourceEditor bind:value={text} {problems} {vocabulary} label="{open === 'new' ? 'New library file' : file?.path} source" readonly={!canManage} rows={14} />
+      <IconSourceEditor bind:value={text} {problems} {vocabulary} label="{open === 'new' ? '新建图库文件' : file?.path} 的源码" readonly={!canManage} rows={14} />
       {#if elsewhere.length}
         <div class="mt-2 text-sm">
-          <h4 class="font-medium">Problems in other icons, caused by this</h4>
+          <h4 class="font-medium">由此导致的其他图标问题</h4>
           <IconDiagList diags={elsewhere} {categories} {icons} />
         </div>
       {/if}
@@ -176,24 +176,24 @@
       {/if}
       {#if status}<p role="status" class="mt-2 text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
       <div class="mt-3 flex flex-wrap items-center gap-2">
-        {#if canManage}<button type="button" class="btn-primary" disabled={saving} onclick={save}>{saving ? 'Saving…' : 'Save'}</button>{/if}
-        <button type="button" class="btn-secondary" onclick={() => (open = null)}>Close</button>
+        {#if canManage}<button type="button" class="btn-primary" disabled={saving} onclick={save}>{saving ? '正在保存…' : '保存'}</button>{/if}
+        <button type="button" class="btn-secondary" onclick={() => (open = null)}>关闭</button>
         {#if canManage && file?.draft}
-          <ConfirmButton label="Discard the draft" question={file.source ? 'Go back to what is published?' : 'Discard it? The file was never published.'} onconfirm={() => act('DELETE', '/draft', undefined, 'The draft is discarded.', !file.source)} />
+          <ConfirmButton label="丢弃草稿" question={file.source ? '回到已发布的内容？' : '丢弃它？此文件从未发布。'} onconfirm={() => act('DELETE', '/draft', undefined, '草稿已丢弃。', !file.source)} />
         {/if}
       </div>
       {#if file?.source}
         <div class="mt-4 grid max-w-2xl gap-4">
           <details ontoggle={history}>
-            <summary class="cursor-pointer text-sm font-medium">History</summary>
+            <summary class="cursor-pointer text-sm font-medium">历史记录</summary>
             {#if revisions === null}
-              <p class="mt-1 text-sm" role="status">Loading…</p>
+              <p class="mt-1 text-sm" role="status">正在加载…</p>
             {:else}
               <ul class="mt-2 space-y-1 text-sm">
                 {#each revisions as r (r.id)}
                   <li class="flex flex-wrap items-center gap-2">
                     <time datetime={r.created_at}>{new Date(r.created_at).toLocaleString()}</time>
-                    <button type="button" class="btn-secondary" onclick={() => (text = r.source)}>Load into the editor</button>
+                    <button type="button" class="btn-secondary" onclick={() => (text = r.source)}>载入编辑器</button>
                   </li>
                 {/each}
               </ul>
@@ -204,17 +204,17 @@
               class="flex flex-wrap items-end gap-2"
               onsubmit={(e) => {
                 e.preventDefault();
-                void act('POST', '/rename', { path: renameTo }, `Moved to ${renameTo}.`, false);
+                void act('POST', '/rename', { path: renameTo }, `已移至 ${renameTo}。`, false);
               }}
             >
               <div>
-                <label class="label" for="library-rename">Move it</label>
+                <label class="label" for="library-rename">移动位置</label>
                 <input id="library-rename" class="input font-mono" bind:value={renameTo} />
               </div>
-              <button class="btn-secondary" disabled={renameTo === file.path}>Move</button>
+              <button class="btn-secondary" disabled={renameTo === file.path}>移动</button>
             </form>
             <div>
-              <ConfirmButton label="Delete the file" question="Delete this file and its history?" onconfirm={() => act('DELETE', '', undefined, 'The file is deleted.', true)} />
+              <ConfirmButton label="删除文件" question="删除此文件及其历史记录？" onconfirm={() => act('DELETE', '', undefined, '文件已删除。', true)} />
             </div>
           {/if}
         </div>

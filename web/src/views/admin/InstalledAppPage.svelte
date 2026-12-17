@@ -82,7 +82,7 @@
         }),
       );
       takeOffline(await request<OfflineSettings>('PUT', '/settings/offline', { enabled: offlineOn, refresh_minutes: refreshMinutes, thumbnails }));
-      status = 'Saved. Phones that installed it update their icon and name when they next check, which may take a day.';
+      status = '已保存。已安装此应用的手机将在下次检查时更新图标和名称，可能需要一天。';
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -102,7 +102,7 @@
       const s = await request<AppSettings>('POST', '/settings/app/icon', form);
       take(s);
       if (session.can('assets.read')) images = (await request<{ images: ImageInfo[] }>('GET', '/images')).images ?? [];
-      status = 'The logo is uploaded, added to the image library, and is now the icon.';
+      status = '标志已上传，已添加到图片库，并已设为图标。';
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -116,34 +116,34 @@
   }
 </script>
 
-<PageHeader title="Installed app" lede="People install BAM! on a phone or computer from the browser, as an app of its own. This is its name, icon and colors there, and what it keeps to use offline." />
+<PageHeader title="已安装应用" lede="人们可以从浏览器将 BAM! 安装到手机或电脑上，作为独立应用使用。这里设置它的名称、图标和颜色，以及离线使用时保留的内容。" />
 
 <ErrorMessage {error} />
 {#if loaded}
   <form class="max-w-3xl space-y-6" onsubmit={save}>
     <section class="card space-y-3" aria-labelledby="app-name-heading">
-      <h2 id="app-name-heading" class="text-lg font-semibold">Names</h2>
+      <h2 id="app-name-heading" class="text-lg font-semibold">名称</h2>
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
-          <label class="label" for="app-name">Name</label>
+          <label class="label" for="app-name">名称</label>
           <input id="app-name" class="input w-full" maxlength="100" placeholder={instanceName} bind:value={name} aria-describedby="app-name-hint" />
-          <p id="app-name-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Left empty, the instance's name, as on PDFs: {instanceName}.</p>
+          <p id="app-name-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">留空则使用实例名称（与 PDF 上显示的一致）：{instanceName}。</p>
         </div>
         <div>
-          <label class="label" for="app-short-name">Short name</label>
+          <label class="label" for="app-short-name">短名称</label>
           <input id="app-short-name" class="input w-full" maxlength="30" placeholder={shownName} bind:value={shortName} aria-describedby="app-short-hint" />
-          <p id="app-short-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Under the icon, where about 12 characters fit. Left empty, the name.</p>
+          <p id="app-short-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">显示在图标下方，大约可容纳 12 个字符。留空则使用名称。</p>
         </div>
       </div>
     </section>
 
     <section class="card space-y-3" aria-labelledby="app-icon-heading">
-      <h2 id="app-icon-heading" class="text-lg font-semibold">Icon</h2>
+      <h2 id="app-icon-heading" class="text-lg font-semibold">图标</h2>
       <div class="flex flex-wrap items-start gap-6">
         <figure class="space-y-1 text-center">
           <img
             src="/app-icons/icon-192.png?v={drawn}"
-            alt="The icon"
+            alt="图标"
             width="96"
             height="96"
             class="rounded-2xl border-2 border-zinc-900 dark:border-zinc-400"
@@ -152,77 +152,77 @@
         </figure>
         <div class="min-w-60 grow space-y-3">
           <div>
-            <label class="label" for="app-icon">Drawn from</label>
+            <label class="label" for="app-icon">图标来源</label>
             <select id="app-icon" class="input w-full" bind:value={icon}>
-              <option value="">BAM!'s logo</option>
+              <option value="">BAM! 的标志</option>
               {#each images as img (img.id)}
                 <option value={img.id}>{img.filename}</option>
               {/each}
             </select>
             <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-              An image from the <a class="inline-flex min-h-11 items-center underline" href="/images">image library</a>, centered on the background color. Save to see it here.
+              来自<a class="inline-flex min-h-11 items-center underline" href="/images">图片库</a>的图片，会居中显示在背景色上。保存后在此预览。
             </p>
           </div>
           <div>
-            <label class="label" for="app-icon-file">Or upload a logo</label>
+            <label class="label" for="app-icon-file">或上传标志</label>
             <input id="app-icon-file" type="file" accept="image/png,image/jpeg" class="input w-full" disabled={busy} onchange={upload} />
-            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">A square PNG with room around it looks best. Anyone can see the icon, signed in or not.</p>
+            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">最佳效果是四周留有边距的正方形 PNG。无论是否登录，任何人都能看到图标。</p>
           </div>
         </div>
       </div>
     </section>
 
     <section class="card space-y-3" aria-labelledby="app-colors-heading">
-      <h2 id="app-colors-heading" class="text-lg font-semibold">Colors</h2>
+      <h2 id="app-colors-heading" class="text-lg font-semibold">颜色</h2>
       <div class="flex flex-wrap gap-6">
         <div>
-          <label class="label" for="app-theme">Bar above the app, light</label>
+          <label class="label" for="app-theme">应用顶部栏（浅色）</label>
           <div class="flex items-center gap-2">
             <input id="app-theme" type="color" class={swatch} bind:value={theme} />
             <span class="font-mono text-sm">{theme}</span>
           </div>
         </div>
         <div>
-          <label class="label" for="app-theme-dark">Bar above the app, dark</label>
+          <label class="label" for="app-theme-dark">应用顶部栏（深色）</label>
           <div class="flex items-center gap-2">
             <input id="app-theme-dark" type="color" class={swatch} bind:value={themeDark} />
             <span class="font-mono text-sm">{themeDark}</span>
           </div>
         </div>
         <div>
-          <label class="label" for="app-background">Behind the icon, and as it opens</label>
+          <label class="label" for="app-background">图标背后及启动时的背景色</label>
           <div class="flex items-center gap-2">
             <input id="app-background" type="color" class={swatch} bind:value={background} />
             <span class="font-mono text-sm">{background}</span>
           </div>
         </div>
       </div>
-      <button type="button" class="btn-secondary" onclick={resetColors}>BAM!'s colors</button>
+      <button type="button" class="btn-secondary" onclick={resetColors}>BAM! 的默认颜色</button>
     </section>
 
     <section class="card space-y-3" aria-labelledby="app-offline-heading">
-      <h2 id="app-offline-heading" class="text-lg font-semibold">Offline</h2>
+      <h2 id="app-offline-heading" class="text-lg font-semibold">离线</h2>
       <p class="text-sm">
-        The installed app keeps a copy of what each person can see, so that scanning, finding things and the shopping list work with no signal. It
-        holds only what they can see, and is removed when they sign out or lose access.
+        已安装的应用会保存每个人可见内容的副本，以便扫码、查找物品和购物清单在无网络时也能使用。
+        副本只包含他们可见的内容，并在他们退出登录或失去访问权限时删除。
       </p>
       <label class="flex min-h-11 items-center gap-2">
         <input type="checkbox" bind:checked={offlineOn} />
-        Keep copies for use offline
+        保留副本以供离线使用
       </label>
       <div>
-        <label class="label" for="app-offline-refresh">Refresh each copy every (minutes)</label>
+        <label class="label" for="app-offline-refresh">每隔多少分钟刷新一次副本</label>
         <input id="app-offline-refresh" class="input w-28" type="number" min="5" max="10080" step="1" required bind:value={refreshMinutes} aria-describedby="app-offline-refresh-hint" />
-        <p id="app-offline-refresh-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">While the app is open and online. From 5 minutes to a week.</p>
+        <p id="app-offline-refresh-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">在应用打开且联网时执行。最短 5 分钟，最长一周。</p>
       </div>
       <label class="flex min-h-11 items-center gap-2">
         <input type="checkbox" bind:checked={thumbnails} />
-        Let people keep thumbnails of photos in their copy
+        允许人们在副本中保留照片缩略图
       </label>
     </section>
 
     <div class="flex flex-wrap items-center gap-3">
-      <button type="submit" class="btn-primary" disabled={busy}>Save</button>
+      <button type="submit" class="btn-primary" disabled={busy}>保存</button>
       {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
     </div>
   </form>

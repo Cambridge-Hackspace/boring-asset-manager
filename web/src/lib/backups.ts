@@ -9,37 +9,37 @@ export type Kind = 'assets' | 'catalog' | 'labels' | 'reports' | 'icons' | 'flow
 /** What each kind holds, and what replacing it does, in plain words. */
 export const kinds: Record<Kind, { label: string; holds: string; replacing: string }> = {
   assets: {
-    label: 'Assets',
-    holds: 'assets, their codes, field values, links, loans, attachments (photos among them), placements and history',
-    replacing: 'Assets become the backup’s: those added since are removed, and those removed are back.',
+    label: '资产',
+    holds: '资产及其代码、字段值、链接、借用记录、附件（包括照片）、位置和历史记录',
+    replacing: '资产将替换为备份中的版本：之后新增的资产会被移除，而被移除的资产会恢复。',
   },
   catalog: {
-    label: 'The catalog',
-    holds: 'categories and their attachments, fields, hooks, link types and scopes',
-    replacing: 'Categories, fields and hooks become the backup’s; assets in a category it lacks lose that category.',
+    label: '目录',
+    holds: '分类及其附件、字段、钩子、链接类型和范围',
+    replacing: '分类、字段和钩子将替换为备份中的版本；如果资产所属的分类在备份中不存在，这些资产将失去该分类。',
   },
   labels: {
-    label: 'Labels',
-    holds: 'label templates and their images',
-    replacing: 'Label templates and images become the backup’s.',
+    label: '标签',
+    holds: '标签模板及其图片',
+    replacing: '标签模板和图片将替换为备份中的版本。',
   },
-  reports: { label: 'Reports', holds: 'reports and scan templates', replacing: 'Reports become the backup’s.' },
-  icons: { label: 'Icons', holds: 'the icon library, palette and category icons', replacing: 'Icons become the backup’s, and are built again.' },
-  flows: { label: 'Flows', holds: 'flows and what they filed', replacing: 'Flows become the backup’s.' },
+  reports: { label: '报告', holds: '报告和扫描模板', replacing: '报告将替换为备份中的版本。' },
+  icons: { label: '图标', holds: '图标库、调色板和分类图标', replacing: '图标将替换为备份中的版本，并重新构建。' },
+  flows: { label: '流程', holds: '流程及其归档的内容', replacing: '流程将替换为备份中的版本。' },
   people: {
-    label: 'People and roles',
-    holds: 'people’s names and emails, roles and who holds them',
-    replacing: 'The backup’s people and roles are put back as it had them. No one is removed, passwords are kept, and no one is signed out.',
+    label: '人员与角色',
+    holds: '人员的姓名和电子邮件、角色以及谁拥有这些角色',
+    replacing: '备份中的人员和角色将按备份时的状态恢复。不会移除任何人，密码会保留，也不会有人被登出。',
   },
   settings: {
-    label: 'Settings',
-    holds: 'printers, pools, label stock, notification channels and the instance’s settings',
-    replacing: 'Printers, label stock and notification channels become the backup’s; channels keep no passwords from a backup.',
+    label: '设置',
+    holds: '打印机、打印机池、标签纸、通知渠道以及实例的设置',
+    replacing: '打印机、标签纸和通知渠道将替换为备份中的版本；通知渠道不会沿用备份中的密码。',
   },
   auth: {
-    label: 'Authentication',
-    holds: 'passwords, sessions and tokens',
-    replacing: 'Never through the web: bam restore --replace does that, from the command line.',
+    label: '身份验证',
+    holds: '密码、会话和令牌',
+    replacing: '无法通过网页进行：请在命令行使用 bam restore --replace。',
   },
 };
 

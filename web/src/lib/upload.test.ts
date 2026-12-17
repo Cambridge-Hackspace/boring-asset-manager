@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { resumeKey, unfinishedUploads, uploadFile, UploadError, type UploadProgress } from './upload';
+import { formatBytes, resumeKey, unfinishedUploads, uploadFile, UploadError, type UploadProgress } from './upload';
 
 interface FakeUpload {
   id: string;
@@ -91,6 +91,18 @@ function file(size: number, name = 'bam.bam.tar.gz') {
 
 const noSleep = async () => {};
 
+describe('formatBytes', () => {
+  it('writes sizes in bytes and larger units', () => {
+    expect(formatBytes(0)).toBe('0 字节');
+    expect(formatBytes(1)).toBe('1 字节');
+    expect(formatBytes(999)).toBe('999 字节');
+    expect(formatBytes(1000)).toBe('1.0 KB');
+    expect(formatBytes(1200)).toBe('1.2 KB');
+    expect(formatBytes(10_000)).toBe('10 KB');
+    expect(formatBytes(1_500_000_000)).toBe('1.5 GB');
+  });
+});
+
 describe('uploadFile', () => {
   it('uploads in parts, reporting progress, and forgets the upload once complete', async () => {
     const server = fakeServer();
@@ -177,5 +189,34 @@ describe('uploadFile', () => {
     };
     await expect(uploadFile(f, { fetch: changing as typeof fetch, storage, sleep: noSleep })).rejects.toMatchObject({ status: 422 });
     expect(storage.length).toBe(0);
+  });
+
+  it('says why an upload failed when the server sends no message', async () => {
+    const server = fakeServer();
+    const noMessage = async (url: string, init?: RequestInit) => (init?.method === 'POST' ? new Response('down', { status: 502, statusText: 'Bad Gateway' }) : server.fetch(url, init));
+    const { file: f } = file(1500);
+    await expect(uploadFile(f, { fetch: noMessage as typeof fetch, storage: memoryStorage(), sleep: noSleep })).rejects.toThrow('请求失败（HTTP 502）');
+  });
+
+  it('says when the connection keeps failing, and when an upload cannot go on', async () => {
+    const offline = fakeServer();
+    offline.fault = () => 'drop';
+    const { file: f } = file(1500);
+    await expect(uploadFile(f, { fetch: offline.fetch as typeof fetch, storage: memoryStorage(), sleep: noSleep, tries: 1 })).rejects.toThrow('连接持续失败；请恢复上传后重试');
+    const server = fakeServer();
+    const conflict = async (url: string, init?: RequestInit) =>
+      init?.method === 'PUT' ? new Response('{}', { status: 409, headers: { 'Content-Type': 'application/json' } }) : server.fetch(url, init);
+    await expect(uploadFile(f, { fetch: conflict as typeof fetch, storage: memoryStorage(), sleep: noSleep })).rejects.toThrow('上传无法继续');
+  });
+
+  it('says when the server no longer has the upload it was sending to', async () => {
+    const server = fakeServer();
+    const gone = async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') return new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } });
+      if (url.endsWith('/uploads/u1')) return new Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } });
+      return server.fetch(url, init);
+    };
+    const { file: f } = file(1500);
+    await expect(uploadFile(f, { fetch: gone as typeof fetch, storage: memoryStorage(), sleep: noSleep })).rejects.toThrow('服务器上已不存在这次上传；请重新开始');
   });
 });

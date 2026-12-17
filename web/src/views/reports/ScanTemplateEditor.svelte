@@ -29,7 +29,7 @@
   let preview = $state<ReportResult | null>(null);
 
   const bindingChoices = $derived(placeholders(fields.map((f) => f.key), generators.map((g) => g.type)));
-  const sectionName = (s: ReportSection) => (s.type === 'details' ? 'Details' : s.type === 'table' ? 'Contents' : 'Actions');
+  const sectionName = (s: ReportSection) => (s.type === 'details' ? '详情' : s.type === 'table' ? '内容' : '操作');
 
   onMount(async () => {
     try {
@@ -102,23 +102,22 @@
   }
 </script>
 
-<nav aria-label="Breadcrumb" class="mb-2 text-sm"><a class="underline" href="/reports">Reports</a></nav>
-<h1 class="mb-1 text-2xl font-bold">{id ? 'Edit scan template' : 'New scan template'}</h1>
+<nav aria-label="面包屑导航" class="mb-2 text-sm"><a class="underline" href="/reports">报表</a></nav>
+<h1 class="mb-1 text-2xl font-bold">{id ? '编辑扫码模板' : '新建扫码模板'}</h1>
 <p class="mb-4 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-  What scanning an asset’s code shows: details of the asset, what it holds, and quick actions. Categories choose the
-  template their assets show.
+  扫码查看资产时显示的内容：资产详情、资产所含内容以及快捷操作。类别可为各自的资产选择显示的模板。
 </p>
 <ErrorMessage {error} />
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
 {:else}
   <datalist id="scan-bindings">
     {#each bindingChoices as b (b)}<option value={b}></option>{/each}
   </datalist>
   <form class="space-y-6" onsubmit={save}>
     <div class="max-w-md">
-      <label class="label" for="scan-name">Name</label>
+      <label class="label" for="scan-name">名称</label>
       <input id="scan-name" class="input" required maxlength="255" bind:value={name} />
     </div>
 
@@ -134,81 +133,81 @@
               </label>
             {/each}
           </div>
-          <p class="text-xs text-zinc-600 dark:text-zinc-400">Each shows only to those allowed to take it, and only where it applies.</p>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400">每项操作仅对有权执行者显示，且仅在适用时显示。</p>
         {:else}
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label class="label" for="scan-{s}-title">Title (optional)</label>
+              <label class="label" for="scan-{s}-title">标题（可选）</label>
               <input id="scan-{s}-title" class="input" maxlength="255" bind:value={section.title} />
             </div>
             {#if section.type === 'table'}
               <div>
-                <label class="label" for="scan-{s}-sort">Sort by</label>
+                <label class="label" for="scan-{s}-sort">排序依据</label>
                 <select id="scan-{s}-sort" class="input" bind:value={section.sort_by}>
-                  {#each section.columns as c, i (i)}<option value={i}>{c.heading || `Column ${i + 1}`}</option>{/each}
+                  {#each section.columns as c, i (i)}<option value={i}>{c.heading || `第 ${i + 1} 列`}</option>{/each}
                 </select>
               </div>
             {/if}
           </div>
-          {#if section.type === 'table'}<p class="text-sm">Lists what the scanned asset holds.</p>{/if}
+          {#if section.type === 'table'}<p class="text-sm">列出所扫码资产包含的内容。</p>{/if}
           <table class="w-full text-left text-sm">
             <thead>
               <tr>
-                <th scope="col" class="pr-2">{section.type === 'details' ? 'Label' : 'Heading'}</th>
-                <th scope="col" class="pr-2">Shows</th>
-                <th scope="col"><span class="sr-only">Actions</span></th>
+                <th scope="col" class="pr-2">{section.type === 'details' ? '标签' : '表头'}</th>
+                <th scope="col" class="pr-2">显示内容</th>
+                <th scope="col"><span class="sr-only">操作</span></th>
               </tr>
             </thead>
             <tbody>
               {#each section.columns as column, i (i)}
                 <tr>
                   <td class="py-1 pr-2">
-                    <label class="sr-only" for="scan-{s}-col-{i}-heading">Label {i + 1} of {sectionName(section).toLowerCase()} {s + 1}</label>
+                    <label class="sr-only" for="scan-{s}-col-{i}-heading">{sectionName(section)} {s + 1} 的标签 {i + 1}</label>
                     <input id="scan-{s}-col-{i}-heading" class="input" required maxlength="255" bind:value={column.heading} />
                   </td>
                   <td class="py-1 pr-2">
-                    <label class="sr-only" for="scan-{s}-col-{i}-binding">What {column.heading || `line ${i + 1}`} shows</label>
+                    <label class="sr-only" for="scan-{s}-col-{i}-binding">{column.heading || `第 ${i + 1} 行`}的显示内容</label>
                     <input id="scan-{s}-col-{i}-binding" class="input font-mono" list="scan-bindings" placeholder={'{{asset.name}}'} bind:value={column.binding} />
                   </td>
                   <td class="py-1">
-                    <button type="button" class="btn-secondary px-2" aria-label="Remove {column.heading || `line ${i + 1}`}" disabled={section.columns.length === 1} onclick={() => removeColumn(section, i)}>✕</button>
+                    <button type="button" class="btn-secondary px-2" aria-label="移除{column.heading || `第 ${i + 1} 行`}" disabled={section.columns.length === 1} onclick={() => removeColumn(section, i)}>✕</button>
                   </td>
                 </tr>
               {/each}
             </tbody>
           </table>
-          <button type="button" class="btn-secondary" onclick={() => section.columns.push({ heading: '', binding: '' })}>Add a line</button>
+          <button type="button" class="btn-secondary" onclick={() => section.columns.push({ heading: '', binding: '' })}>添加一行</button>
         {/if}
         {#if spec.sections.length > 1}
-          <button type="button" class="btn-secondary" onclick={() => spec.sections.splice(s, 1)}>Remove {sectionName(section).toLowerCase()} {s + 1}</button>
+          <button type="button" class="btn-secondary" onclick={() => spec.sections.splice(s, 1)}>移除{sectionName(section)} {s + 1}</button>
         {/if}
       </fieldset>
     {/each}
 
     <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newScanSection('details'))}>Add details</button>
-      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newScanSection('table'))}>Add contents</button>
-      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newScanSection('actions'))}>Add actions</button>
-      <button type="submit" class="btn-primary" disabled={busy}>Save scan template</button>
+      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newScanSection('details'))}>添加详情</button>
+      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newScanSection('table'))}>添加内容</button>
+      <button type="button" class="btn-secondary" onclick={() => spec.sections.push(newScanSection('actions'))}>添加操作</button>
+      <button type="submit" class="btn-primary" disabled={busy}>保存扫码模板</button>
     </div>
   </form>
 
   <section class="mt-8 max-w-3xl" aria-labelledby="preview-heading">
-    <h2 id="preview-heading" class="mb-2 text-xl font-semibold">Preview</h2>
+    <h2 id="preview-heading" class="mb-2 text-xl font-semibold">预览</h2>
     <form class="mb-4 flex flex-wrap items-end gap-2" onsubmit={(e) => (e.preventDefault(), find())}>
       <div>
-        <label class="label" for="scan-preview-search">Preview with</label>
-        <input id="scan-preview-search" class="input" type="search" placeholder="Name or code" bind:value={search} />
+        <label class="label" for="scan-preview-search">预览资产</label>
+        <input id="scan-preview-search" class="input" type="search" placeholder="名称或编号" bind:value={search} />
       </div>
-      <button type="submit" class="btn-secondary">Find</button>
+      <button type="submit" class="btn-secondary">查找</button>
       {#if found.length}
         <div>
-          <label class="label" for="scan-preview-asset">Asset</label>
+          <label class="label" for="scan-preview-asset">资产</label>
           <select id="scan-preview-asset" class="input" bind:value={assetId}>
             {#each found as a (a.asset.id)}<option value={a.asset.id}>{a.asset.name}</option>{/each}
           </select>
         </div>
-        <button type="button" class="btn-secondary" disabled={busy || !assetId} onclick={runPreview}>Preview</button>
+        <button type="button" class="btn-secondary" disabled={busy || !assetId} onclick={runPreview}>预览</button>
       {/if}
     </form>
     {#if preview}<div class="card"><ScanResult result={preview} /></div>{/if}

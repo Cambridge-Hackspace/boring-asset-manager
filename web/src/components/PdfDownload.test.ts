@@ -15,7 +15,7 @@ async function openIt() {
   await fireEvent(details, new Event('toggle'));
 }
 
-const linkQuery = () => new URL(screen.getByRole('link', { name: 'Download PDF' }).getAttribute('href')!, 'http://x').searchParams;
+const linkQuery = () => new URL(screen.getByRole('link', { name: '下载 PDF' }).getAttribute('href')!, 'http://x').searchParams;
 
 describe('PdfDownload', () => {
   it('asks nothing until opened, then starts from the instance’s page size', async () => {
@@ -24,12 +24,12 @@ describe('PdfDownload', () => {
     expect(sent).toHaveLength(0);
     await openIt();
     await vi.waitFor(() => expect(linkQuery().get('page_size')).toBe('a4'));
-    expect(screen.getByRole('link', { name: 'Download PDF' }).getAttribute('href')).toMatch(/^\/api\/v1\/reports\/low\/export\.pdf\?/);
-    expect(screen.queryByRole('group', { name: 'Columns' })).toBeNull();
+    expect(screen.getByRole('link', { name: '下载 PDF' }).getAttribute('href')).toMatch(/^\/api\/v1\/reports\/low\/export\.pdf\?/);
+    expect(screen.queryByRole('group', { name: '列' })).toBeNull();
 
-    await fireEvent.change(screen.getByLabelText('Orientation'), { target: { value: 'landscape' } });
-    await fireEvent.click(screen.getByLabelText("Each asset's photo"));
-    await fireEvent.click(screen.getByLabelText("Each asset's label"));
+    await fireEvent.change(screen.getByLabelText('方向'), { target: { value: 'landscape' } });
+    await fireEvent.click(screen.getByLabelText('每张资产照片'));
+    await fireEvent.click(screen.getByLabelText('每张资产标签'));
     expect(linkQuery().get('orientation')).toBe('landscape');
     expect(linkQuery().get('photos')).toBe('1');
     expect(linkQuery().get('labels')).toBe('1');
@@ -43,7 +43,7 @@ describe('PdfDownload', () => {
     render(PdfDownload, { base: '/api/v1/assets/export.pdf', query: { search: 'drill', category_id: '' }, assetColumns: true });
     await openIt();
     await fireEvent.click(await screen.findByLabelText('Serial number'));
-    await fireEvent.click(screen.getByLabelText('Quantity'));
+    await fireEvent.click(screen.getByLabelText('数量'));
     const q = linkQuery();
     expect(q.get('columns')).toBe('name,categories,field.serial');
     expect(q.get('search')).toBe('drill');
@@ -57,19 +57,19 @@ describe('PdfDownload', () => {
     });
     render(PdfDownload, { base: '/api/v1/assets/export.pdf', query: { search: 'drill' }, assetColumns: true });
     await openIt();
-    await fireEvent.click(screen.getByLabelText("Each asset's photo"));
-    await fireEvent.click(screen.getByLabelText('A stocktake checklist'));
-    const href = () => screen.getByRole('link', { name: 'Download PDF' }).getAttribute('href')!;
+    await fireEvent.click(screen.getByLabelText('每张资产照片'));
+    await fireEvent.click(screen.getByLabelText('盘点清单'));
+    const href = () => screen.getByRole('link', { name: '下载 PDF' }).getAttribute('href')!;
     expect(href()).toMatch(/^\/api\/v1\/assets\/stocktake\.pdf\?/);
-    expect(screen.queryByLabelText("Each asset's photo")).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Columns' })).toBeNull();
+    expect(screen.queryByLabelText('每张资产照片')).toBeNull();
+    expect(screen.queryByRole('group', { name: '列' })).toBeNull();
     expect(linkQuery().get('search')).toBe('drill');
     expect(linkQuery().has('photos')).toBe(false);
     expect(linkQuery().has('columns')).toBe(false);
 
-    await fireEvent.click(screen.getByLabelText('A sheet per asset'));
+    await fireEvent.click(screen.getByLabelText('每资产一页'));
     expect(href()).toMatch(/^\/api\/v1\/assets\/sheets\.pdf\?/);
-    await fireEvent.click(screen.getByLabelText('A table'));
+    await fireEvent.click(screen.getByLabelText('表格'));
     expect(href()).toMatch(/^\/api\/v1\/assets\/export\.pdf\?/);
     expect(linkQuery().get('photos')).toBe('1');
   });
@@ -82,12 +82,12 @@ describe('DocumentSettings', () => {
       'PUT /settings/documents': (body) => body,
     });
     render(DocumentSettings);
-    const name = (await screen.findByLabelText('Heading on every page')) as HTMLInputElement;
+    const name = (await screen.findByLabelText('每页页眉')) as HTMLInputElement;
     await vi.waitFor(() => expect(name.value).toBe('BAM!'));
     await fireEvent.input(name, { target: { value: 'Cambridge Hackspace' } });
-    await fireEvent.change(screen.getByLabelText('Page size'), { target: { value: 'a4' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Saved.')).toBeTruthy();
+    await fireEvent.change(screen.getByLabelText('页面大小'), { target: { value: 'a4' } });
+    await fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    expect(await screen.findByText('已保存。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ instance_name: 'Cambridge Hackspace', page_size: 'a4' });
   });
 });

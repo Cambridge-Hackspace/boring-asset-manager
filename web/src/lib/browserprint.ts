@@ -78,28 +78,28 @@ export interface BrowserPrintEnv {
  */
 export async function printFromBrowser(printerId: string, profile: BrowserProfile, req: BrowserPrintRequest, env: BrowserPrintEnv = {}): Promise<BrowserPrintResult> {
   const bluetooth = env.bluetooth === undefined ? webBluetooth() : env.bluetooth;
-  if (!bluetooth) throw new Error('This browser has no Web Bluetooth: print from Chrome or Edge, on a secure (https) page.');
+  if (!bluetooth) throw new Error('此浏览器不支持 Web 蓝牙：请改用 Chrome 或 Edge，并打开安全的（https）页面。');
   if (!profile.service || !profile.write) {
-    throw new Error('The printer’s connection names no Bluetooth service or write characteristic, and its driver has none: set them under Printers.');
+    throw new Error('打印机的连接没有指定蓝牙服务或写入特征值，驱动中也没有：请在“打印机”里设置。');
   }
-  env.onstatus?.('Choose the printer…');
+  env.onstatus?.('请选择打印机…');
   let device: Device;
   try {
     device = await bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [profile.service] });
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'NotFoundError') throw new Error('No printer was chosen.');
+    if (err instanceof DOMException && err.name === 'NotFoundError') throw new Error('未选择打印机。');
     throw err;
   }
-  const name = device.name || 'the printer';
-  if (!device.gatt) throw new Error(`${name} cannot be connected to over Bluetooth LE.`);
-  env.onstatus?.(`Connecting to ${name}…`);
+  const name = device.name || '该打印机';
+  if (!device.gatt) throw new Error(`${name} 无法通过蓝牙 LE 连接。`);
+  env.onstatus?.(`正在连接 ${name}…`);
   const server = await device.gatt.connect();
   try {
     const service = await server.getPrimaryService(profile.service);
     const write = await service.getCharacteristic(profile.write);
     const notify = profile.notify ? await service.getCharacteristic(profile.notify) : null;
     if (notify) await notify.startNotifications();
-    env.onstatus?.(`Printing on ${name}…`);
+    env.onstatus?.(`正在 ${name} 上打印…`);
     const result = await relay(printerId, profile, req, write, notify, env);
     return { ...result, device: name };
   } finally {
@@ -152,7 +152,7 @@ function relay(
         resolve();
         return;
       }
-      const timer = setTimeout(() => reject(new Error(`the printer did not acknowledge a write within ${ackTimeout / 1000} seconds`)), ackTimeout);
+      const timer = setTimeout(() => reject(new Error(`打印机在 ${ackTimeout / 1000} 秒内没有确认写入`)), ackTimeout);
       acks.push(() => {
         clearTimeout(timer);
         resolve();
@@ -207,14 +207,14 @@ function relay(
           break;
         case 'error':
           finish();
-          reject(new Error(m.message ?? 'The job failed.'));
+          reject(new Error(m.message ?? '打印任务失败。'));
           ws.close();
           break;
       }
     };
     ws.onclose = () => {
       finish();
-      reject(new Error('The connection to the server closed before the job was printed.'));
+      reject(new Error('打印完成前与服务器的连接已断开。'));
     };
   });
 }

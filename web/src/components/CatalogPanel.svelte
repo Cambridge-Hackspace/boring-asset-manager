@@ -79,7 +79,7 @@
   });
 
   /** How an entry is named on this page: by what it is for on a vendor's, or by vendor on the others. */
-  const label = (e: CatalogEntry) => (onVendor ? `${entryName(e)} for ${e.linked_name}` : `${entryName(e)} from ${e.vendor_name}`);
+  const label = (e: CatalogEntry) => (onVendor ? `${entryName(e)}（用于 ${e.linked_name}）` : `${entryName(e)}（来自 ${e.vendor_name}）`);
 
   async function startAdding() {
     error = '';
@@ -146,10 +146,10 @@
     try {
       if (editing.id) {
         await request('PUT', `/catalog/${encodeURIComponent(editing.id)}`, body);
-        onchange?.('Catalog entry saved.');
+        onchange?.('目录条目已保存。');
       } else {
         await request('POST', '/catalog', body);
-        onchange?.('Catalog entry added.');
+        onchange?.('目录条目已添加。');
       }
       editing = null;
       await load();
@@ -164,7 +164,7 @@
     error = '';
     try {
       await request('PUT', `/catalog/${encodeURIComponent(e.id)}`, { ...entryRequest(e), preferred: true });
-      onchange?.(`${entryName(e)} from ${e.vendor_name} is preferred.`);
+      onchange?.(`${entryName(e)}（来自 ${e.vendor_name}）已设为优先。`);
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -175,7 +175,7 @@
     error = '';
     try {
       await request('DELETE', `/catalog/${encodeURIComponent(e.id)}`);
-      onchange?.('Catalog entry removed.');
+      onchange?.('目录条目已移除。');
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -184,7 +184,7 @@
 </script>
 
 <section aria-labelledby="catalog-heading" class="space-y-4">
-  <h2 id="catalog-heading" class="section-title">Catalog</h2>
+  <h2 id="catalog-heading" class="section-title">目录</h2>
   <ErrorMessage {error} />
   {#if onOrder.length}
     <p class="flex flex-wrap gap-x-3 text-sm">
@@ -192,13 +192,13 @@
     </p>
   {/if}
   {#if !loaded}
-    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
   {:else if entries.length === 0}
     <p class="text-sm text-zinc-600 dark:text-zinc-400">
-      {#if onVendor}Nothing is recorded of what it sells yet.{:else}No vendor’s part is recorded for it yet.{/if}
+      {#if onVendor}尚未记录它卖什么。{:else}尚未记录它的供应商料号。{/if}
     </p>
   {:else}
-    <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700" aria-label="Catalog entries">
+    <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700" aria-label="目录条目">
       {#each entries as e (e.id)}
         {@const r = entryHref(e, vendor)}
         <li class="space-y-1 py-3" aria-label={label(e)}>
@@ -209,23 +209,23 @@
               <a class="inline-flex min-h-11 items-center font-medium underline" href="/vendors/{encodeURIComponent(e.vendor_id)}">{e.vendor_name}</a>
             {/if}
             {#if e.part_number}<span class="font-mono">{e.part_number}</span>{/if}
-            {#if e.preferred}<span class="rounded bg-[var(--color-highlight)] px-1.5 py-0.5 text-xs font-semibold text-zinc-900">Preferred</span>{/if}
+            {#if e.preferred}<span class="rounded bg-[var(--color-highlight)] px-1.5 py-0.5 text-xs font-semibold text-zinc-900">优先</span>{/if}
           </div>
           {#if e.description}<p>{e.description}</p>{/if}
           <p class="text-zinc-600 dark:text-zinc-400">
-            {#if entryPrice(e)}{entryPrice(e)}{#if e.price_checked}, checked {e.price_checked}{/if}{:else if packText(e)}{packText(e)}{/if}
-            {#if e.prices_hidden}<span data-prices-hidden>Its price is hidden: seeing it needs See prices.</span>{/if}
+            {#if entryPrice(e)}{entryPrice(e)}{#if e.price_checked}，核实于 {e.price_checked}{/if}{:else if packText(e)}{packText(e)}{/if}
+            {#if e.prices_hidden}<span data-prices-hidden>其价格已隐藏：查看需要「查看价格」权限。</span>{/if}
           </p>
           <div class="flex flex-wrap items-center gap-2">
             {#if r.external}
-              <a class="inline-flex min-h-11 items-center underline" href={r.href} rel="noopener noreferrer" target="_blank" aria-label="Product page of {label(e)}">Product page</a>
+              <a class="inline-flex min-h-11 items-center underline" href={r.href} rel="noopener noreferrer" target="_blank" aria-label="{label(e)} 的产品页面">产品页面</a>
             {/if}
             {#if e.can_manage}
               {#if !e.preferred && !onVendor}
-                <button type="button" class="btn-secondary" aria-label="Prefer {label(e)}" onclick={() => prefer(e)}>Make preferred</button>
+                <button type="button" class="btn-secondary" aria-label="将 {label(e)} 设为优先" onclick={() => prefer(e)}>设为优先</button>
               {/if}
-              <button type="button" class="btn-secondary" aria-label="Edit {label(e)}" onclick={() => startEditing(e)}>Edit</button>
-              <ConfirmButton label="Remove" question="Remove {label(e)}?" onconfirm={() => remove(e)} />
+              <button type="button" class="btn-secondary" aria-label="编辑 {label(e)}" onclick={() => startEditing(e)}>编辑</button>
+              <ConfirmButton label="移除" question="移除 {label(e)}？" onconfirm={() => remove(e)} />
             {/if}
           </div>
         </li>
@@ -234,12 +234,12 @@
   {/if}
 
   {#if editing}
-    <form class="card space-y-4" aria-label={editing.id ? 'Change the catalog entry' : 'Add a catalog entry'} onsubmit={save}>
+    <form class="card space-y-4" aria-label={editing.id ? '修改目录条目' : '添加目录条目'} onsubmit={save}>
       {#if !onVendor}
         <div>
-          <label class="label" for="catalog-vendor">Vendor</label>
+          <label class="label" for="catalog-vendor">供应商</label>
           <select id="catalog-vendor" class="input" required bind:value={editing.draft.vendor_id}>
-            <option value="">Choose a vendor</option>
+            <option value="">选择供应商</option>
             {#each vendors as v (v.id)}<option value={v.id}>{v.name}</option>{/each}
             {#if editing.id && !vendors.some((v) => v.id === editing?.draft.vendor_id)}
               <option value={editing.draft.vendor_id}>{entries.find((x) => x.id === editing?.id)?.vendor_name}</option>
@@ -248,34 +248,34 @@
         </div>
       {:else}
         <fieldset class="space-y-2">
-          <legend class="label">What it is for</legend>
+          <legend class="label">适用对象</legend>
           <div>
-            <label class="label" for="catalog-category">A category, for things counted by items</label>
+            <label class="label" for="catalog-category">分类（按件计数的物品）</label>
             <select id="catalog-category" class="input" value={editing.draft.category_id} onchange={(ev) => { if (editing) { editing.draft.category_id = ev.currentTarget.value; if (ev.currentTarget.value) { editing.draft.asset_id = ''; chosenAsset = null; } } }}>
-              <option value="">None</option>
+              <option value="">无</option>
               {#each categories as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
             </select>
           </div>
           <p class="text-sm">
-            {#if chosenAsset}Or the asset <strong>{chosenAsset.name}</strong>.
-              <button type="button" class="inline-flex min-h-11 items-center underline" onclick={() => chooseAsset(null)}>Not an asset</button>
-            {:else}Or an asset, for things counted by quantity:{/if}
+            {#if chosenAsset}或资产 <strong>{chosenAsset.name}</strong>。
+              <button type="button" class="inline-flex min-h-11 items-center underline" onclick={() => chooseAsset(null)}>不是资产</button>
+            {:else}或资产（按数量计数的物品）：{/if}
           </p>
           <div class="flex flex-wrap items-end gap-2">
             <div class="grow">
-              <label class="label" for="catalog-asset-search">Find an asset</label>
-              <input id="catalog-asset-search" class="input" type="search" placeholder="By name or code" bind:value={assetSearch}
+              <label class="label" for="catalog-asset-search">查找资产</label>
+              <input id="catalog-asset-search" class="input" type="search" placeholder="按名称或编号" bind:value={assetSearch}
                 onkeydown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); void findAssets(); } }} />
             </div>
-            <button type="button" class="btn-secondary" disabled={!assetSearch.trim()} onclick={findAssets}>Find</button>
+            <button type="button" class="btn-secondary" disabled={!assetSearch.trim()} onclick={findAssets}>查找</button>
           </div>
           {#if found}
             {#if found.length === 0}
-              <p class="text-sm text-zinc-600 dark:text-zinc-400">No asset matches.</p>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400">没有匹配的资产。</p>
             {:else}
-              <ul class="text-sm" aria-label="Assets found">
+              <ul class="text-sm" aria-label="找到的资产">
                 {#each found as a (a.id)}
-                  <li><button type="button" class="inline-flex min-h-11 items-center underline" onclick={() => chooseAsset(a)}>Choose {a.name}</button></li>
+                  <li><button type="button" class="inline-flex min-h-11 items-center underline" onclick={() => chooseAsset(a)}>选择 {a.name}</button></li>
                 {/each}
               </ul>
             {/if}
@@ -284,53 +284,53 @@
       {/if}
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="label" for="catalog-part">Part number</label>
+          <label class="label" for="catalog-part">料号</label>
           <input id="catalog-part" class="input font-mono" maxlength="255" bind:value={editing.draft.part_number} />
         </div>
         <div>
-          <label class="label" for="catalog-url">Product page (optional)</label>
+          <label class="label" for="catalog-url">产品页面（可选）</label>
           <input id="catalog-url" class="input" type="url" maxlength="2048" placeholder="https://" bind:value={editing.draft.url} />
         </div>
         <div class="sm:col-span-2">
-          <label class="label" for="catalog-description">Description (optional with a part number)</label>
+          <label class="label" for="catalog-description">描述（有料号时可留空）</label>
           <input id="catalog-description" class="input" maxlength="2000" bind:value={editing.draft.description} />
         </div>
         <div>
-          <label class="label" for="catalog-pack-size">Pack size (optional)</label>
+          <label class="label" for="catalog-pack-size">包装规格（可选）</label>
           <input id="catalog-pack-size" class="input" inputmode="numeric" placeholder="100" bind:value={packSize} />
         </div>
         <div>
-          <label class="label" for="catalog-pack-unit">Pack unit (optional)</label>
-          <input id="catalog-pack-unit" class="input" maxlength="64" placeholder="screws" bind:value={editing.draft.pack_unit} />
+          <label class="label" for="catalog-pack-unit">包装单位（可选）</label>
+          <input id="catalog-pack-unit" class="input" maxlength="64" placeholder="个" bind:value={editing.draft.pack_unit} />
         </div>
         {#if editing.pricesHidden}
-          <p class="text-sm text-zinc-600 dark:text-zinc-400 sm:col-span-2">Its price is hidden from you, and stays as it is.</p>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 sm:col-span-2">其价格对你隐藏，并将保持不变。</p>
         {:else}
           <div>
-            <label class="label" for="catalog-price">Price of a pack (optional)</label>
+            <label class="label" for="catalog-price">每包价格（可选）</label>
             <input id="catalog-price" class="input" inputmode="decimal" placeholder="12.50" bind:value={editing.draft.price} />
           </div>
           <div>
-            <label class="label" for="catalog-currency">Currency</label>
+            <label class="label" for="catalog-currency">货币</label>
             <input id="catalog-currency" class="input font-mono uppercase" maxlength="3" list="catalog-currencies" placeholder="GBP" bind:value={editing.draft.currency} />
             <datalist id="catalog-currencies">{#each currencies as c (c)}<option value={c}></option>{/each}</datalist>
           </div>
           <div>
-            <label class="label" for="catalog-checked">Price checked on (optional)</label>
+            <label class="label" for="catalog-checked">价格核实日期（可选）</label>
             <input id="catalog-checked" class="input" type="date" bind:value={editing.draft.price_checked} />
           </div>
         {/if}
       </div>
       <label class="flex min-h-11 items-center gap-2 text-sm">
-        <input type="checkbox" bind:checked={editing.draft.preferred} /> Preferred: reorder from this one
+        <input type="checkbox" bind:checked={editing.draft.preferred} /> 优先：从此条目重新订购
       </label>
       {#if problem}<p class="text-sm text-amber-900 dark:text-amber-200">{problem}</p>{/if}
       <div class="flex flex-wrap gap-2">
-        <button type="submit" class="btn-primary" disabled={busy || !!problem}>{editing.id ? 'Save entry' : 'Add entry'}</button>
-        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
+        <button type="submit" class="btn-primary" disabled={busy || !!problem}>{editing.id ? '保存条目' : '添加条目'}</button>
+        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>取消</button>
       </div>
     </form>
   {:else if canAdd}
-    <button type="button" class="btn-secondary" onclick={startAdding}>Add a catalog entry</button>
+    <button type="button" class="btn-secondary" onclick={startAdding}>添加目录条目</button>
   {/if}
 </section>

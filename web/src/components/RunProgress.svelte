@@ -11,7 +11,7 @@
 
 <div class="space-y-2">
   <p class="font-mono text-sm tracking-wide text-zinc-600 uppercase dark:text-zinc-400">
-    {flowName}{#if counted}{' · '}Step {counted.step} of {counted.of}{/if}
+    {flowName}{#if counted}{' · '}第 {counted.step} 步，共 {counted.of} 步{/if}
   </p>
   {#if counted}
     <div class="flex gap-1.5" aria-hidden="true" data-progress-bar>

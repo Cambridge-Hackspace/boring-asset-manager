@@ -46,16 +46,16 @@ describe('IncomingHooksPage', () => {
       },
     });
     render(IncomingHooksPage, { params: {} });
-    await screen.findByText('No incoming hooks yet.');
+    await screen.findByText('尚无入站钩子。');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'New incoming hook' }));
-    await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Drawer button' } });
-    await fireEvent.change(screen.getByLabelText('How the asset is found'), { target: { value: 'fixed' } });
-    await fireEvent.input(screen.getByLabelText('Asset ID'), { target: { value: 'a1' } });
+    await fireEvent.click(screen.getByRole('button', { name: '新建入站钩子' }));
+    await fireEvent.input(screen.getByLabelText('名称'), { target: { value: 'Drawer button' } });
+    await fireEvent.change(screen.getByLabelText('如何查找资产'), { target: { value: 'fixed' } });
+    await fireEvent.input(screen.getByLabelText('资产 ID'), { target: { value: 'a1' } });
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Counters' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Create incoming hook' }));
+    await fireEvent.click(screen.getByRole('button', { name: '创建入站钩子' }));
 
-    expect(((await screen.findByLabelText('The new secret')) as HTMLInputElement).value).toBe('bamin_secret');
+    expect(((await screen.findByLabelText('新密钥')) as HTMLInputElement).value).toBe('bamin_secret');
     expect(screen.getByText('https://bam.example.org/api/v1/incoming/new', { selector: 'section code' })).toBeTruthy();
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({
       name: 'Drawer button',
@@ -71,10 +71,10 @@ describe('IncomingHooksPage', () => {
       new_secret: false,
     });
     const row = (await screen.findByText('Drawer button', { selector: 'td span' })).closest('tr')!;
-    expect(row.textContent).toContain('Trigger Identify');
-    expect(row.textContent).toContain('One asset');
-    await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.queryByLabelText('The new secret')).toBeNull();
+    expect(row.textContent).toContain('触发 Identify');
+    expect(row.textContent).toContain('固定一个资产');
+    await fireEvent.click(screen.getByRole('button', { name: '完成' }));
+    expect(screen.queryByLabelText('新密钥')).toBeNull();
   });
 
   it('maps fields from the request, gives a new secret, and deletes', async () => {
@@ -96,18 +96,18 @@ describe('IncomingHooksPage', () => {
     });
     render(IncomingHooksPage, { params: {} });
     const row = (await screen.findByText('Shelf scale', { selector: 'td span' })).closest('tr')!;
-    expect(row.textContent).toContain('By code at code');
+    expect(row.textContent).toContain('按代码，位于 code');
     const restored = screen.getByText('Restored', { selector: 'td span' }).closest('tr')!;
-    expect(restored.textContent).toContain('No secret: give it a new one');
-    expect(restored.textContent).toContain('Off');
+    expect(restored.textContent).toContain('没有密钥：请为其设置新密钥');
+    expect(restored.textContent).toContain('已停用');
 
     // Set fields, one mapped from the request.
-    await fireEvent.click(within(row).getByRole('button', { name: 'Edit' }));
-    await fireEvent.change(screen.getByLabelText('What it does'), { target: { value: 'fields' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add a field' }));
-    await fireEvent.input(screen.getByLabelText('Path for field 1'), { target: { value: 'data.grams' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText('Saved Shelf scale.');
+    await fireEvent.click(within(row).getByRole('button', { name: '编辑' }));
+    await fireEvent.change(screen.getByLabelText('执行的操作'), { target: { value: 'fields' } });
+    await fireEvent.click(screen.getByRole('button', { name: '添加字段' }));
+    await fireEvent.input(screen.getByLabelText('字段 1 的路径'), { target: { value: 'data.grams' } });
+    await fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    await screen.findByText('已保存 Shelf scale。');
     const put = sent.find((r) => r.method === 'PUT')!.body as Record<string, unknown>;
     expect(put.action).toBe('fields');
     expect(put.fields).toEqual({ weight: 'data.grams' });
@@ -115,15 +115,15 @@ describe('IncomingHooksPage', () => {
 
     // A new secret, asked for again first.
     const again = (await screen.findByText('Shelf scale', { selector: 'td span' })).closest('tr')!;
-    await fireEvent.click(within(again).getByRole('button', { name: 'New secret' }));
-    await fireEvent.click(within(within(again).getByRole('group')).getByRole('button', { name: 'New secret' }));
-    expect(((await screen.findByLabelText('The new secret')) as HTMLInputElement).value).toBe('bamin_next');
+    await fireEvent.click(within(again).getByRole('button', { name: '新密钥' }));
+    await fireEvent.click(within(within(again).getByRole('group')).getByRole('button', { name: '新密钥' }));
+    expect(((await screen.findByLabelText('新密钥')) as HTMLInputElement).value).toBe('bamin_next');
     expect((sent.filter((r) => r.method === 'PUT').at(-1)!.body as { new_secret: boolean }).new_secret).toBe(true);
 
     const gone = screen.getByText('Restored', { selector: 'td span' }).closest('tr')!;
-    await fireEvent.click(within(gone).getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(within(within(gone).getByRole('group')).getByRole('button', { name: 'Delete' }));
-    await screen.findByText('Deleted Restored.');
+    await fireEvent.click(within(gone).getByRole('button', { name: '删除' }));
+    await fireEvent.click(within(within(gone).getByRole('group')).getByRole('button', { name: '删除' }));
+    await screen.findByText('已删除 Restored。');
     await waitFor(() => expect(screen.queryByText('Restored', { selector: 'td span' })).toBeNull());
   });
 });

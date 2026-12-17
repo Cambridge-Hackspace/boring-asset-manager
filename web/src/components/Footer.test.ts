@@ -28,22 +28,22 @@ describe('Footer', () => {
     render(Footer);
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.getByRole('group', { name: 'Appearance' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: '外观' })).toBeTruthy();
   });
 
   it('chooses light or dark over the system’s, saving it to the profile when signed in', async () => {
     session.user = ada;
     const { sent } = fakeApi({ 'GET /info': () => ({ version: 'v0.3.0', commit: 'abc', modified: false }), 'PUT /auth/theme': () => ({ user: { ...ada, theme: 'dark' } }) });
     render(Footer);
-    const group = screen.getByRole('group', { name: 'Appearance' });
+    const group = screen.getByRole('group', { name: '外观' });
     expect(within(group).getAllByRole('button').map((b) => [b.textContent?.trim(), b.getAttribute('aria-pressed')])).toEqual([
-      ['Light', 'false'],
-      ['System', 'true'],
-      ['Dark', 'false'],
+      ['浅色', 'false'],
+      ['跟随系统', 'true'],
+      ['深色', 'false'],
     ]);
-    await fireEvent.click(within(group).getByRole('button', { name: 'Dark' }));
+    await fireEvent.click(within(group).getByRole('button', { name: '深色' }));
     await vi.waitFor(() => expect(sent.find((r) => r.method === 'PUT')?.body).toEqual({ theme: 'dark' }));
-    expect(within(group).getByRole('button', { name: 'Dark' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(group).getByRole('button', { name: '深色' }).getAttribute('aria-pressed')).toBe('true');
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
@@ -51,8 +51,8 @@ describe('Footer', () => {
     session.user = ada;
     fakeApi({ 'PUT /auth/theme': () => ({ status: 500, body: { error: 'Down' } }) });
     render(Footer);
-    await fireEvent.click(screen.getByRole('button', { name: 'Light' }));
-    expect((await screen.findByRole('status')).textContent).toBe('Not saved to your profile; it holds in this browser.');
+    await fireEvent.click(screen.getByRole('button', { name: '浅色' }));
+    expect((await screen.findByRole('status')).textContent).toBe('未保存到你的个人资料；仅在此浏览器生效。');
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 });

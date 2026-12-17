@@ -51,7 +51,7 @@
     const d = editing;
     const id = d.isNew ? materialID(d.name) : d.id;
     if (d.isNew && materials.some((m) => m.id === id)) {
-      error = `This laser already has a material called that (${id}).`;
+      error = `此激光机已有同名材料（${id}）。`;
       return;
     }
     try {
@@ -80,9 +80,9 @@
 </script>
 
 <section class="card space-y-3" aria-labelledby="materials-heading">
-  <h2 id="materials-heading" class="text-lg font-semibold">Materials</h2>
+  <h2 id="materials-heading" class="text-lg font-semibold">材料</h2>
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    Power is a percentage of the laser’s, and speed in millimeters a second. Lines an inch is the resolution a label is engraved at.
+    功率为激光机功率的百分比，速度为每秒毫米数。每英寸线数（LPI）是雕刻标签时的分辨率。
   </p>
   <ErrorMessage {error} />
   <ul class="space-y-2">
@@ -91,17 +91,17 @@
         <div>
           <p class="font-medium">
             {m.name}
-            {#if m.preset}<span class="text-xs text-zinc-600 dark:text-zinc-400">{m.tuned ? ' (preset, tuned)' : ' (preset)'}</span>{/if}
+            {#if m.preset}<span class="text-xs text-zinc-600 dark:text-zinc-400">{m.tuned ? '（预设，已调整）' : '（预设）'}</span>{/if}
           </p>
           <p class="text-sm text-zinc-600 dark:text-zinc-400">{describeMaterial(m)}.</p>
         </div>
         {#if canManage}
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="btn-secondary" aria-label="Edit {m.name}" onclick={() => edit(m)}>Edit</button>
+            <button type="button" class="btn-secondary" aria-label="编辑 {m.name}" onclick={() => edit(m)}>编辑</button>
             {#if !m.preset}
-              <ConfirmButton label="Delete" confirmLabel="Delete {m.name}" question="Delete this material from this laser?" onconfirm={() => remove(m)} />
+              <ConfirmButton label="删除" confirmLabel="删除 {m.name}" question="从此激光机删除此材料？" onconfirm={() => remove(m)} />
             {:else if m.tuned}
-              <ConfirmButton label="Put back" confirmLabel="Put {m.name} back" question="Put this preset back as the driver has it?" onconfirm={() => remove(m)} />
+              <ConfirmButton label="恢复" confirmLabel="恢复 {m.name}" question="将此预设恢复为驱动程序的原始设置？" onconfirm={() => remove(m)} />
             {/if}
           </div>
         {/if}
@@ -110,35 +110,35 @@
   </ul>
 
   {#if canManage && !editing}
-    <button type="button" class="btn-secondary" onclick={add}>Add a material</button>
+    <button type="button" class="btn-secondary" onclick={add}>添加材料</button>
   {/if}
 
   {#if editing}
-    <form class="space-y-3 border-t border-zinc-200 pt-3 dark:border-zinc-800" onsubmit={save} aria-label={editing.isNew ? 'New material' : `Edit ${editing.name}`}>
+    <form class="space-y-3 border-t border-zinc-200 pt-3 dark:border-zinc-800" onsubmit={save} aria-label={editing.isNew ? '新建材料' : `编辑 ${editing.name}`}>
       <div>
-        <label class="label" for="material-name">Name</label>
+        <label class="label" for="material-name">名称</label>
         <input id="material-name" class="input" required maxlength="255" bind:value={editing.name} />
       </div>
       <fieldset class="grid gap-3 sm:grid-cols-4">
-        <legend class="label">Engraving</legend>
-        <div><label class="label" for="engrave-power">Power (%)</label><input id="engrave-power" class="input" type="number" min="0.1" max="100" step="0.1" required bind:value={editing.power} /></div>
-        <div><label class="label" for="engrave-speed">Speed (mm/s)</label><input id="engrave-speed" class="input" type="number" min="0.1" max="10000" step="0.1" required bind:value={editing.speed} /></div>
-        <div><label class="label" for="engrave-passes">Passes</label><input id="engrave-passes" class="input" type="number" min="1" max="50" step="1" required bind:value={editing.passes} /></div>
-        <div><label class="label" for="engrave-lpi">Lines an inch</label><input id="engrave-lpi" class="input" type="number" min="50" max="1270" step="1" required bind:value={editing.lpi} /></div>
+        <legend class="label">雕刻</legend>
+        <div><label class="label" for="engrave-power">功率（%）</label><input id="engrave-power" class="input" type="number" min="0.1" max="100" step="0.1" required bind:value={editing.power} /></div>
+        <div><label class="label" for="engrave-speed">速度（mm/s）</label><input id="engrave-speed" class="input" type="number" min="0.1" max="10000" step="0.1" required bind:value={editing.speed} /></div>
+        <div><label class="label" for="engrave-passes">遍数</label><input id="engrave-passes" class="input" type="number" min="1" max="50" step="1" required bind:value={editing.passes} /></div>
+        <div><label class="label" for="engrave-lpi">每英寸线数</label><input id="engrave-lpi" class="input" type="number" min="50" max="1270" step="1" required bind:value={editing.lpi} /></div>
       </fieldset>
-      <label class="flex min-h-11 items-center gap-2"><input type="checkbox" bind:checked={editing.cuts} /> This laser cuts it</label>
+      <label class="flex min-h-11 items-center gap-2"><input type="checkbox" bind:checked={editing.cuts} /> 此激光机可切割该材料</label>
       {#if editing.cuts}
         <fieldset class="grid gap-3 sm:grid-cols-3">
-          <legend class="label">Cutting</legend>
-          <div><label class="label" for="cut-power">Power (%)</label><input id="cut-power" class="input" type="number" min="0.1" max="100" step="0.1" required bind:value={editing.cutPower} /></div>
-          <div><label class="label" for="cut-speed">Speed (mm/s)</label><input id="cut-speed" class="input" type="number" min="0.1" max="10000" step="0.1" required bind:value={editing.cutSpeed} /></div>
-          <div><label class="label" for="cut-passes">Passes</label><input id="cut-passes" class="input" type="number" min="1" max="50" step="1" required bind:value={editing.cutPasses} /></div>
+          <legend class="label">切割</legend>
+          <div><label class="label" for="cut-power">功率（%）</label><input id="cut-power" class="input" type="number" min="0.1" max="100" step="0.1" required bind:value={editing.cutPower} /></div>
+          <div><label class="label" for="cut-speed">速度（mm/s）</label><input id="cut-speed" class="input" type="number" min="0.1" max="10000" step="0.1" required bind:value={editing.cutSpeed} /></div>
+          <div><label class="label" for="cut-passes">遍数</label><input id="cut-passes" class="input" type="number" min="1" max="50" step="1" required bind:value={editing.cutPasses} /></div>
         </fieldset>
       {/if}
-      <label class="flex min-h-11 items-center gap-2"><input type="checkbox" bind:checked={editing.fromBack} /> Engraved from the back, as clear acrylic is: its jobs are mirrored</label>
+      <label class="flex min-h-11 items-center gap-2"><input type="checkbox" bind:checked={editing.fromBack} /> 从背面雕刻（如透明亚克力）：其加工任务会镜像</label>
       <div class="flex gap-2">
-        <button type="submit" class="btn-secondary">Save the material</button>
-        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
+        <button type="submit" class="btn-secondary">保存材料</button>
+        <button type="button" class="btn-secondary" onclick={() => (editing = null)}>取消</button>
       </div>
     </form>
   {/if}

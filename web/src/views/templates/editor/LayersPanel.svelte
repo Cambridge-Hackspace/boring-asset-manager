@@ -119,7 +119,7 @@
 </script>
 
 {#if rows.length}
-  <ol class="-mx-1 space-y-px" aria-label="Layers">
+  <ol class="-mx-1 space-y-px" aria-label="图层">
     {#each rows as row (row.kind === 'group' ? `g:${row.name}` : row.i)}
       {#if row.kind === 'group'}
         {@const open = !closed.includes(row.name)}
@@ -129,19 +129,19 @@
             type="button"
             class="{iconButton} shrink-0"
             aria-expanded={open}
-            aria-label="{open ? 'Close' : 'Open'} group {row.name}"
+            aria-label="{open ? '折叠' : '展开'}分组 {row.name}"
             onclick={() => (closed = open ? [...closed, row.name] : closed.filter((c) => c !== row.name))}
           >
             <span class={open ? '' : '-rotate-90'}><Icon name="chevron" size={14} /></span>
           </button>
           {#if renaming === row.name}
-            <input id="layer-rename" class="input-sm flex-1" aria-label="Name of group {row.name}" value={row.name} onkeydown={renameKeys} onblur={(ev) => finishRename(ev.currentTarget, true)} />
+            <input id="layer-rename" class="input-sm flex-1" aria-label="分组 {row.name} 的名称" value={row.name} onkeydown={renameKeys} onblur={(ev) => finishRename(ev.currentTarget, true)} />
           {:else}
             <button
               type="button"
               class="min-h-8 min-w-0 flex-1 truncate py-1 text-left text-xs font-medium"
               aria-pressed={selected}
-              title="Double-click to rename"
+              title="双击重命名"
               onclick={() => (editor.selected = [...row.members])}
               ondblclick={() => startRename(row.name)}
               onkeydown={(ev) => ev.key === 'F2' && startRename(row.name)}
@@ -153,8 +153,8 @@
             type="button"
             class={iconButton}
             aria-pressed={allHidden(row.members)}
-            aria-label="Hide group {row.name}"
-            title="Hide it while editing; it still prints"
+            aria-label="隐藏分组 {row.name}"
+            title="编辑时隐藏；仍会打印"
             onclick={() => {
               const hide = !allHidden(row.members);
               editor.hidden = hide ? [...new Set([...editor.hidden, ...row.members])] : editor.hidden.filter((k) => !row.members.includes(k));
@@ -164,7 +164,7 @@
             type="button"
             class={iconButton}
             aria-pressed={allLocked(row.members)}
-            aria-label="Lock group {row.name}"
+            aria-label="锁定分组 {row.name}"
             onclick={() => {
               editor.selected = [...row.members];
               editor.lockSelected();
@@ -192,13 +192,13 @@
         >
           <canvas {@attach thumbnail(e)} width="36" height="24" class="h-6 w-9 shrink-0 rounded-sm border border-zinc-300 dark:border-zinc-600 {hidden ? 'opacity-30' : ''}" aria-hidden="true"></canvas>
           {#if renaming === i}
-            <input id="layer-rename" class="input-sm flex-1" aria-label="Name of {layerName(e)}" value={e.name ?? ''} placeholder={kindName(e)} onkeydown={renameKeys} onblur={(ev) => finishRename(ev.currentTarget, true)} />
+            <input id="layer-rename" class="input-sm flex-1" aria-label="{layerName(e)} 的名称" value={e.name ?? ''} placeholder={kindName(e)} onkeydown={renameKeys} onblur={(ev) => finishRename(ev.currentTarget, true)} />
           {:else}
             <button
               type="button"
               class="min-h-8 min-w-0 flex-1 truncate py-1 text-left text-xs {problemElements.has(i) ? 'text-red-700 dark:text-red-400' : ''} {hidden ? 'text-zinc-600 italic dark:text-zinc-400' : ''}"
               aria-pressed={selected}
-              title="Double-click to rename"
+              title="双击重命名"
               onclick={(ev) => choose(ev, i)}
               ondblclick={() => startRename(i)}
               onkeydown={(ev) => ev.key === 'F2' && startRename(i)}
@@ -210,16 +210,16 @@
             type="button"
             class="{iconButton} {hidden ? '' : 'opacity-40 hover:opacity-100'}"
             aria-pressed={hidden}
-            aria-label="Hide {layerName(e)}"
-            title={hidden ? 'Hidden while editing; it still prints' : 'Hide it while editing; it still prints'}
+            aria-label="隐藏 {layerName(e)}"
+            title={hidden ? '编辑时已隐藏；仍会打印' : '编辑时隐藏；仍会打印'}
             onclick={() => editor.toggleHidden(i)}><Icon name={hidden ? 'eyeOff' : 'eye'} size={14} /></button
           >
           <button
             type="button"
             class="{iconButton} {e.locked ? '' : 'opacity-40 hover:opacity-100'}"
             aria-pressed={e.locked ?? false}
-            aria-label="Lock {layerName(e)}"
-            title={e.locked ? 'Locked: it cannot be taken on the label' : 'Lock it, so it cannot be taken on the label by accident'}
+            aria-label="锁定 {layerName(e)}"
+            title={e.locked ? '已锁定：不能在标签上选中它' : '锁定后，不会在标签上误选中它'}
             onclick={() => editor.toggleLock(i)}><Icon name={e.locked ? 'lock' : 'unlock'} size={14} /></button
           >
         </li>
@@ -228,9 +228,9 @@
   </ol>
   {#if editor.hidden.length}
     <p class="mt-1 text-xs text-amber-900 dark:text-amber-200" role="status">
-      {editor.hidden.length === 1 ? 'One element is' : `${editor.hidden.length} elements are`} hidden while you edit. Hidden elements still print.
+      编辑时隐藏了 {editor.hidden.length} 个元素。隐藏的元素仍会打印。
     </p>
   {/if}
 {:else}
-  <p class="text-xs text-zinc-600 dark:text-zinc-400">The label is empty.</p>
+  <p class="text-xs text-zinc-600 dark:text-zinc-400">标签为空。</p>
 {/if}

@@ -217,7 +217,7 @@ export async function streamTurn(path: string, body: unknown, online: (line: Tur
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    let message = `${res.status} ${res.statusText}`.trim();
+    let message = `请求失败（${res.status}）`;
     let data: { error?: string; resets_at?: string } | undefined;
     try {
       data = (await res.json()) as typeof data;

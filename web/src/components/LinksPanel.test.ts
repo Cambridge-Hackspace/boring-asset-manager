@@ -41,8 +41,8 @@ describe('LinksPanel', () => {
     const usedWith: RelationType = { ...contains, id: 'w', name: 'used with', inverse_name: 'used with', is_symmetric: true, is_single: false, is_location: false };
     fakeApi({ 'GET /relation-types': () => ({ relation_types: [contains, usedWith] }) });
     render(LinksPanel, { asset: asset('bin', 'Bin'), onchange: () => {} });
-    const select = await screen.findByLabelText('This asset');
-    const link = () => screen.getByRole('link', { name: 'New asset…' }).getAttribute('href');
+    const select = await screen.findByLabelText('本资产');
+    const link = () => screen.getByRole('link', { name: '新建资产…' }).getAttribute('href');
     // The bin contains the new one: the new one is contained in the bin.
     await fireEvent.change(select, { target: { value: 'c:out' } });
     expect(link()).toBe('/assets/new?link=c:in&to=bin');
@@ -61,15 +61,15 @@ describe('LinksPanel', () => {
     });
     const done: string[] = [];
     render(LinksPanel, { asset: asset('screws', 'M3 screws'), onchange: (_a: AssetWithDetails, d: string) => done.push(d) });
-    await screen.findByRole('option', { name: 'contained in' });
-    await fireEvent.change(screen.getByLabelText('This asset'), { target: { value: 'c:in' } });
-    await fireEvent.input(screen.getByLabelText('Find an asset'), { target: { value: 'bin' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Find' }));
+    await screen.findByRole('option', { name: '包含于' });
+    await fireEvent.change(screen.getByLabelText('本资产'), { target: { value: 'c:in' } });
+    await fireEvent.input(screen.getByLabelText('查找资产'), { target: { value: 'bin' } });
+    await fireEvent.click(screen.getByRole('button', { name: '查找' }));
     // Not itself.
     expect(await screen.findByRole('option', { name: 'Bin A3' })).toBeTruthy();
     expect(screen.queryByRole('option', { name: 'M3 screws' })).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'Add link' }));
-    await vi.waitFor(() => expect(done).toEqual(['Now contained in Bin A3.']));
+    await fireEvent.click(screen.getByRole('button', { name: '添加关联' }));
+    await vi.waitFor(() => expect(done).toEqual(['关联已添加：包含于 Bin A3。']));
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ type_id: 'c', asset_id: 'bin', outgoing: false });
   });
 
@@ -83,16 +83,16 @@ describe('LinksPanel', () => {
     });
     const done: string[] = [];
     render(LinksPanel, { asset: linked, onchange: (_a: AssetWithDetails, d: string) => done.push(d) });
-    expect(screen.getByText('Contains')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Unlink M3 screws' }));
-    await vi.waitFor(() => expect(done).toEqual(['No longer contains M3 screws.']));
+    expect(screen.getByText('包含')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '取消关联 M3 screws' }));
+    await vi.waitFor(() => expect(done).toEqual(['关联已移除：包含 M3 screws。']));
     expect(sent.some((r) => r.method === 'DELETE')).toBe(true);
 
     cleanup();
     session.permissions = ['assets.read'];
     render(LinksPanel, { asset: linked, onchange: () => {} });
     expect(screen.getByRole('link', { name: 'M3 screws' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Unlink/ })).toBeNull();
-    expect(screen.queryByLabelText('Find an asset')).toBeNull();
+    expect(screen.queryByRole('button', { name: /取消关联/ })).toBeNull();
+    expect(screen.queryByLabelText('查找资产')).toBeNull();
   });
 });

@@ -99,7 +99,7 @@ describe('printing over the browser’s Bluetooth', () => {
     expect(printer.written.every((w) => w.length <= 20)).toBe(true);
     expect(printer.write.writeValueWithResponse).not.toHaveBeenCalled();
     expect(printer.disconnect).toHaveBeenCalled();
-    expect(statuses).toEqual(['Choose the printer…', 'Connecting to M110…', 'Printing on M110…']);
+    expect(statuses).toEqual(['请选择打印机…', '正在连接 M110…', '正在 M110 上打印…']);
     expect(socket!.sent.at(-1)).toBe(JSON.stringify({ type: 'done' }));
   });
 
@@ -170,11 +170,11 @@ describe('printing over the browser’s Bluetooth', () => {
     const printer = fakePrinter();
     printer.requestDevice.mockRejectedValueOnce(new DOMException('User cancelled the requestDevice() chooser.', 'NotFoundError'));
     const socket = vi.fn();
-    await expect(printFromBrowser('p1', stream, request, { bluetooth: printer.bluetooth, socket })).rejects.toThrow('No printer was chosen.');
+    await expect(printFromBrowser('p1', stream, request, { bluetooth: printer.bluetooth, socket })).rejects.toThrow('未选择打印机。');
     await expect(printFromBrowser('p1', { service: 'svc', write: '' }, request, { bluetooth: printer.bluetooth, socket })).rejects.toThrow(
-      'names no Bluetooth service or write characteristic',
+      '没有指定蓝牙服务或写入特征值',
     );
-    await expect(printFromBrowser('p1', stream, request, { bluetooth: null, socket })).rejects.toThrow('This browser has no Web Bluetooth');
+    await expect(printFromBrowser('p1', stream, request, { bluetooth: null, socket })).rejects.toThrow('此浏览器不支持 Web 蓝牙');
     expect(socket).not.toHaveBeenCalled();
   });
 });

@@ -52,7 +52,7 @@
   let seen = $state<Record<string, FieldPerson>>({});
 
   const chosen = $derived(
-    personIds(value).map((pid) => seen[pid] ?? known[pid] ?? choices?.find((p) => p.id === pid) ?? { id: pid, name: 'Unknown person' }),
+    personIds(value).map((pid) => seen[pid] ?? known[pid] ?? choices?.find((p) => p.id === pid) ?? { id: pid, name: '未知人员' }),
   );
   const offered = $derived(choices ? matchPeople(choices, query).filter((p) => !personIds(value).includes(p.id)) : []);
   const offerAdd = $derived(canAdd && query.trim() !== '' && !namesSomeone(choices ?? [], query));
@@ -143,11 +143,11 @@
     {#each chosen as p (p.id)}
       <span class="inline-flex items-center gap-1 rounded bg-zinc-100 px-2 py-0.5 text-sm dark:bg-zinc-800">
         {personLabel(p)}
-        <button type="button" class="inline-flex min-h-6 min-w-6 items-center justify-center rounded hover:bg-zinc-200 dark:hover:bg-zinc-700" aria-label="Remove {p.name}" onclick={() => remove(p.id)}>×</button>
+        <button type="button" class="inline-flex min-h-6 min-w-6 items-center justify-center rounded hover:bg-zinc-200 dark:hover:bg-zinc-700" aria-label="移除 {p.name}" onclick={() => remove(p.id)}>×</button>
       </span>
     {/each}
     {#if hidden > 0}
-      <span class="text-sm text-zinc-600 dark:text-zinc-400">{hidden === 1 ? 'and someone you cannot see' : `and ${hidden} people you cannot see`}</span>
+      <span class="text-sm text-zinc-600 dark:text-zinc-400">{hidden === 1 ? '以及一位你看不到的人' : `以及 ${hidden} 位你看不到的人`}</span>
     {/if}
     {#if multiple || chosen.length === 0}
       <input
@@ -162,7 +162,7 @@
         aria-invalid={invalid}
         aria-describedby={describedBy}
         required={required && chosen.length === 0 && hidden === 0}
-        placeholder={chosen.length ? 'Add someone…' : 'Type a name…'}
+        placeholder={chosen.length ? '添加人员…' : '输入姓名…'}
         bind:value={query}
         onfocus={() => {
           open = true;
@@ -177,7 +177,7 @@
         onkeydown={keydown}
       />
     {:else}
-      <button type="button" {id} class="ml-auto inline-flex min-h-6 items-center text-sm underline" aria-describedby={describedBy} onclick={() => remove(chosen[0]!.id)}>Change</button>
+      <button type="button" {id} class="ml-auto inline-flex min-h-6 items-center text-sm underline" aria-describedby={describedBy} onclick={() => remove(chosen[0]!.id)}>更改</button>
     {/if}
   </div>
   {#if open && options.length}
@@ -194,7 +194,7 @@
             pick(i);
           }}
         >
-          {#if o.kind === 'person'}{personLabel(o.p)}{:else}{busy ? 'Adding…' : `Add “${query.trim()}” as a person without an account`}{/if}
+          {#if o.kind === 'person'}{personLabel(o.p)}{:else}{busy ? '正在添加…' : `将“${query.trim()}”添加为无账号人员`}{/if}
         </li>
       {/each}
     </ul>

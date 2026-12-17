@@ -7,11 +7,11 @@ const link = (term_id: string, relation: 'broader' | 'related', other_id: string
 
 describe('terms', () => {
   it('says where a term came from', () => {
-    expect(sourceOf({ source: 'person', added_by_name: 'Ada' })).toBe('Added by Ada');
-    expect(sourceOf({ source: 'agent', added_by_name: 'Ada', via: 'Claude Desktop' })).toBe('Added by Ada through Claude Desktop');
-    expect(sourceOf({ source: 'agent', via: 'Claude Desktop' })).toBe('Added through Claude Desktop');
-    expect(sourceOf({ source: 'import', import_id: 'i1' }, [{ id: 'i1', name: 'Filament words', terms: 3, links: 2, created_at: '' }])).toBe('From the import Filament words');
-    expect(sourceOf({ source: 'import', import_id: 'gone' })).toBe('From an import');
+    expect(sourceOf({ source: 'person', added_by_name: 'Ada' })).toBe('由 Ada 添加');
+    expect(sourceOf({ source: 'agent', added_by_name: 'Ada', via: 'Claude Desktop' })).toBe('由 Ada 经由 Claude Desktop 添加');
+    expect(sourceOf({ source: 'agent', via: 'Claude Desktop' })).toBe('经由 Claude Desktop 添加');
+    expect(sourceOf({ source: 'import', import_id: 'i1' }, [{ id: 'i1', name: 'Filament words', terms: 3, links: 2, created_at: '' }])).toBe('来自导入项“Filament words”');
+    expect(sourceOf({ source: 'import', import_id: 'gone' })).toBe('来自某个导入项');
     // Those who don't manage terms aren't told who added them.
     expect(sourceOf({ source: 'person' })).toBe('');
   });
@@ -37,8 +37,8 @@ describe('terms', () => {
       terms: [{ label: 'TPU', alt_labels: [], note: '', broader: ['Flexible filament'], related: ['TPE'] }],
     });
     expect(parseImport('{"name": "Filament words", "terms": [{"label": "PLA", "alt_labels": ["polylactic acid"]}]}', 'file').name).toBe('Filament words');
-    expect(() => parseImport('not json', 'x')).toThrow('The file is not JSON.');
-    expect(() => parseImport('[]', 'x')).toThrow('holds no terms');
-    expect(() => parseImport('[{"label": "PLA"}, {"note": "no label"}]', 'x')).toThrow('Term 2 has no label.');
+    expect(() => parseImport('not json', 'x')).toThrow('文件不是 JSON 格式。');
+    expect(() => parseImport('[]', 'x')).toThrow('文件中没有术语：请提供术语列表，或 {"name", "terms"} 形式的对象。');
+    expect(() => parseImport('[{"label": "PLA"}, {"note": "no label"}]', 'x')).toThrow('第 2 个术语缺少名称。');
   });
 });

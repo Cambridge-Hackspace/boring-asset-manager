@@ -84,10 +84,10 @@ describe('IconSourceEditor', () => {
     const area = editor({ value: 'icon "a" {\n  part "p" {\n    bo\n  }\n}', vocabulary });
     caretAt(area, 'icon "a" {\n  part "p" {\n    bo'.length);
     await fireEvent.input(area, { inputType: 'insertText', data: 'o' });
-    const list = screen.getByRole('listbox', { name: 'Suggestions' });
+    const list = screen.getByRole('listbox', { name: '建议' });
     expect(area.getAttribute('aria-controls')).toBe(list.id);
     expect(screen.getByRole('option', { name: /box/ }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('status').textContent).toBe('1 suggestions');
+    expect(screen.getByRole('status').textContent).toBe('1 条建议');
 
     await fireEvent.keyDown(area, { key: 'Enter' });
     expect(screen.queryByRole('listbox')).toBeNull();

@@ -19,7 +19,7 @@
     uploadPath,
     canWrite,
     own,
-    heading = 'Comments',
+    heading = '评论',
     compact = false,
     onchange,
     onattached,
@@ -80,27 +80,27 @@
     const r = await request<{ comment: Comment }>('POST', path, { body });
     const ownCount = comments.filter((c) => !c.category).length;
     comments = [...comments.slice(0, ownCount), r.comment, ...comments.slice(ownCount)];
-    onchange?.('Comment added.');
+    onchange?.('评论已添加。');
   }
 
   async function save(c: Comment, body: string) {
     replace((await request<{ comment: Comment }>('PUT', `/comments/${encodeURIComponent(c.id)}`, { body })).comment);
     editing = '';
-    onchange?.('Comment edited.');
+    onchange?.('评论已编辑。');
   }
 
   async function remove(c: Comment) {
     error = '';
     try {
       replace((await request<{ comment: Comment }>('DELETE', `/comments/${encodeURIComponent(c.id)}`)).comment);
-      onchange?.('Comment deleted.');
+      onchange?.('评论已删除。');
     } catch (err) {
       error = messageOf(err);
     }
   }
 
   const when = (iso: string) => new Date(iso).toLocaleString();
-  const who = (c: Comment) => (c.mine ? 'You' : (c.author_name ?? 'Someone'));
+  const who = (c: Comment) => (c.mine ? '你' : (c.author_name ?? '某人'));
 </script>
 
 <section aria-labelledby="{id}-heading">
@@ -109,32 +109,32 @@
     {#if inherited}
       <label class="inline-flex min-h-11 items-center gap-2 text-sm">
         <input type="checkbox" bind:checked={onlyOwn} />
-        Only {own}
+        仅看{own}
       </label>
     {/if}
   </div>
   <ErrorMessage {error} />
   {#if loaded && !shown.length}
-    <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">No comments yet.</p>
+    <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">暂无评论。</p>
   {/if}
   <ol class="space-y-4">
     {#each shown as c (c.id)}
       <li>
-        <article id="comment-{c.id}" class="rounded border border-zinc-200 p-3 dark:border-zinc-700" aria-label="Comment by {who(c)}">
+        <article id="comment-{c.id}" class="rounded border border-zinc-200 p-3 dark:border-zinc-700" aria-label="评论者：{who(c)}">
           <header class="mb-2 flex flex-wrap items-center gap-x-2 text-xs text-zinc-600 dark:text-zinc-400">
             <span class="font-semibold text-zinc-900 dark:text-zinc-100">{who(c)}</span>
             <time datetime={c.created_at}>{when(c.created_at)}</time>
-            {#if c.edited_at && !c.deleted_at}<span title="Edited {when(c.edited_at)}">(edited)</span>{/if}
+            {#if c.edited_at && !c.deleted_at}<span title="编辑于 {when(c.edited_at)}">（已编辑）</span>{/if}
             {#if c.category}
-              <span>on <a class="inline-flex min-h-11 items-center underline" href="/categories/{encodeURIComponent(c.category.id)}?tab=comments#comment-{c.id}">{c.category.name}</a></span>
+              <span>于 <a class="inline-flex min-h-11 items-center underline" href="/categories/{encodeURIComponent(c.category.id)}?tab=comments#comment-{c.id}">{c.category.name}</a></span>
             {/if}
           </header>
           {#if c.deleted_at}
             <p class="text-sm italic text-zinc-600 dark:text-zinc-400">
-              Deleted by {c.deleted_by_name ?? 'someone'}, {when(c.deleted_at)}.
+              由 {c.deleted_by_name ?? '某人'} 删除，{when(c.deleted_at)}。
             </p>
           {:else if editing === c.id}
-            <CommentEditor id="edit-{c.id}" label="Edit the comment" value={c.body} mentions={c.mentions} {uploadPath} {peoplePath} saveLabel="Save" onsave={(body) => save(c, body)} oncancel={() => (editing = '')} {onattached} />
+            <CommentEditor id="edit-{c.id}" label="编辑评论" value={c.body} mentions={c.mentions} {uploadPath} {peoplePath} saveLabel="保存" onsave={(body) => save(c, body)} oncancel={() => (editing = '')} {onattached} />
           {:else}
             <div class="comment-body">
               <!-- Rendered and sanitized on the server (internal/markdown). -->
@@ -143,8 +143,8 @@
             </div>
             {#if c.can_edit || c.can_delete}
               <div class="mt-2 flex flex-wrap gap-2">
-                {#if c.can_edit}<button type="button" class="btn-secondary" onclick={() => (editing = c.id)}>Edit</button>{/if}
-                {#if c.can_delete}<ConfirmButton label="Delete" question="Delete this comment? Its text stays in history." onconfirm={() => remove(c)} />{/if}
+                {#if c.can_edit}<button type="button" class="btn-secondary" onclick={() => (editing = c.id)}>编辑</button>{/if}
+                {#if c.can_delete}<ConfirmButton label="删除" question="删除这条评论？其内容仍保留在历史记录中。" onconfirm={() => remove(c)} />{/if}
               </div>
             {/if}
           {/if}
@@ -154,7 +154,7 @@
   </ol>
   {#if canWrite}
     <div class="mt-4">
-      <CommentEditor id="{id}-new" label="Add a comment" {uploadPath} {peoplePath} saveLabel="Comment" onsave={add} {onattached} />
+      <CommentEditor id="{id}-new" label="添加评论" {uploadPath} {peoplePath} saveLabel="发表评论" onsave={add} {onattached} />
     </div>
   {/if}
 </section>

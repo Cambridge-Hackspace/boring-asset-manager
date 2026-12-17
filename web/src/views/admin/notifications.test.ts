@@ -64,22 +64,22 @@ describe('NotificationsPage', () => {
   it('adds a channel from the driver description', async () => {
     const { sent } = api([], { 'POST /notifiers': () => ({ status: 201, body: { channel } }) });
     render(NotificationsPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New channel' }));
-    const form = screen.getByRole('form', { name: 'New channel' });
-    await fireEvent.input(within(form).getByLabelText('Name'), { target: { value: 'Stores' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '新建渠道' }));
+    const form = screen.getByRole('form', { name: '新建渠道' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Stores' } });
     const url = within(form).getByLabelText('Webhook URL') as HTMLInputElement;
     expect(url.type).toBe('password');
     expect(url.required).toBe(true);
     await fireEvent.input(url, { target: { value: ' https://discord.com/api/webhooks/1/x ' } });
     // Every event is on to start with; turn one off.
     await fireEvent.click(within(form).getByLabelText('A category is restocked'));
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Create channel' }));
+    await fireEvent.submit(within(form).getByRole('button', { name: '创建渠道' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'POST')).toBe(true));
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({
       name: 'Stores', driver: 'discord', options: { webhook_url: 'https://discord.com/api/webhooks/1/x' }, enabled: true,
       events: ['category.running_low', 'asset.running_low'],
     });
-    expect(await screen.findByText('Channel saved.')).toBeTruthy();
+    expect(await screen.findByText('渠道已保存。')).toBeTruthy();
   });
 
   it('offers the events about BAM! itself, and logs their deliveries, which name no asset', async () => {
@@ -98,19 +98,19 @@ describe('NotificationsPage', () => {
       'POST /notifiers': () => ({ status: 201, body: { channel } }),
     });
     render(NotificationsPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New channel' }));
-    const form = screen.getByRole('form', { name: 'New channel' });
+    await fireEvent.click(await screen.findByRole('button', { name: '新建渠道' }));
+    const form = screen.getByRole('form', { name: '新建渠道' });
     for (const e of instance) expect((within(form).getByLabelText(e.label) as HTMLInputElement).checked).toBe(true);
-    await fireEvent.input(within(form).getByLabelText('Name'), { target: { value: 'Admins' } });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Admins' } });
     await fireEvent.input(within(form).getByLabelText('Webhook URL'), { target: { value: 'https://discord.com/api/webhooks/1/x' } });
     await fireEvent.click(within(form).getByLabelText('A newer release of BAM! is available'));
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Create channel' }));
+    await fireEvent.submit(within(form).getByRole('button', { name: '创建渠道' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'POST')).toBe(true));
     expect((sent.find((r) => r.method === 'POST')!.body as { events: string[] }).events).toEqual([
       'category.running_low', 'category.restocked', 'asset.running_low', 'instance.upgraded', 'instance.update_failed',
     ]);
 
-    const log = screen.getByRole('region', { name: 'Recent deliveries' });
+    const log = screen.getByRole('region', { name: '最近发送记录' });
     const row = within(log).getAllByRole('row')[1]!;
     expect(row.textContent).toContain('BAM! is upgraded');
     expect(row.textContent).not.toContain('BAM! is upgraded:');
@@ -119,14 +119,14 @@ describe('NotificationsPage', () => {
   it('keeps a stored secret when it is left blank', async () => {
     const { sent } = api([channel], { 'PUT /notifiers/c1': () => ({ channel }) });
     render(NotificationsPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Stores' }));
-    const form = screen.getByRole('form', { name: 'Edit Stores' });
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑 Stores' }));
+    const form = screen.getByRole('form', { name: '编辑 Stores' });
     const url = within(form).getByLabelText('Webhook URL') as HTMLInputElement;
     expect(url.value).toBe('');
     expect(url.required).toBe(false);
-    expect(url.placeholder).toBe('Set; leave blank to keep it');
-    await fireEvent.click(within(form).getByLabelText('Enabled'));
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Save channel' }));
+    expect(url.placeholder).toBe('已设置；留空则保留');
+    await fireEvent.click(within(form).getByLabelText('已启用'));
+    await fireEvent.submit(within(form).getByRole('button', { name: '保存渠道' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
       name: 'Stores', driver: 'discord', options: {}, enabled: false, events: ['category.running_low'],
@@ -138,15 +138,15 @@ describe('NotificationsPage', () => {
       'POST /notifiers/c1/test': () => ({ status: 502, body: { error: 'The test message was not delivered: HTTP 404: Unknown Webhook' } }),
     });
     render(NotificationsPage, { params: {} });
-    expect(await screen.findByText(/Discord, enabled\. A category is running low\./)).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Send a test message to Stores' }));
+    expect(await screen.findByText(/Discord，已启用。 A category is running low。/)).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '向 Stores 发送测试消息' }));
     expect(await screen.findByText('The test message was not delivered: HTTP 404: Unknown Webhook')).toBeTruthy();
 
-    const log = screen.getByRole('region', { name: 'Recent deliveries' });
+    const log = screen.getByRole('region', { name: '最近发送记录' });
     const rows = within(log).getAllByRole('row').slice(1);
     expect(rows[0]!.textContent).toContain('A category is running low: Tape');
-    expect(rows[0]!.textContent).toContain('Sent');
-    expect(rows[1]!.textContent).toContain('Waiting to retry (2 attempts so far)');
+    expect(rows[0]!.textContent).toContain('已发送');
+    expect(rows[1]!.textContent).toContain('等待重试（已尝试 2 次）');
     expect(rows[1]!.textContent).toContain('temporary failure: HTTP 502');
     expect(rows[2]!.textContent).toContain('An asset counted by quantity is running low: M3 screws');
   });
@@ -162,30 +162,30 @@ describe('NotificationsPage', () => {
       'POST /notifiers/deliveries/d1/retry': () => ({ message: 'Queued to be sent again.' }),
     });
     render(NotificationsPage, { params: {} });
-    expect(await screen.findByText('Turned off after 5 failed attempts in a row. Edit it to turn it on again once it is fixed.')).toBeTruthy();
+    expect(await screen.findByText('Turned off after 5 failed attempts in a row. 修复后请编辑并重新启用。')).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Show the deliveries of Stores' }));
+    await fireEvent.click(screen.getByRole('button', { name: '查看 Stores 的发送记录' }));
     await vi.waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('channel_id=c1'))).toBe(true));
 
-    const log = screen.getByRole('region', { name: 'Recent deliveries' });
+    const log = screen.getByRole('region', { name: '最近发送记录' });
     const row = within(log).getAllByRole('row')[1]!;
-    expect(row.textContent).toContain('Failed after 3 attempts');
-    expect(row.textContent).toContain('Answered HTTP 404');
+    expect(row.textContent).toContain('已尝试 3 次后失败');
+    expect(row.textContent).toContain('HTTP 404 响应');
     expect(row.textContent).toContain('{"error":"gone"}');
-    await fireEvent.click(within(row).getByRole('button', { name: 'Send the delivery to Stores again' }));
-    expect(await screen.findByText('Sending again to Stores.')).toBeTruthy();
+    await fireEvent.click(within(row).getByRole('button', { name: '重新发送到 Stores' }));
+    expect(await screen.findByText('正在重新发送至 Stores。')).toBeTruthy();
     expect(sent.some((r) => r.method === 'POST' && r.path === '/notifiers/deliveries/d1/retry')).toBe(true);
   });
 });
 
 describe('outcome', () => {
   it('says what became of a delivery', () => {
-    expect(outcome({ status: 'pending', attempts: 0 })).toBe('Waiting to send');
-    expect(outcome({ status: 'pending', attempts: 1 })).toBe('Waiting to retry (1 attempt so far)');
-    expect(outcome({ status: 'sent', attempts: 1 })).toBe('Sent');
-    expect(outcome({ status: 'sent', attempts: 3 })).toBe('Sent after 3 attempts');
-    expect(outcome({ status: 'failed', attempts: 1 })).toBe('Failed');
-    expect(outcome({ status: 'failed', attempts: 9 })).toBe('Failed after 9 attempts');
+    expect(outcome({ status: 'pending', attempts: 0 })).toBe('等待发送');
+    expect(outcome({ status: 'pending', attempts: 1 })).toBe('等待重试（已尝试 1 次）');
+    expect(outcome({ status: 'sent', attempts: 1 })).toBe('已发送');
+    expect(outcome({ status: 'sent', attempts: 3 })).toBe('已尝试 3 次后发送成功');
+    expect(outcome({ status: 'failed', attempts: 1 })).toBe('发送失败');
+    expect(outcome({ status: 'failed', attempts: 9 })).toBe('已尝试 9 次后失败');
   });
 
 });
@@ -194,16 +194,16 @@ describe('ChannelForm', () => {
   it('takes a certificate over several lines for an MQTT channel', async () => {
     const { sent } = api([], { 'POST /notifiers': () => ({ status: 201, body: { channel: { ...channel, driver: 'mqtt' } } }) });
     render(NotificationsPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New channel' }));
-    const form = screen.getByRole('form', { name: 'New channel' });
-    await fireEvent.input(within(form).getByLabelText('Name'), { target: { value: 'Broker' } });
-    await fireEvent.change(within(form).getByLabelText('Service'), { target: { value: 'mqtt' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '新建渠道' }));
+    const form = screen.getByRole('form', { name: '新建渠道' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Broker' } });
+    await fireEvent.change(within(form).getByLabelText('服务'), { target: { value: 'mqtt' } });
     await fireEvent.input(await within(form).findByLabelText('Broker'), { target: { value: 'mqtts://broker.lan' } });
     const ca = within(form).getByLabelText(/CA certificate/);
     expect(ca.tagName).toBe('TEXTAREA');
     const pem = '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----';
     await fireEvent.input(ca, { target: { value: pem } });
-    await fireEvent.submit(within(form).getByRole('button', { name: 'Create channel' }));
+    await fireEvent.submit(within(form).getByRole('button', { name: '创建渠道' }));
     await vi.waitFor(() => expect(sent.some((r) => r.method === 'POST')).toBe(true));
     expect((sent.find((r) => r.method === 'POST')!.body as { options: Record<string, string> }).options.ca_cert).toBe(pem);
   });
@@ -215,38 +215,38 @@ describe('LoanReminderSettings', () => {
       'PUT /settings/loan-reminders': (body) => ({ ...(body as object), can_email: true }),
     });
     render(NotificationsPage);
-    const section = await screen.findByRole('region', { name: 'Loan reminders' });
-    const box = within(section).getByLabelText('Send loan reminders') as HTMLInputElement;
+    const section = await screen.findByRole('region', { name: '借用提醒' });
+    const box = within(section).getByLabelText('发送借用提醒') as HTMLInputElement;
     // Nothing can be changed until the settings are read.
-    await vi.waitFor(() => expect((within(section).getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(false));
+    await vi.waitFor(() => expect((within(section).getByRole('button', { name: '保存' }) as HTMLButtonElement).disabled).toBe(false));
     expect(box.checked).toBe(false);
     await fireEvent.click(box);
-    await fireEvent.input(within(section).getByLabelText('Days before it is due'), { target: { value: '2' } });
-    await fireEvent.input(within(section).getByLabelText('Reminders once overdue'), { target: { value: '3' } });
-    await fireEvent.click(within(section).getByRole('button', { name: 'Save' }));
-    expect(await within(section).findByText('Saved.')).toBeTruthy();
+    await fireEvent.input(within(section).getByLabelText('到期前多少天'), { target: { value: '2' } });
+    await fireEvent.input(within(section).getByLabelText('逾期后的提醒次数'), { target: { value: '3' } });
+    await fireEvent.click(within(section).getByRole('button', { name: '保存' }));
+    expect(await within(section).findByText('已保存。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ on: true, days_before: 2, overdue_times: 3 });
   });
 
   it('sets whether assistants’ changes land as drafts, and how early reviews fall due', async () => {
     const { sent } = api([], { 'PUT /settings/review': (body) => body });
     render(NotificationsPage);
-    const section = await screen.findByRole('region', { name: 'Review' });
-    const box = within(section).getByLabelText(/Changes through an assistant land as drafts/) as HTMLInputElement;
-    await vi.waitFor(() => expect((within(section).getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(false));
+    const section = await screen.findByRole('region', { name: '审核' });
+    const box = within(section).getByLabelText(/通过助手所做的更改会保存为草稿/) as HTMLInputElement;
+    await vi.waitFor(() => expect((within(section).getByRole('button', { name: '保存' }) as HTMLButtonElement).disabled).toBe(false));
     expect(box.checked).toBe(true);
     await fireEvent.click(box);
-    await fireEvent.input(within(section).getByLabelText('Days before a review date it is due'), { target: { value: '30' } });
-    await fireEvent.click(within(section).getByRole('button', { name: 'Save' }));
-    expect(await within(section).findByText('Saved.')).toBeTruthy();
+    await fireEvent.input(within(section).getByLabelText('审核日期前多少天到期'), { target: { value: '30' } });
+    await fireEvent.click(within(section).getByRole('button', { name: '保存' }));
+    expect(await within(section).findByText('已保存。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'PUT' && r.path === '/settings/review')!.body).toEqual({ assistant_drafts: false, due_days: 30 });
   });
 
   it('cannot be turned on without email', async () => {
     api([], { 'GET /settings/loan-reminders': () => ({ on: false, days_before: 1, overdue_times: 4, can_email: false }) });
     render(NotificationsPage);
-    const section = await screen.findByRole('region', { name: 'Loan reminders' });
-    expect(await within(section).findByText(/Email is not set up/)).toBeTruthy();
-    expect((within(section).getByLabelText('Send loan reminders') as HTMLInputElement).disabled).toBe(true);
+    const section = await screen.findByRole('region', { name: '借用提醒' });
+    expect(await within(section).findByText(/尚未设置邮件/)).toBeTruthy();
+    expect((within(section).getByLabelText('发送借用提醒') as HTMLInputElement).disabled).toBe(true);
   });
 });

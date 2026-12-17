@@ -72,14 +72,14 @@
       <button
         type="button"
         class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border-[1.5px] border-zinc-900 px-2 text-sm hover:bg-zinc-100 dark:border-zinc-300 dark:hover:bg-zinc-800"
-        aria-label="Remove {c.category.name}"
+        aria-label="移除 {c.category.name}"
         onclick={() => toggle(c.category.id, false)}
       >
         <span>{#if c.above}<span class="text-zinc-600 dark:text-zinc-400">{c.above}{' / '}</span>{/if}<span class="font-semibold">{c.category.name}</span></span>
         <span aria-hidden="true">×</span>
       </button>
     {:else}
-      <span class="px-1 text-sm text-zinc-600 dark:text-zinc-400">None chosen</span>
+      <span class="px-1 text-sm text-zinc-600 dark:text-zinc-400">未选择</span>
     {/each}
     <button
       type="button"
@@ -88,19 +88,19 @@
       aria-controls="{id}-panel"
       onclick={() => (open = !open)}
     >
-      Choose categories
+      选择分类
     </button>
   </div>
 
   {#if open}
     <div id="{id}-panel" class="mt-2 max-w-xl rounded border-2 border-zinc-900 bg-white dark:border-zinc-400 dark:bg-zinc-900">
       <div class="space-y-2 border-b border-zinc-300 p-3 dark:border-zinc-700">
-        <label class="sr-only" for="{id}-find">Find a category</label>
-        <input id="{id}-find" class="input" placeholder="Find a category by name" autocomplete="off" bind:value={query} />
+        <label class="sr-only" for="{id}-find">查找分类</label>
+        <input id="{id}-find" class="input" placeholder="按名称查找分类" autocomplete="off" bind:value={query} />
         {#if !query.trim()}
-          <nav aria-label="Where you are" class="flex flex-wrap items-center gap-x-1 text-sm">
+          <nav aria-label="当前位置" class="flex flex-wrap items-center gap-x-1 text-sm">
             {#if level}
-              <button type="button" class="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4" onclick={() => goTo(null)}>All categories</button>
+              <button type="button" class="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4" onclick={() => goTo(null)}>全部分类</button>
               {#each here.slice(0, -1) as step (step.id)}
                 <span aria-hidden="true" class="text-zinc-600 dark:text-zinc-400">/</span>
                 <button type="button" class="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4" onclick={() => goTo(step.id)}>{step.name}</button>
@@ -108,7 +108,7 @@
               <span aria-hidden="true" class="text-zinc-600 dark:text-zinc-400">/</span>
               <span class="font-semibold" aria-current="location">{levelCategory?.name}</span>
             {:else}
-              <span class="inline-flex min-h-11 items-center font-semibold" aria-current="location">All categories</span>
+              <span class="inline-flex min-h-11 items-center font-semibold" aria-current="location">全部分类</span>
             {/if}
           </nav>
         {/if}
@@ -119,7 +119,7 @@
           <li class="border-b border-zinc-200 dark:border-zinc-800">
             <label class="flex min-h-11 cursor-pointer items-center gap-3 px-3 text-sm">
               <input type="checkbox" class="h-5 w-5 accent-zinc-900 dark:accent-zinc-100" checked={value.includes(levelCategory.id)} onchange={(e) => toggle(levelCategory.id, e.currentTarget.checked)} />
-              <span class="font-semibold">{levelCategory.name} itself</span>
+              <span class="font-semibold">{levelCategory.name} 本身</span>
             </label>
           </li>
         {/if}
@@ -140,8 +140,8 @@
               <button
                 type="button"
                 class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 border-l border-zinc-200 px-3 text-sm text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                aria-label="Open {r.category.name}, {n} {n === 1 ? 'category' : 'categories'} under it"
-                title="Open"
+                aria-label="打开 {r.category.name}，其下有 {n} 个分类"
+                title="打开"
                 onclick={() => goTo(r.category.id)}
               >
                 {n} <span aria-hidden="true" class="text-lg text-zinc-900 dark:text-zinc-100">›</span>
@@ -149,12 +149,12 @@
             {/if}
           </li>
         {:else}
-          <li class="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">{query.trim() ? 'No category has that in its name.' : 'No categories here.'}</li>
+          <li class="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">{query.trim() ? '没有分类名称包含该内容。' : '这里没有分类。'}</li>
         {/each}
       </ul>
       <div class="flex items-center justify-between gap-3 border-t-2 border-zinc-900 bg-zinc-100 px-3 py-1 dark:border-zinc-400 dark:bg-zinc-800">
-        <span class="text-sm" role="status">{value.length} chosen</span>
-        <button type="button" class="btn-secondary" onclick={() => (open = false)}>Done</button>
+        <span class="text-sm" role="status">已选 {value.length} 个</span>
+        <button type="button" class="btn-secondary" onclick={() => (open = false)}>完成</button>
       </div>
     </div>
   {/if}

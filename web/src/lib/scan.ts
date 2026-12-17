@@ -3,16 +3,16 @@
 import type { ReportSection, ReportSpec, ScanAction } from './models';
 
 const actionLabels: Record<ScanAction, string> = {
-  open: 'Open its page',
-  edit: 'Edit it',
-  use: 'Use some',
-  borrow: 'Borrow',
-  return: 'Return',
-  report: 'Report a problem',
-  hooks: 'Its hooks, such as Identify',
-  add_similar: 'Add another like it',
-  add_inside: 'Put something in it',
-  flows: 'Its flows, such as Collect it',
+  open: '打开页面',
+  edit: '编辑',
+  use: '领用',
+  borrow: '借出',
+  return: '归还',
+  report: '报告问题',
+  hooks: '钩子（例如“识别”）',
+  add_similar: '添加类似资产',
+  add_inside: '放入内部物品',
+  flows: '流程（例如“领取”）',
 };
 
 /** A quick action's name, as editors and previews show it. */
@@ -35,9 +35,9 @@ export function newScanSpec(): ReportSpec {
 export function newScanSection(type: 'details' | 'table' | 'actions'): ReportSection {
   switch (type) {
     case 'details':
-      return { type, title: '', columns: [{ heading: 'Name', binding: '{{asset.name}}' }, { heading: 'Where', binding: '{{asset.location}}' }] };
+      return { type, title: '', columns: [{ heading: '名称', binding: '{{asset.name}}' }, { heading: '位置', binding: '{{asset.location}}' }] };
     case 'table':
-      return { type, title: 'In it', source: 'contents', columns: [{ heading: 'What', binding: '{{asset.name}}' }], sort_by: 0, descending: false };
+      return { type, title: '内部物品', source: 'contents', columns: [{ heading: '物品', binding: '{{asset.name}}' }], sort_by: 0, descending: false };
     case 'actions':
       return { type, columns: [], actions: ['open'] };
   }

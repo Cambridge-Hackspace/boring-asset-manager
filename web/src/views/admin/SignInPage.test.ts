@@ -67,9 +67,9 @@ describe('SignInPage', () => {
       }),
     });
     render(SignInPage);
-    const section = await screen.findByRole('region', { name: 'Passkeys' });
+    const section = await screen.findByRole('region', { name: '通行密钥' });
     expect(await within(section).findByText('bam.example.org')).toBeTruthy();
-    expect(within(section).getByRole('status').textContent).toMatch(/2 passkeys were added at another host/);
+    expect(within(section).getByRole('status').textContent).toMatch(/2 个通行密钥是在另一主机上添加的/);
   });
 
   it('adds a provider with its settings, secret and a rule', async () => {
@@ -82,21 +82,21 @@ describe('SignInPage', () => {
       },
     });
     render(SignInPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'New provider' }));
-    const form = screen.getByRole('form', { name: 'New identity provider' });
-    await fireEvent.input(within(form).getByLabelText('Name'), { target: { value: 'Hackspace' } });
+    await fireEvent.click(await screen.findByRole('button', { name: '新建提供商' }));
+    const form = screen.getByRole('form', { name: '新建身份提供商' });
+    await fireEvent.input(within(form).getByLabelText('名称'), { target: { value: 'Hackspace' } });
     await fireEvent.input(within(form).getByLabelText('Issuer'), { target: { value: 'https://id.example' } });
     await fireEvent.input(within(form).getByLabelText('Client secret'), { target: { value: 's3cret' } });
-    await fireEvent.click(within(form).getByLabelText(/Make an account for someone/));
+    await fireEvent.click(within(form).getByLabelText(/为它所担保且 BAM! 从未见过的人创建账户/));
     await fireEvent.click(within(form).getByLabelText('Members'));
-    await fireEvent.click(within(form).getByRole('button', { name: 'Add a rule' }));
-    await fireEvent.input(within(form).getByLabelText('Holds'), { target: { value: 'makerspace-admins' } });
-    await fireEvent.change(within(form).getByLabelText('Gives the role'), { target: { value: 'r-admins' } });
-    await fireEvent.input(within(form).getByLabelText(/How they signed in/), { target: { value: 'mfa, hwk' } });
-    await fireEvent.click(within(form).getByLabelText(/When it does not say so/));
-    await fireEvent.click(within(form).getByRole('button', { name: 'Add provider' }));
+    await fireEvent.click(within(form).getByRole('button', { name: '添加规则' }));
+    await fireEvent.input(within(form).getByLabelText('包含值'), { target: { value: 'makerspace-admins' } });
+    await fireEvent.change(within(form).getByLabelText('授予角色'), { target: { value: 'r-admins' } });
+    await fireEvent.input(within(form).getByLabelText(/他们的登录方式（amr）/), { target: { value: 'mfa, hwk' } });
+    await fireEvent.click(within(form).getByLabelText(/当它未声明时，要求使用 BAM! 自己的第二因素/));
+    await fireEvent.click(within(form).getByRole('button', { name: '添加提供商' }));
 
-    expect(await screen.findByText('Provider saved.')).toBeTruthy();
+    expect(await screen.findByText('已保存提供商。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/auth/providers' && r.method === 'POST')!.body).toMatchObject({
       key: 'hackspace',
       name: 'Hackspace',
@@ -120,14 +120,14 @@ describe('SignInPage', () => {
       'PUT /auth/providers/p1': () => ({ provider: provider() }),
     });
     render(SignInPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Hackspace' }));
-    const form = screen.getByRole('form', { name: 'Edit Hackspace' });
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑 Hackspace' }));
+    const form = screen.getByRole('form', { name: '编辑 Hackspace' });
     expect(within(form).getByText('https://bam.example/api/v1/auth/providers/hackspace/callback')).toBeTruthy();
     const secret = within(form).getByLabelText('Client secret') as HTMLInputElement;
-    expect(secret.placeholder).toBe('Set; leave blank to keep it');
+    expect(secret.placeholder).toBe('已设置；留空以保留');
     expect(secret.required).toBe(false);
-    await fireEvent.click(within(form).getByRole('button', { name: 'Save provider' }));
-    await screen.findByText('Provider saved.');
+    await fireEvent.click(within(form).getByRole('button', { name: '保存提供商' }));
+    await screen.findByText('已保存提供商。');
     expect((sent.find((r) => r.method === 'PUT')!.body as { secrets: object }).secrets).toEqual({});
   });
 
@@ -155,20 +155,20 @@ describe('SignInPage', () => {
       'PUT /auth/providers/p1': () => ({ provider: corp }),
     });
     render(SignInPage, { params: {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Corp' }));
-    const form = screen.getByRole('form', { name: 'Edit Corp' });
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑 Corp' }));
+    const form = screen.getByRole('form', { name: '编辑 Corp' });
     expect(within(form).getByText('https://bam.example/auth/saml/corp/metadata')).toBeTruthy();
-    expect(within(form).getByLabelText('Metadata XML (optional)').tagName).toBe('TEXTAREA');
+    expect(within(form).getByLabelText('Metadata XML（可选）').tagName).toBe('TEXTAREA');
 
-    await fireEvent.click(within(form).getByRole('button', { name: 'Save provider' }));
-    await screen.findByText('Provider saved.');
+    await fireEvent.click(within(form).getByRole('button', { name: '保存提供商' }));
+    await screen.findByText('已保存提供商。');
     expect((sent.find((r) => r.method === 'PUT')!.body as { renew_keys: boolean }).renew_keys).toBe(false);
 
-    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Corp' }));
-    const again = screen.getByRole('form', { name: 'Edit Corp' });
-    await fireEvent.click(within(again).getByRole('checkbox', { name: /Make a new key and certificate/ }));
-    await fireEvent.click(within(again).getByRole('button', { name: 'Save provider' }));
-    await screen.findByText('Provider saved.');
+    await fireEvent.click(await screen.findByRole('button', { name: '编辑 Corp' }));
+    const again = screen.getByRole('form', { name: '编辑 Corp' });
+    await fireEvent.click(within(again).getByRole('checkbox', { name: /为此提供商生成新的密钥和证书/ }));
+    await fireEvent.click(within(again).getByRole('button', { name: '保存提供商' }));
+    await screen.findByText('已保存提供商。');
     expect((sent.filter((r) => r.method === 'PUT').at(-1)!.body as { renew_keys: boolean }).renew_keys).toBe(true);
   });
 
@@ -178,10 +178,10 @@ describe('SignInPage', () => {
       'PUT /auth/settings': () => ({ local_passwords: false }),
     });
     render(SignInPage, { params: {} });
-    expect(await screen.findByText('Set in the configuration file: change it there.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Edit Hackspace' })).toBeNull();
-    await fireEvent.click(screen.getByLabelText('People can sign in with a password'));
-    expect(await screen.findByText('Signing in with a password is off.')).toBeTruthy();
+    expect(await screen.findByText('在配置文件中设置：请在那里更改。')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '编辑 Hackspace' })).toBeNull();
+    await fireEvent.click(screen.getByLabelText('人们可以使用密码登录'));
+    expect(await screen.findByText('已关闭使用密码登录。')).toBeTruthy();
     expect(sent.find((r) => r.path === '/auth/settings')!.body).toEqual({ local_passwords: false });
   });
 
@@ -195,17 +195,17 @@ describe('SignInPage', () => {
       },
     });
     render(SignInPage, { params: {} });
-    const reset = (await screen.findByLabelText(/Offer Forgot password/)) as HTMLInputElement;
+    const reset = (await screen.findByLabelText(/在登录页面提供忘记密码/)) as HTMLInputElement;
     expect(reset.disabled).toBe(true);
-    expect(screen.getByText(/Until then, invitations cannot be sent/)).toBeTruthy();
+    expect(screen.getByText(/在此之前无法发送邀请/)).toBeTruthy();
     cleanup();
 
     mails.can_email_links = true;
     render(SignInPage, { params: {} });
-    await fireEvent.click(await screen.findByLabelText(/Offer Forgot password/));
-    expect(await screen.findByText('Forgot password is offered.')).toBeTruthy();
-    await fireEvent.click(screen.getByLabelText(/remove it by email/));
-    await fireEvent.click(await screen.findByLabelText(/Also for those whose roles require/));
+    await fireEvent.click(await screen.findByLabelText(/在登录页面提供忘记密码/));
+    expect(await screen.findByText('已提供忘记密码。')).toBeTruthy();
+    await fireEvent.click(screen.getByLabelText(/允许丢失第二因素的人通过电子邮件移除它/));
+    await fireEvent.click(await screen.findByLabelText(/同样适用于角色要求双因素登录的人/));
     const puts = sent.filter((r) => r.path === '/auth/settings').map((r) => r.body);
     expect(puts).toEqual([{ password_reset: true }, { factor_recovery_email: true }, { factor_recovery_email_required: true }]);
   });
@@ -232,14 +232,15 @@ describe('IdentitiesSection', () => {
       },
     });
     render(IdentitiesSection);
-    expect(await screen.findByText('Linked your Hackspace account.')).toBeTruthy();
+    expect(await screen.findByText('已关联你的 Hackspace 账号。')).toBeTruthy();
     expect(screen.getByText('Hackspace')).toBeTruthy();
     // Only the providers not linked yet offer a link.
-    expect(screen.getByRole('link', { name: 'Link GitHub' }).getAttribute('href')).toBe('/api/v1/auth/providers/github/start?link=1');
-    expect(screen.queryByRole('link', { name: 'Link Hackspace' })).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'Unlink' }));
-    await fireEvent.click(await screen.findByRole('button', { name: /^(Unlink|Yes|Confirm)/ }));
-    expect(await screen.findByText('Unlinked your Hackspace account.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '关联 GitHub' }).getAttribute('href')).toBe('/api/v1/auth/providers/github/start?link=1');
+    expect(screen.queryByRole('link', { name: '关联 Hackspace' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '取消关联' }));
+    const confirm = await screen.findByRole('group', { name: '取消关联你的 Hackspace 账号？之后你将无法通过它登录。' });
+    await fireEvent.click(within(confirm).getByRole('button', { name: '取消关联' }));
+    expect(await screen.findByText('已取消关联你的 Hackspace 账号。')).toBeTruthy();
     expect(sent.some((r) => r.method === 'DELETE' && r.path === '/auth/me/identities/i1')).toBe(true);
     navigate('/', true);
   });

@@ -14,12 +14,12 @@ export function entryPrice(e: CatalogEntry): string {
   if (!e.price) return '';
   const price = `${e.price} ${e.currency ?? ''}`.trim();
   const pack = packText(e);
-  return pack ? `${price} for ${pack}` : price;
+  return pack ? `${price} / ${pack}` : price;
 }
 
 /** What an entry is called: its part number, or its description when it has none. */
 export function entryName(e: Pick<CatalogEntry, 'part_number' | 'description'>): string {
-  return e.part_number || e.description || 'An entry';
+  return e.part_number || e.description || '条目';
 }
 
 /**
@@ -63,14 +63,14 @@ export function entryRequest(e: Partial<CatalogEntry> = {}): CatalogEntryRequest
 
 /** A problem with an entry as typed, or '' when it will do. */
 export function entryProblem(r: CatalogEntryRequest): string {
-  if (!r.vendor_id) return 'Choose the vendor that sells it.';
-  if (!r.category_id && !r.asset_id) return 'Choose the category or asset it is for.';
-  if (!r.part_number.trim() && !r.description.trim()) return 'Give its part number or a description.';
+  if (!r.vendor_id) return '请选择出售它的供应商。';
+  if (!r.category_id && !r.asset_id) return '请选择它适用的分类或资产。';
+  if (!r.part_number.trim() && !r.description.trim()) return '请填写料号或描述。';
   const url = r.url.trim();
-  if (url && !/^https?:\/\/[^/\s]+/i.test(url)) return 'The product page is a web address starting https://.';
-  if (r.pack_size !== null && (!Number.isInteger(r.pack_size) || r.pack_size < 1)) return 'A pack holds a whole number of at least 1.';
+  if (url && !/^https?:\/\/[^/\s]+/i.test(url)) return '产品页面是 https:// 开头的网址。';
+  if (r.pack_size !== null && (!Number.isInteger(r.pack_size) || r.pack_size < 1)) return '包装规格应为不小于 1 的整数。';
   const price = r.price.trim();
-  if (price && !/^\d*\.?\d+$/.test(price)) return 'Write the price as a number, such as 12.50, without a currency symbol.';
-  if (price && !/^[A-Za-z]{3}$/.test(r.currency.trim())) return 'Give the price’s currency, as its three-letter code, such as GBP.';
+  if (price && !/^\d*\.?\d+$/.test(price)) return '价格请写数字，如 12.50，不要带货币符号。';
+  if (price && !/^[A-Za-z]{3}$/.test(r.currency.trim())) return '请填写价格的货币代码（三位字母，如 GBP）。';
   return '';
 }

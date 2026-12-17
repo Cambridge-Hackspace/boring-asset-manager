@@ -17,21 +17,21 @@ describe('navSections', () => {
       'assets.read', 'assets.scan', 'assets.track', 'labels.print', 'categories.manage', 'templates.manage', 'settings.manage', 'users.manage',
     ];
     expect(labels(all)).toEqual([
-      ['', ['Assets', 'Scan', 'Loans', 'Print queue', 'Reports']],
-      ['Catalog', ['Categories', 'Vendors', 'Contracts', 'Orders', 'Fields', 'Link types', 'Hooks', 'Icons']],
-      ['Labels', ['Templates', 'Images', 'Printers', 'Displays', 'Lasers']],
-      ['Admin', ['Users', 'Roles', 'API tokens', 'Notifications', 'Machines', 'Relays', 'Incoming hooks', 'Sign-in', 'Assistant', 'Backups', 'Installed app', 'Import & export']],
+      ['', ['资产', '扫码', '借还', '打印队列', '报表']],
+      ['Catalog', ['分类', '供应商', '合同', '采购单', '字段', '关联类型', '钩子', '图标']],
+      ['Labels', ['标签模板', '图片', '打印机', '显示屏', '激光机']],
+      ['Admin', ['用户', '角色', 'API 令牌', '通知', '机器', '中继', '入站钩子', '登录设置', '助手', '备份', '已安装应用', '导入与导出']],
     ]);
   });
 
   it('shows only the pages someone can open, and drops empty groups', () => {
     expect(labels(['assets.read'])).toEqual([
-      ['', ['Assets', 'Reports']],
-      ['Catalog', ['Categories', 'Vendors', 'Contracts', 'Orders']],
+      ['', ['资产', '报表']],
+      ['Catalog', ['分类', '供应商', '合同', '采购单']],
     ]);
     expect(labels(['labels.print'])).toEqual([
-      ['', ['Print queue']],
-      ['Labels', ['Printers', 'Displays', 'Lasers']],
+      ['', ['打印队列']],
+      ['Labels', ['打印机', '显示屏', '激光机']],
     ]);
     expect(labels([])).toEqual([]);
   });

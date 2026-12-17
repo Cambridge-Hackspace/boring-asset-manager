@@ -50,7 +50,7 @@ export interface LabelOptions {
 export function printersFor(options: LabelOptions, templateId: string): { id: string; name: string; browser?: BrowserProfile; fit: LabelFit }[] {
   return options.printers.map((p) => ({
     ...p,
-    fit: options.fits[templateId]?.[p.id] ?? { fits: false, reason: `It is not known whether ${p.name} takes this label.`, warnings: [] },
+    fit: options.fits[templateId]?.[p.id] ?? { fits: false, reason: `不确定 ${p.name} 是否支持此标签。`, warnings: [] },
   }));
 }
 
@@ -60,7 +60,7 @@ const n = (v: number) => String(Math.round(v * 100) / 100);
 export function sizeText(t: Pick<LabelTemplateOption, 'units' | 'width' | 'height' | 'sizing' | 'adapt'>): string {
   if (t.sizing === 'adaptive' && t.adapt) {
     const a = t.adapt;
-    return `any size from ${n(a.min_width)} × ${n(a.min_height)} to ${n(a.max_width)} × ${n(a.max_height)} ${t.units}`;
+    return `任意尺寸，从 ${n(a.min_width)} × ${n(a.min_height)} 到 ${n(a.max_width)} × ${n(a.max_height)} ${t.units}`;
   }
   return `${n(t.width)} × ${n(t.height)} ${t.units}`;
 }

@@ -67,18 +67,18 @@ describe('FlowSearchPage', () => {
     expect(screen.getByText('Type what you are looking for.')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
 
-    await fireEvent.input(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'torch' } });
-    await fireEvent.submit(screen.getByRole('search', { name: 'Search' }));
+    await fireEvent.input(screen.getByRole('searchbox', { name: '搜索' }), { target: { value: 'torch' } });
+    await fireEvent.submit(screen.getByRole('search', { name: '搜索' }));
     const link = await screen.findByRole('link', { name: 'Torch' });
     expect(location.search).toBe('?search=torch');
     expect(sent.at(-1)?.path).toBe('/flows/kiosk/search');
     // The columns the flow chose, and nothing that leads out of the flow:
     // places are plain text, and each name opens here.
     const headers = screen.getAllByRole('columnheader').map((h) => h.textContent);
-    expect(headers).toEqual(['Name', 'Where', 'Categories']);
+    expect(headers).toEqual(['名称', '位置', '分类']);
     expect(screen.getByText('Room 2').closest('a')).toBeNull();
     for (const a of screen.getAllByRole('link')) expect(a.getAttribute('href')).toMatch(/^\/f\/kiosk\?/);
-    expect(screen.queryByRole('link', { name: 'Scan page' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '扫码页' })).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(link.getAttribute('href')).toBe('/f/kiosk?search=torch&open=a1');
   });
@@ -106,7 +106,7 @@ describe('FlowSearchPage', () => {
     await screen.findByText('Room 2');
     expect(screen.queryByRole('link', { name: /Open its page/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Borrow/ })).toBeNull();
-    const back = screen.getByRole('link', { name: 'Back to the results' });
+    const back = screen.getByRole('link', { name: '返回结果' });
     expect(back.getAttribute('href')).toBe('/f/kiosk?search=torch');
     navigate('/f/kiosk?search=torch');
     expect(await screen.findByRole('link', { name: 'Torch' })).toBeTruthy();
@@ -131,9 +131,9 @@ describe('FlowSearchPage', () => {
       },
     });
     render(FlowSearchPage, { params: { slug: 'kiosk' } });
-    const box = await screen.findByRole('searchbox', { name: 'Search' });
+    const box = await screen.findByRole('searchbox', { name: '搜索' });
     await fireEvent.input(box, { target: { value: 'field.nope = 1' } });
-    await fireEvent.submit(screen.getByRole('search', { name: 'Search' }));
+    await fireEvent.submit(screen.getByRole('search', { name: '搜索' }));
     expect((await screen.findByRole('alert')).textContent).toContain('no field has the key "nope"');
     expect(box.getAttribute('aria-invalid')).toBe('true');
   });
@@ -152,21 +152,21 @@ describe('FlowSearchPage', () => {
     await vi.advanceTimersByTimeAsync(11_000);
     await vi.waitFor(() => expect(location.search).toBe(''));
     await vi.waitFor(() => expect(screen.queryByRole('link', { name: 'Torch' })).toBeNull());
-    expect((screen.getByRole('searchbox', { name: 'Search' }) as HTMLInputElement).value).toBe('');
+    expect((screen.getByRole('searchbox', { name: '搜索' }) as HTMLInputElement).value).toBe('');
   });
 
   it('asks to sign in where the flow is not open to signed-out visitors', async () => {
     fakeApi({ 'GET /flows/kiosk/search': () => ({ status: 401, body: { error: 'Authentication required' } }) });
     render(FlowSearchPage, { params: { slug: 'kiosk' } });
-    expect(await screen.findByRole('heading', { name: 'Sign in to search here' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toContain('/sign-in');
+    expect(await screen.findByRole('heading', { name: '登录后在此搜索' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '登录' }).getAttribute('href')).toContain('/sign-in');
   });
 
   it('goes straight to a search’s one result, where that is chosen', async () => {
     searching({ torch: [asset('a1', 'Torch')] }, flow(), { 'GET /settings/search': () => ({ direct: true }), 'GET /scan/a1': () => ({ status: 404, body: { error: 'No asset has that code' } }) });
     render(FlowSearchPage, { params: { slug: 'kiosk' } });
-    await fireEvent.input(await screen.findByRole('searchbox', { name: 'Search' }), { target: { value: 'torch' } });
-    await fireEvent.submit(screen.getByRole('search', { name: 'Search' }));
+    await fireEvent.input(await screen.findByRole('searchbox', { name: '搜索' }), { target: { value: 'torch' } });
+    await fireEvent.submit(screen.getByRole('search', { name: '搜索' }));
     await vi.waitFor(() => expect(location.search).toBe('?search=torch&open=a1'));
     expect(await screen.findByRole('heading', { name: 'Torch' })).toBeTruthy();
     // Without a scan page to see, it shows as its result does.

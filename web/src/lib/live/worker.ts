@@ -38,7 +38,7 @@ async function start(): Promise<Bamlive> {
   });
   void go.run(instance);
   const live = (globalThis as unknown as { bamlive?: Bamlive }).bamlive;
-  if (!live) throw new Error('the renderer did not start');
+  if (!live) throw new Error('实时渲染器未启动。');
   return live;
 }
 

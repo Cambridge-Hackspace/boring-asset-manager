@@ -13,14 +13,14 @@
 
 {#if covers.length}
   <section aria-labelledby="contracts-heading">
-    <h2 id="contracts-heading" class="section-title mb-3">Contracts</h2>
-    <ul class="space-y-1 text-sm" aria-label="Contracts covering it">
+    <h2 id="contracts-heading" class="section-title mb-3">合同</h2>
+    <ul class="space-y-1 text-sm" aria-label="涵盖此资产的合同">
       {#each covers as c (c.id)}
         {@const through = c.category_id ? categoryName(c.category_id) : undefined}
         <li class={contractEnded(c) ? 'text-zinc-600 dark:text-zinc-400' : ''}>
           <a class="inline-flex min-h-11 items-center underline" href="/contracts/{encodeURIComponent(c.id)}">{coverSentence(c)}</a>
           <span class="text-zinc-600 dark:text-zinc-400"
-            >{c.name}{c.reference ? ` · ${c.reference}` : ''}{costText(c) ? ` · ${costText(c)}` : ''}{c.category_id ? ` · through ${through ?? 'a category above it'}` : ''}</span
+            >{c.name}{c.reference ? ` · ${c.reference}` : ''}{costText(c) ? ` · ${costText(c)}` : ''}{c.category_id ? ` · 通过 ${through ?? '上层分类'}` : ''}</span
           >
         </li>
       {/each}

@@ -25,13 +25,13 @@ export interface QueryOp {
 }
 
 const textOps: QueryOp[] = [
-  { op: '~', label: 'contains' },
-  { op: '=', label: 'is' },
-  { op: '!=', label: 'is not' },
-  { op: '!~', label: 'does not contain' },
+  { op: '~', label: '包含' },
+  { op: '=', label: '是' },
+  { op: '!=', label: '不是' },
+  { op: '!~', label: '不包含' },
 ];
 // Text also matches through related terms and despite typing mistakes (docs/data-model.md#related-terms).
-const wordOps: QueryOp[] = [...textOps, { op: '~~', label: 'contains, or a related word' }];
+const wordOps: QueryOp[] = [...textOps, { op: '~~', label: '包含或相关词' }];
 const numberOps: QueryOp[] = [
   { op: '=', label: '=' },
   { op: '!=', label: '≠' },
@@ -41,20 +41,20 @@ const numberOps: QueryOp[] = [
   { op: '>=', label: '≥' },
 ];
 const dateOps: QueryOp[] = [
-  { op: '=', label: 'on' },
-  { op: '<', label: 'before' },
-  { op: '>', label: 'after' },
-  { op: '<=', label: 'on or before' },
-  { op: '>=', label: 'on or after' },
+  { op: '=', label: '当天' },
+  { op: '<', label: '之前' },
+  { op: '>', label: '之后' },
+  { op: '<=', label: '当天或之前' },
+  { op: '>=', label: '当天或之后' },
 ];
 const choiceOps: QueryOp[] = [
-  { op: '=', label: 'is' },
-  { op: '!=', label: 'is not' },
+  { op: '=', label: '是' },
+  { op: '!=', label: '不是' },
 ];
-const boolOps: QueryOp[] = [{ op: '=', label: 'is' }];
+const boolOps: QueryOp[] = [{ op: '=', label: '是' }];
 const emptyOps: QueryOp[] = [
-  { op: 'IS EMPTY', label: 'is empty', noValue: true },
-  { op: 'IS NOT EMPTY', label: 'is not empty', noValue: true },
+  { op: 'IS EMPTY', label: '为空', noValue: true },
+  { op: 'IS NOT EMPTY', label: '不为空', noValue: true },
 ];
 
 /** The comparisons a key takes. */
@@ -97,38 +97,38 @@ export function categoryChoices(categories: Category[]): [string, string][] {
  */
 export function queryKeys(fields: Field[], categories: Category[], signedIn: boolean): QueryKey[] {
   const keys: QueryKey[] = [
-    { key: 'name', label: 'Name', kind: 'text', emptiable: false },
-    { key: 'code', label: 'Code', kind: 'text', emptiable: true },
-    { key: 'category', label: 'Category', kind: 'choice', emptiable: false, choices: categoryChoices(categories) },
-    { key: 'in', label: 'Where it is', kind: 'text', emptiable: true },
+    { key: 'name', label: '名称', kind: 'text', emptiable: false },
+    { key: 'code', label: '编号', kind: 'text', emptiable: true },
+    { key: 'category', label: '分类', kind: 'choice', emptiable: false, choices: categoryChoices(categories) },
+    { key: 'in', label: '存放位置', kind: 'text', emptiable: true },
     {
       key: 'condition',
-      label: 'Condition',
+      label: '状态',
       kind: 'choice',
       emptiable: false,
       choices: [
-        ['ok', 'Working'],
-        ['problem', 'Needs attention'],
-        ['needs_maintenance', 'Needs maintenance'],
-        ['out_of_service', 'Out of service'],
+        ['ok', '正常'],
+        ['problem', '需要关注'],
+        ['needs_maintenance', '需要维护'],
+        ['out_of_service', '停用'],
       ],
     },
     {
       key: 'loan',
-      label: 'Loan',
+      label: '借出',
       kind: 'choice',
       emptiable: true,
       choices: [
-        ['open', 'Lent out'],
-        ['overdue', 'Overdue'],
+        ['open', '借出中'],
+        ['overdue', '已逾期'],
       ],
     },
-    { key: 'assigned', label: 'Assigned to', kind: 'person', emptiable: true },
-    { key: 'created', label: 'Added', kind: 'date', emptiable: false },
-    { key: 'updated', label: 'Changed', kind: 'date', emptiable: false },
-    { key: 'quantity', label: 'Quantity', kind: 'number', emptiable: true },
+    { key: 'assigned', label: '分配给', kind: 'person', emptiable: true },
+    { key: 'created', label: '添加时间', kind: 'date', emptiable: false },
+    { key: 'updated', label: '修改时间', kind: 'date', emptiable: false },
+    { key: 'quantity', label: '数量', kind: 'number', emptiable: true },
   ];
-  if (signedIn) keys.push({ key: 'favorite', label: 'Starred', kind: 'bool', emptiable: false, choices: [['true', 'Yes'], ['false', 'No']] });
+  if (signedIn) keys.push({ key: 'favorite', label: '已收藏', kind: 'bool', emptiable: false, choices: [['true', '是'], ['false', '否']] });
   for (const f of [...fields].sort((a, b) => a.label.localeCompare(b.label))) {
     const k: QueryKey = { key: `field.${f.key}`, label: f.label, kind: 'text', emptiable: true };
     switch (f.validation_type) {

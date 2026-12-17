@@ -38,7 +38,7 @@
     busy = true;
     try {
       show(await request<ReviewSettings>('PUT', '/settings/review', { assistant_drafts: assistantDrafts, due_days: Number(dueDays) }));
-      status = 'Saved.';
+      status = '已保存。';
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -48,23 +48,22 @@
 </script>
 
 <section class="card mb-6 max-w-3xl space-y-3" aria-labelledby="review-settings-heading">
-  <h2 id="review-settings-heading" class="text-lg font-semibold">Review</h2>
+  <h2 id="review-settings-heading" class="text-lg font-semibold">审核</h2>
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    For categories that use review states. A review falls due, and is announced as <em>An asset's review falls due</em>, this many days
-    before its date.
+    适用于已启用审核状态的分类。资产的审核会提前指定天数到期，并以 <em>资产审核到期</em> 的通知名称发送提醒。
   </p>
   <ErrorMessage {error} />
   <form class="space-y-3" onsubmit={save}>
     <label class="flex items-start gap-2 text-sm">
       <input class="mt-1" type="checkbox" bind:checked={assistantDrafts} disabled={!loaded} />
-      <span>Changes through an assistant land as drafts, for someone to accept or reject</span>
+      <span>通过助手所做的更改会保存为草稿，等待他人接受或拒绝</span>
     </label>
     <div class="flex flex-wrap items-end gap-3">
       <div>
-        <label class="label" for="review-due-days">Days before a review date it is due</label>
+        <label class="label" for="review-due-days">审核日期前多少天到期</label>
         <input id="review-due-days" class="input w-24" type="number" min="0" max="365" required disabled={!loaded} bind:value={dueDays} />
       </div>
-      <button type="submit" class="btn-secondary" disabled={busy || !loaded}>Save</button>
+      <button type="submit" class="btn-secondary" disabled={busy || !loaded}>保存</button>
       {#if status}<p role="status" class="text-sm text-green-700 dark:text-green-400">{status}</p>{/if}
     </div>
   </form>

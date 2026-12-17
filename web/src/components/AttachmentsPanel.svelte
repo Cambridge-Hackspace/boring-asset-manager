@@ -80,7 +80,7 @@
     if (!file) return;
     const form = new FormData();
     form.append('file', file);
-    await act(() => request('POST', path, form), 'Attachment added.');
+    await act(() => request('POST', path, form), '附件已添加。');
     input.value = '';
   }
 
@@ -88,7 +88,7 @@
     const ids = attachments.map((a) => a.id);
     const [moved] = ids.splice(i, 1);
     ids.splice(i + by, 0, moved!);
-    void act(() => request('PUT', path, { attachment_ids: ids }), by < 0 ? 'Attachment moved earlier.' : 'Attachment moved later.');
+    void act(() => request('PUT', path, { attachment_ids: ids }), by < 0 ? '附件已前移。' : '附件已后移。');
   }
 
   function edit(a: Attachment) {
@@ -100,29 +100,29 @@
   async function save(event: SubmitEvent) {
     event.preventDefault();
     const id = editing;
-    await act(() => request('PUT', `${path}/${encodeURIComponent(id)}`, { name: editName, description: editDescription }), 'Attachment saved.');
+    await act(() => request('PUT', `${path}/${encodeURIComponent(id)}`, { name: editName, description: editDescription }), '附件已保存。');
     if (!error) editing = '';
   }
 
   function remove(id: string) {
-    void act(() => request('DELETE', `${path}/${encodeURIComponent(id)}`), 'Attachment removed.');
+    void act(() => request('DELETE', `${path}/${encodeURIComponent(id)}`), '附件已移除。');
   }
 
   // A short label for a file's type, on its tile.
   function typeLabel(a: Attachment): string {
     const ext = a.filename.includes('.') ? a.filename.split('.').pop()!.toUpperCase() : '';
     if (a.content_type === 'application/pdf') return 'PDF';
-    return ext.length > 0 && ext.length <= 5 ? ext : 'FILE';
+    return ext.length > 0 && ext.length <= 5 ? ext : '文件';
   }
 
   function alt(a: Attachment): string {
     const n = imageNumbers[a.id];
-    return `Photo ${n} of ${ownerName}${owner === 'asset' && n === 1 ? ', shown in lists' : ''}`;
+    return `照片 ${n}：${ownerName}${owner === 'asset' && n === 1 ? '（列表中显示）' : ''}`;
   }
 
   function about(a: Attachment): string {
     const parts = [formatBytes(a.byte_size)];
-    if (a.added_by_name) parts.push(`added by ${a.added_by_name}`);
+    if (a.added_by_name) parts.push(`由 ${a.added_by_name} 添加`);
     parts.push(new Date(a.created_at).toLocaleDateString());
     return parts.join(' · ');
   }
@@ -130,19 +130,19 @@
 
 <section aria-labelledby="attachments-heading-{owner}">
   <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-    <h2 id="attachments-heading-{owner}" class="section-title">Attachments</h2>
+    <h2 id="attachments-heading-{owner}" class="section-title">附件</h2>
     {#if canEdit && loaded && attachments.length < max}
       <label class="btn-secondary cursor-pointer">
-        {busy ? 'Working…' : 'Add a file'}
+        {busy ? '处理中…' : '添加文件'}
         <input type="file" {accept} class="sr-only" onchange={upload} disabled={busy} />
       </label>
     {/if}
   </div>
   <ErrorMessage {error} />
   {#if !loaded}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">加载中…</p>
   {:else if attachments.length === 0}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">No attachments.</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">暂无附件。</p>
   {:else}
     <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {#each attachments as a, i (a.id)}
@@ -156,7 +156,7 @@
               href={attachmentUrl(owner, ownerId, a.id)}
               download={a.filename}
               class="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded border border-zinc-300 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              aria-label="Download {a.name}"
+              aria-label="下载 {a.name}"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
@@ -168,16 +168,16 @@
           {#if editing === a.id}
             <form class="space-y-1" onsubmit={save}>
               <label class="block text-xs">
-                Name
+                名称
                 <input class="input w-full" bind:value={editName} required maxlength="255" />
               </label>
               <label class="block text-xs">
-                Description
+                说明
                 <textarea class="input w-full" rows="2" bind:value={editDescription} maxlength="4000"></textarea>
               </label>
               <div class="flex flex-wrap gap-1">
-                <button type="submit" class="btn-primary px-2 py-0.5 text-xs" disabled={busy}>Save</button>
-                <button type="button" class="btn-secondary px-2 py-0.5 text-xs" onclick={() => (editing = '')}>Cancel</button>
+                <button type="submit" class="btn-primary px-2 py-0.5 text-xs" disabled={busy}>保存</button>
+                <button type="button" class="btn-secondary px-2 py-0.5 text-xs" onclick={() => (editing = '')}>取消</button>
               </div>
             </form>
           {:else}
@@ -187,23 +187,23 @@
           {/if}
           {#if canEdit && editing !== a.id}
             <div class="flex flex-wrap gap-1">
-              <button type="button" class="btn-secondary px-2 py-0.5 text-xs" disabled={busy || i === 0} aria-label="Move {a.name} earlier" onclick={() => move(i, -1)}>←</button>
-              <button type="button" class="btn-secondary px-2 py-0.5 text-xs" disabled={busy || i === attachments.length - 1} aria-label="Move {a.name} later" onclick={() => move(i, 1)}>→</button>
-              <button type="button" class="btn-secondary px-2 py-0.5 text-xs" disabled={busy} aria-label="Rename or describe {a.name}" onclick={() => edit(a)}>Edit</button>
-              <ConfirmButton label="Remove" question="Remove {a.name}?" onconfirm={() => remove(a.id)} />
+              <button type="button" class="btn-secondary px-2 py-0.5 text-xs" disabled={busy || i === 0} aria-label="将 {a.name} 前移" onclick={() => move(i, -1)}>←</button>
+              <button type="button" class="btn-secondary px-2 py-0.5 text-xs" disabled={busy || i === attachments.length - 1} aria-label="将 {a.name} 后移" onclick={() => move(i, 1)}>→</button>
+              <button type="button" class="btn-secondary px-2 py-0.5 text-xs" disabled={busy} aria-label="编辑 {a.name} 的名称或说明" onclick={() => edit(a)}>编辑</button>
+              <ConfirmButton label="移除" question="移除 {a.name}？" onconfirm={() => remove(a.id)} />
             </div>
           {/if}
         </li>
       {/each}
     </ul>
     {#if canEdit && attachments.length >= max}
-      <p class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">This can have {max} attachments; remove one to add another.</p>
+      <p class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">最多可有 {max} 个附件；移除一个后即可添加另一个。</p>
     {/if}
   {/if}
   {#if canEdit && limits}
     <p class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-      JPEG and PNG images up to {formatBytes(limits.max_image_bytes)}, and PDFs, text, Markdown and CSV files{limits.allowed_types.length ? `, and ${limits.allowed_types.join(', ')}` : ''} up to
-      {formatBytes(limits.max_file_bytes)}.
+      JPEG 和 PNG 图片最大 {formatBytes(limits.max_image_bytes)}，PDF、文本、Markdown 和 CSV 文件{limits.allowed_types.length ? `，以及 ${limits.allowed_types.join(', ')} ` : ''}最大
+      {formatBytes(limits.max_file_bytes)}。
     </p>
   {/if}
 </section>

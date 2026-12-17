@@ -4,6 +4,7 @@
 // (each asset's layer and row); this places it in pixels.
 
 import type { AssetGraph, GraphAsset } from './models';
+import { conditionLabel } from './assets';
 
 /** Sizes in the drawing, in CSS pixels: boxes stay at least 44 high, as targets. */
 export const BOX_W = 208;
@@ -63,25 +64,23 @@ export function linkPath(from: { x: number; y: number }, to: { x: number; y: num
 /** What an asset's condition, or its being archived, says beside its name; empty when neither. */
 export function assetNote(a: GraphAsset): string {
   const notes: string[] = [];
-  if (a.condition === 'out_of_service') notes.push('Out of service');
-  else if (a.condition === 'needs_maintenance') notes.push('Needs maintenance');
-  if (a.archived) notes.push('Archived');
-  if (a.cut) notes.push('More not shown');
-  return notes.join(', ');
+  if (a.condition !== 'ok') notes.push(conditionLabel(a.condition));
+  if (a.archived) notes.push('已归档');
+  if (a.cut) notes.push('还有更多未显示');
+  return notes.join('，');
 }
 
 /** What the graph shows and what it leaves out, a line each, as the server's drawings say it. */
 export function summary(g: AssetGraph): string[] {
   const out: string[] = [];
-  const n = (k: number, one: string, many: string) => (k === 1 ? `1 ${one}` : `${k} ${many}`);
-  if (g.root ? g.assets.length <= 1 : g.links.length === 0) out.push('No followed links.');
-  if (g.hidden > 0) out.push(`${n(g.hidden, 'asset you may not see is', 'assets you may not see are')} left out, and not followed through.`);
+  if (g.root ? g.assets.length <= 1 : g.links.length === 0) out.push('没有已追踪的链接。');
+  if (g.hidden > 0) out.push(`有 ${g.hidden} 个你可能看不到的资产未列出，也未沿它们继续追踪。`);
   if (g.loops.length > 0) {
     const names = new Map(g.assets.map((a) => [a.id, a.name]));
-    for (const loop of g.loops) out.push(`A loop: ${loop.map((id) => names.get(id) ?? '').join(' → ')}, and round again. Following stops where it comes back.`);
+    for (const loop of g.loops) out.push(`存在循环：${loop.map((id) => names.get(id) ?? '').join(' → ')}，又绕了回来。追踪在回到原处时停止。`);
   }
   if (g.truncated) {
-    out.push(g.truncated_at ? `Cut short at ${g.truncated_at} hops, at ${g.assets.length} assets.` : `Cut short at ${g.assets.length} assets.`);
+    out.push(g.truncated_at ? `追踪到第 ${g.truncated_at} 跳时截断，共 ${g.assets.length} 个资产。` : `追踪到 ${g.assets.length} 个资产时截断。`);
   }
   return out;
 }
@@ -126,7 +125,7 @@ export function nested(g: AssetGraph): ListPart[] {
     const items = [...g.assets]
       .sort((a, b) => a.layer - b.layer || a.row - b.row)
       .map((a) => ({ asset: a, children: [...(needs.get(a.id) ?? [])].sort(byName).map((c) => ({ asset: c, children: [], also: [] })), also: [] }));
-    return [{ heading: 'Every asset, with what it needs', items }];
+    return [{ heading: '每个资产及其所需', items }];
   }
   const parts: ListPart[] = [];
   const root = byId.get(g.root);
@@ -154,7 +153,7 @@ export function nested(g: AssetGraph): ListPart[] {
       else item(parent).children.push(item(a));
       item(a).also = nearer.slice(1).map((p) => p.name);
     }
-    parts.push({ heading: side === 'out' ? `What ${root?.name ?? 'it'} needs` : `What needs ${root?.name ?? 'it'}`, items: top });
+    parts.push({ heading: side === 'out' ? `${root?.name ?? '它'}所需的资产` : `需要${root?.name ?? '它'}的资产`, items: top });
   }
   return parts;
 }

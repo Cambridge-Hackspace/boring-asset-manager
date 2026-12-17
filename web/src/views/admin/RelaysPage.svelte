@@ -36,27 +36,27 @@
   }
   onMount(load);
 
-  const jobStates: Record<string, string> = { done: 'printed', failed: 'failed', sending: 'sending', waiting: 'waiting', canceled: 'canceled' };
+  const jobStates: Record<string, string> = { done: '已打印', failed: '失败', sending: '发送中', waiting: '等待中', canceled: '已取消' };
 
   /** A printer through a relay, and how its last job went. */
   function printerLine(p: RelayPrinter): string {
-    if (!p.last_job) return `${p.name}: no jobs yet`;
+    if (!p.last_job) return `${p.name}：尚无任务`;
     const state = jobStates[p.last_job.state] ?? p.last_job.state;
-    return `${p.name}: ${state} ${moment(p.last_job.at)}${p.last_job.error ? ` (${p.last_job.error})` : ''}`;
+    return `${p.name}：${state} ${moment(p.last_job.at)}${p.last_job.error ? `（${p.last_job.error}）` : ''}`;
   }
 
   /** Where a relay stands: waiting to pair, online or offline and since when, or revoked. */
   function standing(r: Relay): string {
-    if (r.revoked_at) return `Revoked ${day(r.revoked_at)}; its name is free after ${day(r.cert_expires_at)}`;
+    if (r.revoked_at) return `已于 ${day(r.revoked_at)} 撤销；其名称在 ${day(r.cert_expires_at)} 后可重新使用`;
     if (!r.paired) {
-      if (r.code_expires_at && new Date(r.code_expires_at) > new Date()) return `Waiting to pair, with a code that works until ${moment(r.code_expires_at)}`;
-      return 'Waiting to pair; its code has expired';
+      if (r.code_expires_at && new Date(r.code_expires_at) > new Date()) return `等待配对，配对的代码有效期至 ${moment(r.code_expires_at)}`;
+      return '等待配对；其代码已过期';
     }
     if (r.online) {
-      const over = r.transports.map((t) => transportNames[t] ?? t).join(' and ');
-      return `Online since ${moment(r.status_at)}${over ? `, over ${over}` : ''}`;
+      const over = r.transports.map((t) => transportNames[t] ?? t).join(' 和 ');
+      return `自 ${moment(r.status_at)} 起在线${over ? `，通过 ${over}` : ''}`;
     }
-    return r.status_at ? `Offline since ${moment(r.status_at)}` : 'Not online yet';
+    return r.status_at ? `自 ${moment(r.status_at)} 起离线` : '尚未在线';
   }
 
   async function add(event: SubmitEvent) {
@@ -88,7 +88,7 @@
     error = status = '';
     try {
       await request('DELETE', `/relays/${encodeURIComponent(r.id)}`);
-      status = r.paired ? `Revoked ${r.name}.` : `Removed ${r.name}.`;
+      status = r.paired ? `已撤销 ${r.name}。` : `已移除 ${r.name}。`;
       if (made?.relay.id === r.id) made = null;
       await load();
     } catch (err) {
@@ -100,7 +100,7 @@
     error = status = '';
     try {
       await request('POST', '/relays/mesh/rotate');
-      status = 'Rotated the mesh root. Give each relay a new code to pair it again.';
+      status = '已轮换 Mesh 根。请为每个中继提供新代码以重新配对。';
       made = null;
       await load();
     } catch (err) {
@@ -114,19 +114,17 @@
       await navigator.clipboard.writeText(made.command);
       copied = true;
     } catch {
-      error = 'Could not copy; select the command and copy it by hand.';
+      error = '无法复制；请选中该命令并手动复制。';
     }
   }
 </script>
 
-<PageHeader title="Relays">
+<PageHeader title="中继">
   {#snippet lede()}
-    A relay is BAM! run on a machine on a local network, such as a Raspberry Pi beside a label printer, so that this BAM! can reach printers and
-    devices there. The relay dials out to BAM!, so nothing on that network is opened to the internet (<a class="underline" href="/help/relays">Relays</a>). A
-    relay is a <a class="underline" href="/machines">machine</a> with the relay job.
+    中继是在本地网络中的一台机器上运行的 BAM!，例如标签打印机旁的 Raspberry Pi，使此 BAM! 能够访问该网络中的打印机和设备。中继会主动连接 BAM!，因此该网络上的任何内容都不会向互联网开放（<a class="underline" href="/help/relays">中继</a>）。中继是拥有中继任务的<a class="underline" href="/machines">机器</a>。
   {/snippet}
   {#snippet actions()}
-    {#if !adding && list?.secret_key}<button type="button" class="btn-primary" onclick={() => ((adding = true), (made = null))}>Add relay</button>{/if}
+    {#if !adding && list?.secret_key}<button type="button" class="btn-primary" onclick={() => ((adding = true), (made = null))}>添加中继</button>{/if}
   {/snippet}
 </PageHeader>
 <ErrorMessage {error} />
@@ -134,36 +132,34 @@
 
 {#if list && !list.secret_key}
   <p class="card mb-4 max-w-2xl text-sm" role="note">
-    Relays need <code>[auth] secret_key</code> in BAM!'s configuration, which keeps the keys that pair them safe. Add one, as <code>bam init</code> writes, and
-    start BAM! again.
+    中继需要在 BAM! 配置中设置 <code>[auth] secret_key</code>，用于保护配对它们的密钥。请添加一个（如 <code>bam init</code> 所写入的），然后重新启动 BAM!。
   </p>
 {:else if list && !list.bonemesh && !list.websocket}
   <p class="card mb-4 max-w-2xl text-sm" role="note">
-    Relays are off on this server, so none can pair or connect. Turn on <code>websocket</code> or <code>bonemesh</code> under <code>[relay]</code> in the
-    configuration.
+    此服务器已关闭中继，因此无法配对或连接。请在配置的 <code>[relay]</code> 下启用 <code>websocket</code> 或 <code>bonemesh</code>。
   </p>
 {/if}
 
 {#if made}
   <section class="card mb-6 max-w-2xl space-y-2 border-amber-400" aria-labelledby="code-heading">
-    <h2 id="code-heading" class="text-lg font-semibold">Pair {made.relay.name}</h2>
+    <h2 id="code-heading" class="text-lg font-semibold">配对 {made.relay.name}</h2>
     <p class="text-sm">
-      On the relay's machine, run this command before {moment(made.expires_at)}. The code works once, and will not be shown again.
+      请在中继所在机器上、{moment(made.expires_at)} 之前运行此命令。该代码只能使用一次，且不会再次显示。
     </p>
-    <label class="sr-only" for="relay-command">The command that pairs the relay</label>
+    <label class="sr-only" for="relay-command">用于配对中继的命令</label>
     <input id="relay-command" class="input font-mono" readonly value={made.command} onfocus={(e) => e.currentTarget.select()} />
     <div class="flex gap-2">
-      <button type="button" class="btn-secondary" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-      <button type="button" class="btn-secondary" onclick={() => (made = null)}>Done</button>
+      <button type="button" class="btn-secondary" onclick={copy}>{copied ? '已复制' : '复制'}</button>
+      <button type="button" class="btn-secondary" onclick={() => (made = null)}>完成</button>
     </div>
   </section>
 {/if}
 
 {#if adding}
   <form class="card mb-6 max-w-2xl space-y-4" onsubmit={add}>
-    <h2 class="text-lg font-semibold">New relay</h2>
+    <h2 class="text-lg font-semibold">新建中继</h2>
     <div>
-      <label class="label" for="relay-name">Name</label>
+      <label class="label" for="relay-name">名称</label>
       <input
         id="relay-name"
         class="input"
@@ -173,32 +169,32 @@
         aria-describedby="relay-name-hint"
         bind:value={name}
       />
-      <p id="relay-name-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Lowercase letters, digits and hyphens. Printers name their relay by it.</p>
+      <p id="relay-name-hint" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">仅限小写字母、数字和连字符。打印机会以此名称称呼它们的中继。</p>
     </div>
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary">Add and make a code</button>
-      <button type="button" class="btn-secondary" onclick={() => (adding = false)}>Cancel</button>
+      <button type="submit" class="btn-primary">添加并生成代码</button>
+      <button type="button" class="btn-secondary" onclick={() => (adding = false)}>取消</button>
     </div>
   </form>
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading relays…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载中继…</p>
 {:else if list && list.relays.length === 0}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400">No relays yet.</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400">尚无中继。</p>
 {:else if list}
   <div class="overflow-x-auto">
     <table class="w-full text-left text-sm" use:stack>
       <thead class="border-b border-zinc-300 dark:border-zinc-700">
         <tr>
-          <th scope="col" class="py-2 pr-4">Name</th>
-          <th scope="col" class="py-2 pr-4">Status</th>
-          <th scope="col" class="py-2 pr-4">Version</th>
-          <th scope="col" class="py-2 pr-4">Address</th>
-          <th scope="col" class="py-2 pr-4">May reach</th>
-          <th scope="col" class="py-2 pr-4">Printers</th>
-          <th scope="col" class="py-2 pr-4">Certificate</th>
-          <th scope="col" class="py-2"><span class="sr-only">Actions</span></th>
+          <th scope="col" class="py-2 pr-4">名称</th>
+          <th scope="col" class="py-2 pr-4">状态</th>
+          <th scope="col" class="py-2 pr-4">版本</th>
+          <th scope="col" class="py-2 pr-4">地址</th>
+          <th scope="col" class="py-2 pr-4">可访问范围</th>
+          <th scope="col" class="py-2 pr-4">打印机</th>
+          <th scope="col" class="py-2 pr-4">证书</th>
+          <th scope="col" class="py-2"><span class="sr-only">操作</span></th>
         </tr>
       </thead>
       <tbody>
@@ -212,15 +208,15 @@
             <td class="py-2 pr-4">
               {#each r.printers ?? [] as p (p.id)}<span class="block">{printerLine(p)}</span>{/each}
             </td>
-            <td class="py-2 pr-4 whitespace-nowrap">{r.paired && !r.revoked_at ? `Until ${day(r.cert_expires_at)}` : ''}</td>
+            <td class="py-2 pr-4 whitespace-nowrap">{r.paired && !r.revoked_at ? `有效期至 ${day(r.cert_expires_at)}` : ''}</td>
             <td class="py-2 text-right whitespace-nowrap">
               {#if !r.revoked_at}
                 <div class="flex justify-end gap-2">
-                  <button type="button" class="btn-secondary" onclick={() => newCode(r)}>New code</button>
+                  <button type="button" class="btn-secondary" onclick={() => newCode(r)}>新代码</button>
                   {#if r.paired}
-                    <ConfirmButton label="Revoke" question="Revoke {r.name}? Its connections close at once, and it can no longer renew." onconfirm={() => revoke(r)} />
+                    <ConfirmButton label="撤销" question="撤销 {r.name}？它的连接将立即关闭，且无法再续期。" onconfirm={() => revoke(r)} />
                   {:else}
-                    <ConfirmButton label="Remove" question="Remove {r.name}? Its code stops working." onconfirm={() => revoke(r)} />
+                    <ConfirmButton label="移除" question="移除 {r.name}？其代码将失效。" onconfirm={() => revoke(r)} />
                   {/if}
                 </div>
               {/if}
@@ -234,15 +230,14 @@
 
 {#if list?.mesh}
   <section class="mt-8 max-w-2xl space-y-2" aria-labelledby="mesh-heading">
-    <h2 id="mesh-heading" class="text-lg font-semibold">Mesh root</h2>
+    <h2 id="mesh-heading" class="text-lg font-semibold">Mesh 根</h2>
     <p class="text-sm">
-      The mesh root, {list.mesh.name}, issues each relay's certificate. It was made {day(list.mesh.created_at)}, and is kept sealed with the configuration's key.
-      Rotating it unpairs every relay, each to pair again with a new code.
+      Mesh 根 {list.mesh.name} 为每个中继签发证书。它创建于 {day(list.mesh.created_at)}，并使用配置中的密钥密封保存。轮换它将取消所有中继的配对，每个中继都需要使用新代码重新配对。
     </p>
     <ConfirmButton
-      label="Rotate the mesh root"
-      confirmLabel="Rotate"
-      question="Rotate the mesh root? Every relay is unpaired at once, and pairs again only with a new code."
+      label="轮换 Mesh 根"
+      confirmLabel="轮换"
+      question="轮换 Mesh 根？所有中继将立即取消配对，并且只能使用新代码重新配对。"
       onconfirm={rotate}
     />
   </section>

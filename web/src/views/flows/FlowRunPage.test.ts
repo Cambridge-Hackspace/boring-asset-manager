@@ -63,30 +63,30 @@ describe('FlowRunPage', () => {
 
     expect((await screen.findByRole('heading', { name: 'What are you leaving?' })).ownerDocument.activeElement?.textContent).toContain('What are you leaving?');
     // How far along, as the server counts it (#166).
-    expect(screen.getByText(/· Step 1 of 2$/)).toBeTruthy();
+    expect(screen.getByText(/· 第 1 步，共 2 步$/)).toBeTruthy();
     await fireEvent.click(screen.getByRole('button', { name: 'Long boards' }));
 
     // Long boards ask until, with its help, and the owner, defaulted.
     await screen.findByRole('heading', { name: 'About it' });
-    expect(screen.getByText(/· Step 2 of 2$/)).toBeTruthy();
+    expect(screen.getByText(/· 第 2 步，共 2 步$/)).toBeTruthy();
     expect(screen.getByLabelText('Leave until')).toBeTruthy();
     expect(screen.getByText("When you'll take it home")).toBeTruthy();
     expect((screen.getByLabelText(/Owner/) as HTMLInputElement).value).toBe('Sam');
 
     // The name is required; it says so without asking the server.
-    await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('What is it? is required.');
+    await fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('必填项未填写：What is it?');
     expect(sent.filter((r) => r.method === 'POST')).toHaveLength(2);
 
     await fireEvent.input(screen.getByLabelText(/What is it?/), { target: { value: 'Oak' } });
     await fireEvent.input(screen.getByLabelText('Leave until'), { target: { value: '2026-11-06' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await fireEvent.click(screen.getByRole('button', { name: '下一步' }));
     await screen.findByRole('heading', { name: 'Filed' });
     expect(sent.at(-1)!.body).toEqual({ step: 'about', answers: { name: 'Oak', until: '2026-11-06', owner: 'Sam' } });
     expect(screen.getByText('Filed Oak in Long boards.')).toBeTruthy();
-    expect((screen.getByAltText('The label for Oak') as HTMLImageElement).src).toContain('/api/v1/assets/a1/label?template_id=t1');
+    expect((screen.getByAltText('Oak 的标签') as HTMLImageElement).src).toContain('/api/v1/assets/a1/label?template_id=t1');
     expect(screen.getByText('WOOD-1')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Start again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '重新开始' })).toBeTruthy();
   });
 
   it('asks each type of question, answers by key, and adds the photo once its asset is filed', async () => {
@@ -124,23 +124,23 @@ describe('FlowRunPage', () => {
     expect((screen.getByLabelText('Back by') as HTMLInputElement).type).toBe('date');
     // Yes or no, and a few choices, are buttons to choose; many, a list.
     const fragile = screen.getByRole('group', { name: 'Fragile?' });
-    expect((within(fragile).getByRole('radio', { name: 'No' }) as HTMLInputElement).checked).toBe(true);
+    expect((within(fragile).getByRole('radio', { name: '否' }) as HTMLInputElement).checked).toBe(true);
     expect(within(screen.getByRole('group', { name: 'Which wood?' })).getAllByRole('radio').map((r) => r.parentElement!.textContent!.trim())).toEqual(['Oak', 'pine']);
     expect(screen.getByLabelText('Size').tagName).toBe('SELECT');
 
     // A required photo is asked for before anything is sent.
-    await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('A photo is required.');
+    await fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('必填项未填写：A photo');
 
     await fireEvent.input(screen.getByLabelText('Anything else?'), { target: { value: 'From the skip' } });
     await fireEvent.input(screen.getByLabelText('How many?'), { target: { value: '3' } });
     await fireEvent.input(screen.getByLabelText('Back by'), { target: { value: '2026-11-06' } });
-    await fireEvent.click(within(fragile).getByRole('radio', { name: 'Yes' }));
+    await fireEvent.click(within(fragile).getByRole('radio', { name: '是' }));
     await fireEvent.click(screen.getByRole('radio', { name: 'Oak' }));
     await fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'xl' } });
     const file = new File(['jpeg'], 'oak.jpg', { type: 'image/jpeg' });
     await fireEvent.change(screen.getByLabelText(/A photo/), { target: { files: [file] } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await fireEvent.click(screen.getByRole('button', { name: '下一步' }));
     await screen.findByRole('heading', { name: 'Filed' });
     const answered = sent.find((r) => r.method === 'POST' && r.path.endsWith('/runs/r1'))!.body;
     expect(answered).toEqual({
@@ -168,22 +168,22 @@ describe('FlowRunPage', () => {
     render(FlowRunPage, { params: { slug: 'collect' } });
     await screen.findByRole('button', { name: /Oak/ });
 
-    await fireEvent.input(screen.getByLabelText('Its code'), { target: { value: 'NOPE' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Find' }));
+    await fireEvent.input(screen.getByLabelText('它的编号'), { target: { value: 'NOPE' } });
+    await fireEvent.click(screen.getByRole('button', { name: '查找' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Nothing has the code NOPE');
 
     // A scanner types a scan link; it is read for its code.
-    await fireEvent.input(screen.getByLabelText('Its code'), { target: { value: 'https://bam.example.org/scan/WOOD-1' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Find' }));
-    await screen.findByRole('heading', { name: 'Is this right?' });
+    await fireEvent.input(screen.getByLabelText('它的编号'), { target: { value: 'https://bam.example.org/scan/WOOD-1' } });
+    await fireEvent.click(screen.getByRole('button', { name: '查找' }));
+    await screen.findByRole('heading', { name: '这样对吗？' });
     expect(sent.at(-1)!.body).toEqual({ step: 'find', code: 'WOOD-1' });
     // What it found, above the question.
     expect(screen.getByText('Oak', { selector: 'span' })).toBeTruthy();
     expect(screen.getByText('Archive Oak: it is taken off the lists.')).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Yes, go ahead' }));
+    await fireEvent.click(screen.getByRole('button', { name: '是，继续' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Forbidden');
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '重试' })).toBeTruthy();
   });
 
   it('starts from an asset once, when started from its page', async () => {
@@ -191,7 +191,7 @@ describe('FlowRunPage', () => {
     const confirm: Prompt = { step: 'confirm', kind: 'confirm', asset: { id: 'a1', name: 'Oak', categories: [] }, coming: ['Archive Oak: it is taken off the lists.'] };
     const { sent } = fakeApi({ 'POST /flows/collect/runs': () => ({ status: 201, body: { ...view(1, confirm), flow: 'collect' } }) });
     render(FlowRunPage, { params: { slug: 'collect' } });
-    await screen.findByRole('heading', { name: 'Is this right?' });
+    await screen.findByRole('heading', { name: '这样对吗？' });
     expect(sent[0]!.body).toEqual({ asset_id: 'a1' });
     expect(location.search).toBe('');
   });
@@ -224,25 +224,25 @@ describe('FlowRunPage', () => {
     });
     render(FlowRunPage, { params: { slug: 'kit' } });
     await screen.findByRole('heading', { name: 'Which kit?' });
-    expect(screen.getByText('Linking it moves it out of Kit 0.')).toBeTruthy();
+    expect(screen.getByText('关联后，它会从 Kit 0 移出。')).toBeTruthy();
     // Required, it offers no skipping; nothing linked, there is no Done.
-    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '跳过' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '完成' })).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: /Kit 1/ }));
 
     // Linked, it says so, and asks whether to add another or be done.
-    const linked = await screen.findByRole('list', { name: 'Linked so far' });
+    const linked = await screen.findByRole('list', { name: '已关联' });
     expect(linked.textContent).toContain('contained in Kit 1');
     expect(sent.at(-1)!.body).toEqual({ step: 'link', asset_id: 'k1' });
     expect(screen.queryByRole('button', { name: /Kit 2/ })).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'Add another' }));
+    await fireEvent.click(screen.getByRole('button', { name: '再添加一个' }));
 
     // Another: something not listed, added by its name.
-    await fireEvent.input(screen.getByLabelText('Not listed? Add it to Kits'), { target: { value: 'Kit 9' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add it' }));
-    await vi.waitFor(() => expect(within(screen.getByRole('list', { name: 'Linked so far' })).getAllByRole('listitem')).toHaveLength(2));
+    await fireEvent.input(screen.getByLabelText('不在列表中？添加到 Kits'), { target: { value: 'Kit 9' } });
+    await fireEvent.click(screen.getByRole('button', { name: '添加' }));
+    await vi.waitFor(() => expect(within(screen.getByRole('list', { name: '已关联' })).getAllByRole('listitem')).toHaveLength(2));
     expect(sent.at(-1)!.body).toEqual({ step: 'link', create: { name: 'Kit 9' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.click(screen.getByRole('button', { name: '完成' }));
     await screen.findByRole('heading', { name: 'Added' });
     expect(sent.at(-1)!.body).toEqual({ step: 'link', done: true });
   });
@@ -254,8 +254,8 @@ describe('FlowRunPage', () => {
     });
     render(FlowRunPage, { params: { slug: 'kit' } });
     await screen.findByRole('heading', { name: 'Which kit?' });
-    expect(screen.getByLabelText('Its code')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    expect(screen.getByLabelText('它的编号')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '跳过' }));
     await screen.findByRole('heading', { name: 'Added' });
     expect(sent.at(-1)!.body).toEqual({ step: 'link', done: true });
   });

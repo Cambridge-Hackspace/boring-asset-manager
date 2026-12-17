@@ -76,4 +76,4 @@
     style="left:{seen.left * 100}%;top:{seen.top * 100}%;width:{seen.width * 100}%;height:{seen.height * 100}%"
   ></div>
 </div>
-<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Drag to move the view; scroll to zoom.</p>
+<p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">拖动以移动视图；滚动以缩放。</p>

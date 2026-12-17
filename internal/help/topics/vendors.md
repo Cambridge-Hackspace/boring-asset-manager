@@ -1,35 +1,35 @@
-# Vendors
+# 供应商
 
-**Vendors** are the suppliers your space buys from, and how to reach them. Find them under **Vendors**, in **Catalog**. Search the list by anything a vendor has: its name, website, account number, address, notes, or a contact's name, role, email or phone.
+**供应商**是你所在空间采购的商家，以及如何联系他们。在 **基础数据** 的 **供应商** 下查看。可以按供应商拥有的任何信息搜索列表：名称、网站、账号、地址、备注，或联系人的姓名、角色、邮箱或电话。
 
-## A vendor
+## 供应商
 
-- **Name**, **website** and the space's **account number** with them. The website is where things are reordered, so it must start with `https://` or `http://`.
-- **Address**, and **notes**, written in Markdown: `**bold**`, `*italics*`, lists, and links to `https://` addresses, email addresses (`mailto:`) and pages of BAM! itself. Anything else, such as HTML, shows as you typed it.
-- **Contacts**: as many as you need, each with a name, a role (such as *sales* or *support*), an email and a phone. Their emails and phones are links that start an email or a call.
-- **Attachments**: files such as price lists, terms and quotes, which work as a category's do.
-- **History**: when it was made, and each change to its details, contacts, scopes and files, with who made it to those who can see who changed assets.
+- **名称**、**网站**，以及空间在供应商处的**账号**。网站用于重新订购物品，因此必须以 `https://` 或 `http://` 开头。
+- **地址**和**备注**。备注使用 Markdown：`**bold**`、`*italics*`、列表，以及指向 `https://` 地址、邮箱地址（`mailto:`）和 BAM! 自身页面的链接。其他内容（例如 HTML）会按你输入的文本原样显示。
+- **联系人**：数量不限，每个联系人包含姓名、角色（例如 *sales* 或 *support*）、邮箱和电话。邮箱和电话会显示为可发起邮件或通话的链接。
+- **附件**：价目表、条款、报价单等文件，用法与分类附件相同。
+- **历史记录**：供应商的创建时间，以及对其详情、联系人、范围和文件的每次更改；能查看资产修改者的人也能看到更改者。
 
-Its **Assets** tab lists the assets bought from it that you can see, with when each was ordered, its price where you may see prices, and when its warranty ends. An asset names its vendor in its **Purchase** section (see [Assets](/help/assets)). Its **Contracts** tab lists its warranties, service and maintenance agreements, leases and licenses (see [Contracts](/help/contracts)), and its **Orders** tab the purchase orders to it (see [Orders](/help/orders)).
+其 **资产** 标签页会列出你可见的、从它购买的各项资产，包括订购时间、你有权查看时的价格，以及保修结束时间。资产会在其 **购买** 部分注明供应商（参见[资产](/help/assets)）。其 **合同** 标签页列出保修、服务与维护协议、租赁和许可（参见[合同](/help/contracts)），**采购单** 标签页则列出发给它的采购单（参见[采购单](/help/orders)）。
 
-## Catalogs
+## 采购目录
 
-A vendor's **Catalog** tab lists what it sells, one entry for each thing: the vendor's **part number**, a **description**, a link to the **product page**, the **pack** (such as 100 screws), and its **price**, with the date it was checked. Only the last checked price is kept, and prices are typed in, never fetched from the vendor.
+供应商的 **采购目录** 标签页列出其销售的商品，每件商品一条：供应商的**料号**、**描述**、**产品页面** 的链接、**包装规格**（例如 100 颗螺丝）和**价格**，以及核对价格的日期。只保留最近一次核对的价格，而且价格需要手动输入，绝不会从供应商处自动获取。
 
-Each entry is for a **category**, for things counted by items, such as a category of screw boxes, or for an **asset** counted by quantity, such as a reel of solder. A category's **Catalog** tab, and such an asset's page, list what every vendor sells of it. Several vendors may sell the same thing; mark one entry **preferred**, and it is the one to reorder from.
+每个条目用于某个**分类**（适用于按件计数的物品，例如螺丝盒分类），或用于按数量计数的**资产**（例如一卷焊锡）。分类的 **采购目录** 标签页和这类资产的页面会列出每个供应商出售的对应商品。多个供应商可能销售同一种物品；将其中一个条目标记为**首选**，重新订购时就会使用它。
 
-**Export CSV** on the vendor's Catalog tab writes its catalog as a spreadsheet; edit it and import it again, or import a vendor's price list in the same columns. A file is checked first, and imported all or nothing.
+供应商采购目录标签页上的 **导出 CSV** 会将其目录保存为电子表格；编辑后可再次导入，也可以按相同列导入供应商的价目表。文件会先经过检查，然后全部导入或完全不导入。
 
-Prices in catalogs are hidden from those without **See prices**, as assets' prices are. Adding and changing entries takes **Manage vendors** for the vendor.
+与资产价格一样，没有 **查看价格** 权限的人看不到采购目录中的价格。添加和修改条目需要在该供应商范围内的 **管理供应商** 权限。
 
-## Reordering
+## 重新订购
 
-A category can name the vendors it is bought from, in order of preference, on its **Vendors** tab. When the category is **running low**, the home page lists them under it, with a **Reorder** link to each vendor's website.
+分类可以在 **供应商** 标签页中按偏好顺序列出向其采购的供应商。当分类 **库存偏低** 时，首页会在其下列出这些供应商，每个供应商都有一个指向其网站的 **重新订购** 链接。
 
-When a category or an asset is running low and has a **preferred** catalog entry, the home page shows it first: the vendor, part number and price, and a **Reorder** link to the product page.
+当分类或资产的库存偏低，并且有**首选**采购目录条目时，首页会优先显示该条目：供应商、料号、价格，以及指向产品页面的 **重新订购** 链接。
 
-## Who can see and change them
+## 谁可以查看和修改供应商
 
-A vendor's **scopes** decide who sees it, as a category's decide who sees its assets: anyone who can read assets in one of its scopes sees it. A vendor in no scope is seen by everyone who can read assets, and one in the **public** scope by everyone signed in. Unlike a public asset, a vendor is never shown to people who are signed out.
+供应商的**范围**决定谁能看到它，就像分类的范围决定谁能看到其资产一样：能读取它的任一范围内资产的人都能看到它。不属于任何范围的供应商对所有能读取资产的人可见，属于 **public** 范围的供应商则对所有已登录用户可见。与公开资产不同，供应商绝不会显示给未登录的人。
 
-Making and changing vendors takes the **Manage vendors** permission. It can be given in some scopes only: then its holders make and change vendors in those scopes, and cannot take a vendor out of them, or leave one in no scope, which would show it to everyone. See [People and permissions](/help/people).
+创建和修改供应商需要 **管理供应商** 权限。该权限可以只在部分范围内授予：此时权限持有人只能在这些范围内创建和修改供应商，不能将供应商移出这些范围，也不能让某个供应商不属于任何范围，因为那样会让所有能看到资产的人看到它。参见[人员与权限](/help/people)。

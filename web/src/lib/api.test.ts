@@ -47,7 +47,7 @@ describe('request', () => {
     vi.stubGlobal('fetch', respond(502, 'upstream down', 'text/plain'));
     const err = (await request('GET', '/x').catch((e) => e)) as ApiError;
     expect(err.status).toBe(502);
-    expect(err.message).toMatch(/^502/);
+    expect(err.message).toBe('请求失败（502）');
   });
 
   it('reports lost sessions, but not failed sign-ins', async () => {

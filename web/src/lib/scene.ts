@@ -4,6 +4,7 @@
 
 import type { IrShape } from './isolex/ir';
 import type { Condition, LinkedAsset, ResolvedIcon } from './models';
+import { conditionLabel } from './assets';
 
 /** An asset in a scene: where it stands, in tiles, and where it is drawn. */
 export interface SceneItem {
@@ -93,9 +94,9 @@ export function panBy(view: ViewBox, dx: number, dy: number): ViewBox {
 export function describeItem(item: Pick<SceneItem, 'name' | 'code' | 'condition' | 'holds'>): string {
   const parts = [item.name];
   if (item.code) parts.push(item.code);
-  if (item.condition !== 'ok') parts.push(item.condition.replaceAll('_', ' '));
-  if (item.holds) parts.push(`holds ${item.holds}`);
-  return parts.join(', ');
+  if (item.condition !== 'ok') parts.push(conditionLabel(item.condition));
+  if (item.holds) parts.push(`内含 ${item.holds} 个`);
+  return parts.join('，');
 }
 
 /** How far apart heights are lifted to, in tiles. */
@@ -137,7 +138,7 @@ export function position(item: Pick<SceneItem, 'x' | 'y' | 'z'>): string {
 /** What an item overlaps, said in a line, or nothing. */
 export function overlapNote(item: Pick<SceneItem, 'overlaps'>, items: Pick<SceneItem, 'id' | 'name'>[]): string {
   const names = (item.overlaps ?? []).map((id) => items.find((i) => i.id === id)?.name ?? id);
-  return names.length ? `Overlaps ${names.join(', ')}.` : '';
+  return names.length ? `与 ${names.join('、')} 重叠。` : '';
 }
 
 /** A location's scene as an image to save: SVG, or PNG drawn 1,024 pixels high; with show outlined. */

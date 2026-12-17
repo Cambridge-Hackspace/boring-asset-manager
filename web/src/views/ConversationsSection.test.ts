@@ -22,12 +22,12 @@ describe('ConversationsSection', () => {
     });
     render(ConversationsSection);
     expect(await screen.findByText('Shelves')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await fireEvent.click(screen.getByRole('button', { name: '打开' }));
     expect(panel.open).toBe(true);
     expect(panel.conversation).toBe('c1');
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByText('Deleted Shelves.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '删除' }));
+    await fireEvent.click(screen.getByRole('button', { name: '删除' }));
+    expect(await screen.findByText('已删除 Shelves。')).toBeTruthy();
     expect(sent.some((s) => s.method === 'DELETE')).toBe(true);
     expect(panel.conversation).toBeNull();
   });
@@ -37,6 +37,6 @@ describe('ConversationsSection', () => {
     fakeApi({ 'GET /assistant/conversations': () => ({ conversations: [] }) });
     render(ConversationsSection);
     await new Promise((r) => setTimeout(r, 0));
-    expect(screen.queryByText('Conversations with the assistant')).toBeNull();
+    expect(screen.queryByText('与助理的对话')).toBeNull();
   });
 });

@@ -1,24 +1,24 @@
-# Links between assets
+# 资产之间的链接
 
-Links say how assets go together. Each kind of link reads from both ends: a bin *contains* screws, and the screws are *contained in* the bin.
+链接说明资产如何组合在一起。每种链接从两端看都有含义：一个箱子 *包含* 螺丝，而螺丝 *包含于* 那个箱子。
 
-- **Contains** gives where things are. A thing is in one place at a time, so linking it to a new bin moves it.
-- **Has part** joins a whole and its parts.
-- **Used with** reads the same both ways.
-- **Depends on** reads *needed by* from the other end, and is followed through several hops: the laser cutter depends on the extractor, which depends on the three-phase supply.
+- **包含**表示物品放在哪里。一件物品一次只能放在一个位置，因此把它链接到一个新箱子会移动它。
+- **有部件**将整体与各部分关联。
+- **与…一起使用**两个方向读法相同。
+- **依赖于**从另一端读作 *被依赖于*，并且可以追踪多级：激光切割机依赖于除尘器，而除尘器依赖于三相电源。
 
-Add links on an asset's page. Those who manage categories can add kinds of link on the **Link types** page; a kind that gives where things are must keep each thing in one place.
+在资产页面添加链接。管理分类的人可以在 **关联类型** 页面添加链接类型；用于表示存放位置的类型必须保证每件物品只能在一个地方。
 
-## Following links
+## 沿链接追踪
 
-A kind of link marked *followed*, as **depends on** is, makes chains. An asset's **Graph** tab draws it with what needs it to the left and what it needs to the right, as far as the hops you choose (up to 10): choose *What needs it* to see what stops working if it does. Click an asset in the drawing to open it, with its graph drawn around it. Below the drawing, the same graph is a list, by hops, for the keyboard and screen readers. Download the drawing as SVG or PDF to print it.
+标记为 *追踪* 的链接类型（例如 **依赖于**）会形成链。资产的 **图谱** 标签页会绘制它：左侧是依赖它的资产，右侧是它依赖的资产，可追踪到所选层数（最多 10 层）。选择 *什么需要它*，可以查看它一旦不可用会影响到什么。点击图中的资产可打开它，并在周围绘制它的图谱。图下方还以列表形式按层级显示同一图谱，便于键盘和屏幕阅读器使用。可将图谱下载为 SVG 或 PDF 打印。
 
-The **Graph** button on the asset list, and on a category's page, draws every asset in the list or category with the followed links between them: the whole map.
+资产列表和分类页面上的 **图谱** 按钮，会画出列表或分类中的每项资产及它们之间被追踪的链接：整张图。
 
-Loops are allowed (A needs B, and B needs A): following stops where it comes back round, and the graph says where. A graph holds at most 500 assets, and says when it was cut short. Assets you may not see are never named: the graph counts them, and does not follow links through them.
+允许出现循环（A 需要 B，B 也需要 A）：追踪到回到原点时就会停止，图谱会标出该位置。图谱最多包含 500 项资产，超出时会说明它已截断。你无权查看的资产绝不会被点名：图谱只会统计它们的数量，也不会穿过它们继续追踪链接。
 
-Reports can count followed links: add a column bound to `{{asset.needed_by_all}}` and sort by it, highest first, to rank the assets whose loss would reach furthest. `{{asset.needed_by}}`, `{{asset.needs}}` and `{{asset.needs_all}}` count the rest. See [Reports](/help/reports).
+报表可以统计被追踪的链接：添加一列绑定到 `{{asset.needed_by_all}}` 并按它从高到低排序，就能排列出缺失后影响范围最广的资产。`{{asset.needed_by}}`、`{{asset.needs}}` 和 `{{asset.needs_all}}` 统计其余方向。参见[报表](/help/reports)。
 
-Those who manage categories mark a kind of link as followed on the **Link types** page, even while links use it.
+管理分类的人可以在 **关联类型** 页面将某种链接标记为追踪对象，即使已有链接正在使用该类型也可以。
 
-Links can be imported and exported too: see [Importing and exporting](/help/import).
+链接也可以导入和导出：参见[导入与导出](/help/import)。

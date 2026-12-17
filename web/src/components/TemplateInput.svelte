@@ -157,8 +157,8 @@
     <button
       type="button"
       class="btn-secondary shrink-0 px-0 font-mono"
-      aria-label="Insert a value into {name}"
-      title="Insert a value"
+      aria-label="将值插入到 {name}"
+      title="插入值"
       aria-expanded={open}
       aria-controls={listId}
       onpointerdown={(e) => e.preventDefault()}
@@ -168,7 +168,7 @@
   <ul
     id={listId}
     role="listbox"
-    aria-label="Values {name} can use"
+    aria-label="{name} 可用的值"
     class="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded border-2 border-zinc-900 bg-white py-1 text-sm shadow-lg dark:border-zinc-400 dark:bg-zinc-900"
     hidden={!open || !found.length}
   >
@@ -196,17 +196,17 @@
     <p
       class="absolute inset-x-0 top-full z-30 mt-1 rounded border-2 border-zinc-900 bg-white px-3 py-2 text-sm text-zinc-600 shadow-lg dark:border-zinc-400 dark:bg-zinc-900 dark:text-zinc-400"
     >
-      No value by that name is set before this step.
+      此前步骤中没有设置这个名称的值。
     </p>
   {/if}
   {#if unknown.length}
     <p id={flagId} class="mt-1 text-xs text-red-700 dark:text-red-400">
-      {#each unknown as n, i (n)}{i ? ' ' : ''}{`{${n}}`} is not set before this step.{/each}
+      {#each unknown as n, i (n)}{i ? ' ' : ''}此前步骤中没有设置 {`{${n}}`}。{/each}
     </p>
   {/if}
   {#if miscounted.length}
     <p id={countId} class="mt-1 text-xs text-red-700 dark:text-red-400">
-      {#each miscounted as m, i (m)}{i ? ' ' : ''}{m}.{/each}
+      {#each miscounted as m, i (m)}{i ? ' ' : ''}{m}。{/each}
     </p>
   {/if}
 </div>

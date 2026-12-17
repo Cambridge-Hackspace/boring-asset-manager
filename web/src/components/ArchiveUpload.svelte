@@ -16,7 +16,7 @@
   // pause and resume, and an unfinished upload offered again when its file
   // is chosen. onuploaded is given the complete upload, to use by its ID.
   let {
-    label = 'Choose an archive',
+    label = '选择归档文件',
     accept = '.gz,.tgz,application/gzip',
     onuploaded,
     fetch: fetchFn,
@@ -86,19 +86,19 @@
 
   function status(p: UploadProgress | null): string {
     if (!p) return '';
-    if (p.phase === 'hashing') return `Checking the file: ${percent}%`;
-    if (p.phase === 'done') return `Uploaded ${formatBytes(p.total)}.`;
-    return `${running ? 'Uploading' : 'Paused at'} ${formatBytes(p.done)} of ${formatBytes(p.total)} (${percent}%)`;
+    if (p.phase === 'hashing') return `正在检查文件：${percent}%`;
+    if (p.phase === 'done') return `已上传 ${formatBytes(p.total)}。`;
+    return `${running ? '正在上传' : '已暂停，已上传'} ${formatBytes(p.done)}，共 ${formatBytes(p.total)}（${percent}%）`;
   }
 </script>
 
 <div class="space-y-3">
   {#if unfinished.length > 0 && !running}
     <div class="rounded border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950">
-      <p class="font-medium">Unfinished uploads</p>
+      <p class="font-medium">未完成的上传</p>
       <ul class="mt-1 list-disc pl-5">
         {#each unfinished as u (u.id)}
-          <li>{u.name}: {formatBytes(u.received)} of {formatBytes(u.size)}. Choose this file again to carry on where it stopped.</li>
+          <li>{u.name}：已上传 {formatBytes(u.received)}，共 {formatBytes(u.size)}。再次选择此文件即可从上次位置继续。</li>
         {/each}
       </ul>
     </div>
@@ -120,20 +120,20 @@
     <div class="space-y-2" aria-live="polite">
       <p class="text-sm">
         <span class="font-medium">{file.name}</span>
-        ({formatBytes(file.size)}){#if resuming && !progress}, resuming{/if}
+        （{formatBytes(file.size)}）{#if resuming && !progress}，正在续传{/if}
       </p>
       {#if progress && progress.phase !== 'done'}
-        <progress class="w-full" max="100" value={percent} aria-label="Upload progress">{percent}%</progress>
+        <progress class="w-full" max="100" value={percent} aria-label="上传进度">{percent}%</progress>
       {/if}
       <p class="text-sm text-zinc-600 dark:text-zinc-400" data-testid="upload-status">{status(progress)}</p>
       {#if progress?.phase !== 'done'}
         <div class="flex gap-2">
           {#if running}
-            <button type="button" class="btn-secondary" onclick={pause}>Pause</button>
+            <button type="button" class="btn-secondary" onclick={pause}>暂停</button>
           {:else}
-            <button type="button" class="btn-primary" onclick={run}>Resume</button>
+            <button type="button" class="btn-primary" onclick={run}>继续</button>
           {/if}
-          <button type="button" class="btn-secondary" onclick={cancel}>Cancel</button>
+          <button type="button" class="btn-secondary" onclick={cancel}>取消</button>
         </div>
       {/if}
     </div>

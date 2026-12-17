@@ -52,23 +52,20 @@
   }
 </script>
 
-<h1 class="mb-4 text-2xl font-bold">Connect an assistant</h1>
+<h1 class="mb-4 text-2xl font-bold">连接助手</h1>
 <ErrorMessage {error} />
 {#if client}
   <section class="card max-w-xl space-y-4" aria-labelledby="consent-heading">
-    <h2 id="consent-heading" class="text-lg font-semibold"><strong>{client.name}</strong> wants to work with BAM! as you</h2>
+    <h2 id="consent-heading" class="text-lg font-semibold"><strong>{client.name}</strong> 希望以你的身份使用 BAM!</h2>
     <p class="text-sm">
-      It will be able to do anything you may do here, {session.user?.name || session.user?.email}, now and as your roles change: find,
-      add and change things, lend them, print labels. What it changes is recorded as yours, through it. It cannot change your password
-      or make tokens.
+      它可以做你在这里能做的任何事，{session.user?.name || session.user?.email}，现在以及你的角色变化之后：查找、添加和修改物品、借出、打印标签。它所做的更改会以你的名义记录。它不能更改你的密码或创建令牌。
     </p>
     <p class="text-sm">
-      You can disconnect it whenever you like, under <a class="underline" href="/account">Your account</a> › Assistants. After you
-      choose, you go back to <strong>{returnTo}</strong>.
+      你可以随时在<a class="underline" href="/account">你的账户</a> › 助手中断开它。选择后，你会回到 <strong>{returnTo}</strong>。
     </p>
     <div class="flex gap-2">
-      <button type="button" class="btn-primary" disabled={busy} onclick={() => answer(true)}>Allow</button>
-      <button type="button" class="btn-secondary" disabled={busy} onclick={() => answer(false)}>Deny</button>
+      <button type="button" class="btn-primary" disabled={busy} onclick={() => answer(true)}>允许</button>
+      <button type="button" class="btn-secondary" disabled={busy} onclick={() => answer(false)}>拒绝</button>
     </div>
   </section>
 {/if}

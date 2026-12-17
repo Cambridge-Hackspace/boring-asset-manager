@@ -33,9 +33,9 @@ afterEach(() => {
 describe('saved searches', () => {
   it('says whose each is, and which no longer runs, and opens them in the asset list', () => {
     expect(savedSearchNote(saved('s1', 'Mine', 'drill'))).toBe('');
-    expect(savedSearchNote(saved('s1', 'Mine', 'drill', { shared: true }))).toBe('shared');
-    expect(savedSearchNote(saved('s2', 'Theirs', 'drill', { mine: false, shared: true, owner: { id: 'bob', name: 'Bob' } }))).toBe('shared by Bob');
-    expect(savedSearchNote(saved('s3', 'Broken', 'field.x = 1', { problem: { message: 'no field has the key "x"', start: 0, end: 7 } }))).toBe('needs fixing');
+    expect(savedSearchNote(saved('s1', 'Mine', 'drill', { shared: true }))).toBe('共享');
+    expect(savedSearchNote(saved('s2', 'Theirs', 'drill', { mine: false, shared: true, owner: { id: 'bob', name: 'Bob' } }))).toBe('由 Bob 共享');
+    expect(savedSearchNote(saved('s3', 'Broken', 'field.x = 1', { problem: { message: 'no field has the key "x"', start: 0, end: 7 } }))).toBe('需要修复');
     expect(savedSearchHref(saved('s1', 'Thin', 'field.diameter < 2'))).toBe('/assets?search=field.diameter%20%3C%202');
   });
 
@@ -51,14 +51,14 @@ describe('saved searches', () => {
       },
     });
     render(SavedSearches, { search: 'field.diameter < 2', onopen: () => {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Save as…' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '另存为…' }));
     // Without searches.share, it is saved for them alone.
-    expect(screen.queryByLabelText('Share with everyone who can read assets')).toBeNull();
-    const name = screen.getByLabelText('Title');
+    expect(screen.queryByLabelText('与所有能查看资产的人共享')).toBeNull();
+    const name = screen.getByLabelText('标题');
     expect(document.activeElement).toBe(name);
     await fireEvent.input(name, { target: { value: 'Thin filament' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Saved searches (1)')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    expect(await screen.findByText('已保存的搜索 (1)')).toBeTruthy();
     expect(sent.find((r) => r.method === 'POST')?.body).toEqual({ name: 'Thin filament', search: 'field.diameter < 2', shared: false });
     expect(screen.getByRole('link', { name: 'Thin filament' }).getAttribute('href')).toBe('/assets?search=field.diameter%20%3C%202');
   });
@@ -70,10 +70,10 @@ describe('saved searches', () => {
       'POST /searches': () => ({ status: 409, body: { error: 'You already have a saved search of that name' } }),
     });
     render(SavedSearches, { search: 'drill', onopen: () => {} });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Save as…' }));
-    await fireEvent.input(screen.getByLabelText('Title'), { target: { value: 'Drills' } });
-    await fireEvent.click(screen.getByLabelText('Share with everyone who can read assets'));
-    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '另存为…' }));
+    await fireEvent.input(screen.getByLabelText('标题'), { target: { value: 'Drills' } });
+    await fireEvent.click(screen.getByLabelText('与所有能查看资产的人共享'));
+    await fireEvent.click(screen.getByRole('button', { name: '保存' }));
     expect((await screen.findByRole('alert')).textContent).toContain('already have a saved search of that name');
     expect(sent.find((r) => r.method === 'POST')?.body).toEqual({ name: 'Drills', search: 'drill', shared: true });
   });
@@ -89,16 +89,16 @@ describe('saved searches', () => {
     });
     const opened: string[] = [];
     render(SavedSearches, { search: '', onopen: (s: string) => opened.push(s) });
-    await screen.findByText('Saved searches (2)');
+    await screen.findByText('已保存的搜索 (2)');
     // Nothing searched for, so nothing to save.
-    expect(screen.queryByRole('button', { name: 'Save as…' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '另存为…' })).toBeNull();
     await fireEvent.click(screen.getByRole('link', { name: 'Thin' }));
     expect(opened).toEqual(['field.diameter < 2']);
-    expect(screen.getByText('shared by Bob')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Delete Thin' }));
-    expect(await screen.findByText('Saved searches (1)')).toBeTruthy();
+    expect(screen.getByText('由 Bob 共享')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: '删除' })).toHaveLength(1);
+    await fireEvent.click(screen.getByRole('button', { name: '删除' }));
+    await fireEvent.click(screen.getByRole('button', { name: '删除 Thin' }));
+    expect(await screen.findByText('已保存的搜索 (1)')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Thin' })).toBeNull();
   });
 
@@ -117,8 +117,8 @@ describe('saved searches', () => {
       }),
     });
     render(SavedSearchesCard);
-    expect(await screen.findByRole('heading', { name: 'Saved searches' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '已保存的搜索' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Thin' }).getAttribute('href')).toBe('/assets?search=field.diameter%20%3C%202');
-    expect(screen.getByText('needs fixing').getAttribute('title')).toBe('no field has the key "diameter"');
+    expect(screen.getByText('需要修复').getAttribute('title')).toBe('no field has the key "diameter"');
   });
 });

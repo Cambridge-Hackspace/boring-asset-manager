@@ -52,19 +52,19 @@ describe('LasersPage', () => {
   it('prepares a job on a workpiece, shows where it goes, and starts it', async () => {
     const { sent } = api(true);
     render(LasersPage, { params: {} });
-    expect((await screen.findAllByText(/Engraves at 30% and 150 mm\/s/)).length).toBe(2);
-    expect((screen.getByLabelText('Width') as HTMLInputElement).value).toBe('50');
-    await fireEvent.input(screen.getByLabelText('Width'), { target: { value: '60' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Prepare' }));
+    expect((await screen.findAllByText(/雕刻：功率 30%、速度 150 mm\/s/)).length).toBe(2);
+    expect((screen.getByLabelText('宽度') as HTMLInputElement).value).toBe('50');
+    await fireEvent.input(screen.getByLabelText('宽度'), { target: { value: '60' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '准备' }));
     await vi.waitFor(() =>
       expect(sent.find((s) => s.method === 'POST' && s.path === '/printers/l1/jobs')?.body).toEqual({
         template_id: 't1', material: 'birch', workpiece: { width_mm: 60, height_mm: 20, x_mm: 0, y_mm: 0 },
       }),
     );
-    expect(await screen.findByRole('img', { name: /Where the label goes/ })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /标签位置/ })).toBeTruthy();
     // Once prepared, Start is the one primary button.
-    expect(screen.getByRole('button', { name: 'Prepare again' }).className).toContain('btn-secondary');
-    const start = screen.getByRole('button', { name: 'Start' });
+    expect(screen.getByRole('button', { name: '重新准备' }).className).toContain('btn-secondary');
+    const start = screen.getByRole('button', { name: '启动' });
     expect(start.className).toContain('btn-primary');
     await fireEvent.click(start);
     await vi.waitFor(() => expect(sent.some((s) => s.method === 'POST' && s.path === '/printers/l1/jobs/j1/start')).toBe(true));
@@ -73,18 +73,18 @@ describe('LasersPage', () => {
   it('offers no Start while an interlock reports a problem, nor to someone who may not start lasers', async () => {
     api(false);
     render(LasersPage, { params: {} });
-    await fireEvent.submit(await screen.findByRole('button', { name: 'Prepare' }));
-    expect(await screen.findByText('Lid: The lid is open')).toBeTruthy();
-    expect(((await screen.findByRole('button', { name: 'Start' })) as HTMLButtonElement).disabled).toBe(true);
+    await fireEvent.submit(await screen.findByRole('button', { name: '准备' }));
+    expect(await screen.findByText('机盖：The lid is open')).toBeTruthy();
+    expect(((await screen.findByRole('button', { name: '启动' })) as HTMLButtonElement).disabled).toBe(true);
 
     cleanup();
     session.permissions = ['labels.print'];
     api(true);
     render(LasersPage, { params: {} });
-    await fireEvent.submit(await screen.findByRole('button', { name: 'Prepare' }));
-    expect(await screen.findByText(/Someone allowed to start lasers frames and starts it/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Frame' })).toBeNull();
+    await fireEvent.submit(await screen.findByRole('button', { name: '准备' }));
+    expect(await screen.findByText(/由有权启动激光机的人员在机器旁框选并启动/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '启动' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '框选' })).toBeNull();
   });
 
   it('measures the workpiece with the camera, and frames only once the plan is confirmed over the photo', async () => {
@@ -111,18 +111,18 @@ describe('LasersPage', () => {
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:view'), revokeObjectURL: vi.fn() }));
     render(LasersPage, { params: {} });
     expect(await screen.findByTestId('calibration')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Measure with the camera' }));
-    await vi.waitFor(() => expect((screen.getByLabelText('Turned (°)') as HTMLInputElement).value).toBe('9'));
-    await fireEvent.submit(screen.getByRole('button', { name: 'Prepare' }));
+    await fireEvent.click(screen.getByRole('button', { name: '用摄像头测量' }));
+    await vi.waitFor(() => expect((screen.getByLabelText('旋转（°）') as HTMLInputElement).value).toBe('9'));
+    await fireEvent.submit(screen.getByRole('button', { name: '准备' }));
     await vi.waitFor(() =>
       expect(sent.find((s) => s.method === 'POST' && s.path === '/printers/l1/jobs')?.body).toEqual({
         template_id: 't1', material: 'birch', camera: true, workpiece: { width_mm: 72, height_mm: 38, x_mm: 56, y_mm: 51, angle_deg: 9, z_mm: 3 },
       }),
     );
-    expect(await screen.findByRole('img', { name: /turned 9°, and the label on it, over the camera’s photo/ })).toBeTruthy();
-    const frame = screen.getByRole('button', { name: 'Frame' }) as HTMLButtonElement;
+    expect(await screen.findByRole('img', { name: /旋转 9°，以及其上的标签，叠加在摄像头照片上/ })).toBeTruthy();
+    const frame = screen.getByRole('button', { name: '框选' }) as HTMLButtonElement;
     expect(frame.disabled).toBe(true);
-    await fireEvent.click(screen.getByLabelText('The plan sits on the workpiece in the photo'));
+    await fireEvent.click(screen.getByLabelText('方案与照片中的工件对齐'));
     await vi.waitFor(() => expect(frame.disabled).toBe(false));
   });
 });

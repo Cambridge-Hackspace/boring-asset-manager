@@ -34,10 +34,10 @@
   const ready = $derived(pending.length > 0 && pending.every((e, i) => e.ready || (i > 0 && e.waiting)));
   const creates = $derived(pending.reduce((n, e) => n + (e.plan?.create ?? 0), 0));
   const label = $derived.by(() => {
-    if (pending.length > 1) return `Import ${pending.length} files in order`;
+    if (pending.length > 1) return `按顺序导入 ${pending.length} 个文件`;
     const p = pending[0]?.plan;
-    if (!p) return 'Import';
-    return p.create + p.update ? `Import ${p.create + p.update} ${p.create + p.update === 1 ? 'asset' : 'assets'}` : 'Import the links';
+    if (!p) return '导入';
+    return p.create + p.update ? `导入 ${p.create + p.update} 个资产` : '导入链接';
   });
 
   onMount(async () => {
@@ -60,13 +60,13 @@
     for (const f of files) {
       const kind = fileKind(f.name);
       if (kind === 'other') {
-        problems.push(`${f.name} is not taken: save it as an Excel workbook (.xlsx) or CSV.`);
+        problems.push(`${f.name} 无法导入：请保存为 Excel 工作簿（.xlsx）或 CSV 文件。`);
       } else if (kind === 'xlsx') {
         try {
           const { sheets } = await request<{ sheets: string[] }>('POST', '/assets/import/preview', importForm(f));
           for (const sheet of sheets ?? []) out.push(new ImportEntry(f, sheet));
         } catch (err) {
-          problems.push(`${f.name}: ${messageOf(err)}`);
+          problems.push(`${f.name}：${messageOf(err)}`);
         }
       } else {
         out.push(new ImportEntry(f));
@@ -84,7 +84,7 @@
     const read = await entriesOf(files);
     const room = MAX_FILES - entries.length;
     const left = read.entries.length - room;
-    if (left > 0) read.problems.push(`At most ${MAX_FILES} files or sheets are imported together; ${left === 1 ? 'one was' : `${left} were`} left out.`);
+    if (left > 0) read.problems.push(`同时最多导入 ${MAX_FILES} 个文件或工作表；已排除 ${left} 个。`);
     error = read.problems.join(' ');
     const added = read.entries.slice(0, Math.max(room, 0));
     entries = [...entries, ...added];
@@ -144,8 +144,8 @@
       for (const e of rest) e.skipped = true;
       if (queue.length > 1) {
         outcome = failed
-          ? `${done.length ? `Imported ${names(done)}. ` : 'Nothing was imported. '}${failed.name} was refused${rest.length ? `, so ${names(rest)} ${rest.length === 1 ? 'was' : 'were'} not imported` : ''}.`
-          : `Imported all ${done.length} files.`;
+          ? `${done.length ? `已导入 ${names(done)}。` : '未导入任何内容。'}${failed.name} 被拒绝${rest.length ? `，因此 ${names(rest)} 未导入` : ''}。`
+          : `已导入全部 ${done.length} 个文件。`;
       }
       if (canSpool) {
         rememberQueueNewLabels(userId, queueLabels);
@@ -153,7 +153,7 @@
         // says so here, and they can be added from the asset list.
         const created = done.flatMap((e) => e.result?.created_ids ?? []);
         if (queueLabels && created.length) {
-          spooled = await addToSpool({ asset_ids: created }).then(addedMessage, (err) => `The labels were not added to the print queue: ${messageOf(err)}`);
+          spooled = await addToSpool({ asset_ids: created }).then(addedMessage, (err) => `标签未加入打印队列：${messageOf(err)}`);
         }
       }
       // What was imported may resolve what the files after the refused one name.
@@ -164,22 +164,19 @@
   }
 </script>
 
-<h1 class="mb-2 text-2xl font-bold">Import assets</h1>
+<h1 class="mb-2 text-2xl font-bold">导入资产</h1>
 <p class="mb-4 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-  A CSV file, or a sheet of an Excel workbook, with one asset per row. Rows with an ID update that asset, and blank cells leave its values alone; rows
-  without one create new assets. Categories are paths such as <span class="font-mono">Tools &gt; Drills</span>,
-  separated by semicolons, and must already exist. Exporting from the asset list gives a file in this format. Nothing
-  is written until you import, and then either every row of a file is imported or none is.
+  CSV 文件，或 Excel 工作簿中的一张工作表，每行一个资产。带 ID 的行会更新该资产，空白单元格则保留其原有值；不带 ID 的行会创建新资产。分类是以分号分隔的路径，例如
+  <span class="font-mono">工具 &gt; 钻头</span>，并且必须已经存在。从资产列表导出会得到这种格式的文件。在你导入之前不会写入任何内容；导入时，一个文件的每一行要么全部导入，要么一行也不导入。
 </p>
 <p class="mb-4 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-  Several files are imported in the order listed, each on its own. A file that links to assets another creates goes after
-  it. If one is refused, the files after it are not imported.
+  多个文件按所列顺序逐个导入，每个文件各自独立。链接到另一个文件所创建资产的文件，应排在那个文件之后。如果其中一个文件被拒绝，它后面的文件将不会被导入。
 </p>
 
 <div
   class="mb-4 rounded border-2 border-dashed p-4 {dragging ? 'border-sky-500 bg-sky-50 dark:bg-sky-950' : 'border-zinc-300 dark:border-zinc-700'}"
   role="group"
-  aria-label="Files to import"
+  aria-label="要导入的文件"
   ondragover={(e) => {
     e.preventDefault();
     dragging = true;
@@ -187,9 +184,9 @@
   ondragleave={() => (dragging = false)}
   ondrop={drop}
 >
-  <label class="label" for="import-file">CSV file</label>
+  <label class="label" for="import-file">CSV 文件</label>
   <input id="import-file" type="file" accept={IMPORT_ACCEPT} multiple class="block min-h-11 py-2 text-sm" onchange={choose} disabled={busy} />
-  <p class="text-xs text-zinc-600 dark:text-zinc-400">Choose or drop up to {MAX_FILES} files: CSV, or Excel workbooks (.xlsx), each sheet an import of its own.</p>
+  <p class="text-xs text-zinc-600 dark:text-zinc-400">最多可选择或拖入 {MAX_FILES} 个文件：CSV，或 Excel 工作簿（.xlsx），每张工作表各作为一次独立导入。</p>
 </div>
 
 <ErrorMessage {error} />
@@ -212,14 +209,14 @@
 
 {#if pending.length && pending.every((e) => e.checked)}
   {#if canSpool && creates > 0}
-    <label class="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={queueLabels} /> Add the new assets’ labels to the print queue</label>
+    <label class="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={queueLabels} /> 将新增资产的标签加入打印队列</label>
   {/if}
   <button type="button" class="btn-primary mb-4" onclick={runImport} disabled={!ready || busy}>
-    {running ? 'Importing…' : label}
+    {running ? '正在导入…' : label}
   </button>
 {/if}
 
-{#if spooled}<p class="mt-1 text-sm">{spooled} <a class="underline" href="/spool">Open the print queue</a></p>{/if}
+{#if spooled}<p class="mt-1 text-sm">{spooled} <a class="underline" href="/spool">打开打印队列</a></p>{/if}
 {#if entries.length && !pending.length}
-  <p class="mt-1 text-sm"><a class="underline" href="/assets">Back to the assets</a></p>
+  <p class="mt-1 text-sm"><a class="underline" href="/assets">返回资产列表</a></p>
 {/if}

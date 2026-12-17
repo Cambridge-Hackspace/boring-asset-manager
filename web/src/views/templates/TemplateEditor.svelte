@@ -338,7 +338,7 @@
   async function importSVG(file: File) {
     notice = '';
     if (file.size > 1 << 20) {
-      notice = `${file.name} is larger than 1 MB.`;
+      notice = `${file.name} 超过 1 MB。`;
       return;
     }
     try {
@@ -347,7 +347,7 @@
       const res = await request<{ elements: TemplateElement[]; skipped: string[] }>('POST', '/templates/import-svg', { svg, box });
       editor.add(...res.elements);
       const n = res.elements.length;
-      notice = `Imported ${n} shape${n === 1 ? '' : 's'} from ${file.name}.` + (res.skipped.length ? ` Left out: ${res.skipped.join('; ')}.` : '');
+      notice = `已从 ${file.name} 导入 ${n} 个形状。` + (res.skipped.length ? `已忽略：${res.skipped.join('；')}。` : '');
     } catch (err) {
       notice = messageOf(err);
     }
@@ -373,7 +373,7 @@
         // ignore
       }
       if (isNew) navigate(`/templates/${encodeURIComponent(id)}/edit`, true);
-      else status = 'Saved.';
+      else status = '已保存。';
     } catch (err) {
       error = messageOf(err);
       if (err instanceof ApiError) problems = err.details;
@@ -390,7 +390,7 @@
   let saveAsName = $state('');
   function askSaveAs() {
     templateMenu = null;
-    saveAsName = doc.name ? `${doc.name} copy` : '';
+    saveAsName = doc.name ? `${doc.name} 副本` : '';
     saveAsDialog?.showModal();
   }
   async function saveAs(event: SubmitEvent) {
@@ -481,7 +481,7 @@
       const moves: Record<string, [number, number]> = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] };
       const [dx, dy] = moves[event.key] ?? [0, 0];
       event.preventDefault();
-      editor.begin('Move');
+      editor.begin('移动');
       editor.doc.elements = moveElements(doc, editor.selected, editor.elements(), dx, dy, step);
     }
   }
@@ -548,14 +548,22 @@
     const text = event.clipboardData?.getData('text/plain') ?? '';
     if (!text) return;
     event.preventDefault();
-    if (/<svg[\s>]/.test(text)) void importSVG(new File([text], 'the clipboard', { type: 'image/svg+xml' }));
+    if (/<svg[\s>]/.test(text)) void importSVG(new File([text], '剪贴板', { type: 'image/svg+xml' }));
     else editor.paste(text);
   }
 
   // Every action the editor has, for the action search: those that can be
   // taken now, named as their buttons and menus name them.
   let searching = $state(false);
-  const alignName = (a: Alignment) => `Align ${a === 'center' || a === 'middle' ? `${a}s` : `${a} edges`}`;
+  const alignNames: Record<Alignment, string> = {
+    left: '左边缘对齐',
+    center: '水平居中对齐',
+    right: '右边缘对齐',
+    top: '上边缘对齐',
+    middle: '垂直居中对齐',
+    bottom: '下边缘对齐',
+  };
+  const alignName = (a: Alignment) => alignNames[a];
   function commands(): Command[] {
     const any = editor.selected.length > 0;
     const several = editor.selected.length > 1;
@@ -564,53 +572,53 @@
     const all: (Command | false | null)[] = [
       ...(Object.keys(toolNames) as Tool[])
         .filter((t) => t !== 'path')
-        .map((t) => ({ name: `${toolNames[t]} tool`, keywords: 'tool draw add', run: () => (editor.tool = t) })),
-      { name: 'Add the NFC mark', keywords: 'nfc tag contactless symbol n-mark add', run: () => editor.add(newNFCMark(doc)) },
-      { name: 'Save', run: () => void save() },
-      { name: 'Save as…', keywords: 'copy duplicate clone new template', run: askSaveAs },
-      editor.canUndo && { name: 'Undo', keys: 'Ctrl+Z', run: () => editor.undo() },
-      editor.canRedo && { name: 'Redo', keys: 'Ctrl+Shift+Z', run: () => editor.redo() },
-      { name: 'Select all', keys: 'Ctrl+A', run: () => editor.selectAll() },
-      any && { name: 'Select none', keywords: 'deselect', keys: 'Ctrl+Shift+A', run: () => editor.deselect() },
-      any && { name: 'Copy', keys: 'Ctrl+C', run: () => void navigator.clipboard?.writeText(editor.copy()).catch(() => {}) },
-      !isNew && { name: 'Copy ID', keywords: 'api identifier template', run: () => void copyID() },
-      { name: 'Paste', keys: 'Ctrl+V', run: () => canvas?.paste() },
-      any && { name: 'Delete', keywords: 'remove erase', keys: 'Delete', run: () => editor.remove() },
-      several && !grouped && { name: 'Group', run: () => editor.group() },
-      grouped && { name: 'Ungroup', run: () => editor.ungroup() },
-      any && { name: editor.selected.every((i) => doc.elements[i]?.locked) ? 'Unlock' : 'Lock', run: () => editor.lockSelected() },
-      any && { name: 'Bring to front', keywords: 'raise top stacking order', run: () => editor.restack('front') },
-      any && { name: 'Bring forward', keywords: 'raise stacking order', run: () => editor.restack('forward') },
-      any && { name: 'Send backward', keywords: 'lower stacking order', run: () => editor.restack('backward') },
-      any && { name: 'Send to back', keywords: 'lower bottom stacking order', run: () => editor.restack('back') },
-      any && { name: 'Turn 90° left', keywords: 'rotate', run: () => editor.turn(-90) },
-      any && { name: 'Turn 90° right', keywords: 'rotate', run: () => editor.turn(90) },
-      any && { name: 'Flip across', keywords: 'mirror horizontal', run: () => editor.flip(true) },
-      any && { name: 'Flip down', keywords: 'mirror vertical', run: () => editor.flip(false) },
-      single?.type === 'shape' && (single.shape === 'polygon' || single.shape === 'path') && { name: 'Edit points', keywords: 'nodes', run: () => (editor.editingPoints = editor.selected[0]!) },
+        .map((t) => ({ name: `${toolNames[t]}工具`, keywords: '工具 绘制 添加', run: () => (editor.tool = t) })),
+      { name: '添加 NFC 标记', keywords: 'nfc 标签 非接触 符号 标记 添加', run: () => editor.add(newNFCMark(doc)) },
+      { name: '保存', run: () => void save() },
+      { name: '另存为…', keywords: '副本 复制 克隆 新建 模板', run: askSaveAs },
+      editor.canUndo && { name: '撤销', keys: 'Ctrl+Z', run: () => editor.undo() },
+      editor.canRedo && { name: '重做', keys: 'Ctrl+Shift+Z', run: () => editor.redo() },
+      { name: '全选', keys: 'Ctrl+A', run: () => editor.selectAll() },
+      any && { name: '取消选择', keywords: '取消选择', keys: 'Ctrl+Shift+A', run: () => editor.deselect() },
+      any && { name: '复制', keys: 'Ctrl+C', run: () => void navigator.clipboard?.writeText(editor.copy()).catch(() => {}) },
+      !isNew && { name: '复制 ID', keywords: 'api 标识符 模板', run: () => void copyID() },
+      { name: '粘贴', keys: 'Ctrl+V', run: () => canvas?.paste() },
+      any && { name: '删除', keywords: '移除 清除', keys: 'Delete', run: () => editor.remove() },
+      several && !grouped && { name: '编组', run: () => editor.group() },
+      grouped && { name: '取消编组', run: () => editor.ungroup() },
+      any && { name: editor.selected.every((i) => doc.elements[i]?.locked) ? '解锁' : '锁定', run: () => editor.lockSelected() },
+      any && { name: '置于顶层', keywords: '上移 顶层 堆叠顺序', run: () => editor.restack('front') },
+      any && { name: '上移一层', keywords: '上移 堆叠顺序', run: () => editor.restack('forward') },
+      any && { name: '下移一层', keywords: '下移 堆叠顺序', run: () => editor.restack('backward') },
+      any && { name: '置于底层', keywords: '下移 底层 堆叠顺序', run: () => editor.restack('back') },
+      any && { name: '向左旋转 90°', keywords: '旋转', run: () => editor.turn(-90) },
+      any && { name: '向右旋转 90°', keywords: '旋转', run: () => editor.turn(90) },
+      any && { name: '水平翻转', keywords: '镜像 水平', run: () => editor.flip(true) },
+      any && { name: '垂直翻转', keywords: '镜像 垂直', run: () => editor.flip(false) },
+      single?.type === 'shape' && (single.shape === 'polygon' || single.shape === 'path') && { name: '编辑节点', keywords: '节点', run: () => (editor.editingPoints = editor.selected[0]!) },
       ...(['left', 'center', 'right', 'top', 'middle', 'bottom'] as Alignment[]).flatMap((a) => [
-        several && { name: alignName(a), keywords: 'line up arrange', run: () => editor.arrange({ align: a }, false) },
-        any && { name: `${alignName(a)} to the label`, keywords: 'line up arrange', run: () => editor.arrange({ align: a }, true) },
+        several && { name: alignName(a), keywords: '对齐 排列', run: () => editor.arrange({ align: a }, false) },
+        any && { name: `${alignName(a)}（以标签为基准）`, keywords: '对齐 排列', run: () => editor.arrange({ align: a }, true) },
       ]),
-      editor.selected.length > 2 && { name: 'Distribute across', keywords: 'spread space evenly arrange', run: () => editor.arrange({ distribute: 'across' }, false) },
-      editor.selected.length > 2 && { name: 'Distribute down', keywords: 'spread space evenly arrange', run: () => editor.arrange({ distribute: 'down' }, false) },
-      { name: 'Zoom in', keys: '+', run: () => editor.zoomStep(true) },
-      { name: 'Zoom out', keys: '-', run: () => editor.zoomStep(false) },
-      { name: 'Zoom to 100%', keywords: 'actual dots pixels', keys: '1', run: () => editor.setZoom(100) },
-      { name: 'Fit the label', keywords: 'zoom view', keys: '2', run: () => editor.fit() },
-      { name: 'Fit the width', keywords: 'zoom view', keys: '3', run: () => editor.fitWidth() },
-      { name: editor.printSize ? 'Show dots, not print size' : 'Show print size', keywords: 'zoom real physical', run: () => editor.setPrintSize(!editor.printSize) },
-      { name: editor.canvasOnly ? 'Show the panels' : 'Hide everything but the label', keywords: 'canvas only fullscreen', keys: 'Tab', run: () => setCanvasOnly(!editor.canvasOnly) },
-      { name: editor.guidesShown ? 'Hide guides' : 'Show guides', run: () => editor.setGuidesShown(!editor.guidesShown) },
-      { name: editor.guidesLocked ? 'Unlock guides' : 'Lock guides', run: () => editor.setGuidesLocked(!editor.guidesLocked) },
+      editor.selected.length > 2 && { name: '横向均匀分布', keywords: '均匀分布 间距 排列', run: () => editor.arrange({ distribute: 'across' }, false) },
+      editor.selected.length > 2 && { name: '纵向均匀分布', keywords: '均匀分布 间距 排列', run: () => editor.arrange({ distribute: 'down' }, false) },
+      { name: '放大', keys: '+', run: () => editor.zoomStep(true) },
+      { name: '缩小', keys: '-', run: () => editor.zoomStep(false) },
+      { name: '缩放至 100%', keywords: '实际 点阵 像素', keys: '1', run: () => editor.setZoom(100) },
+      { name: '适应标签', keywords: '缩放 视图', keys: '2', run: () => editor.fit() },
+      { name: '适应宽度', keywords: '缩放 视图', keys: '3', run: () => editor.fitWidth() },
+      { name: editor.printSize ? '显示点阵（而非打印尺寸）' : '显示打印尺寸', keywords: '缩放 实际 物理尺寸', run: () => editor.setPrintSize(!editor.printSize) },
+      { name: editor.canvasOnly ? '显示面板' : '仅显示标签', keywords: '仅画布 全屏', keys: 'Tab', run: () => setCanvasOnly(!editor.canvasOnly) },
+      { name: editor.guidesShown ? '隐藏参考线' : '显示参考线', run: () => editor.setGuidesShown(!editor.guidesShown) },
+      { name: editor.guidesLocked ? '解锁参考线' : '锁定参考线', run: () => editor.setGuidesLocked(!editor.guidesLocked) },
       ...(['grid', 'guides', 'elements', 'label'] as const).map((what) => ({
-        name: `${editor.snapTo[what] ? 'Stop snapping' : 'Snap'} to ${what === 'elements' ? 'other elements' : `the ${what}`}`,
-        keywords: 'snapping',
+        name: `${editor.snapTo[what] ? '停止吸附到' : '吸附到'}${{ grid: '网格', guides: '参考线', elements: '其他元素', label: '标签' }[what]}`,
+        keywords: '吸附',
         run: () => editor.setSnap(what, !editor.snapTo[what]),
       })),
-      { name: editor.snapAngles ? 'Stop snapping turns to 45°' : 'Snap turns to 45°', keywords: 'snapping rotate angle', run: () => editor.setSnapAngles(!editor.snapAngles) },
-      { name: 'Turn the label left', keywords: 'rotate orientation template', run: () => editor.apply(turnTemplate(doc, false), 'Turn the label left') },
-      { name: 'Turn the label right', keywords: 'rotate orientation template', run: () => editor.apply(turnTemplate(doc, true), 'Turn the label right') },
+      { name: editor.snapAngles ? '停止将旋转吸附到 45°' : '将旋转吸附到 45°', keywords: '吸附 旋转 角度', run: () => editor.setSnapAngles(!editor.snapAngles) },
+      { name: '向左旋转标签', keywords: '旋转 方向 模板', run: () => editor.apply(turnTemplate(doc, false), '向左旋转标签') },
+      { name: '向右旋转标签', keywords: '旋转 方向 模板', run: () => editor.apply(turnTemplate(doc, true), '向右旋转标签') },
     ];
     return all.filter((c): c is Command => Boolean(c));
   }
@@ -625,21 +633,21 @@
   }
   const templateMenuItems = $derived<MenuItem[]>([
     // As a drawing program's File menu has it.
-    { label: 'Save as…', run: askSaveAs, disabled: saving },
+    { label: '另存为…', run: askSaveAs, disabled: saving },
     'separator',
     // The API names a template by its ID (#171), which it has once saved.
-    { label: 'Copy ID', run: () => void copyID(), disabled: isNew },
+    { label: '复制 ID', run: () => void copyID(), disabled: isNew },
     'separator',
-    { label: 'Find an action… (Ctrl+Enter)', run: () => (searching = true) },
+    { label: '查找操作…（Ctrl+Enter）', run: () => (searching = true) },
   ]);
   async function copyID() {
     error = status = '';
     try {
       await navigator.clipboard.writeText(doc.id);
-      status = `Copied the ID of ${doc.name || 'this template'}.`;
+      status = `已复制 ${doc.name || '此模板'} 的 ID。`;
     } catch {
       // Not allowed, or no clipboard here: it can still be copied from this.
-      error = `The ID could not be copied. It is ${doc.id}.`;
+      error = `无法复制 ID。ID 为 ${doc.id}。`;
     }
   }
 
@@ -692,39 +700,39 @@
     setPanels(to);
   }
 
-  const title = $derived(isNew ? 'New template' : doc.name || routeId);
+  const title = $derived(isNew ? '新建模板' : doc.name || routeId);
 </script>
 
 <svelte:window onkeydown={keydown} oncopy={copying} onpaste={pasting} />
 
 {#if loading}
-  <p role="status" class="p-4 text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+  <p role="status" class="p-4 text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
 {:else}
   <!-- On a phone, the parts stack and the page scrolls: tools, label, panels. -->
   <div data-dense class="flex flex-col bg-white text-zinc-900 md:h-full dark:bg-zinc-950 dark:text-zinc-100">
     <!-- Canvas only hides the rest, keeping it as it was, not removing it. -->
     <div class="contents" hidden={editor.canvasOnly}>
       <div class="flex h-11 shrink-0 items-center gap-2 border-b border-zinc-200 px-2 dark:border-zinc-800">
-        <nav aria-label="Breadcrumb"><a class="text-sm hover:underline" href="/templates">Templates</a></nav>
+        <nav aria-label="面包屑导航"><a class="text-sm hover:underline" href="/templates">模板</a></nav>
         <span aria-hidden="true" class="text-zinc-400">/</span>
         <h1 class="min-w-0 truncate text-sm font-semibold">{title}</h1>
-        {#if dirty}<span class="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">Unsaved changes</span>{/if}
+        {#if dirty}<span class="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">有未保存的更改</span>{/if}
         <div class="ml-auto flex items-center gap-0.5">
-          <button type="button" class="icon-btn" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!editor.canUndo} onclick={() => editor.undo()}><Icon name="undo" size={16} /></button>
-          <button type="button" class="icon-btn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!editor.canRedo} onclick={() => editor.redo()}><Icon name="redo" size={16} /></button>
-          <button type="button" class="icon-btn" aria-label="Canvas only" title="Hide everything but the label (Tab)" onclick={() => setCanvasOnly(true)}><Icon name="expand" size={16} /></button>
+          <button type="button" class="icon-btn" aria-label="撤销" title="撤销 (Ctrl+Z)" disabled={!editor.canUndo} onclick={() => editor.undo()}><Icon name="undo" size={16} /></button>
+          <button type="button" class="icon-btn" aria-label="重做" title="重做 (Ctrl+Shift+Z)" disabled={!editor.canRedo} onclick={() => editor.redo()}><Icon name="redo" size={16} /></button>
+          <button type="button" class="icon-btn" aria-label="仅画布" title="隐藏除标签外的所有内容 (Tab)" onclick={() => setCanvasOnly(true)}><Icon name="expand" size={16} /></button>
           <!-- Pressed while open, it closes the menu, rather than the press outside closing it and the click opening it again. -->
           <button
             type="button"
             class="icon-btn"
-            aria-label="Template menu"
-            title="Template menu"
+            aria-label="模板菜单"
+            title="模板菜单"
             aria-haspopup="menu"
             aria-expanded={templateMenu !== null}
             onpointerdown={(e) => templateMenu && e.stopPropagation()}
             onclick={openTemplateMenu}><Icon name="menu" size={16} /></button
           >
-          <button type="button" class="btn-primary ml-2 px-3 py-1" onclick={save} disabled={saving || (!dirty && !isNew)}>{saving ? 'Saving…' : 'Save'}</button>
+          <button type="button" class="btn-primary ml-2 px-3 py-1" onclick={save} disabled={saving || (!dirty && !isNew)}>{saving ? '正在保存…' : '保存'}</button>
         </div>
       </div>
 
@@ -732,9 +740,9 @@
         <div class="shrink-0 space-y-1 border-b border-zinc-200 px-3 py-1.5 text-xs dark:border-zinc-800">
           {#if draft}
             <div class="flex flex-wrap items-center gap-2 text-amber-900 dark:text-amber-200" role="status">
-              Unsaved changes from {new Date(draft.at).toLocaleString()} were kept in this browser.
-              <button type="button" class="btn-sm" onclick={restoreDraft}>Restore them</button>
-              <button type="button" class="btn-sm" onclick={discardDraft}>Discard them</button>
+              此浏览器保留了 {new Date(draft.at).toLocaleString()} 的未保存更改。
+              <button type="button" class="btn-sm" onclick={restoreDraft}>恢复这些更改</button>
+              <button type="button" class="btn-sm" onclick={discardDraft}>放弃这些更改</button>
             </div>
           {/if}
           {#if error}<p class="error-text text-xs" role="alert">{error}</p>{/if}
@@ -752,7 +760,7 @@
     </div>
 
     <div bind:clientWidth={rowWidth} class="flex min-h-0 flex-1 flex-col md:flex-row {resizing ? 'cursor-col-resize select-none' : ''}">
-      <aside bind:offsetWidth={toolboxWidth} hidden={editor.canvasOnly} class="relative shrink-0 overflow-y-auto overscroll-contain border-b border-zinc-200 bg-zinc-50 md:border-r md:border-b-0 dark:border-zinc-800 dark:bg-zinc-900" aria-label="Toolbox">
+      <aside bind:offsetWidth={toolboxWidth} hidden={editor.canvasOnly} class="relative shrink-0 overflow-y-auto overscroll-contain border-b border-zinc-200 bg-zinc-50 md:border-r md:border-b-0 dark:border-zinc-800 dark:bg-zinc-900" aria-label="工具箱">
           <Toolbox onadd={addCentered} onimport={importSVG} />
       </aside>
       <div class="relative h-[55dvh] min-w-0 md:h-auto md:flex-1">
@@ -771,7 +779,7 @@
           <button
             type="button"
             class="absolute top-2 right-2 rounded bg-zinc-900/70 px-2 py-1 text-xs text-white transition-opacity duration-500 hover:opacity-100 focus:opacity-100 {showLeaveHint ? 'opacity-100' : 'opacity-0'}"
-            onclick={() => setCanvasOnly(false)}>Canvas only. Press Tab, or here, to show everything.</button
+            onclick={() => setCanvasOnly(false)}>仅画布模式。按 Tab 或点击此处显示全部内容。</button
           >
         {/if}
       </div>
@@ -782,13 +790,13 @@
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize panels"
+          aria-label="调整面板宽度"
           aria-controls="editor-panels"
           aria-valuemin={PANELS_MIN}
           aria-valuemax={PANELS_MAX}
           aria-valuenow={panelsWidth}
           tabindex="0"
-          title="Drag to resize the panels; double-click to reset"
+          title="拖动以调整面板宽度；双击以重置"
           class="absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize touch-none outline-none hover:bg-sky-500/40 focus-visible:bg-sky-500/60 {resizing ? 'bg-sky-500/60' : ''}"
           onpointerdown={resizeDown}
           onpointermove={resizeMove}
@@ -798,20 +806,20 @@
           onkeydown={resizeKey}
         ></div>
       </div>
-      <aside id="editor-panels" hidden={editor.canvasOnly} style:--panels-width="{panelsWidth}px" class="relative w-full shrink-0 border-t border-zinc-200 md:w-(--panels-width) md:overflow-y-auto md:overscroll-contain md:border-t-0 md:border-l bg-white dark:border-zinc-800 dark:bg-zinc-950" aria-label="Panels">
+      <aside id="editor-panels" hidden={editor.canvasOnly} style:--panels-width="{panelsWidth}px" class="relative w-full shrink-0 border-t border-zinc-200 md:w-(--panels-width) md:overflow-y-auto md:overscroll-contain md:border-t-0 md:border-l bg-white dark:border-zinc-800 dark:bg-zinc-950" aria-label="面板">
           <Dock
             panels={[
               // Layers above Properties, which grows as something is
               // selected, so the list does not move under the pointer.
-              { id: 'overview', title: 'Overview', content: overview },
-              { id: 'layers', title: 'Layers', summary: summaries.layers, content: layers },
-              { id: 'properties', title: 'Properties', summary: summaries.properties, content: properties },
-              { id: 'arrange', title: 'Arrange', content: arrange },
-              { id: 'history', title: 'History', summary: summaries.history, content: history },
-              { id: 'grid', title: 'Grid and guides', summary: summaries.grid, content: gridAndGuides },
-              { id: 'label', title: 'Label', summary: summaries.label, content: label },
-              { id: 'printer', title: 'Printer', content: printer },
-              { id: 'preview', title: 'Preview data', content: preview },
+              { id: 'overview', title: '概览', content: overview },
+              { id: 'layers', title: '图层', summary: summaries.layers, content: layers },
+              { id: 'properties', title: '属性', summary: summaries.properties, content: properties },
+              { id: 'arrange', title: '排列', content: arrange },
+              { id: 'history', title: '历史记录', summary: summaries.history, content: history },
+              { id: 'grid', title: '网格和参考线', summary: summaries.grid, content: gridAndGuides },
+              { id: 'label', title: '标签', summary: summaries.label, content: label },
+              { id: 'printer', title: '打印机', content: printer },
+              { id: 'preview', title: '预览数据', content: preview },
             ]}
           />
       </aside>
@@ -821,22 +829,22 @@
   </div>
   <dialog bind:this={saveAsDialog} class="m-auto rounded-lg border border-zinc-300 bg-white p-4 text-sm text-zinc-900 backdrop:bg-black/40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" aria-labelledby="save-as-heading">
     <form class="space-y-3" onsubmit={saveAs}>
-      <h2 id="save-as-heading" class="font-semibold">Save as a new template</h2>
+      <h2 id="save-as-heading" class="font-semibold">另存为新模板</h2>
       <p class="max-w-sm text-xs text-zinc-600 dark:text-zinc-400">
-        What the editor shows now, changes not yet saved included, becomes a new template, which opens here. {isNew ? '' : `“${doc.name}” stays as it was last saved.`}
+        编辑器当前显示的内容（包括尚未保存的更改）将成为一个新模板，并在此处打开。{isNew ? '' : `“${doc.name}”保持为上次保存时的状态。`}
       </p>
       <label class="block text-xs" for="save-as-name">
-        Name of the copy
+        副本名称
         <input id="save-as-name" class="input-sm mt-1 w-full" bind:value={saveAsName} required />
       </label>
       <div class="flex gap-2">
-        <button type="submit" class="btn-sm" disabled={saving}>Save the copy</button>
-        <button type="button" class="btn-sm" onclick={() => saveAsDialog?.close()}>Cancel</button>
+        <button type="submit" class="btn-sm" disabled={saving}>保存副本</button>
+        <button type="button" class="btn-sm" onclick={() => saveAsDialog?.close()}>取消</button>
       </div>
     </form>
   </dialog>
   {#if templateMenu}
-    <ContextMenu x={templateMenu.x} y={templateMenu.y} label="Template" items={templateMenuItems} onclose={() => (templateMenu = null)} />
+    <ContextMenu x={templateMenu.x} y={templateMenu.y} label="模板" items={templateMenuItems} onclose={() => (templateMenu = null)} />
   {/if}
   {#if searching}
     <CommandSearch commands={commands()} onclose={() => (searching = false)} />

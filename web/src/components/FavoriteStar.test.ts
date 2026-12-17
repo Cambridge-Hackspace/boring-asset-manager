@@ -29,7 +29,7 @@ describe('FavoriteStar', () => {
       'DELETE /auth/me/favorites/asset/a1': () => ({ status: 204 }),
     });
     render(FavoriteStar, { kind: 'asset', id: 'a1', name: 'Bandsaw' });
-    const star = screen.getByRole('button', { name: 'Favorite Bandsaw' });
+    const star = screen.getByRole('button', { name: '收藏 Bandsaw' });
     expect(star.getAttribute('aria-pressed')).toBe('false');
 
     await fireEvent.click(star);
@@ -47,7 +47,7 @@ describe('FavoriteStar', () => {
   it('shows a favorite already starred as pressed, and is not there signed out', async () => {
     fakeApi({ 'GET /auth/me/favorites': () => ({ favorites: [fav({ kind: 'report', id: 'r1', name: 'Everything' })] }) });
     render(FavoriteStar, { kind: 'report', id: 'r1', name: 'Everything' });
-    const star = screen.getByRole('button', { name: 'Favorite Everything' });
+    const star = screen.getByRole('button', { name: '收藏 Everything' });
     await vi.waitFor(() => expect(star.getAttribute('aria-pressed')).toBe('true'));
     cleanup();
 
@@ -62,7 +62,7 @@ describe('FavoriteStar', () => {
       'PUT /auth/me/favorites/asset/a1': () => ({ status: 404, body: { error: 'Nothing to star: it is not there, or you cannot see it' } }),
     });
     render(FavoriteStar, { kind: 'asset', id: 'a1', name: 'Bandsaw' });
-    await fireEvent.click(screen.getByRole('button', { name: 'Favorite Bandsaw' }));
+    await fireEvent.click(screen.getByRole('button', { name: '收藏 Bandsaw' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Nothing to star: it is not there, or you cannot see it');
   });
 });
@@ -82,8 +82,8 @@ describe('Home', () => {
       'GET /loans': () => ({ loans: [] }),
     });
     render(Home, { params: {} });
-    const card = await screen.findByRole('region', { name: 'Favorites' });
-    expect(within(card).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Assets', 'Categories', 'Flows']);
+      const card = await screen.findByRole('region', { name: '收藏' });
+      expect(within(card).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['资产', '分类', '流程']);
     const links = within(card).getAllByRole('link');
     expect(links.map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
       ['Bandsaw', '/assets/a1'],
@@ -96,7 +96,7 @@ describe('Home', () => {
   it('says how to add favorites when there are none', async () => {
     fakeApi({ 'GET /auth/me/favorites': () => ({ favorites: [] }), 'GET /loans': () => ({ loans: [] }) });
     render(Home, { params: {} });
-    const card = await screen.findByRole('region', { name: 'Favorites' });
-    expect(card.textContent).toContain('Star an asset, category, report or flow on its page to find it here.');
+      const card = await screen.findByRole('region', { name: '收藏' });
+      expect(card.textContent).toContain('在资产、分类、报表或流程的页面上点星标，它们就会出现在这里。');
   });
 });

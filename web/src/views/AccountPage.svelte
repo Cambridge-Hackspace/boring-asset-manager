@@ -31,7 +31,7 @@
     try {
       session.user = (await request<{ user: User }>('PUT', '/auth/name', { name })).user;
       name = session.user.name;
-      nameStatus = 'Name saved.';
+      nameStatus = '姓名已保存。';
     } catch (err) {
       nameError = messageOf(err);
     }
@@ -44,7 +44,7 @@
     emailError = emailStatus = '';
     try {
       session.user = (await request<{ user: User }>('PUT', '/auth/email', { notifications: on })).user;
-      emailStatus = on ? 'Email sent to your roles will reach you.' : 'Email sent to your roles will no longer reach you.';
+      emailStatus = on ? '发送给你所拥有角色的邮件会送达你。' : '发送给你所拥有角色的邮件将不再送达你。';
     } catch (err) {
       emailError = messageOf(err);
     }
@@ -54,7 +54,7 @@
     emailError = emailStatus = '';
     try {
       session.user = (await request<{ user: User }>('PUT', '/auth/loan-reminders', { reminders: on })).user;
-      emailStatus = on ? 'You will be reminded of your loans.' : 'You will no longer be reminded of your loans.';
+      emailStatus = on ? '你将会收到借用物品的提醒邮件。' : '你将不再收到借用物品的提醒邮件。';
     } catch (err) {
       emailError = messageOf(err);
     }
@@ -64,7 +64,7 @@
     emailError = emailStatus = '';
     try {
       session.user = (await request<{ user: User }>('PUT', '/auth/mention-emails', { mentions: on })).user;
-      emailStatus = on ? 'You will be emailed when someone mentions you.' : 'You will no longer be emailed when someone mentions you.';
+      emailStatus = on ? '有人提及你时，系统会给你发送邮件。' : '有人提及你时，系统将不再给你发送邮件。';
     } catch (err) {
       emailError = messageOf(err);
     }
@@ -86,7 +86,7 @@
     const direct = choice === 'on' ? true : choice === 'off' ? false : null;
     try {
       session.user = (await request<{ user: User }>('PUT', '/auth/search-direct', { direct })).user;
-      searchStatus = 'Saved.';
+      searchStatus = '已保存。';
     } catch (err) {
       searchError = messageOf(err);
     }
@@ -105,13 +105,13 @@
     event.preventDefault();
     error = status = '';
     if (next !== confirm) {
-      error = 'The new passwords do not match.';
+      error = '两次输入的新密码不一致。';
       return;
     }
     busy = true;
     try {
       await request('PUT', '/auth/password', { current_password: current, new_password: next });
-      status = 'Password changed. You are still signed in here; other sessions were signed out.';
+      status = '密码已更改。你仍在这里保持登录；其他会话已退出登录。';
       current = next = confirm = '';
     } catch (err) {
       error = messageOf(err);
@@ -121,24 +121,24 @@
   }
 </script>
 
-<PageHeader title="Your account">
-  {#snippet lede()}Signed in as <strong>{session.user?.email}</strong>.{/snippet}
+<PageHeader title="你的账号">
+  {#snippet lede()}已登录为 <strong>{session.user?.email}</strong>。{/snippet}
 </PageHeader>
 
 <!-- What you may do and your assistants; beside them, what you can change. -->
 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
   <div class="space-y-6">
     <section class="card space-y-3" aria-labelledby="allowed-heading">
-      <h2 id="allowed-heading" class="text-lg font-semibold">What you may do</h2>
+      <h2 id="allowed-heading" class="text-lg font-semibold">你可以做什么</h2>
       <p class="text-sm">
-        {#if session.roles.length}Your roles: <strong>{session.roles.map((r) => describeAssignment(r, session.roleScopes[r] ?? [])).join(', ')}</strong>.{:else}You hold no roles yet.{/if}
-        Whoever manages users here can change them.
+        {#if session.roles.length}你的角色：<strong>{session.roles.map((r) => describeAssignment(r, session.roleScopes[r] ?? [])).join('、')}</strong>。{:else}你还没有任何角色。{/if}
+        本处的用户管理员可以更改它们。
       </p>
       {#if describeHeld(session.permissions).length}
         <ul class="space-y-1 text-sm">
           {#each describeHeld(session.permissions) as p (p.label)}
             <li>
-              <strong>{p.label}</strong>{#if p.where.length}{' '}<span class="text-zinc-600 dark:text-zinc-400">(in {p.where.map((w) => (w === 'public' ? 'what is public' : w)).join(', ')})</span>{/if}:
+              <strong>{p.label}</strong>{#if p.where.length}{' '}<span class="text-zinc-600 dark:text-zinc-400">（范围：{p.where.map((w) => (w === 'public' ? '公开内容' : w)).join('、')}）</span>{/if}：
               {p.description}
             </li>
           {/each}
@@ -152,19 +152,19 @@
 
   <div class="space-y-6">
     <form class="card space-y-4" onsubmit={rename}>
-      <h2 class="text-lg font-semibold">Name</h2>
+      <h2 class="text-lg font-semibold">姓名</h2>
       <div>
-        <label class="label" for="own-name">Your name</label>
+        <label class="label" for="own-name">你的姓名</label>
         <input id="own-name" class="input" required maxlength="255" autocomplete="name" aria-describedby="own-name-help" bind:value={name} />
-        <p id="own-name-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">How others see you, such as in asset history; they never see your email. You still sign in with your email.</p>
+        <p id="own-name-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">其他人会这样看到你，例如在资产历史记录中；他们永远看不到你的邮箱。你仍然使用邮箱登录。</p>
       </div>
       <ErrorMessage error={nameError} />
       {#if nameStatus}<p class="text-sm text-green-700 dark:text-green-400" role="status">{nameStatus}</p>{/if}
-      <button type="submit" class="btn-secondary">Save name</button>
+      <button type="submit" class="btn-secondary">保存姓名</button>
     </form>
 
     <section class="card space-y-3" aria-labelledby="email-heading">
-      <h2 id="email-heading" class="text-lg font-semibold">Email</h2>
+      <h2 id="email-heading" class="text-lg font-semibold">邮箱</h2>
       <label class="flex items-start gap-2 text-sm">
         <input
           type="checkbox"
@@ -173,9 +173,9 @@
           aria-describedby="email-help"
           onchange={(event) => setEmail(event.currentTarget.checked)}
         />
-        <span>Send me email that notification channels send to my roles</span>
+        <span>接收通知渠道发送给我所属角色的邮件</span>
       </label>
-      <p id="email-help" class="text-xs text-zinc-600 dark:text-zinc-400">Sent to {session.user?.email}. A channel that names your address itself still reaches you.</p>
+      <p id="email-help" class="text-xs text-zinc-600 dark:text-zinc-400">发送至 {session.user?.email}。如果某个渠道明确写明了你的地址，它仍然会送达你。</p>
       <label class="flex items-start gap-2 text-sm">
         <input
           type="checkbox"
@@ -184,9 +184,9 @@
           aria-describedby="reminders-help"
           onchange={(event) => setReminders(event.currentTarget.checked)}
         />
-        <span>Remind me of what I borrow, before it is due and once it is overdue</span>
+        <span>在借用物品到期前，以及逾期后，提醒我应归还的物品</span>
       </label>
-      <p id="reminders-help" class="text-xs text-zinc-600 dark:text-zinc-400">When the space sends loan reminders.</p>
+      <p id="reminders-help" class="text-xs text-zinc-600 dark:text-zinc-400">当空间发送借用提醒时。</p>
       <label class="flex items-start gap-2 text-sm">
         <input
           type="checkbox"
@@ -195,26 +195,26 @@
           aria-describedby="mentions-help"
           onchange={(event) => setMentions(event.currentTarget.checked)}
         />
-        <span>Email me when a comment mentions me</span>
+        <span>有人评论提及我时，给我发送邮件</span>
       </label>
-      <p id="mentions-help" class="text-xs text-zinc-600 dark:text-zinc-400">Only about what you can see.</p>
+      <p id="mentions-help" class="text-xs text-zinc-600 dark:text-zinc-400">仅限你可以看到的内容。</p>
       <ErrorMessage error={emailError} />
       {#if emailStatus}<p class="text-sm text-green-700 dark:text-green-400" role="status">{emailStatus}</p>{/if}
     </section>
 
     {#if session.can('assets.read')}
       <section class="card space-y-2" aria-labelledby="search-heading">
-        <h2 id="search-heading" class="text-lg font-semibold">Searching</h2>
+        <h2 id="search-heading" class="text-lg font-semibold">搜索</h2>
         <div>
-          <label class="label" for="search-direct">When a search finds exactly one thing</label>
+          <label class="label" for="search-direct">当搜索恰好找到一个结果时</label>
           <select id="search-direct" class="input w-auto" value={directChoice} aria-describedby="search-direct-help" onchange={(event) => setDirect(event.currentTarget.value)}>
-            <option value="instance">As the space chooses{instanceDirect === null ? '' : instanceDirect ? ': open it' : ': list it'}</option>
-            <option value="on">Open it straight away</option>
-            <option value="off">List it</option>
+            <option value="instance">遵循空间的设置{instanceDirect === null ? '' : instanceDirect ? '：打开它' : '：列出它'}</option>
+            <option value="on">立即打开它</option>
+            <option value="off">列出它</option>
           </select>
         </div>
         <p id="search-direct-help" class="text-xs text-zinc-600 dark:text-zinc-400">
-          It opens on its scan page where one is set up for it, or its own page. The page leads back to all the results.
+          如果为该物品设置了扫描页面，就打开其扫描页面；否则打开它自己的页面。该页面可以返回所有搜索结果。
         </p>
         <ErrorMessage error={searchError} />
         {#if searchStatus}<p class="text-sm text-green-700 dark:text-green-400" role="status">{searchStatus}</p>{/if}
@@ -223,34 +223,34 @@
 
     {#if session.can('assets.read')}
       <section class="card space-y-2" aria-labelledby="offline-heading">
-        <h2 id="offline-heading" class="text-lg font-semibold">Offline</h2>
+        <h2 id="offline-heading" class="text-lg font-semibold">离线</h2>
         <p class="text-sm">
-          {offline.copy ? 'This device keeps a copy of what you can see, to use with no signal.' : 'This device keeps no copy to use with no signal.'}
-          <a class="inline-flex min-h-11 items-center underline" href="/offline">The offline copy</a>
+          {offline.copy ? '此设备保留了一份你可以查看的内容的副本，以便在没有网络信号时使用。' : '此设备没有保留可在无网络信号时使用的副本。'}
+          <a class="inline-flex min-h-11 items-center underline" href="/offline">离线副本</a>
         </p>
       </section>
     {/if}
 
     {#if passwordsOn}
     <form class="card space-y-4" onsubmit={change}>
-      <h2 class="text-lg font-semibold">Change password</h2>
+      <h2 class="text-lg font-semibold">更改密码</h2>
       <div>
-        <label class="label" for="current-password">Current password</label>
+        <label class="label" for="current-password">当前密码</label>
         <input id="current-password" class="input" type="password" required autocomplete="current-password" bind:value={current} />
       </div>
       <div>
-        <label class="label" for="new-password">New password</label>
+        <label class="label" for="new-password">新密码</label>
         <input id="new-password" class="input" type="password" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="new-password-help" bind:value={next} />
-        <p id="new-password-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">8-72 characters.</p>
+        <p id="new-password-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">8-72 个字符。</p>
       </div>
       <div>
-        <label class="label" for="confirm-password">Repeat new password</label>
+        <label class="label" for="confirm-password">重复新密码</label>
         <input id="confirm-password" class="input" type="password" required autocomplete="new-password" aria-invalid={mismatch} aria-describedby={mismatch ? 'mismatch' : undefined} bind:value={confirm} />
-        {#if mismatch}<p id="mismatch" class="error-text mt-1">Does not match.</p>{/if}
+        {#if mismatch}<p id="mismatch" class="error-text mt-1">两次输入不一致。</p>{/if}
       </div>
       <ErrorMessage {error} />
       {#if status}<p class="text-sm text-green-700 dark:text-green-400" role="status">{status}</p>{/if}
-      <button type="submit" class="btn-primary" disabled={busy}>Change password</button>
+      <button type="submit" class="btn-primary" disabled={busy}>更改密码</button>
     </form>
     {/if}
 

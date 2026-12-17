@@ -53,7 +53,7 @@
     try {
       if (editing) await request('PUT', `/relation-types/${encodeURIComponent(editing)}`, body);
       else await request('POST', '/relation-types', body);
-      status = `Saved ${draft.name.trim()}.`;
+      status = `已保存 ${draft.name.trim()}。`;
       editing = null;
       await load();
     } catch (err) {
@@ -65,7 +65,7 @@
     error = status = '';
     try {
       await request('DELETE', `/relation-types/${encodeURIComponent(t.id)}`);
-      status = `Deleted ${t.name}.`;
+      status = `已删除 ${t.name}。`;
       await load();
     } catch (err) {
       error = messageOf(err);
@@ -73,67 +73,67 @@
   }
 
   function describe(t: RelationType): string {
-    if (t.is_symmetric) return `A ${t.name} B, and B ${t.name} A.${t.is_followed ? ' Followed through several hops, in graphs and reports.' : ''}`;
-    const parts = [`A ${t.name} B; B is ${t.inverse_name} A.`];
-    if (t.is_single) parts.push(`B can be ${t.inverse_name} one asset only.`);
-    if (t.is_location) parts.push('It gives where things are.');
-    if (t.is_followed) parts.push('Followed through several hops, in graphs and reports.');
+    if (t.is_symmetric) return `A ${t.name} B，B ${t.name} A。${t.is_followed ? '在图谱和报表中沿多个层级追踪。' : ''}`;
+    const parts = [`A ${t.name} B；B ${t.inverse_name} A。`];
+    if (t.is_single) parts.push(`B 只能${t.inverse_name}一件资产。`);
+    if (t.is_location) parts.push('它表示物品所在的位置。');
+    if (t.is_followed) parts.push('在图谱和报表中沿多个层级追踪。');
     return parts.join(' ');
   }
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-  <h1 class="text-2xl font-bold">Link types</h1>
-  {#if editing === null}<button type="button" class="btn-primary" onclick={() => start()}>New relation</button>{/if}
+  <h1 class="text-2xl font-bold">关联类型</h1>
+  {#if editing === null}<button type="button" class="btn-primary" onclick={() => start()}>新建关联</button>{/if}
 </div>
 <p class="mb-4 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
-  The ways assets can be linked, such as a bin that contains screws. Each link reads correctly from both of its assets.
+  资产之间可以建立关联的方式，例如一个装有螺丝的收纳盒。每条关联从两端的资产来看都应读得通。
 </p>
 <ErrorMessage {error} />
 {#if status}<p class="mb-2 text-sm text-green-700 dark:text-green-400" role="status">{status}</p>{/if}
 
 {#if editing !== null}
   <form class="card mb-6 max-w-2xl space-y-4" onsubmit={save}>
-    <h2 class="text-lg font-semibold">{editing ? 'Edit relation' : 'New relation'}</h2>
+    <h2 class="text-lg font-semibold">{editing ? '编辑关联' : '新建关联'}</h2>
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <label class="label" for="rel-name">Name, from the first asset</label>
-        <input id="rel-name" class="input" required maxlength="64" placeholder="contains" bind:value={draft.name} />
+        <label class="label" for="rel-name">名称（从第一个资产看）</label>
+        <input id="rel-name" class="input" required maxlength="64" placeholder="包含" bind:value={draft.name} />
       </div>
       <div>
-        <label class="label" for="rel-inverse" class:opacity-50={draft.is_symmetric}>Name, from the second</label>
-        <input id="rel-inverse" class="input" maxlength="64" placeholder="contained in" required={!draft.is_symmetric} disabled={draft.is_symmetric} bind:value={draft.inverse_name} />
+        <label class="label" for="rel-inverse" class:opacity-50={draft.is_symmetric}>名称（从第二个看）</label>
+        <input id="rel-inverse" class="input" maxlength="64" placeholder="被包含于" required={!draft.is_symmetric} disabled={draft.is_symmetric} bind:value={draft.inverse_name} />
       </div>
     </div>
     <fieldset class="space-y-2" aria-describedby={inUse ? 'rel-in-use' : undefined}>
-      <legend class="label">How it behaves</legend>
+      <legend class="label">它的行为方式</legend>
       <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" bind:checked={draft.is_symmetric} disabled={inUse} onchange={symmetricChanged} />
-        Reads the same both ways, like "used with"
+        双向读法相同，例如“与……配合使用”
       </label>
       <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" bind:checked={draft.is_single} disabled={inUse || draft.is_symmetric} onchange={singleChanged} />
-        The second asset can have one only, so linking it again moves it
+        第二个资产只能有一个此类关联，再次关联会转移它
       </label>
       <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" bind:checked={draft.is_location} disabled={inUse || !draft.is_single} />
-        Gives where things are, like "contains"
+        标明物品所在的位置，例如“包含”
       </label>
-      {#if inUse}<p id="rel-in-use" class="text-xs text-zinc-600 dark:text-zinc-400">Links use it, so only its names, and whether it is followed, can change.</p>{/if}
+      {#if inUse}<p id="rel-in-use" class="text-xs text-zinc-600 dark:text-zinc-400">已有链接使用它，因此只能更改它的名称，以及是否沿其追踪。</p>{/if}
     </fieldset>
     <label class="flex items-center gap-2 text-sm">
       <input type="checkbox" bind:checked={draft.is_followed} />
-      Follow its links through several hops, like "depends on": in an asset's graph, and in reports' counts
+      沿其链接追踪多个层级，例如“依赖于”：显示在资产的图谱中，也计入报表的统计
     </label>
     <div class="flex gap-2">
-      <button type="submit" class="btn-primary">{editing ? 'Save relation' : 'Create relation'}</button>
-      <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
+      <button type="submit" class="btn-primary">{editing ? '保存关联' : '创建关联'}</button>
+      <button type="button" class="btn-secondary" onclick={() => (editing = null)}>取消</button>
     </div>
   </form>
 {/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading relations…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载关联…</p>
 {:else}
   <ul class="space-y-3">
     {#each types as t (t.id)}
@@ -141,12 +141,12 @@
         <div>
           <h2 class="font-semibold">{t.is_symmetric ? t.name : `${t.name} / ${t.inverse_name}`}</h2>
           <p class="text-sm text-zinc-600 dark:text-zinc-400">{describe(t)}</p>
-          <p class="text-sm">{t.link_count === 1 ? '1 link' : `${t.link_count} links`}.</p>
+          <p class="text-sm">{t.link_count === 1 ? '1 条关联' : `${t.link_count} 条关联`}。</p>
         </div>
         <span class="inline-flex flex-wrap gap-2">
-          <button type="button" class="btn-secondary" aria-label="Edit {t.name}" onclick={() => start(t)}>Edit</button>
+          <button type="button" class="btn-secondary" aria-label="编辑 {t.name}" onclick={() => start(t)}>编辑</button>
           {#if t.link_count === 0}
-            <ConfirmButton label="Delete" question="Delete {t.name}?" onconfirm={() => remove(t)} />
+            <ConfirmButton label="删除" question="删除 {t.name}？" onconfirm={() => remove(t)} />
           {/if}
         </span>
       </li>

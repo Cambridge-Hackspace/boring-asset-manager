@@ -43,9 +43,9 @@ describe('SignIn', () => {
   it('shows the server error for bad credentials', async () => {
     stubFetch(vi.fn().mockResolvedValue(json(401, { error: 'Invalid email or password' })));
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'wrong' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'wrong' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Invalid email or password');
   });
 
@@ -55,9 +55,9 @@ describe('SignIn', () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(json(200, { user: me.user })).mockResolvedValueOnce(json(200, me));
     stubFetch(fetchMock);
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets'));
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/auth/login');
   });
@@ -73,21 +73,21 @@ describe('SignIn', () => {
       .mockResolvedValueOnce(json(200, me));
     stubFetch(fetchMock);
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
 
-    const code = await screen.findByLabelText('Code from your authenticator app');
+    const code = await screen.findByLabelText('验证器应用中的验证码');
     await vi.waitFor(() => expect(document.activeElement).toBe(code));
     expect(router.path).toBe('/sign-in');
     await fireEvent.input(code, { target: { value: '000000' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'That code is not right. Enter the code your app shows now.');
     // A wrong code is not a lost session: still here, still asked for a code.
-    expect(screen.getByLabelText('Code from your authenticator app')).toBeTruthy();
+    expect(screen.getByLabelText('验证器应用中的验证码')).toBeTruthy();
 
-    await fireEvent.input(screen.getByLabelText('Code from your authenticator app'), { target: { value: '123456' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('验证器应用中的验证码'), { target: { value: '123456' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets'));
     expect(fetchMock.mock.calls[2]![0]).toBe('/api/v1/auth/login/factor');
     expect(JSON.parse(fetchMock.mock.calls[2]![1].body)).toEqual({ code: '123456' });
@@ -103,16 +103,16 @@ describe('SignIn', () => {
       .mockResolvedValueOnce(json(200, me));
     stubFetch(fetchMock);
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
 
-    await fireEvent.click(await screen.findByRole('button', { name: 'Use a recovery code' }));
-    const code = screen.getByLabelText('Recovery code');
+    await fireEvent.click(await screen.findByRole('button', { name: '使用恢复码' }));
+    const code = screen.getByLabelText('恢复码');
     await vi.waitFor(() => expect(document.activeElement).toBe(code));
     expect(code.getAttribute('pattern')).toBeNull();
     await fireEvent.input(code, { target: { value: '4f8kq-29xmd' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets'));
     expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/auth/login/factor');
     expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ code: '4f8kq-29xmd' });
@@ -125,7 +125,7 @@ describe('SignIn', () => {
     const button = await screen.findByRole('link', { name: 'Sign in with Hackspace' });
     expect(button.getAttribute('href')).toBe('/api/v1/auth/providers/hackspace/start?next=%2Fassets');
     expect(screen.getByRole('alert').textContent).toBe('You have no account here.');
-    expect(screen.getByLabelText('Password')).toBeTruthy();
+    expect(screen.getByLabelText('密码')).toBeTruthy();
   });
 
   it('shows only the providers while passwords are off', async () => {
@@ -133,7 +133,7 @@ describe('SignIn', () => {
     stubFetch(vi.fn(), { providers: [{ key: 'hackspace', label: 'Sign in with Hackspace' }], local_passwords: false });
     render(SignIn);
     expect(await screen.findByRole('link', { name: 'Sign in with Hackspace' })).toBeTruthy();
-    await vi.waitFor(() => expect(screen.queryByLabelText('Password')).toBeNull());
+    await vi.waitFor(() => expect(screen.queryByLabelText('密码')).toBeNull());
   });
 
   it('signs in with a password at the break-glass page while passwords are off', async () => {
@@ -142,11 +142,11 @@ describe('SignIn', () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(json(200, { user: me.user })).mockResolvedValueOnce(json(200, me));
     stubFetch(fetchMock, { providers: [{ key: 'hackspace', label: 'Sign in with Hackspace' }], local_passwords: false });
     render(SignIn, { local: true });
-    expect(await screen.findByText(/This page is for those who manage users/)).toBeTruthy();
+    expect(await screen.findByText(/此页面供管理员/)).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Sign in with Hackspace' })).toBeNull();
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     await vi.waitFor(() => expect(router.path).toBe('/'));
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/auth/login/local');
   });
@@ -161,13 +161,13 @@ describe('SignIn', () => {
       .mockResolvedValueOnce(json(200, me));
     stubFetch(fetchMock);
     render(SignIn);
-    const code = await screen.findByLabelText('Code from your authenticator app');
-    expect(screen.getByText(/for your account now/)).toBeTruthy();
+    const code = await screen.findByLabelText('验证器应用中的验证码');
+    expect(screen.getByText(/当前显示的 6 位数字/)).toBeTruthy();
     // Which factors can finish it is asked for: the provider did not say.
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/auth/login/factor');
     expect(fetchMock.mock.calls[0]![1].method).toBe('GET');
     await fireEvent.input(code, { target: { value: '123456' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     await vi.waitFor(() => expect(router.path).toBe('/assets'));
     expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/auth/login/factor');
   });
@@ -185,12 +185,12 @@ describe('SignIn', () => {
       .mockResolvedValueOnce(json(200, me));
     stubFetch(fetchMock);
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
 
     // With a passkey alone, there is no code to type.
-    const use = await screen.findByRole('button', { name: 'Use a passkey' });
+    const use = await screen.findByRole('button', { name: '使用通行密钥' });
     expect(screen.queryByLabelText('Code from your authenticator app')).toBeNull();
     await fireEvent.click(use);
     await vi.waitFor(() => expect(router.path).toBe('/assets'));
@@ -212,26 +212,26 @@ describe('SignIn', () => {
       .mockResolvedValueOnce(json(200, { public_key: { challenge: 'AQID' } }));
     stubFetch(fetchMock);
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
-    await fireEvent.click(await screen.findByRole('button', { name: 'Use a passkey' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/cancelled, or took too long/);
-    await fireEvent.click(screen.getByRole('button', { name: 'Use a recovery code' }));
-    expect(screen.getByLabelText('Recovery code')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Use a passkey' }));
-    expect(screen.queryByLabelText('Recovery code')).toBeNull();
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '使用通行密钥' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/操作被取消，或等待时间过长/);
+    await fireEvent.click(screen.getByRole('button', { name: '使用恢复码' }));
+    expect(screen.getByLabelText('恢复码')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '使用通行密钥' }));
+    expect(screen.queryByLabelText('恢复码')).toBeNull();
   });
 
   it('asks for a recovery code where the browser has no passkeys', async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(json(200, { factor_required: true, factors: ['passkey'] }));
     stubFetch(fetchMock);
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByLabelText('Recovery code')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Use a passkey' })).toBeNull();
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
+    expect(await screen.findByLabelText('恢复码')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '使用通行密钥' })).toBeNull();
   });
 
   it('starts again from the password when the second step has expired', async () => {
@@ -241,19 +241,19 @@ describe('SignIn', () => {
       .mockResolvedValueOnce(json(401, { error: 'The sign-in has expired. Sign in again.' }));
     stubFetch(fetchMock);
     render(SignIn);
-    await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ada@hackspace.org' } });
-    await fireEvent.input(screen.getByLabelText('Password'), { target: { value: 'right' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
-    await fireEvent.input(await screen.findByLabelText('Code from your authenticator app'), { target: { value: '123456' } });
-    await fireEvent.submit(screen.getByRole('button', { name: 'Sign in' }));
+    await fireEvent.input(screen.getByLabelText('邮箱'), { target: { value: 'ada@hackspace.org' } });
+    await fireEvent.input(screen.getByLabelText('密码'), { target: { value: 'right' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
+    await fireEvent.input(await screen.findByLabelText('验证器应用中的验证码'), { target: { value: '123456' } });
+    await fireEvent.submit(screen.getByRole('button', { name: '登录' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'The sign-in has expired. Sign in again.');
-    expect(screen.getByLabelText('Password')).toBeTruthy();
+    expect(screen.getByLabelText('密码')).toBeTruthy();
   });
 
   it('offers Forgot password, and removing a lost second factor by email, only when they are on', async () => {
     stubFetch(vi.fn());
     render(SignIn);
-    expect(await screen.findByText(/Ask whoever manages users here to set a new one/)).toBeTruthy();
+    expect(await screen.findByText(/请联系管理员重置/)).toBeTruthy();
     cleanup();
 
     navigate('/sign-in?factor=required', true);
@@ -263,8 +263,8 @@ describe('SignIn', () => {
       .mockResolvedValueOnce(json(202, { message: 'A link to remove your second factor is on its way to ada@hackspace.org.' }));
     stubFetch(fetchMock, { providers: [], local_passwords: true, password_reset: true, factor_recovery_email: true });
     render(SignIn);
-    await screen.findByLabelText('Code from your authenticator app');
-    await fireEvent.click(await screen.findByRole('button', { name: 'Email me a link to remove my second factor' }));
+    await screen.findByLabelText('验证器应用中的验证码');
+    await fireEvent.click(await screen.findByRole('button', { name: '通过邮件发送移除两步验证的链接' }));
     expect((await screen.findByRole('status')).textContent).toContain('is on its way');
     expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/auth/login/factor/recover');
     cleanup();
@@ -272,6 +272,6 @@ describe('SignIn', () => {
     navigate('/sign-in', true);
     stubFetch(vi.fn(), { providers: [], local_passwords: true, password_reset: true });
     render(SignIn);
-    expect((await screen.findByRole('link', { name: 'Forgot password' })).getAttribute('href')).toBe('/reset-password');
+    expect((await screen.findByRole('link', { name: '忘记密码' })).getAttribute('href')).toBe('/reset-password');
   });
 });

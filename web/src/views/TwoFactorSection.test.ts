@@ -48,23 +48,23 @@ describe('TwoFactorSection', () => {
       },
     });
     render(TwoFactorSection);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Set up an authenticator app' }));
-    await fireEvent.input(await screen.findByLabelText('Code from the app'), { target: { value: '123456' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '设置验证器应用' }));
+    await fireEvent.input(await screen.findByLabelText('验证器应用中的验证码'), { target: { value: '123456' } });
+    await fireEvent.click(screen.getByRole('button', { name: '开启' }));
 
-    const heading = await screen.findByRole('heading', { name: 'Your recovery codes' });
+    const heading = await screen.findByRole('heading', { name: '你的恢复码' });
     await vi.waitFor(() => expect(document.activeElement).toBe(heading));
-    const list = screen.getByRole('list', { name: 'Recovery codes' });
+    const list = screen.getByRole('list', { name: '恢复码' });
     expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(codes);
-    const download = screen.getByRole('link', { name: 'Download' });
+    const download = screen.getByRole('link', { name: '下载' });
     expect(download.getAttribute('download')).toBe('bam-recovery-codes.txt');
     expect(decodeURIComponent(download.getAttribute('href')!)).toContain(codes.join('\n'));
 
     // Put away, they are gone for good; the count stays.
-    await fireEvent.click(screen.getByRole('button', { name: 'I have saved them' }));
+    await fireEvent.click(screen.getByRole('button', { name: '我已保存' }));
     expect(screen.queryByText('4f8kq-29xmd')).toBeNull();
-    expect(screen.getByText(/10 left/)).toBeTruthy();
-    expect(screen.queryByText(/Few are left/)).toBeNull();
+    expect(screen.getByText(/剩余 10 个/)).toBeTruthy();
+    expect(screen.queryByText(/恢复码不多了/)).toBeNull();
   });
 
   it('warns when few are left, and makes new ones with a code from the app', async () => {
@@ -77,17 +77,17 @@ describe('TwoFactorSection', () => {
       },
     });
     render(TwoFactorSection);
-    expect(await screen.findByText(/Few are left: make new ones/)).toBeTruthy();
-    expect(screen.getByText(/2 left/)).toBeTruthy();
+    expect(await screen.findByText(/恢复码不多了：请生成新的恢复码/)).toBeTruthy();
+    expect(screen.getByText(/剩余 2 个/)).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Make new recovery codes…' }));
-    await fireEvent.input(screen.getByLabelText('A code from the app'), { target: { value: '654321' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Make new codes' }));
-    expect(await screen.findByRole('heading', { name: 'Your recovery codes' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '生成新的恢复码…' }));
+    await fireEvent.input(screen.getByLabelText('验证器应用中的验证码'), { target: { value: '654321' } });
+    await fireEvent.click(screen.getByRole('button', { name: '生成新恢复码' }));
+    expect(await screen.findByRole('heading', { name: '你的恢复码' })).toBeTruthy();
     expect(sent.find((r) => r.path === '/auth/me/factors/recovery')!.body).toEqual({ code: '654321' });
-    await fireEvent.click(screen.getByRole('button', { name: 'I have saved them' }));
-    expect(screen.getByText(/10 left/)).toBeTruthy();
-    expect(screen.queryByText(/Few are left/)).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '我已保存' }));
+    expect(screen.getByText(/剩余 10 个/)).toBeTruthy();
+    expect(screen.queryByText(/恢复码不多了/)).toBeNull();
   });
 
   it('adds a passkey, named, with recovery codes as the first factor', async () => {
@@ -105,22 +105,22 @@ describe('TwoFactorSection', () => {
     });
     render(TwoFactorSection);
     // No secret key, so no app; a passkey still.
-    expect(screen.queryByRole('button', { name: 'Set up an authenticator app' })).toBeNull();
-    await fireEvent.click(await screen.findByRole('button', { name: 'Add a passkey' }));
-    const name = screen.getByLabelText('Name this passkey');
+    expect(screen.queryByRole('button', { name: '设置验证器应用' })).toBeNull();
+    await fireEvent.click(await screen.findByRole('button', { name: '添加通行密钥' }));
+    const name = screen.getByLabelText('为这把通行密钥命名');
     await vi.waitFor(() => expect(document.activeElement).toBe(name));
     await fireEvent.input(name, { target: { value: 'YubiKey' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Add the passkey' }));
+    await fireEvent.click(screen.getByRole('button', { name: '添加通行密钥' }));
 
-    expect(await screen.findByRole('heading', { name: 'Your recovery codes' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '你的恢复码' })).toBeTruthy();
     expect(Array.from(new Uint8Array(create.mock.calls[0]![0].publicKey.user.id))).toEqual([117, 49]); // u1
     expect(sent.find((r) => r.path === '/auth/me/factors/passkey/confirm')!.body).toEqual({
       name: 'YubiKey',
       client_data_json: 'AQI',
       attestation_object: 'AwQ',
     });
-    await fireEvent.click(screen.getByRole('button', { name: 'I have saved them' }));
-    expect(within(screen.getByRole('list', { name: 'Second factors' })).getByText(/Passkey “YubiKey”/)).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: '我已保存' }));
+    expect(within(screen.getByRole('list', { name: '两步验证方式' })).getByText(/通行密钥“YubiKey”/)).toBeTruthy();
   });
 
   it('removes a passkey with the password and another passkey', async () => {
@@ -135,14 +135,14 @@ describe('TwoFactorSection', () => {
       },
     });
     render(TwoFactorSection);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Remove passkey YubiKey' }));
+    await fireEvent.click(await screen.findByRole('button', { name: '移除通行密钥 YubiKey' }));
     // With no app, there is no code to type.
-    expect(screen.queryByLabelText('A code from the app')).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'Remove with a passkey' }));
-    expect(await screen.findByText('Enter your password.')).toBeTruthy();
-    await fireEvent.input(screen.getByLabelText('Your password'), { target: { value: 'secret' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Remove with a passkey' }));
-    expect(await screen.findByText('Removed.')).toBeTruthy();
+    expect(screen.queryByLabelText('验证器应用中的验证码')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: '使用通行密钥移除' }));
+    expect(await screen.findByText('请输入你的密码。')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('你的密码'), { target: { value: 'secret' } });
+    await fireEvent.click(screen.getByRole('button', { name: '使用通行密钥移除' }));
+    expect(await screen.findByText('已移除。')).toBeTruthy();
     expect(sent.find((r) => r.method === 'DELETE')!.body).toEqual({
       password: 'secret',
       passkey: { id: 'BQYH', client_data_json: 'CAk', authenticator_data: 'Cgs', signature: 'DA0' },
@@ -153,12 +153,12 @@ describe('TwoFactorSection', () => {
   it('says which passkeys were added at another host', async () => {
     fakeApi({ 'GET /auth/me/factors': () => ({ factors: [passkey('p1', 'YubiKey', 'old.example.org')], available: true, recovery_codes_left: 10 }) });
     render(TwoFactorSection);
-    expect(await screen.findByText('It was added at old.example.org, so it cannot be used here.')).toBeTruthy();
+    expect(await screen.findByText('它添加于 old.example.org，因此无法在此处使用。')).toBeTruthy();
   });
 
   it('says when none are left', async () => {
     fakeApi({ 'GET /auth/me/factors': () => ({ factors: [app], available: true, recovery_codes_left: 0 }) });
     render(TwoFactorSection);
-    expect(await screen.findByText(/None are left: make new ones/)).toBeTruthy();
+    expect(await screen.findByText(/已没有恢复码：请生成新的恢复码/)).toBeTruthy();
   });
 });

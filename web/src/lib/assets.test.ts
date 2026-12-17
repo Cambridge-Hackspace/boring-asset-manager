@@ -107,42 +107,42 @@ describe('stock', () => {
     const event = (kind: string, payload: Partial<AssetEvent['payload']>): AssetEvent => ({
       id: 'e', kind, created_at: '', payload: { trigger: 'manual', ...payload },
     });
-    expect(describeEvent(event('asset.quantity_changed', { quantity: 200, unit: 'pcs' }))).toBe('Started counting at 200 pcs');
+    expect(describeEvent(event('asset.quantity_changed', { quantity: 200, unit: 'pcs' }))).toBe('开始计数：200 pcs');
     const move = { from: { id: 'a', name: 'Bay bin' }, to: { id: 'b', name: 'Drawer bin' } };
-    expect(describeEvent(event('asset.quantity_changed', { quantity: 200, change: -100, unit: 'pcs', move }))).toBe('Moved 100 pcs to Drawer bin; 200 pcs left');
-    expect(describeEvent(event('asset.quantity_changed', { quantity: 240, change: 100, unit: 'pcs', move }))).toBe('Moved 100 pcs here from Bay bin; 240 pcs now');
-    expect(describeEvent(event('comment.added', { comment: { id: 'c', on: 'asset', text: 'Belt   ordered' } }))).toBe('Commented: “Belt ordered”');
-    expect(describeEvent(event('comment.added', { comment: { id: 'c', on: 'loan', loan_id: 'l', text: 'x' } }))).toBe('Commented on its loan: “x”');
-    expect(describeEvent(event('comment.edited', { comment: { id: 'c', on: 'filing', flow: { slug: 'leave', name: 'Leave it' } } }))).toBe('Comment edited on its filing by Leave it');
-    expect(describeChange({ what: 'comment', from: 'old', to: 'new' }, 'comment.edited')).toBe('Was “old”, now “new”');
-    expect(describeChange({ what: 'comment', from: 'gone' }, 'comment.deleted')).toBe('It said “gone”');
-    expect(describeEvent(event('asset.quantity_changed', { quantity: 40, change: -60, unit: 'g' }))).toBe('Used 60 g; 40 g left');
-    expect(describeEvent(event('asset.quantity_changed', { quantity: 70, change: 30 }))).toBe('Added 30; 70 now');
+    expect(describeEvent(event('asset.quantity_changed', { quantity: 200, change: -100, unit: 'pcs', move }))).toBe('已将 100 pcs 移到 Drawer bin；剩余 200 pcs');
+    expect(describeEvent(event('asset.quantity_changed', { quantity: 240, change: 100, unit: 'pcs', move }))).toBe('已从 Bay bin 移入 100 pcs；现有 240 pcs');
+    expect(describeEvent(event('comment.added', { comment: { id: 'c', on: 'asset', text: 'Belt   ordered' } }))).toBe('评论：“Belt ordered”');
+    expect(describeEvent(event('comment.added', { comment: { id: 'c', on: 'loan', loan_id: 'l', text: 'x' } }))).toBe('评论了其借出记录：“x”');
+    expect(describeEvent(event('comment.edited', { comment: { id: 'c', on: 'filing', flow: { slug: 'leave', name: 'Leave it' } } }))).toBe('评论文本已编辑（归档记录：Leave it）');
+    expect(describeChange({ what: 'comment', from: 'old', to: 'new' }, 'comment.edited')).toBe('原为“old”，现为“new”');
+    expect(describeChange({ what: 'comment', from: 'gone' }, 'comment.deleted')).toBe('原内容为“gone”');
+    expect(describeEvent(event('asset.quantity_changed', { quantity: 40, change: -60, unit: 'g' }))).toBe('已领用 60 g；剩余 40 g');
+    expect(describeEvent(event('asset.quantity_changed', { quantity: 70, change: 30 }))).toBe('已增加 30；现有 70');
     expect(describeEvent(event('asset.running_low', { trigger: 'threshold', quantity: 40, threshold: 50, unit: 'g' }))).toBe(
-      'Running low: below the threshold of 50 g',
+      '库存偏低：低于阈值 50 g',
     );
-    expect(describeEvent(event('asset.restocked', {}))).toBe('Marked restocked');
-    expect(describeEvent(event('asset.created', { trigger: 'import' }))).toBe('Created by an import');
-    expect(describeEvent(event('asset.edited', {}))).toBe('Edited');
+    expect(describeEvent(event('asset.restocked', {}))).toBe('已标记为已补货');
+    expect(describeEvent(event('asset.created', { trigger: 'import' }))).toBe('由导入创建');
+    expect(describeEvent(event('asset.edited', {}))).toBe('已编辑');
     expect(describeEvent(event('asset.edited', { note: 'Merged Cy into Ada.' }))).toBe('Merged Cy into Ada');
     expect(describeChange({ what: 'person', key: 'keeper', label: 'Keeper', from: 'Cy', to: 'Ada' }, 'asset.edited')).toBe(
       describeChange({ what: 'field', key: 'keeper', label: 'Keeper', from: 'Cy', to: 'Ada' }, 'asset.edited'),
     );
-    expect(describeEvent(event('asset.restored', {}))).toBe('Restored');
+    expect(describeEvent(event('asset.restored', {}))).toBe('已恢复');
     const condition = (to: string, note?: string) =>
       describeEvent(event('asset.condition_changed', { changes: [{ what: 'condition', from: 'ok', to }], note }));
-    expect(condition('out_of_service', 'Chuck slips')).toBe('Reported out of service: “Chuck slips”');
-    expect(condition('needs_maintenance')).toBe('Reported as needing maintenance');
-    expect(condition('ok')).toBe('Marked as working');
-    expect(describeChange({ what: 'condition', from: 'out_of_service', to: 'ok' }, 'asset.condition_changed')).toBe('Was out of service');
+    expect(condition('out_of_service', 'Chuck slips')).toBe('已报告：已停用：“Chuck slips”');
+    expect(condition('needs_maintenance')).toBe('已报告：需要维修');
+    expect(condition('ok')).toBe('已标记为正常');
+    expect(describeChange({ what: 'condition', from: 'out_of_service', to: 'ok' }, 'asset.condition_changed')).toBe('状态从「已停用」改为「正常」');
     const printed = (label: NonNullable<AssetEvent['payload']['label']>) => describeEvent(event('asset.label_printed', { label }));
-    expect(printed({ template: 'Shelf', printer: 'Front desk', copies: 1 })).toBe('Printed its label on Front desk (Shelf)');
-    expect(printed({ template: 'Shelf', printer: 'Front desk', copies: 3 })).toBe('Printed 3 labels on Front desk (Shelf)');
-    expect(printed({ template: 'Tag', download: true, copies: 2 })).toBe('Downloaded 2 labels (Tag)');
-    expect(printed({ template: 'Tag', printer: 'Workshop laser', material: 'Birch plywood, 3 mm', copies: 1 })).toBe('Engraved its label on Birch plywood, 3 mm with Workshop laser (Tag)');
-    expect(describeEvent(event('asset.hook', { hook: { key: 'identify', label: 'Identify' } }))).toBe('Identify triggered');
-    expect(describeEvent(event('asset.hook', { hook: { key: 'identify', label: 'Identify', trigger: 'event', cause: { id: 'e1', kind: 'asset.checked_out' } } }))).toBe('Identify fired as it was lent');
-    expect(describeEvent(event('asset.hook', { hook: { key: 'identify', label: 'Identify', trigger: 'schedule' } }))).toBe('Identify fired on its schedule');
+    expect(printed({ template: 'Shelf', printer: 'Front desk', copies: 1 })).toBe('已用 Front desk 打印其标签（Shelf）');
+    expect(printed({ template: 'Shelf', printer: 'Front desk', copies: 3 })).toBe('已用 Front desk 打印3 个标签（Shelf）');
+    expect(printed({ template: 'Tag', download: true, copies: 2 })).toBe('已下载2 个标签（Tag）');
+    expect(printed({ template: 'Tag', printer: 'Workshop laser', material: 'Birch plywood, 3 mm', copies: 1 })).toBe('已用 Workshop laser 将标签雕刻在 Birch plywood, 3 mm 上（Tag）');
+    expect(describeEvent(event('asset.hook', { hook: { key: 'identify', label: 'Identify' } }))).toBe('Identify 已触发');
+    expect(describeEvent(event('asset.hook', { hook: { key: 'identify', label: 'Identify', trigger: 'event', cause: { id: 'e1', kind: 'asset.checked_out' } } }))).toBe('Identify 已触发（在借出时）');
+    expect(describeEvent(event('asset.hook', { hook: { key: 'identify', label: 'Identify', trigger: 'schedule' } }))).toBe('Identify 按计划触发');
   });
 
   it('describes the changes an edit made', () => {
@@ -161,24 +161,24 @@ describe('stock', () => {
         { what: 'threshold', to: '5' },
       ),
     ).toEqual([
-      'Name: Drill → Cordless drill',
-      'Added to Power tools',
-      'Removed from Bench',
-      'Serial: SN-1',
-      'Serial: SN-1 removed',
-      'QR Code: D-1 → D-2',
-      'Started counting stock',
-      'Unit: pcs → g',
-      'Low-stock threshold: 5',
+      '名称：Drill → Cordless drill',
+      '已加入 Power tools',
+      '已从 Bench 移除',
+      'Serial：SN-1',
+      'Serial：已移除 SN-1',
+      '二维码：D-1 → D-2',
+      '开始统计库存',
+      '单位：pcs → g',
+      '低库存阈值：5',
     ]);
-    expect(lines('asset.archived', { what: 'code', key: 'qr', label: 'QR Code', from: 'S-1' })).toEqual(['Released QR Code S-1']);
+    expect(lines('asset.archived', { what: 'code', key: 'qr', label: 'QR Code', from: 'S-1' })).toEqual(['已释放 二维码 S-1']);
     expect(
       lines(
         'asset.restored',
         { what: 'code', key: 'code128', label: 'Code 128', to: 'C-1' },
         { what: 'code', key: 'qr', label: 'QR Code', from: 'S-1' },
       ),
-    ).toEqual(['Got back Code 128 C-1', 'Not given back QR Code S-1: another asset has it']);
+    ).toEqual(['已取回 Code 128 C-1', '未取回 二维码 S-1：已被其他资产占用']);
   });
 });
 
@@ -186,12 +186,12 @@ describe('loans', () => {
   it('describes lending in history', () => {
     const event = (kind: string, payload: Partial<AssetEvent['payload']>): AssetEvent => ({ id: 'e', kind, created_at: '', payload: { trigger: 'manual', ...payload } });
     const bo = { id: 'u', email: 'bo@hackspace.org', name: 'Bo' };
-    expect(describeEvent(event('asset.checked_out', { borrower: bo }))).toBe('Lent to Bo');
+    expect(describeEvent(event('asset.checked_out', { borrower: bo }))).toBe('已借给 Bo');
     // In the reader's own format, whatever their locale.
-    expect(describeEvent(event('asset.checked_out', { borrower: bo, due_at: '2026-10-20T12:00:00Z' }))).toBe(`Lent to Bo, due back ${dueDate('2026-10-20T12:00:00Z')}`);
+    expect(describeEvent(event('asset.checked_out', { borrower: bo, due_at: '2026-10-20T12:00:00Z' }))).toBe(`已借给 Bo，归还日期为 ${dueDate('2026-10-20T12:00:00Z')}`);
     expect(dueDate('2026-10-20T12:00:00Z')).toMatch(/20.*2026|2026.*20/);
-    expect(describeEvent(event('asset.checked_in', { borrower: { id: 'u', email: 'bo@hackspace.org' } }))).toBe('Returned by Unnamed user');
-    expect(describeEvent(event('asset.overdue', { borrower: bo, due_at: '2026-10-20T12:00:00Z' }))).toBe(`Overdue: Bo was due to bring it back ${dueDate('2026-10-20T12:00:00Z')}`);
+    expect(describeEvent(event('asset.checked_in', { borrower: { id: 'u', email: 'bo@hackspace.org' } }))).toBe('已由 未命名用户 归还');
+    expect(describeEvent(event('asset.overdue', { borrower: bo, due_at: '2026-10-20T12:00:00Z' }))).toBe(`已逾期：Bo 应于 ${dueDate('2026-10-20T12:00:00Z')} 归还`);
   });
 
   it('makes a loan due at the end of the chosen day, where the person is', () => {
@@ -202,8 +202,8 @@ describe('loans', () => {
 
 describe('links', () => {
   it('describes link changes from the asset whose history it is', () => {
-    expect(describeChange({ what: 'link', label: 'contained in', to: 'Bin A3' }, 'asset.edited')).toBe('Contained in Bin A3');
-    expect(describeChange({ what: 'link', label: 'contains', from: 'M3 screws' }, 'asset.edited')).toBe('No longer contains M3 screws');
+    expect(describeChange({ what: 'link', label: 'contained in', to: 'Bin A3' }, 'asset.edited')).toBe('包含于：Bin A3');
+    expect(describeChange({ what: 'link', label: 'contains', from: 'M3 screws' }, 'asset.edited')).toBe('不再包含：M3 screws');
   });
 
   it('offers each relation from both ends, suggested ones first', () => {
@@ -212,38 +212,38 @@ describe('links', () => {
     });
     const choices = linkChoices([type('c', 'contains', 'contained in'), type('u', 'used with', 'used with', true)], ['u']);
     expect(choices.map((c) => [c.label, c.outgoing, c.suggested])).toEqual([
-      ['used with', true, true],
-      ['contains', true, false],
-      ['contained in', false, false],
+      ['与…一起使用', true, true],
+      ['包含', true, false],
+      ['包含于', false, false],
     ]);
   });
 });
 
 describe('icons in history', () => {
   it('names the icon given, changed or dropped', () => {
-    expect(describeChange({ what: 'icon', to: 'crate' }, 'asset.edited')).toBe('Own icon: crate');
-    expect(describeChange({ what: 'icon', from: 'crate', to: 'crate-down' }, 'asset.edited')).toBe('Own icon: crate → crate-down');
-    expect(describeChange({ what: 'icon', from: 'crate' }, 'asset.edited')).toBe("Own icon crate dropped: drawn with its categories' again");
+    expect(describeChange({ what: 'icon', to: 'crate' }, 'asset.edited')).toBe('自有图标：crate');
+    expect(describeChange({ what: 'icon', from: 'crate', to: 'crate-down' }, 'asset.edited')).toBe('自有图标：crate → crate-down');
+    expect(describeChange({ what: 'icon', from: 'crate' }, 'asset.edited')).toBe("已移除自有图标 crate：恢复使用其分类的图标");
   });
 });
 
 describe('placements in history', () => {
   it('says where a thing was placed, moved or put back', () => {
-    expect(describeChange({ what: 'place', label: 'Lab', to: '1, 2, 0' }, 'asset.edited')).toBe('Placed in Lab at 1, 2, 0');
-    expect(describeChange({ what: 'place', label: 'Lab', from: '1, 2, 0', to: '0, 2, 0.25' }, 'asset.edited')).toBe('Moved in Lab: 1, 2, 0 → 0, 2, 0.25');
-    expect(describeChange({ what: 'place', label: 'Lab', from: '1, 2, 0' }, 'asset.edited')).toBe('Put back with the rest in Lab');
+    expect(describeChange({ what: 'place', label: 'Lab', to: '1, 2, 0' }, 'asset.edited')).toBe('已放入 Lab：1, 2, 0');
+    expect(describeChange({ what: 'place', label: 'Lab', from: '1, 2, 0', to: '0, 2, 0.25' }, 'asset.edited')).toBe('在 Lab 中移动：1, 2, 0 → 0, 2, 0.25');
+    expect(describeChange({ what: 'place', label: 'Lab', from: '1, 2, 0' }, 'asset.edited')).toBe('已放回 Lab 的其余位置');
   });
 });
 
 describe('photos in history', () => {
   it('names the photo added or removed', () => {
-    expect(describeChange({ what: 'photo', key: 'p1', to: 'front.jpg' }, 'asset.edited')).toBe('Photo added: front.jpg');
-    expect(describeChange({ what: 'photo', key: 'p1', from: 'front.jpg' }, 'asset.edited')).toBe('Photo removed: front.jpg');
+    expect(describeChange({ what: 'photo', key: 'p1', to: 'front.jpg' }, 'asset.edited')).toBe('已添加照片：front.jpg');
+    expect(describeChange({ what: 'photo', key: 'p1', from: 'front.jpg' }, 'asset.edited')).toBe('已移除照片：front.jpg');
   });
 
   it('names the other attachments added or removed', () => {
-    expect(describeChange({ what: 'attachment', key: 'a1', to: 'Manual' }, 'asset.edited')).toBe('Attachment added: Manual');
-    expect(describeChange({ what: 'attachment', key: 'a1', from: 'Manual' }, 'asset.edited')).toBe('Attachment removed: Manual');
+    expect(describeChange({ what: 'attachment', key: 'a1', to: 'Manual' }, 'asset.edited')).toBe('已添加附件：Manual');
+    expect(describeChange({ what: 'attachment', key: 'a1', from: 'Manual' }, 'asset.edited')).toBe('已移除附件：Manual');
   });
 });
 

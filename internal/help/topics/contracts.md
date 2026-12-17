@@ -1,37 +1,37 @@
-# Contracts
+# 合同
 
-**Contracts** are the agreements your space has with its vendors: warranties, service and maintenance agreements, leases and licenses. Find them under **Contracts**, in **Catalog**. The list is in order of when each ends, soonest first; choose the **Ends** heading to turn it around. Search it by a contract's name, kind, reference, vendor or notes.
+**合同**是你所在空间与供应商之间的协议：保修、服务与维护协议、租赁和许可。在 **基础数据** 的 **合同** 下查看。列表按截止时间排序，最快到期的在前；点击 **截止日期** 列标题可切换顺序。可以按合同名称、类型、参考编号、供应商或备注搜索。
 
-## A contract
+## 合同
 
-- Its **kind**: a warranty, a service or maintenance agreement, a lease, a license, or something else.
-- Its **vendor**, from the **Vendors** list, its **name**, and the vendor's **reference** for it, such as an agreement number.
-- When it **starts** and **ends**. One with no end runs until it is ended.
-- Whether it **renews automatically**, and its **notice period**: how many days before its end you must tell the vendor to stop it renewing. Its page shows the **notice deadline** this gives.
-- What it **costs**, in a currency, and how often that is paid: once, monthly, quarterly or yearly.
-- What it **covers**: assets, and categories. A category covers every asset in it, and in the categories below it.
-- **Attachments**: the contract itself, and anything else about it. They work as a vendor's do.
-- **Notes**, written in Markdown, as a vendor's are.
-- **History**: when it was made, each change to it, what it covers and its files, and the reminders below.
+- **类型**：保修、服务或维护协议、租赁、许可，或其他类型。
+- 来自 **供应商** 列表的**供应商**、合同**名称**，以及供应商为其提供的**参考编号**，例如协议编号。
+- **开始**和**结束**时间。没有截止日期的合同会一直有效，直到被终止。
+- 是否**自动续期**，以及**通知期**：合同结束前需要提前多少天通知供应商停止续期。合同页面会显示由此得出的**通知截止日期**。
+- **费用**及货币，以及付款频率：一次性、每月、每季度或每年。
+- **覆盖范围**：资产和分类。某个分类会覆盖其中的每项资产，以及其下级分类中的资产。
+- **附件**：合同本身以及与合同有关的其他文件。用法与供应商附件相同。
+- **备注**：使用 Markdown 撰写，与供应商备注相同。
+- **历史记录**：合同创建时间、对它及其覆盖范围和文件的每次更改，以及下方的提醒。
 
-## Where contracts show
+## 合同显示在哪里
 
-A vendor's page has a **Contracts** tab listing its contracts, with a link to make a new one. A category's page lists the contracts naming it. Each asset a contract covers says so on its page, such as *Under maintenance contract with Acme until June 2027*, with a link to the contract, whether the contract names the asset or one of its categories.
+供应商页面有一个 **合同** 标签页，列出其合同，并提供新建合同的链接。分类页面会列出写明该分类的合同。每项被合同覆盖的资产都会在其页面注明，例如 *与 Acme 的维护合同持续到 2027 年 6 月*，并链接到该合同，无论合同直接写明的是该资产还是它的某个分类。
 
-An asset's own **warranty end**, in its **Purchase** section, is the warranty it came with. An extended warranty, or one bought separately, is a contract of the kind **warranty**: both show on the asset's page, and each has its own reminder.
+资产在 **购买** 部分的自身**保修截止日期**是随资产购买的保修。延保或单独购买的保修属于 **保修** 类型的合同：两者都会显示在资产页面上，并各自拥有提醒。
 
-## Reminders
+## 提醒
 
-A notification channel can tell you when a contract is about to end, or, for one that renews automatically, when its notice deadline is near, so that you can decide in time; and again on the day it ends. Choose those events for the channel on the **Notifications** page (see [Notifications](/help/notifications)). How many days ahead you are told is set by whoever runs BAM!: 30 unless they changed it. Each reminder comes once; changing a contract's end gives it new ones.
+通知渠道可以在合同即将结束时提醒你；对于自动续期的合同，还可以在通知截止日期临近时提醒，以便你及时决定；合同到期当天也会再次提醒。请在 **通知** 页面为渠道选择这些事件（参见[通知](/help/notifications)）。提前多少天提醒由运行 BAM! 的人设置，默认为 30 天。每条提醒只发送一次；修改合同的结束日期会令其重新计算提醒。
 
-A contract that renews automatically keeps the dates you gave it: once it has renewed, give it its new end.
+自动续期的合同会保留你设置的日期：续期后，请为它填写新的结束日期。
 
-## Reports and labels
+## 报表和标签
 
-A report can keep only the assets a contract covers, and show the contract's name, kind, vendor, reference, dates and cost with placeholders such as `{{asset.contract.name}}` and `{{asset.contract.end_date}}`. A report that keeps one contract's assets shows that contract; otherwise, and on labels, each asset shows the contract in force that covers it longest. See [Reports](/help/reports).
+报表可以只保留某份合同覆盖的资产，并使用 `{{asset.contract.name}}` 和 `{{asset.contract.end_date}}` 等占位符显示合同名称、类型、供应商、参考编号、日期和费用。如果报表只保留一份合同的资产，就显示该合同；否则，以及在标签上，每项资产会显示当前有效且覆盖它的时间最长的合同。参见[报表](/help/reports)。
 
-## Who can see and change them
+## 谁可以查看和修改合同
 
-A contract follows its vendor: anyone who can see the vendor sees its contracts. Of the assets a contract covers, you see those you can read. Its cost shows only to those who may see prices, the **See prices** permission, in the vendor's scopes, or in every scope for a vendor in none.
+合同跟随其供应商：能看到供应商的人就能看到它的合同。在合同覆盖的资产中，你只能看到你有权阅读的那些。合同费用只对在供应商所属范围内拥有 **查看价格** 权限的人可见；若供应商不属于任何范围，则只对在所有范围内拥有该权限的人可见。
 
-Making, changing and deleting contracts takes the **Manage vendors** permission, in the vendor's scopes. A vendor with contracts cannot be deleted until they are deleted, or moved to another vendor. See [People and permissions](/help/people).
+创建、修改和删除合同需要供应商所属范围内的 **管理供应商** 权限。有合同的供应商不能删除，除非先删除这些合同，或将它们移到另一个供应商。参见[人员与权限](/help/people)。

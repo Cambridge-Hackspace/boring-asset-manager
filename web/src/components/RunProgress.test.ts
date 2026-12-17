@@ -7,7 +7,7 @@ afterEach(cleanup);
 describe('RunProgress', () => {
   it('says the step, and draws a segment a step, those reached filled', () => {
     const { container } = render(RunProgress, { flowName: 'Take filament', progress: { step: 2, of: 3 } });
-    expect(screen.getByText('Take filament · Step 2 of 3')).toBeTruthy();
+    expect(screen.getByText('Take filament · 第 2 步，共 3 步')).toBeTruthy();
     const bar = container.querySelector('[data-progress-bar]')!;
     expect(bar.getAttribute('aria-hidden')).toBe('true');
     expect([...bar.children].map((s) => s.className.includes('bg-zinc-900'))).toEqual([true, true, false]);

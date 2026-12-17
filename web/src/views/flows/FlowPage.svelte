@@ -35,5 +35,5 @@
 {:else if kind === 'run'}
   <FlowRunPage {params} />
 {:else}
-  <p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">Loading…</p>
+  <p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">加载中…</p>
 {/if}

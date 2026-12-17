@@ -73,21 +73,21 @@
 
 <div class="space-y-3">
   <div>
-    <label class={field} for="tpl-name">Name</label>
+    <label class={field} for="tpl-name">名称</label>
     <!-- The name is not an undo step: typing it is not editing the label. -->
     <input id="tpl-name" class="input-sm" required value={doc.name} oninput={(e) => (editor.doc.name = e.currentTarget.value)} aria-invalid={Boolean(problems.name)} />
     {#if problems.name}<p class="error-text text-xs">{problems.name}</p>{/if}
   </div>
 
   <div class="grid grid-cols-2 gap-x-2 gap-y-1">
-    <NumberField id="tpl-width" label="Width" value={doc.width} min={0} unit={doc.units} onchange={(n) => setSize('width', n)} />
-    <NumberField id="tpl-height" label="Height" value={doc.height} min={0} unit={doc.units} onchange={(n) => setSize('height', n)} />
-    <NumberField id="tpl-dpi" label="DPI" title="Dots per inch: the printer's resolution" value={doc.dpi} min={72} max={600} step={1} onchange={(n) => setSize('dpi', n)} />
+    <NumberField id="tpl-width" label="宽度" value={doc.width} min={0} unit={doc.units} onchange={(n) => setSize('width', n)} />
+    <NumberField id="tpl-height" label="高度" value={doc.height} min={0} unit={doc.units} onchange={(n) => setSize('height', n)} />
+    <NumberField id="tpl-dpi" label="DPI" title="每英寸点数：打印机的分辨率" value={doc.dpi} min={72} max={600} step={1} onchange={(n) => setSize('dpi', n)} />
     <label class="flex items-center gap-1 text-xs" for="tpl-units">
-      <span class="text-zinc-600 dark:text-zinc-400">Units</span>
+      <span class="text-zinc-600 dark:text-zinc-400">单位</span>
       <select id="tpl-units" class="input-sm" value={doc.units} onchange={(e) => change(convertUnits(doc, e.currentTarget.value as Units))}>
-        <option value="mm">Millimeters</option>
-        <option value="in">Inches</option>
+        <option value="mm">毫米</option>
+        <option value="in">英寸</option>
       </select>
     </label>
   </div>
@@ -96,8 +96,8 @@
   {/each}
 
   <div class="flex items-center gap-1">
-    <div class="flex rounded border border-zinc-300 dark:border-zinc-700" role="radiogroup" aria-label="Orientation">
-      {#each [['landscape', 'Landscape'], ['portrait', 'Portrait']] as const as [value, label] (value)}
+    <div class="flex rounded border border-zinc-300 dark:border-zinc-700" role="radiogroup" aria-label="方向">
+      {#each [['landscape', '横向'], ['portrait', '纵向']] as const as [value, label] (value)}
         <button
           type="button"
           role="radio"
@@ -107,37 +107,37 @@
         >
       {/each}
     </div>
-    <button type="button" class="icon-btn" aria-label="Turn the label left" title="Turn the label left, with everything on it" onclick={() => change(turnTemplate(doc, false))}><Icon name="turnLeft" size={16} /></button>
-    <button type="button" class="icon-btn" aria-label="Turn the label right" title="Turn the label right, with everything on it" onclick={() => change(turnTemplate(doc, true))}><Icon name="turnRight" size={16} /></button>
+    <button type="button" class="icon-btn" aria-label="向左旋转标签" title="向左旋转标签及其中的所有内容" onclick={() => change(turnTemplate(doc, false))}><Icon name="turnLeft" size={16} /></button>
+    <button type="button" class="icon-btn" aria-label="向右旋转标签" title="向右旋转标签及其中的所有内容" onclick={() => change(turnTemplate(doc, true))}><Icon name="turnRight" size={16} /></button>
   </div>
 
   <fieldset class="space-y-1">
-    <legend class={field}>As it prints</legend>
+    <legend class={field}>打印效果</legend>
     <label class="flex items-center gap-1 text-xs" for="tpl-print-mirror">
-      <span class="shrink-0 text-zinc-600 dark:text-zinc-400">Mirror</span>
+      <span class="shrink-0 text-zinc-600 dark:text-zinc-400">镜像</span>
       <select id="tpl-print-mirror" class="input-sm" value={doc.print_mirror ?? ''} onchange={(e) => setPrintMirror(e.currentTarget.value as Mirror | '')}>
-        <option value="">The right way round</option>
-        <option value="across">Left for right, to read through glass</option>
-        <option value="down">Top for bottom</option>
-        <option value="both">Both ways</option>
+        <option value="">正常方向</option>
+        <option value="across">左右镜像，便于透过玻璃阅读</option>
+        <option value="down">上下镜像</option>
+        <option value="both">双向镜像</option>
       </select>
     </label>
     <div class="flex items-end gap-2">
       <AngleDial
-        label="Turned as it prints"
+        label="打印时旋转"
         value={doc.print_rotation ?? 0}
         snapAngles={editor.snapAngles}
-        onbegin={() => editor.begin('Turn the label as it prints')}
+        onbegin={() => editor.begin('旋转标签的打印角度')}
         oninput={turnTo}
         onchange={setPrintRotation}
       />
-      <div class="w-28"><NumberField id="tpl-print-rotation" label="Turned" title="Degrees clockwise everything on the label turns as it prints, for labels put on turned" value={doc.print_rotation ?? 0} min={-360} max={360} unit="°" onchange={setPrintRotation} /></div>
+      <div class="w-28"><NumberField id="tpl-print-rotation" label="旋转角度" title="打印时标签上所有内容顺时针旋转的角度，适用于不同朝向的标签" value={doc.print_rotation ?? 0} min={-360} max={360} unit="°" onchange={setPrintRotation} /></div>
     </div>
     {#if problems.print_mirror}<p class="error-text text-xs">{problems.print_mirror}</p>{/if}
     {#if problems.print_rotation}<p class="error-text text-xs">{problems.print_rotation}</p>{/if}
     {#if prints}
-      <div class="flex rounded border border-zinc-300 dark:border-zinc-700" role="radiogroup" aria-label="Show the label">
-        {#each [[false, 'As printed'], [true, 'As applied']] as const as [value, text] (text)}
+      <div class="flex rounded border border-zinc-300 dark:border-zinc-700" role="radiogroup" aria-label="显示标签">
+        {#each [[false, '打印效果'], [true, '应用效果']] as const as [value, text] (text)}
           <button
             type="button"
             role="radio"
@@ -150,47 +150,47 @@
       <div class="flex justify-center p-2">
         <AppliedLabel width={doc.width} height={doc.height} mirror={doc.print_mirror} rotation={doc.print_rotation} {applied} content="design" maxHeight={10}>
           {#if frame}
-            <div class="h-full w-full" role="img" aria-label="The label {applied ? 'as applied' : 'as printed'}">
+            <div class="h-full w-full" role="img" aria-label="标签（{applied ? '应用效果' : '打印效果'}）">
               <canvas bind:this={thumb} class="block h-full w-full" width={frame.width} height={frame.height}></canvas>
             </div>
           {:else if previewURL}
-            <img src={previewURL} alt="The label {applied ? 'as applied' : 'as printed'}" class="block h-full w-full" draggable="false" />
+            <img src={previewURL} alt="标签（{applied ? '应用效果' : '打印效果'}）" class="block h-full w-full" draggable="false" />
           {/if}
         </AppliedLabel>
       </div>
     {/if}
     {#if warnings.length}
-      <ul class="space-y-1" aria-label="As it prints">
+      <ul class="space-y-1" aria-label="打印警告">
         {#each warnings as w (w.message)}<li class="text-xs text-amber-900 dark:text-amber-200">{w.message}</li>{/each}
       </ul>
     {/if}
   </fieldset>
 
   <fieldset class="space-y-1">
-    <legend class={field}>Sizing</legend>
+    <legend class={field}>尺寸设置</legend>
     <label class="flex items-center gap-1 text-xs">
       <input type="radio" name="tpl-sizing" checked={doc.sizing !== 'adaptive'} onchange={() => change(makeFixed(doc))} />
-      One label size
+      单一标签尺寸
     </label>
     <label class="flex items-center gap-1 text-xs">
       <input type="radio" name="tpl-sizing" checked={doc.sizing === 'adaptive'} onchange={() => change(makeAdaptive(doc))} />
-      Fits several sizes, laid out again for each
+      适应多种尺寸，按每种尺寸重新布局
     </label>
     {#if doc.sizing === 'adaptive' && doc.adapt}
       <div class="grid grid-cols-2 gap-x-2 gap-y-1 pt-1">
-        {#each [['min_width', 'Narrowest'], ['max_width', 'Widest'], ['min_height', 'Shortest'], ['max_height', 'Tallest']] as const as [key, label] (key)}
+        {#each [['min_width', '最窄'], ['max_width', '最宽'], ['min_height', '最短'], ['max_height', '最高']] as const as [key, label] (key)}
           <NumberField id="tpl-{key}" {label} value={doc.adapt[key]} min={0} unit={doc.units} onchange={(n) => setRange(key, n)} />
         {/each}
       </div>
       <label class="flex items-center gap-1 text-xs">
         <input type="checkbox" checked={doc.turnable ?? false} onchange={(e) => update({ turnable: e.currentTarget.checked || undefined })} />
-        Also takes labels turned a quarter turn
+        也支持旋转 90° 的标签
       </label>
       <label class="flex items-center gap-1 text-xs" for="tpl-length">
-        <span class="shrink-0 text-zinc-600 dark:text-zinc-400">On a roll</span>
+        <span class="shrink-0 text-zinc-600 dark:text-zinc-400">卷纸上的长度</span>
         <select id="tpl-length" class="input-sm" value={doc.adapt.continuous_length} onchange={(e) => update({ adapt: { ...doc.adapt!, continuous_length: e.currentTarget.value as Adapt['continuous_length'] } })}>
-          <option value="proportional">Length in proportion to its width</option>
-          <option value="fixed">Length as designed</option>
+          <option value="proportional">长度与宽度成比例</option>
+          <option value="fixed">按设计长度</option>
         </select>
       </label>
       {#each Object.entries(problems).filter(([k]) => k.startsWith('adapt') || k === 'sizing') as [k, message] (k)}

@@ -3,7 +3,7 @@
   import { router } from './lib/router.svelte';
   import { displayName } from './lib/people';
   import { helpFor } from './lib/help';
-  import { currentGroup, isCurrent, navSections } from './lib/nav';
+  import { currentGroup, isCurrent, navGroupLabel, navSections } from './lib/nav';
   import { installedApp } from './lib/install/app.svelte';
   import { ago } from './lib/offline/copy';
   import { offline } from './lib/offline/offline.svelte';
@@ -54,7 +54,7 @@
   // sent too: it asks first when there are some (docs/installing.md#offline).
   function signOut() {
     const n = offline.queue.length;
-    if (n && !window.confirm(`${n === 1 ? 'A change' : `${n} changes`} made offline ${n === 1 ? 'is' : 'are'} not yet recorded, and signing out removes ${n === 1 ? 'it' : 'them'}. Sign out anyway?`)) return;
+    if (n && !window.confirm(`有 ${n} 项离线更改尚未记录，退出登录会丢弃它们。仍要退出吗？`)) return;
     void session.signOut();
   }
 
@@ -86,13 +86,13 @@
 <svelte:window onkeydown={menuKey} />
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-zinc-900">
-  Skip to content
+  跳到主要内容
 </a>
 <header bind:offsetHeight={headerHeight} class="border-b-2 border-zinc-900 bg-zinc-50 print:hidden dark:border-zinc-600 dark:bg-zinc-950">
   <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
     {#if kiosk}
       <span class="inline-flex min-h-11 items-center"><img src={logo} alt="BAM!" width="72" height="45" /></span>
-      <a class="btn-secondary ml-auto" href={signInPath(router.path + router.search)}>Sign in</a>
+      <a class="btn-secondary ml-auto" href={signInPath(router.path + router.search)}>登录</a>
     {:else}
     <a href="/" class="inline-flex min-h-11 items-center rounded"><img src={logo} alt="BAM!" width="72" height="45" /></a>
     {#if panel.available}
@@ -103,7 +103,7 @@
         aria-controls="assistant-panel"
         onclick={toggleAssistant}
       >
-        Assistant
+         助手
       </button>
     {/if}
     <button
@@ -114,12 +114,12 @@
       aria-controls="phone-menu"
       onclick={() => (menuOpen = !menuOpen)}
     >
-      Menu <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+      菜单 <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
     </button>
-    <nav aria-label="Main" class="hidden flex-1 flex-wrap gap-x-1 sm:flex">
+    <nav aria-label="主导航" class="hidden flex-1 flex-wrap gap-x-1 sm:flex">
       {#each sections as section (section.group ?? '')}
         {#if section.group && section.links.length > 1}
-          <a href={section.links[0]!.href} aria-current={section === group ? 'true' : undefined} class={itemClass}>{section.group}</a>
+          <a href={section.links[0]!.href} aria-current={section === group ? 'true' : undefined} class={itemClass}>{navGroupLabel(section.group)}</a>
         {:else}
           {#each section.links as link (link.href)}
             <a href={link.href} aria-current={isCurrent(link.href, router.path) ? 'page' : undefined} class={itemClass}>{link.label}</a>
@@ -129,23 +129,23 @@
     </nav>
     <div class="hidden items-center gap-1 text-sm sm:flex">
       {#if panel.available}
-        <button type="button" class="btn-secondary" aria-expanded={assistantOpen} aria-controls="assistant-panel" onclick={toggleAssistant}>Assistant</button>
+        <button type="button" class="btn-secondary" aria-expanded={assistantOpen} aria-controls="assistant-panel" onclick={toggleAssistant}>助手</button>
       {/if}
-      <a href="/help/{helpFor(router.path)}" class="{itemClass} text-zinc-600 dark:text-zinc-400">Help</a>
+      <a href="/help/{helpFor(router.path)}" class="{itemClass} text-zinc-600 dark:text-zinc-400">帮助</a>
       {#if session.user}
         <a href="/account" class="{itemClass} text-zinc-600 dark:text-zinc-400">{displayName(session.user)}</a>
-        <button type="button" class="btn-secondary" onclick={signOut}>Sign out</button>
+        <button type="button" class="btn-secondary" onclick={signOut}>退出登录</button>
       {:else}
-        <a class="btn-secondary" href={signInPath(router.path + router.search)}>Sign in</a>
+        <a class="btn-secondary" href={signInPath(router.path + router.search)}>登录</a>
       {/if}
     </div>
     {/if}
   </div>
   {#if menuOpen && !kiosk}
-    <nav id="phone-menu" aria-label="Main" class="space-y-4 border-t border-zinc-200 px-4 py-3 sm:hidden dark:border-zinc-800">
+    <nav id="phone-menu" aria-label="主导航" class="space-y-4 border-t border-zinc-200 px-4 py-3 sm:hidden dark:border-zinc-800">
       {#each sections as section (section.group ?? '')}
         <div>
-          {#if section.group}<p class="mb-1 text-xs font-semibold tracking-wide text-zinc-600 uppercase dark:text-zinc-400">{section.group}</p>{/if}
+          {#if section.group}<p class="mb-1 text-xs font-semibold tracking-wide text-zinc-600 uppercase dark:text-zinc-400">{navGroupLabel(section.group)}</p>{/if}
           <ul class="grid grid-cols-2 gap-1">
             {#each section.links as link (link.href)}
               <li>
@@ -162,18 +162,18 @@
         </div>
       {/each}
       <div class="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-800">
-        <a href="/help/{helpFor(router.path)}" class="btn-secondary">Help</a>
+        <a href="/help/{helpFor(router.path)}" class="btn-secondary">帮助</a>
         {#if session.user}
-          <a href="/account" class="btn-secondary">Your account</a>
-          <button type="button" class="btn-secondary" onclick={signOut}>Sign out</button>
+          <a href="/account" class="btn-secondary">我的账号</a>
+          <button type="button" class="btn-secondary" onclick={signOut}>退出登录</button>
         {:else}
-          <a class="btn-primary" href={signInPath(router.path + router.search)}>Sign in</a>
+          <a class="btn-primary" href={signInPath(router.path + router.search)}>登录</a>
         {/if}
       </div>
     </nav>
   {/if}
-  {#if row && !kiosk}
-    <nav aria-label={row.group} class="border-t border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900">
+  {#if row && row.group && !kiosk}
+    <nav aria-label={navGroupLabel(row.group)} class="border-t border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900">
       <ul class="mx-auto flex max-w-7xl flex-wrap gap-x-1 px-4">
         {#each row.links as link (link.href)}
           <li><a href={link.href} aria-current={isCurrent(link.href, router.path) ? 'page' : undefined} class={itemClass}>{link.label}</a></li>
@@ -185,19 +185,19 @@
 {#if session.offline && offline.copy}
   <!-- opened from the copy (docs/installing.md#offline) -->
   <p role="status" class={banner}>
-    You're offline, using the copy from {ago(offline.copy.made_at)}:
-    <a class={bannerLink} href="/scan">Scan</a> · <a class={bannerLink} href="/offline">Find</a> · <a class={bannerLink} href="/shopping">Shopping list</a>
+    当前离线，正在使用 {ago(offline.copy.made_at)} 的副本：
+    <a class={bannerLink} href="/scan">扫码</a> · <a class={bannerLink} href="/offline">查找</a> · <a class={bannerLink} href="/shopping">购物清单</a>
   </p>
 {:else if !installedApp.online}
   <!-- what is open stays; what is opened next may not load (docs/installing.md#offline) -->
   <p role="status" class={banner}>
-    You're offline. Pages opened now may not load until the connection is back{#if offline.copy}; <a class={bannerLink} href="/offline">the copy on this device</a> still works{/if}.
+    当前离线。恢复连接前，新打开的页面可能无法加载{#if offline.copy}；<a class={bannerLink} href="/offline">本机副本</a>仍可使用{/if}。
   </p>
 {/if}
 {#if offline.held.length}
   <p role="alert" class={banner}>
-    {offline.held.length === 1 ? 'A change' : `${offline.held.length} changes`} made offline could not be recorded as {offline.held.length === 1 ? 'it was' : 'they were'}.
-    <a class={bannerLink} href="/shopping#waiting">Decide what to do</a>
+    有 {offline.held.length} 项离线更改未能记录。
+    <a class={bannerLink} href="/shopping#waiting">决定如何处理</a>
   </p>
 {/if}
 <div class={assistantOpen ? 'md:flex md:items-start' : ''}>

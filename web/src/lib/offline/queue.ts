@@ -80,7 +80,7 @@ export function outcomeOf(result: unknown, failed: boolean, nav: Pick<Navigator,
     // Using more than is left: "not enough stock: 3 left".
     return { kind: 'conflict', message: result.message };
   }
-  if (result.status === 404 || result.status === 403) return { kind: 'failed', message: 'You can no longer change it: ' + result.message };
+  if (result.status === 404 || result.status === 403) return { kind: 'failed', message: '无法再修改它：' + result.message };
   return { kind: 'failed', message: result.message };
 }
 
@@ -112,5 +112,5 @@ export function pendingFor(queue: QueuedChange[], assetID: string): number {
 /** A change in words: "Restock M3 screws by 50 pcs". */
 export function describeChange(change: QueuedChange): string {
   const unit = change.unit ? ` ${change.unit}` : '';
-  return change.kind === 'restock' ? `Restock ${change.name} by ${change.amount}${unit}` : `Use ${change.amount}${unit} of ${change.name}`;
+  return change.kind === 'restock' ? `补货 ${change.name}，数量 ${change.amount}${unit}` : `使用 ${change.name}，数量 ${change.amount}${unit}`;
 }

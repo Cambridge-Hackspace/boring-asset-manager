@@ -2,10 +2,10 @@
   /** The columns a list of results may show beside each asset's name. */
   export type ResultColumn = 'where' | 'categories' | 'stock' | 'codes' | 'archived';
   export const resultColumns: { value: ResultColumn; label: string }[] = [
-    { value: 'where', label: 'Where' },
-    { value: 'categories', label: 'Categories' },
-    { value: 'stock', label: 'Stock' },
-    { value: 'codes', label: 'Codes' },
+    { value: 'where', label: '位置' },
+    { value: 'categories', label: '分类' },
+    { value: 'stock', label: '库存' },
+    { value: 'codes', label: '编号' },
   ];
 </script>
 
@@ -67,14 +67,14 @@
       <tr>
         {#if selectable}
           <th scope="col" class="w-8 py-2 pr-2">
-            <label class="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" class="h-5 w-5" aria-label="Select all assets" checked={allSelected} onchange={toggleAll} /></label>
+            <label class="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" class="h-5 w-5" aria-label="全选资产" checked={allSelected} onchange={toggleAll} /></label>
           </th>
         {/if}
-        {#if star}<th scope="col" class="w-8 py-2 pr-1"><span class="sr-only">Favorite</span></th>{/if}
-        <th scope="col" class="py-2 pr-4">Name</th>
-        {#if scanColumn}<th scope="col" class="py-2 pr-4"><span class="sr-only">Scan page</span></th>{/if}
+        {#if star}<th scope="col" class="w-8 py-2 pr-1"><span class="sr-only">收藏</span></th>{/if}
+        <th scope="col" class="py-2 pr-4">名称</th>
+        {#if scanColumn}<th scope="col" class="py-2 pr-4"><span class="sr-only">扫码页</span></th>{/if}
         {#each columns as column (column)}
-          <th scope="col" class="py-2 pr-4">{column === 'archived' ? 'Archived' : resultColumns.find((c) => c.value === column)?.label}</th>
+          <th scope="col" class="py-2 pr-4">{column === 'archived' ? '已归档' : resultColumns.find((c) => c.value === column)?.label}</th>
         {/each}
       </tr>
     </thead>
@@ -83,18 +83,18 @@
         <tr class="border-b border-zinc-200 dark:border-zinc-800">
           {#if selectable}
             <td class="py-2 pr-2">
-              <label class="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" class="h-5 w-5" aria-label="Select {a.asset.name}" value={a.asset.id} bind:group={selected} /></label>
+              <label class="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" class="h-5 w-5" aria-label="选择 {a.asset.name}" value={a.asset.id} bind:group={selected} /></label>
             </td>
           {/if}
           <!-- The star has a column of its own, so the name's cell is named by the name alone. -->
           {#if star}<td class="py-2 pr-1"><span class="-my-2 inline-block align-middle"><FavoriteStar kind="asset" id={a.asset.id} name={a.asset.name} /></span></td>{/if}
           <td class="py-2 pr-4 font-medium">
-            <span class="mr-2 inline-block align-middle empty:hidden"><AssetThumb asset={a} /></span><a class="inline-flex min-h-11 items-center align-middle hover:underline" href={hrefFor(a)}>{a.asset.name}</a> <ConditionBadge condition={a.asset.condition} />{#if a.review}{' '}<span class={a.review.overdue ? 'chip-red' : reviewChip(a.review.state)} title={dueText(a.review) || undefined}>{reviewLabel(a.review.state)}{a.review.overdue ? ', review overdue' : a.review.due ? ', review due' : ''}</span>{/if}{#if a.scan_template?.conflict}<ConflictMark />{/if}{#if a.label_template?.conflict}<ConflictMark label="Label template chosen by a tie between categories" />{/if}
-            {#if a.loan}<span class="block text-xs font-normal text-zinc-600 dark:text-zinc-400">{a.loan.borrower.id ? `Lent to ${personName(a.loan.borrower)}` : 'Lent out'}{a.loan.overdue ? ', overdue' : ''}</span>{/if}
-            {#if matched[a.asset.id]}<span class="block text-xs font-normal text-zinc-600 dark:text-zinc-400" data-testid="match-why">Found as {matched[a.asset.id]}</span>{/if}
+            <span class="mr-2 inline-block align-middle empty:hidden"><AssetThumb asset={a} /></span><a class="inline-flex min-h-11 items-center align-middle hover:underline" href={hrefFor(a)}>{a.asset.name}</a> <ConditionBadge condition={a.asset.condition} />{#if a.review}{' '}<span class={a.review.overdue ? 'chip-red' : reviewChip(a.review.state)} title={dueText(a.review) || undefined}>{reviewLabel(a.review.state)}{a.review.overdue ? '，审核已逾期' : a.review.due ? '，审核到期' : ''}</span>{/if}{#if a.scan_template?.conflict}<ConflictMark />{/if}{#if a.label_template?.conflict}<ConflictMark label="标签模板由并列分类选定" />{/if}
+            {#if a.loan}<span class="block text-xs font-normal text-zinc-600 dark:text-zinc-400">{a.loan.borrower.id ? `借给 ${personName(a.loan.borrower)}` : '已借出'}{a.loan.overdue ? '，已逾期' : ''}</span>{/if}
+            {#if matched[a.asset.id]}<span class="block text-xs font-normal text-zinc-600 dark:text-zinc-400" data-testid="match-why">命中方式：{matched[a.asset.id]}</span>{/if}
           </td>
           <!-- The scan page has a column of its own too, for the same reason. -->
-          {#if scanColumn}<td class="py-2 pr-4">{#if configuredPage(a)}<a class="-my-2 inline-flex min-h-11 items-center text-sm underline" href={configuredPage(a)} title="Open {a.asset.name} on its scan page">Scan page</a>{/if}</td>{/if}
+          {#if scanColumn}<td class="py-2 pr-4">{#if configuredPage(a)}<a class="-my-2 inline-flex min-h-11 items-center text-sm underline" href={configuredPage(a)} title="在扫码页打开 {a.asset.name}">扫码页</a>{/if}</td>{/if}
           {#each columns as column (column)}
             {#if column === 'where'}
               <td class="py-2 pr-4">
@@ -117,7 +117,7 @@
               <td class="py-2 pr-4 whitespace-nowrap">
                 {#if a.asset.stock}
                   {amount(a.asset.stock.quantity, a.asset.stock.unit)}
-                  {#if a.asset.stock.is_running_low}<span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">Running low</span>{/if}
+                  {#if a.asset.stock.is_running_low}<span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">库存偏低</span>{/if}
                 {/if}
               </td>
             {:else if column === 'archived'}

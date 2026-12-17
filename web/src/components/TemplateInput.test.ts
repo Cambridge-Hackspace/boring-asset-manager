@@ -39,7 +39,7 @@ describe('TemplateInput', () => {
     // A date counted from today is offered just after today, with what it
     // comes to now.
     const offered = options();
-    expect(offered[1]).toMatch(/^\{today\+3m\} A date counted from today Every run Three months from today, \d{4}-\d{2}-\d{2} now\. Change the number and the unit: d days, w weeks, m months, y years; - counts back\.$/);
+    expect(offered[1]).toMatch(/^\{today\+3m\} 从今天起算的日期 Every run 从今天起三个月是 \d{4}-\d{2}-\d{2}。可更改数字和单位：d 表示天、w 表示周、m 表示月、y 表示年；- 表示往前算。$/);
     expect([offered[0], ...offered.slice(2)]).toEqual([
       '{today} Today’s date Every run',
       '{user} Who runs it Every run',
@@ -83,7 +83,7 @@ describe('TemplateInput', () => {
     const box = screen.getByRole('combobox', { name: 'Its name' }) as HTMLInputElement;
     box.focus();
     box.setSelectionRange(6, 6);
-    await fireEvent.click(screen.getByRole('button', { name: 'Insert a value into Its name' }));
+    await fireEvent.click(screen.getByRole('button', { name: '将值插入到 Its name' }));
     expect(box.getAttribute('aria-expanded')).toBe('true');
     // Every value, and the date counted from today.
     expect(options()).toHaveLength(values.length + 1);
@@ -95,11 +95,11 @@ describe('TemplateInput', () => {
     render(TemplateInputHarness, { values, start: '{owner}: {what}' });
     const box = screen.getByRole('combobox', { name: 'Its name' }) as HTMLInputElement;
     expect(box.getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByText('{what} is not set before this step.')).toBeTruthy();
+    expect(screen.getByText('此前步骤中没有设置 {what}。')).toBeTruthy();
     expect(box.getAttribute('aria-describedby')).toBe('t-name-unknown');
     await type(box, '{owner}');
     expect(box.getAttribute('aria-invalid')).toBeNull();
-    expect(screen.queryByText(/is not set before this step/)).toBeNull();
+    expect(screen.queryByText(/此前步骤中没有设置/)).toBeNull();
   });
 
   it('inserts a date counted from today, to change, and replaces one whole when another value is chosen over it', async () => {
@@ -131,14 +131,14 @@ describe('TemplateInput', () => {
     const box = screen.getByRole('combobox', { name: 'Its name' }) as HTMLInputElement;
     expect(box.getAttribute('aria-invalid')).toBe('true');
     expect(box.getAttribute('aria-describedby')).toBe('t-name-miscounted');
-    expect(screen.getByText('{today+3x} is not a date counted from today: after today comes a sign, a whole number and d, w, m or y, such as {today+3m}.')).toBeTruthy();
+    expect(screen.getByText('{today+3x} 不是从今天起算的日期：从今天起算的写法应为一个正负号、一个整数和 d、w、m 或 y，例如 {today+3m}。')).toBeTruthy();
     await type(box, 'By {owner+1w}');
-    expect(screen.getByText('{owner+1w} counts from {owner}, and only {today} can be counted from.')).toBeTruthy();
+    expect(screen.getByText('{owner+1w} 不能从 {owner} 起算，只有 {today} 可以起算。')).toBeTruthy();
     // Both at once: a name not set, and counted from.
     await type(box, 'By {what+1w}');
     expect(box.getAttribute('aria-describedby')).toBe('t-name-unknown t-name-miscounted');
     await type(box, 'By {today+3m}');
     expect(box.getAttribute('aria-invalid')).toBeNull();
-    expect(screen.queryByText(/counted from/)).toBeNull();
+    expect(screen.queryByText(/起算/)).toBeNull();
   });
 });

@@ -37,14 +37,14 @@ describe('ArchiveUpload', () => {
     await waitFor(() => expect(onuploaded).toHaveBeenCalled());
     expect(onuploaded.mock.calls[0]![0]).toMatchObject({ id: 'u1', complete: true });
     expect(calls).toEqual(['POST /api/v1/uploads', 'PUT /api/v1/uploads/u1']);
-    expect(screen.getByTestId('upload-status').textContent).toBe('Uploaded 10 bytes.');
+    expect(screen.getByTestId('upload-status').textContent).toBe('已上传 10 字节。');
   });
 
   it('offers to resume an unfinished upload, and cancels one', async () => {
     const file = new File(['an archive'], 'old.bam.tar.gz', { lastModified: 5 });
     localStorage.setItem(resumeKey(file), JSON.stringify({ id: 'u9', name: 'old.bam.tar.gz', size: 10, received: 4 }));
     render(ArchiveUpload, { onuploaded: () => {}, fetch: server().fetch as unknown as typeof globalThis.fetch });
-    expect(screen.getByText(/old\.bam\.tar\.gz: 4 bytes of 10 bytes\. Choose this file again/)).toBeTruthy();
+    expect(screen.getByText(/old\.bam\.tar\.gz：已上传 4 字节，共 10 字节。再次选择此文件/)).toBeTruthy();
   });
 
   it('asks before the page is left while uploading', async () => {
@@ -60,8 +60,8 @@ describe('ArchiveUpload', () => {
     const leaving = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(leaving);
     expect(leaving.defaultPrevented).toBe(true);
-    await fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy());
+    await fireEvent.click(screen.getByRole('button', { name: '暂停' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '继续' })).toBeTruthy());
     const after = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(after);
     expect(after.defaultPrevented).toBe(false);

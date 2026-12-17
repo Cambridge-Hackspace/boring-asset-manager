@@ -4,7 +4,7 @@ import { fakeApi } from '../../test/fetch';
 import type { Me } from '../models';
 import { findByCode, isStale, searchCopy, shoppingGroups, suggestedRestock, type OfflineCopy, type ShoppingItem } from './copy';
 import { Offline } from './offline.svelte';
-import { bodyFor, outcomeOf, pendingFor, settle, type QueuedChange } from './queue';
+import { bodyFor, describeChange, outcomeOf, pendingFor, settle, type QueuedChange } from './queue';
 import { memoryStorage } from './storage';
 import { session } from '../session.svelte';
 
@@ -86,13 +86,20 @@ describe('the queue', () => {
     expect(held).toMatchObject({ state: 'conflict', now: 43, restocked: [{ at: '2026-11-10T09:30:00Z', change: 40, by: 'Grace' }] });
     expect(settle(restock, outcomeOf(new TypeError('Failed to fetch'), true, { onLine: false }))).toBe(restock);
     expect(settle(restock, outcomeOf(new ApiError(401, 'Sign in'), true))).toBe(restock);
-    expect(settle(restock, outcomeOf(new ApiError(404, 'Asset not found'), true))).toMatchObject({ state: 'failed' });
+    expect(settle(restock, outcomeOf(new ApiError(404, 'Asset not found'), true))).toMatchObject({ state: 'failed', message: '无法再修改它：Asset not found' });
+    expect(settle(restock, outcomeOf(new ApiError(403, 'Forbidden'), true))).toMatchObject({ state: 'failed', message: '无法再修改它：Forbidden' });
     expect(settle(restock, outcomeOf(new ApiError(409, 'not enough stock: 3 left'), true))).toMatchObject({ state: 'conflict', message: 'not enough stock: 3 left' });
     expect(settle(restock, outcomeOf({ asset: { asset: { stock: { quantity: 53 } } } }, false))).toBeNull();
   });
 
   it('adds up what waits to be sent to an asset', () => {
     expect(pendingFor([restock, { ...restock, id: 'q2', kind: 'use', amount: 5 }, { ...restock, id: 'q3', state: 'conflict' }], 'a1')).toBe(45);
+  });
+
+  it('describes a waiting restock or use in words', () => {
+    expect(describeChange(restock)).toBe('补货 M3 screws，数量 50 pcs');
+    expect(describeChange({ ...restock, kind: 'use', amount: 2 })).toBe('使用 M3 screws，数量 2 pcs');
+    expect(describeChange({ ...restock, unit: undefined })).toBe('补货 M3 screws，数量 50');
   });
 });
 

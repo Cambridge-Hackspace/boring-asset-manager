@@ -42,9 +42,9 @@
 </script>
 
 <fieldset class="space-y-2">
-  <legend class="label">Image</legend>
+  <legend class="label">图片</legend>
   {#if images.length}
-    <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Uploaded images">
+    <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="已上传的图片">
       {#each images as img (img.id)}
         <button
           type="button"
@@ -59,10 +59,10 @@
       {/each}
     </div>
   {:else}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">No images uploaded yet.</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">尚未上传图片。</p>
   {/if}
   <label class="btn-secondary cursor-pointer">
-    {uploading ? 'Uploading…' : 'Upload PNG or JPEG'}
+    {uploading ? '正在上传…' : '上传 PNG 或 JPEG'}
     <input type="file" accept="image/png,image/jpeg" class="sr-only" onchange={upload} disabled={uploading} />
   </label>
   <ErrorMessage {error} />

@@ -32,18 +32,18 @@ export type Tool = 'select' | 'text' | 'code' | 'image' | 'icon' | ShapeKind | '
 
 /** What each tool is called, in the toolbox and the action search. */
 export const toolNames: Record<Tool, string> = {
-  select: 'Select and move',
-  text: 'Text',
-  code: 'Barcode or QR code',
-  image: 'Image',
-  icon: 'Icon',
-  rectangle: 'Rectangle',
-  ellipse: 'Ellipse',
-  line: 'Line',
-  polygon: 'Polygon',
-  path: 'Path',
-  pen: 'Pen',
-  measure: 'Measure',
+  select: '选择和移动',
+  text: '文本',
+  code: '码或二维码',
+  image: '图片',
+  icon: '图标',
+  rectangle: '矩形',
+  ellipse: '椭圆',
+  line: '直线',
+  polygon: '多边形',
+  path: '路径',
+  pen: '钢笔',
+  measure: '测量',
 };
 
 export class Editor {
@@ -91,7 +91,7 @@ export class Editor {
   }
 
   /** The guides changed, as one undoable step; none left takes them away. */
-  setGuides(guides: { x?: number[]; y?: number[] }, label = 'Move a guide', record = true) {
+  setGuides(guides: { x?: number[]; y?: number[] }, label = '移动参考线', record = true) {
     if (record) this.begin(label);
     const x = guides.x?.length ? guides.x : undefined;
     const y = guides.y?.length ? guides.y : undefined;
@@ -261,7 +261,7 @@ export class Editor {
   hidden = $state<number[]>([]);
 
   /** Marks the start of one undoable change, named for the history. */
-  begin(label = 'Change') {
+  begin(label = '更改') {
     this.history.record($state.snapshot(this.doc) as TemplateDoc, label);
     this.sync();
   }
@@ -304,7 +304,7 @@ export class Editor {
     const e = this.doc.elements[index];
     const trimmed = name.trim().replace(/\s+/g, ' ').slice(0, 100);
     if (!e || trimmed === (e.name ?? '')) return;
-    this.begin('Rename');
+    this.begin('重命名');
     if (trimmed) {
       this.doc.elements[index] = { ...e, name: trimmed };
     } else {
@@ -317,7 +317,7 @@ export class Editor {
   renameGroup(from: string, to: string) {
     const name = to.trim().slice(0, 64);
     if (!name || name === from) return;
-    this.begin('Rename the group');
+    this.begin('重命名分组');
     this.doc.elements = this.doc.elements.map((e) => (e.group === from ? { ...e, group: name } : e));
   }
 
@@ -335,7 +335,7 @@ export class Editor {
   }
 
   /** A change from outside the history, such as a draft restored, undoable as one step. */
-  apply(doc: TemplateDoc, label = 'Change the label') {
+  apply(doc: TemplateDoc, label = '更改标签') {
     this.begin(label);
     this.replace(doc, true);
   }
@@ -358,7 +358,7 @@ export class Editor {
   }
 
   /** Replaces one element, as one undoable step. */
-  update(index: number, e: TemplateElement, label = `Change ${layerName(this.doc.elements[index] ?? e)}`) {
+  update(index: number, e: TemplateElement, label = `更改 ${layerName(this.doc.elements[index] ?? e)}`) {
     this.begin(label);
     this.doc.elements[index] = e;
   }
@@ -366,7 +366,7 @@ export class Editor {
   /** Adds elements on top, selected. */
   add(...elements: TemplateElement[]) {
     if (!elements.length) return;
-    this.begin(elements.length === 1 ? `Add ${layerName(elements[0]!)}` : `Add ${elements.length} elements`);
+    this.begin(elements.length === 1 ? `添加 ${layerName(elements[0]!)}` : `添加 ${elements.length} 个元素`);
     const first = this.doc.elements.length;
     this.doc.elements.push(...elements);
     this.selected = elements.map((_, k) => first + k);
@@ -374,7 +374,7 @@ export class Editor {
 
   remove() {
     if (!this.selected.length) return;
-    this.begin(this.selected.length === 1 ? `Delete ${layerName(this.doc.elements[this.selected[0]!]!)}` : `Delete ${this.selected.length} elements`);
+    this.begin(this.selected.length === 1 ? `删除 ${layerName(this.doc.elements[this.selected[0]!]!)}` : `删除 ${this.selected.length} 个元素`);
     const kept = this.doc.elements.flatMap((_, i) => (this.selected.includes(i) ? [] : [i]));
     this.hidden = kept.flatMap((i, k) => (this.hidden.includes(i) ? [k] : []));
     this.doc.elements = this.doc.elements.filter((_, i) => !this.selected.includes(i));
@@ -394,7 +394,7 @@ export class Editor {
     const before = this.elements();
     const next = restack(before, this.selected, how);
     if (JSON.stringify(next.elements) === JSON.stringify(this.doc.elements)) return;
-    this.begin({ front: 'Bring to front', forward: 'Bring forward', backward: 'Send backward', back: 'Send to back' }[how]);
+    this.begin({ front: '置于顶层', forward: '上移一层', backward: '下移一层', back: '置于底层' }[how]);
     this.carryHidden(before, next.elements);
     this.doc.elements = next.elements;
     this.selected = next.selected;
@@ -402,7 +402,7 @@ export class Editor {
 
   /** Moves the element at from to to, in the drawing order. */
   moveLayer(from: number, to: number) {
-    this.begin('Move a layer');
+    this.begin('移动图层');
     const before = this.elements();
     const next = moveLayer(before, this.selected, from, to);
     this.carryHidden(before, next.elements);
@@ -412,31 +412,31 @@ export class Editor {
 
   turn(delta: number) {
     if (!this.selected.length) return;
-    this.begin('Turn');
+    this.begin('旋转');
     this.doc.elements = rotateElements(this.doc, this.selected, this.elements(), delta);
   }
 
   flip(across: boolean) {
     if (!this.selected.length) return;
-    this.begin(across ? 'Flip across' : 'Flip down');
+    this.begin(across ? '水平翻转' : '垂直翻转');
     this.doc.elements = flipElements(this.doc, this.selected, across);
   }
 
   arrange(how: { align?: Alignment; distribute?: 'across' | 'down'; spacing?: 'gaps' | 'centers' }, toLabel: boolean) {
     if (!this.selected.length) return;
-    this.begin(how.align ? 'Line up' : 'Spread out');
+    this.begin(how.align ? '对齐' : '均匀分布');
     this.doc.elements = arrange(this.doc, this.selected, { ...how, toLabel: toLabel || this.selected.length === 1 });
   }
 
   group() {
     if (this.selected.length < 2) return;
-    this.begin('Group');
+    this.begin('编组');
     const name = newGroupName(this.doc.elements);
     this.doc.elements = this.doc.elements.map((e, i) => (this.selected.includes(i) ? { ...e, group: name } : e));
   }
 
   ungroup() {
-    this.begin('Ungroup');
+    this.begin('取消编组');
     this.doc.elements = this.doc.elements.map((e, i) => {
       if (!this.selected.includes(i) || !e.group) return e;
       const { group: _g, ...rest } = e;
@@ -447,7 +447,7 @@ export class Editor {
   toggleLock(index: number) {
     const e = this.doc.elements[index];
     if (!e) return;
-    this.begin(e.locked ? 'Unlock' : 'Lock');
+    this.begin(e.locked ? '解锁' : '锁定');
     if (e.locked) {
       const { locked: _l, ...rest } = e;
       this.doc.elements[index] = rest;
@@ -467,7 +467,7 @@ export class Editor {
   lockSelected() {
     if (!this.selected.length) return;
     const all = this.selected.every((i) => this.doc.elements[i]?.locked);
-    this.begin(all ? 'Unlock' : 'Lock');
+    this.begin(all ? '解锁' : '锁定');
     this.doc.elements = this.doc.elements.map((e, i) => {
       if (!this.selected.includes(i)) return e;
       if (all) {

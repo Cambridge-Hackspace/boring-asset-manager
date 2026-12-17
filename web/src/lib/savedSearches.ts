@@ -42,8 +42,8 @@ export function savedSearchHref(s: SavedSearch): string {
 /** How a saved search is described beside its name: whose, and whether it still runs. */
 export function savedSearchNote(s: SavedSearch): string {
   const notes: string[] = [];
-  if (!s.mine) notes.push(`shared by ${s.owner.name}`);
-  else if (s.shared) notes.push('shared');
-  if (s.problem) notes.push('needs fixing');
+  if (!s.mine) notes.push(`由 ${s.owner.name} 共享`);
+  else if (s.shared) notes.push('共享');
+  if (s.problem) notes.push('需要修复');
   return notes.join(', ');
 }

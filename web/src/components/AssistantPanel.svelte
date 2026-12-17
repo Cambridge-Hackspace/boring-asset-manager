@@ -41,7 +41,7 @@
   let log: HTMLElement | undefined = $state();
   let box: HTMLTextAreaElement | undefined = $state();
 
-  const name = $derived(panel.status?.name || 'Assistant');
+  const name = $derived(panel.status?.name || '助手');
 
   async function loadLists() {
     try {
@@ -203,22 +203,22 @@
   class="fixed inset-0 z-40 flex flex-col overflow-hidden bg-zinc-50 print:hidden md:sticky md:inset-auto md:top-0 md:z-auto md:h-dvh md:w-[26rem] md:shrink-0 md:border-l-2 md:border-zinc-900 dark:bg-zinc-950 md:dark:border-zinc-600"
 >
   <div class="flex flex-wrap items-center gap-2 border-b-2 border-zinc-900 px-3 py-2 dark:border-zinc-600">
-    <button type="button" class="btn-secondary md:hidden" onclick={() => panel.hide()}>Back to the page</button>
+    <button type="button" class="btn-secondary md:hidden" onclick={() => panel.hide()}>返回页面</button>
     <h2 class="mr-auto text-lg font-bold">{name}</h2>
-    <button type="button" class="btn-secondary" onclick={() => open(null).then(() => panel.choose(null))}>New</button>
-    <button type="button" class="btn-secondary hidden md:inline-flex" aria-label="Close the assistant" onclick={() => panel.hide()}>Close</button>
+    <button type="button" class="btn-secondary" onclick={() => open(null).then(() => panel.choose(null))}>新建</button>
+    <button type="button" class="btn-secondary hidden md:inline-flex" aria-label="关闭助手" onclick={() => panel.hide()}>关闭</button>
   </div>
 
   {#if conversations.length}
     <div class="border-b border-zinc-300 px-3 py-2 dark:border-zinc-700">
-      <label class="sr-only" for="assistant-conversation">Conversation</label>
+      <label class="sr-only" for="assistant-conversation">会话</label>
       <select
         id="assistant-conversation"
         class="input"
         value={conversation?.id ?? ''}
         onchange={(e) => panel.choose((e.currentTarget as HTMLSelectElement).value || null)}
       >
-        <option value="">A new conversation</option>
+        <option value="">新建会话</option>
         {#each conversations as c (c.id)}<option value={c.id}>{c.title}</option>{/each}
       </select>
     </div>
@@ -228,7 +228,7 @@
     <section class="border-b border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700" aria-labelledby="guide-progress-heading">
       <h3 id="guide-progress-heading" class="font-semibold">{guide.name}</h3>
       <p class="text-zinc-600 dark:text-zinc-400">
-        {guide.questions.filter((_, i) => answered(i)).length} of {guide.questions.length} answered
+        已回答 {guide.questions.filter((_, i) => answered(i)).length} / {guide.questions.length}
       </p>
       <ol class="mt-1 space-y-1">
         {#each guide.questions as q, i (i)}
@@ -236,7 +236,7 @@
             <span aria-hidden="true">{answered(i) ? '✓' : '○'}</span>
             <span>
               <span class={answered(i) ? 'text-zinc-600 dark:text-zinc-400' : 'font-medium'}>{q}</span>
-              <span class="sr-only">{answered(i) ? ', answered' : ', still open'}</span>
+              <span class="sr-only">{answered(i) ? '，已回答' : '，尚未回答'}</span>
               {#if answered(i)}<span class="block text-xs text-zinc-600 dark:text-zinc-400">{answered(i)}</span>{/if}
             </span>
           </li>
@@ -247,10 +247,10 @@
 
   <div bind:this={log} class="flex-1 space-y-3 overflow-y-auto px-3 py-3" aria-live="polite">
     {#if !conversation}
-      <p class="text-sm">Ask in your own words, or tell it what you have. It uses BAM!'s tools as you, with your permissions.</p>
+      <p class="text-sm">用你自己的话提问，或描述你手头有什么。它会以你的身份、按你的权限使用 BAM! 的工具。</p>
       {#if guides.length}
         <div class="space-y-2">
-          <p class="text-sm font-semibold">Or start from a guide:</p>
+          <p class="text-sm font-semibold">或从指南开始：</p>
           {#each guides as g (g.id)}
             <button type="button" class="btn-secondary w-full justify-start text-left" onclick={() => start(g.slug)}>{g.name}</button>
           {/each}
@@ -260,7 +260,7 @@
     {#each messages as m (m.id)}
       {#if m.role === 'user'}
         <div class="ml-6 rounded border-2 border-zinc-900 bg-white p-2 text-sm dark:border-zinc-500 dark:bg-zinc-900" data-role="user">
-          {#if m.context?.length}<p class="mb-1 text-xs text-zinc-600 dark:text-zinc-400">From {m.context.map((c) => c.label).join(', ')}</p>{/if}
+          {#if m.context?.length}<p class="mb-1 text-xs text-zinc-600 dark:text-zinc-400">来自 {m.context.map((c) => c.label).join('、')}</p>{/if}
           {#each m.blocks as b, i (i)}{#if b.type === 'text'}<p class="whitespace-pre-wrap">{textOf(b)}</p>{/if}{/each}
         </div>
       {:else if m.role === 'assistant'}
@@ -269,7 +269,7 @@
             {#if b.type === 'text' && b.text}
               <p class="whitespace-pre-wrap">{b.text}</p>
             {:else if b.type === 'tool_call'}
-              <p class="text-xs text-zinc-600 dark:text-zinc-400">Used {b.title || b.name}</p>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400">使用工具：{b.title || b.name}</p>
             {/if}
           {/each}
         </div>
@@ -281,20 +281,20 @@
         {/each}
       {/if}
     {/each}
-    {#if busy}<p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">Working…</p>{/if}
+    {#if busy}<p class="text-sm text-zinc-600 dark:text-zinc-400" role="status">正在处理…</p>{/if}
   </div>
 
   {#if pending}
     <section class="notice-strong mx-3 mb-2 block space-y-2" aria-labelledby="pending-heading" data-testid="assistant-confirm">
-      <h3 id="pending-heading" class="font-semibold">Confirm: {pending.title}</h3>
+      <h3 id="pending-heading" class="font-semibold">确认：{pending.title}</h3>
       {#if pendingNote}<p class="text-sm">{pendingNote}</p>{/if}
       <details class="text-sm">
-        <summary class="inline-flex min-h-11 cursor-pointer items-center">What it will send</summary>
+        <summary class="inline-flex min-h-11 cursor-pointer items-center">将发送的内容</summary>
         <pre class="max-h-48 overflow-auto rounded bg-zinc-100 p-2 text-xs whitespace-pre-wrap dark:bg-zinc-800">{argumentsOf(pending.input)}</pre>
       </details>
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn-secondary" disabled={busy} onclick={() => answer(true)}>Confirm</button>
-        <button type="button" class="btn-secondary" disabled={busy} onclick={() => answer(false)}>Decline</button>
+        <button type="button" class="btn-secondary" disabled={busy} onclick={() => answer(true)}>确认</button>
+        <button type="button" class="btn-secondary" disabled={busy} onclick={() => answer(false)}>拒绝</button>
       </div>
     </section>
   {/if}
@@ -303,19 +303,19 @@
     <ErrorMessage {error} />
     {#if limit}
       <p class="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm dark:border-amber-700 dark:bg-amber-950" role="alert">
-        {limit.error.replace(/ It resets at .*$/, '')} It resets {resetTime(limit.resets_at)}.
+        {limit.error.replace(/ It resets at .*$/, '')}。将在 {resetTime(limit.resets_at)} 重置。
       </p>
     {/if}
     {#if sendContext}
       <p class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="chip-muted">On {sendContext.kind}: {sendContext.label}</span>
-        <button type="button" class="btn-secondary" aria-label="Leave out the page {sendContext.label}" onclick={() => (dropped = sendContext?.path ?? router.path)}>
-          Leave out
+        <span class="chip-muted">附带页面：{sendContext.label}</span>
+        <button type="button" class="btn-secondary" aria-label="不带入页面 {sendContext.label}" onclick={() => (dropped = sendContext?.path ?? router.path)}>
+          不带入
         </button>
       </p>
     {/if}
     <form class="flex items-end gap-2" onsubmit={send}>
-      <label class="sr-only" for="assistant-message">Message to {name}</label>
+      <label class="sr-only" for="assistant-message">发给 {name} 的消息</label>
       <textarea
         id="assistant-message"
         bind:this={box}
@@ -323,11 +323,11 @@
         class="input min-h-11 flex-1 resize-y"
         rows="2"
         maxlength="20000"
-        placeholder="Ask, or describe what you have"
+        placeholder="提问，或描述你有哪些物品"
         onkeydown={keydown}
       ></textarea>
-      <button type="submit" class="btn-secondary" disabled={busy || !text.trim()}>Send</button>
+      <button type="submit" class="btn-secondary" disabled={busy || !text.trim()}>发送</button>
     </form>
-    {#if conversation}<p class="text-xs text-zinc-600 dark:text-zinc-400">Started {when(conversation.created_at)}. Only you can read it.</p>{/if}
+    {#if conversation}<p class="text-xs text-zinc-600 dark:text-zinc-400">创建于 {when(conversation.created_at)}。只有你能看到。</p>{/if}
   </div>
 </aside>

@@ -83,23 +83,23 @@
 
   /** Where a box leads: its asset's page, on its Graph tab, redrawn around it. */
   const graphHref = (a: GraphAsset) => `/assets/${encodeURIComponent(a.id)}?tab=graph`;
-  const hops = (a: GraphAsset) => (a.side === 'root' || !graph?.root ? '' : a.hops === 1 ? '1 hop' : `${a.hops} hops`);
-  const describe = (a: GraphAsset) => [a.name, assetNote(a), hops(a)].filter(Boolean).join(', ');
+  const hops = (a: GraphAsset) => (a.side === 'root' || !graph?.root ? '' : a.hops === 1 ? '1 跳' : `${a.hops} 跳`);
+  const describe = (a: GraphAsset) => [a.name, assetNote(a), hops(a)].filter(Boolean).join('，');
 </script>
 
 <div class="space-y-4">
-  <form class="flex flex-wrap items-end gap-3" onsubmit={redraw} aria-label="What the graph follows">
+  <form class="flex flex-wrap items-end gap-3" onsubmit={redraw} aria-label="关系图追踪的内容">
     {#if assetId}
       <div>
-        <label class="label" for="graph-direction">Which way</label>
+        <label class="label" for="graph-direction">追踪方向</label>
         <select id="graph-direction" class="input" bind:value={direction}>
-          <option value="both">Both ways</option>
-          <option value="out">What it needs</option>
-          <option value="in">What needs it</option>
+          <option value="both">双向</option>
+          <option value="out">它需要什么</option>
+          <option value="in">什么需要它</option>
         </select>
       </div>
       <div>
-        <label class="label" for="graph-depth">Hops</label>
+        <label class="label" for="graph-depth">跳数</label>
         <select id="graph-depth" class="input" bind:value={depth}>
           {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as n (n)}<option value={n}>{n}</option>{/each}
         </select>
@@ -107,7 +107,7 @@
     {/if}
     {#if followed.length > 1}
       <fieldset>
-        <legend class="label">Link types</legend>
+        <legend class="label">关联类型</legend>
         <div class="flex flex-wrap gap-x-4">
           {#each followed as t (t.id)}
             <label class="inline-flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" value={t.id} bind:group={chosen} />{t.name}</label>
@@ -115,25 +115,25 @@
         </div>
       </fieldset>
     {/if}
-    <button type="submit" class="btn-secondary" disabled={loading}>Draw</button>
-    <a class="btn-secondary" href="/api/v1{address('.svg')}" download>Drawing as SVG</a>
-    <a class="btn-secondary" href="/api/v1{address('.pdf')}" download>Drawing as PDF</a>
+    <button type="submit" class="btn-secondary" disabled={loading}>绘制</button>
+    <a class="btn-secondary" href="/api/v1{address('.svg')}" download>下载关系图（SVG）</a>
+    <a class="btn-secondary" href="/api/v1{address('.pdf')}" download>下载关系图（PDF）</a>
   </form>
 
   <ErrorMessage {error} />
   {#if loading && !graph}
-    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Following links…</p>
+    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在追踪链接…</p>
   {:else if graph && placed}
     {#if !followed.length}
-      <p class="text-sm">No link type is followed yet. Mark one as followed under <a class="underline" href="/relations">Link types</a>, as <em>depends on</em> is.</p>
+      <p class="text-sm">尚未追踪任何关联类型。请前往<a class="underline" href="/relations">关联类型</a>页面，将其中一个标记为已追踪，就像 <em>依赖</em> 一样。</p>
     {/if}
     <div class="space-y-1 text-sm text-zinc-700 dark:text-zinc-300" role="status">
-      {#if graph.root}<p>What needs it is to the left, what it needs to the right. Arrows point to what is needed.</p>
-      {:else}<p>Each asset is to the left of what it needs. Arrows point to what is needed.</p>{/if}
+      {#if graph.root}<p>需要它的资产在左侧，它需要的资产在右侧。箭头指向被需要的资产。</p>
+      {:else}<p>每个资产都在它所需资产的左侧。箭头指向被需要的资产。</p>{/if}
       {#each notes as n, i (i)}<p>{n}</p>{/each}
     </div>
 
-    <div class="overflow-x-auto rounded border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900" role="region" aria-label="Drawing" data-graph-drawing>
+    <div class="overflow-x-auto rounded border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900" role="region" aria-label="关系图" data-graph-drawing>
       <div class="relative" style:width="{placed.width}px" style:height="{placed.height}px">
         <svg class="absolute inset-0 text-zinc-500 dark:text-zinc-400" width={placed.width} height={placed.height} aria-hidden="true">
           <defs>
@@ -161,7 +161,7 @@
           <a
             href={graphHref(a)}
             aria-label={describe(a)}
-            title="Draw the graph around {a.name}"
+            title="以 {a.name} 为中心绘制关系图"
             data-graph-asset={a.id}
             class="absolute flex items-center gap-2 rounded border bg-white px-2 text-sm hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800
               {a.id === graph.root ? 'border-2 border-zinc-900 font-semibold dark:border-zinc-100' : 'border-zinc-400 dark:border-zinc-500'}
@@ -184,17 +184,17 @@
     </div>
 
     <section aria-labelledby="graph-list-heading">
-      <h2 id="graph-list-heading" class="section-title mb-2">As a list</h2>
+      <h2 id="graph-list-heading" class="section-title mb-2">以列表形式</h2>
       {#if root}
         <p class="text-sm">
-          <a class="inline-flex min-h-11 items-center font-semibold underline" href="/assets/{encodeURIComponent(root.id)}">{root.name}</a>{#if assetNote(root)}, {assetNote(root).toLowerCase()}{/if}
+          <a class="inline-flex min-h-11 items-center font-semibold underline" href="/assets/{encodeURIComponent(root.id)}">{root.name}</a>{#if assetNote(root)}，{assetNote(root).toLowerCase()}{/if}
         </p>
       {/if}
       {#each parts as part (part.heading)}
         <h3 class="mt-3 font-semibold">{part.heading}</h3>
         {@render list(part.items)}
       {/each}
-      {#if !parts.length && !root}<p class="text-sm text-zinc-600 dark:text-zinc-400">No assets.</p>{/if}
+      {#if !parts.length && !root}<p class="text-sm text-zinc-600 dark:text-zinc-400">没有资产。</p>{/if}
     </section>
   {/if}
 </div>
@@ -204,8 +204,8 @@
     {#each items as it (it.asset.id)}
       <li>
         <a class="inline-flex min-h-11 items-center underline" href="/assets/{encodeURIComponent(it.asset.id)}" data-graph-listed={it.asset.id}>{it.asset.name}</a
-        >{#if assetNote(it.asset)}, {assetNote(it.asset).toLowerCase()}{/if}{#if hops(it.asset)}, {hops(it.asset)}{/if}{#if it.also.length}; also linked to {it.also.join(', ')}{/if}.
-        <a class="ml-1 inline-flex min-h-11 items-center text-xs underline" href={graphHref(it.asset)}>Draw around it<span class="sr-only">: {it.asset.name}</span></a>
+        >{#if assetNote(it.asset)}，{assetNote(it.asset).toLowerCase()}{/if}{#if hops(it.asset)}，{hops(it.asset)}{/if}{#if it.also.length}；还链接到 {it.also.join('、')}{/if}。
+        <a class="ml-1 inline-flex min-h-11 items-center text-xs underline" href={graphHref(it.asset)}>围绕它绘制<span class="sr-only">：{it.asset.name}</span></a>
         {#if it.children.length}{@render list(it.children)}{/if}
       </li>
     {/each}

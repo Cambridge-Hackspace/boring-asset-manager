@@ -40,7 +40,7 @@
   }
 </script>
 
-<div role="toolbar" aria-label="Tools" class="flex flex-wrap items-center gap-0.5 p-1 md:flex-col md:flex-nowrap">
+<div role="toolbar" aria-label="工具" class="flex flex-wrap items-center gap-0.5 p-1 md:flex-col md:flex-nowrap">
   {#each tools as t, i (t.tool)}
     {#if i === 1 || i === 4 || i === 9}<hr class="hidden md:my-1 md:block md:w-6 md:border-zinc-300 dark:md:border-zinc-700" />{/if}
     <button
@@ -48,16 +48,16 @@
       class={button}
       aria-label={t.name}
       aria-pressed={editor.tool === t.tool}
-      title={t.tool === 'select' ? t.name : t.tool === 'pen' ? 'Pen: click for points, drag for curves' : t.tool === 'measure' ? 'Measure: drag between two points' : `${t.name}: drag on the label to place it`}
+      title={t.tool === 'select' ? t.name : t.tool === 'pen' ? '钢笔：单击添加节点，拖动拉出曲线' : t.tool === 'measure' ? '测量：在两点之间拖动' : `${t.name}：在标签上拖动以放置`}
       onclick={(ev) => choose(ev, t.tool)}
     >
       <Icon name={t.icon} />
     </button>
   {/each}
   <hr class="hidden md:my-1 md:block md:w-6 md:border-zinc-300 dark:md:border-zinc-700" />
-  <label class="{button} cursor-pointer focus-within:outline-2 focus-within:outline-accent-600" title="Import SVG artwork as shapes">
+  <label class="{button} cursor-pointer focus-within:outline-2 focus-within:outline-accent-600" title="将 SVG 图形作为形状导入">
     <Icon name="import" />
-    <span class="sr-only">Import SVG</span>
+    <span class="sr-only">导入 SVG</span>
     <input
       type="file"
       accept=".svg,image/svg+xml"

@@ -119,53 +119,50 @@
 
   const what = (p: ImportPlan) =>
     p.header.type === 'icons'
-      ? `the icon set ${p.header.package?.name ?? ''}`
+      ? `图标集 ${p.header.package?.name ?? ''}`
       : p.header.package
-        ? `the package ${p.header.package.name}${p.header.package.version ? ` ${p.header.package.version}` : ''}`
-        : 'a backup';
+        ? `包 ${p.header.package.name}${p.header.package.version ? ` ${p.header.package.version}` : ''}`
+        : '备份';
 </script>
 
 <section class="card mb-6 max-w-3xl space-y-4" aria-labelledby="import-heading">
-  <h2 id="import-heading" class="text-lg font-semibold">Import a package</h2>
+  <h2 id="import-heading" class="text-lg font-semibold">导入包</h2>
   <p class="text-sm">
-    Bring a package, or parts of a backup, into this instance. Nothing changes until you import it: it is checked first, and
-    what it would create, use, copy or skip is shown. Everything comes in new, so a package can be imported twice, under
-    different categories. People, settings, passwords and sessions never come in. An icon set, a zipped isolex library folder
-    such as isolex studio makes, replaces the icons and colors it changes and leaves the rest alone.
+    将包或备份的部分内容导入此实例。导入前不会发生任何更改：系统会先检查，并显示将创建、使用、复制或跳过哪些内容。所有内容都会以新条目导入，因此同一个包可以在不同分类下导入两次。人员、设置、密码和会话绝不会导入。图标集（例如 isolex studio 生成的 zip 压缩 isolex 图库文件夹）会替换它更改的图标和颜色，其余内容保持不变。
   </p>
 
   <ArchiveUpload
-    label="Choose a package, backup or icon set"
+    label="选择包、备份或图标集"
     accept=".gz,.tgz,.zip,application/gzip,application/zip"
     onuploaded={(up) => uploadedOne(up)}
   />
 
   {#if uploaded && plan?.header.type !== 'icons'}
     <label class="block max-w-md text-sm">
-      Put its top categories under
+      将其顶级分类放在
       <select class="input mt-1" bind:value={anchor} data-testid="anchor">
-        <option value="">The top level</option>
+        <option value="">顶级</option>
         {#each anchors as a (a.id)}<option value={a.id}>{a.label}</option>{/each}
       </select>
     </label>
   {/if}
 
   {#if checking}
-    <p class="text-sm" role="status">Checking it, every byte of it…</p>
+    <p class="text-sm" role="status">正在检查，逐字节检查…</p>
   {/if}
 
   {#if plan && !done}
     <div class="space-y-3" data-testid="import-plan">
       <p class="text-sm">
-        Importing {what(plan)}{plan.header.package?.author ? `, by ${plan.header.package.author}` : ''}:
+        导入{what(plan)}{plan.header.package?.author ? `，作者 ${plan.header.package.author}` : ''}：
         {importSummary(plan)}
-        {#if plan.files > 0}Its {plan.files.toLocaleString()} files are {formatBytes(plan.file_bytes)}.{/if}
+        {#if plan.files > 0}其 {plan.files.toLocaleString()} 个文件共 {formatBytes(plan.file_bytes)}。{/if}
       </p>
       {#if plan.header.package?.description}<p class="text-sm italic">{plan.header.package.description}</p>{/if}
 
       {#if isBackup}
         <fieldset class="space-y-1">
-          <legend class="text-sm font-medium">What to merge from the backup</legend>
+          <legend class="text-sm font-medium">要从备份合并的内容</legend>
           {#each offered as k (k)}
             <label class="flex gap-2 text-sm"><input type="checkbox" value={k} bind:group={kinds} /> {k}</label>
           {/each}
@@ -177,29 +174,29 @@
       {/each}
       {#if plan.missing.length > 0}
         <p class="text-sm" role="alert" data-testid="import-missing">
-          It needs permissions you do not have: {plan.missing.join('; ')}.
+          它需要你没有的权限：{plan.missing.join('；')}。
         </p>
       {/if}
       {#if plan.problems.length > 0}
         <div class="text-sm" role="alert" data-testid="import-problems">
-          <p class="font-medium">It cannot be imported as it is:</p>
+          <p class="font-medium">按当前内容无法导入：</p>
           <ul class="list-disc pl-5">{#each plan.problems as p (p)}<li>{p}</li>{/each}</ul>
         </div>
       {/if}
 
       {#if clashes(plan).length > 0}
         <fieldset class="space-y-2" data-testid="clashes">
-          <legend class="text-sm font-medium">What is here already</legend>
+          <legend class="text-sm font-medium">此处已有的内容</legend>
           {#each clashes(plan) as it (itemKey(it))}
             {@const key = itemKey(it)}
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <span>
-                <span class="font-medium">{it.name}</span>, {aKind(it.kind)},
-                {it.identical ? 'is the same as' : 'clashes with'} {it.existing?.name ? `${it.existing.name} here` : 'one here'}
+                <span class="font-medium">{it.name}</span>，{aKind(it.kind)}，
+                {it.existing?.name ? `与这里的 ${it.existing.name}` : '与这里的一项'} {it.identical ? '相同' : '冲突'}
               </span>
               <select
                 class="input w-auto"
-                aria-label={`What to do with the ${kindNames[it.kind]} ${it.name}`}
+                aria-label={`如何处理 ${kindNames[it.kind]} ${it.name}`}
                 value={choices[key] ?? it.action}
                 onchange={(e) => choose(key, e.currentTarget.value as Choice)}
               >
@@ -211,27 +208,27 @@
       {/if}
 
       <details class="text-sm">
-        <summary class="cursor-pointer">Everything it brings ({plan.items.length})</summary>
+        <summary class="cursor-pointer">带来的全部内容（{plan.items.length}）</summary>
         <ul class="mt-2 space-y-1" data-testid="import-items">
           {#each plan.items as it (itemKey(it))}
             <li>
-              <span class="font-medium">{it.name}</span>, {aKind(it.kind)}: {actionSaid(it)}.{it.note ? ` ${it.note}` : ''}
+              <span class="font-medium">{it.name}</span>，{aKind(it.kind)}：{actionSaid(it)}。{it.note ? ` ${it.note}` : ''}
             </li>
           {/each}
         </ul>
       </details>
 
       {#if plan.permissions.length > 0}
-        <p class="text-xs text-zinc-600 dark:text-zinc-400">It needs {plan.permissions.join('; ')}.</p>
+        <p class="text-xs text-zinc-600 dark:text-zinc-400">它需要 {plan.permissions.join('；')}。</p>
       {/if}
 
       {#if current}
         <button type="button" class="btn-primary" disabled={!canImport} onclick={runImport} data-testid="import">
-          {importing ? 'Importing…' : 'Import'}
+          {importing ? '正在导入…' : '导入'}
         </button>
       {:else}
         <button type="button" class="btn-primary" disabled={checking} onclick={check} data-testid="check-again">
-          Check it with these choices
+          按这些选择重新检查
         </button>
       {/if}
     </div>
@@ -239,7 +236,7 @@
 
   {#if done}
     <div class="space-y-1 rounded border border-green-300 bg-green-50 p-3 text-sm dark:border-green-800 dark:bg-green-950" role="status" data-testid="imported">
-      <p class="font-medium">Imported {what(done)}{done.anchor ? ` under ${done.anchor.name}` : ''}.</p>
+      <p class="font-medium">已导入{what(done)}{done.anchor ? `，位于 ${done.anchor.name} 下` : ''}。</p>
       <p>{importSummary(done)}</p>
     </div>
   {/if}

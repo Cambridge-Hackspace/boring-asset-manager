@@ -1,63 +1,63 @@
-# Flows
+# 流程
 
-A **flow** is a guided page for doing one everyday thing, made for a phone or the shop's tablet, so that anyone can do it without knowing BAM!: leaving something in the shop with their name on it, or taking it home again.
+**流程**是一个引导式页面，用于完成某件日常事务，专为手机或车间平板设计，让任何人都能在不了解 BAM! 的情况下完成：把物品留在车间并写上自己的名字，或者再次把它带回家。
 
-## Running a flow
+## 运行流程
 
-Open **Flows**, or scan the QR code on a flow's poster, and follow the steps. Each asks one thing at a time:
+打开 **流程**，或扫描流程海报上的二维码，然后按步骤操作。每一步只询问一件事：
 
-- **Choose** what kind of thing it is.
-- **Fill in** a form: what it is, whose it is, until when you're leaving it, yes or no, one of a few choices, or a photo, whatever the flow asks. A form can be asked only for some kinds, such as long boards only.
-- **Find** something already here: scan its code with the camera, type it, or let a barcode scanner type it; search for it; or pick it from a list.
-- **Link** it to something else, such as the kit it belongs to, found the same ways. Some flows let you link several, one after another, with **Add another** and **Done**; some let you add something that isn't listed yet, by its name; and some can be skipped. Linking it into a kit takes it out of the one it was in, and the step says so.
-- **Confirm** what will happen before it does.
+- **选择**物品属于哪种类型。
+- **填写**表单：它是什么、属于谁、会留到什么时候、是或否、几个选项之一，或者一张照片，具体取决于流程的提问。表单可能只针对某些类型出现，例如仅限长木板。
+- **查找**已经在这里的物品：用摄像头扫描编号、输入编号、让条码扫描器输入、搜索，或从列表中选择。
+- **关联**到其他物品，例如它所属的套件，查找方式相同。有些流程允许你一个接一个地关联多个物品，并使用 **再添加一个** 和 **完成**；有些允许按名称添加尚未列出的物品；还有些可以跳过。将物品关联到某个套件会把它从原来的套件中移出，步骤中会说明这一点。
+- 在执行前**确认**将会发生什么。
 
-Above each question it says how far along you are, such as *step 2 of 3*. A choice can bring in a question that only some answers ask, so the count can grow as you go.
+每个问题上方都会说明你的进度，例如 *第 2 步，共 3 步*。某个选择可能引出一个只有部分回答才会看到的问题，因此总步数可能会随着操作增加。
 
-When it's done, it says what it did, and shows the label to put on it if it made one. A photo you took is added to it once it is filed. **Start again** is for the next person.
+完成后，页面会说明执行了什么，并在生成了标签时显示需要贴上的标签。你拍摄的照片会在归档时添加到物品上。**重新开始**可供下一个人使用。
 
-What a flow does, it does as you: it can only do what you're allowed to, and history records it as yours, made through the flow.
+流程以你的身份执行：它只能做你有权做的事，历史记录会将其记为你在流程中完成的更改。
 
-## Making a flow
+## 创建流程
 
-Whoever manages flows makes them on the **Flows** page, with **New flow**: choose the categories it files into or takes from, start from **Leave something**, **Collect it** or **Add to a kit**, and adjust its steps. The steps are listed in order, one open at a time; the preview beside them shows the open step as a phone shows it. **Add a step** lists each kind with a line saying what it does; the one you choose goes in before **Done**. A step that asks something has a **Heading**, shown at the top of its screen, and some have a **Text** under it.
+管理流程的人在 **流程** 页面通过 **新建流程** 创建流程：选择它归档到哪些分类或从哪些分类取出物品，以 **存放物品**、**取走物品** 或 **添加到套件** 为起点，然后调整步骤。步骤按顺序列出，每次只展开一个；旁边的预览会像手机一样显示当前展开的步骤。**添加步骤** 会列出每种类型及其用途说明；你选择的步骤会插入到 **完成** 之前。会提问的步骤有一个 **标题**，显示在该步骤屏幕顶部，部分步骤还有一段 **文本**。
 
-- **Choose category** offers every category the flow has, including any added later, or only some of them, ticked; or always uses one.
-- **Form** asks questions of its own, in its own words: text, long text, a number, a date, yes or no, a choice from options you list, or a photo. Each can have help, a default such as `{user}` or `{today}`, and be required. A question's answer is a value later steps use, as `{what}`: its key is made from the question as you type it, and shown under it, such as *Used as `{what}`*; **Change** sets another. Changing the key of a question that later steps use says which, since they would name nothing until changed too.
-- **Set fields** puts answers, or other values, into the thing's fields: for each field, chosen from those the flow's categories record, a value such as `{leave_until}`, `{today}` or `{user}`, fixed text, or a mix. A field with choices offers them, and a field a category requires says so, such as *Required by Long boards*, since **Create** cannot file the new thing without it. It can also add a photo question's photo. Before **Create**, it fills in the new thing as it is filed; after **Find** or **Create**, it updates what was found or filed. The step says which. It asks nothing.
-- **Find** finds something already here, by its code, by search or from a list, optionally only what another flow filed, or whose field matches, such as its owner being `{user}`.
-- **Create** files it, named from the answers, as `{owner}: {what}`, with the fields set before it, and can put it in a place. Tick **Give it a code** and it also gives each thing the next code of a series, for its label to carry: choose the type of code, and type an example of the series, such as `WM-0001`. The letters and zero-padding are kept and each thing filed is given the next number, so after `WM-0041` comes `WM-0042`; a series nothing has begun starts at the example. The editor says what the next would be. Later steps name it as `{code}`.
-- **Link** links what was found or filed to other things, by a [link type](/relations) read either way round, such as *contained in* a kit or *contains* its parts. What it links to is found by whoever runs it, by code, search or list, among some categories or any, optionally only where a field matches; or it is chosen here, and nothing is asked. It can link one thing or any number, be required or skippable, and let them add something not listed, by its name alone, to a category you choose, which therefore cannot require any fields. Each link follows the rules every link does: nothing linked to itself or twice, nothing archived, no loops. What it linked is `{linked}`, for later steps.
-- **Label** shows its label, adds it to the print queue, or prints it.
-- **Change** archives it, sets its condition, lends or returns it, moves it, or triggers a [hook](/help/hooks).
-- **Confirm** and **Done** say what will happen, and what did: Confirm lists each link a Link to things chosen in the flow will make, and what it moves.
+- **选择分类** 会提供流程中所有分类（包括以后新增的），也可以只勾选其中一部分，或始终使用某一个分类。
+- **表单**以自己的题目和措辞提问：文本、长文本、数字、日期、是或否、从你列出的选项中选择，或者照片。每题都可以有帮助说明、默认值（例如 `{user}` 或 `{today}`）和必填设置。问题的回答会作为值 `{what}` 供后续步骤使用：问题的键会根据你输入的题目生成，并显示在下方，例如 *用作 `{what}`*；可通过 **更改** 设为其他值。如果修改的问题键已被后续步骤使用，页面会指出是哪些步骤，因为在它们也相应更改之前将取不到值。
+- **设置字段**会把回答或其他值写入物品的字段：每个字段从流程分类所记录的字段中选择，值可以是 `{leave_until}`、`{today}` 或 `{user}`、一段固定文本，或它们的组合。带选项的字段会提供这些选项；分类要求必填的字段会给出提示，例如 *由 Long boards 要求*，因为缺少它时 **创建** 无法归档新物品。它也可以添加照片问题所拍的照片。放在 **创建** 之前时，它会在归档时填写新物品；放在 **查找** 或 **创建** 之后时，它会更新已找到或已归档的物品。步骤中会说明属于哪种情况。它不会询问任何内容。
+- **查找**用于找到已经在这里的物品：按编号、搜索或从列表中选择；可以选择仅限另一个流程归档的物品，或限定字段值匹配，例如物主为 `{user}`。
+- **创建**会根据回答归档物品，名称格式为 `{owner}: {what}`，并带上之前设置的字段；也可以指定存放位置。勾选 **为它分配编号** 后，还会为每件物品分配序列中的下一个编号，供标签使用：选择编号类型，并输入该系列的一个示例，例如 `WM-0001`。其中的字母和补零位数会保留，每归档一件物品就分配下一个号码，因此 `WM-0041` 之后是 `WM-0042`；尚未开始的序列会从示例开始。编辑器会显示下一件将得到的编号。后续步骤可用 `{code}` 引用它。
+- **关联**会将找到或归档的物品通过[关联类型](/relations)链接到其他物品，两个方向读取均可，例如“*包含于*某个套件”或“*包含*其部件”。要关联的对象由运行流程的人通过编号、搜索或列表，在指定的部分或全部分类中查找；也可以在这里预先选定，运行时无需询问。它可以关联一个或任意数量的物品，可以必填或可跳过，也可以允许按名称添加尚未列出的物品到指定分类，因此那个分类不能要求任何字段。每条关联都遵循所有链接的规则：不能关联自身或重复关联，不能关联已归档的物品，也不能形成循环。它关联到的对象可在后续步骤中通过 `{linked}` 引用。
+- **标签**用于显示物品的标签、将其加入打印队列，或直接打印。
+- **更改**会归档物品、设置其状态、借出或归还、移动它，或触发一个[钩子](/help/hooks)。
+- **确认**和 **完成** 说明将会发生什么以及已经做了什么：确认步骤会列出流程中“关联”步骤将建立的每条链接，以及它会移动什么。
 
-Names, defaults, texts and Set fields' values can name **values** in braces, such as `{owner}: {what}`. Every run has four: `{today}`, the date; `{now}`, the date and time; `{user}`, who runs it; and `{flow}`, the flow's name. The rest come from the steps before: the category chosen, each question's answer, each field a Set fields step sets, and what was found or filed, with its fields. You needn't remember them: type `{` in any of those boxes, or press **{ }** beside it, and the editor lists the values that step can use, each with where it comes from, to choose with the arrow keys and Enter or Tab. A value from a step shown only sometimes is said to be empty when that step is skipped. A name no earlier step sets is marked under its box.
+名称、默认值、文本和“设置字段”的值中，都可以用花括号引用**值**，例如 `{owner}: {what}`。每次运行都有四个内置值：`{today}`（日期）、`{now}`（日期和时间）、`{user}`（运行者）和 `{flow}`（流程名称）。其余值来自之前的步骤：已选择的分类、每个问题的回答、“设置字段”步骤设置的每个字段，以及找到或归档的物品及其字段。你不需要记住它们：在任意这类输入框中输入 `{`，或点击旁边的 **{ }**，编辑器就会列出该步骤可以使用的值，并注明每个值的来源；可用方向键以及 Enter 或 Tab 选择。仅在某些情况下显示的步骤，在跳过该步骤时，它提供的值会被视为空。如果某个名称没有任何前置步骤设置，其输入框下方会给出标记。
 
-A **date counted from today** is written `{today+3m}`: three months from the day the flow is run. After `today` comes `+` or `-`, a whole number, and `d` for days, `w` for weeks, `m` for months or `y` for years, with no spaces: `{today+14d}`, `{today-1w}`. Use it where the space has decided the period and nobody should be asked: a Set fields step that sets a date to collect by as something is filed, and another, in a flow that finds it again, that renews it. A month that is too short ends the count on its last day, so three months from 30 November is the last day of February. The editor offers it just after `{today}`, with the day it comes to now. The day is the one where the space is: an admin sets its time zone under **Admin › Installed app**, and until one is set the day is UTC's.
+**从今天起计算的日期**写作 `{today+3m}`：表示运行流程当天起三个月。`today` 后面依次是 `+` 或 `-`、一个整数，以及 `d`（天）、`w`（周）、`m`（月）或 `y`（年），中间不能有空格：`{today+14d}`、`{today-1w}`。当空间已经规定了期限、不需要询问任何人时，可以使用它：例如在归档物品时用“设置字段”写入收取日期，再在之后找到该物品的流程中用另一步续期。如果月份太短，计算会在该月最后一天结束，因此从 11 月 30 日加三个月得到的是二月的最后一天。编辑器会在 `{today}` 之后提供这种写法，并显示按当前时间计算出的日期。日期以空间所在时区为准：管理员可在 **管理 › 已安装应用** 下设置时区；未设置之前，日期按 UTC 计算。
 
-Any step can be shown **only when** a value set before it is something, such as only for long boards: choose the value from the list, and what it is compared with follows it, a category from the flow's, a choice from the question's choices, a date as a date. A flow can only do what its maker may do.
+任何步骤都可以设置为**仅当**它之前设置的某个值满足条件时才显示，例如仅对长木板显示：从列表中选择值，然后选择要比较的内容，比较对象会随值类型变化：流程分类中的分类、问题选项中的选项，或日期类型的日期。流程只能做创建者有权做的事。
 
-A flow cannot be saved while a kind of thing it files would be missing a field that kind requires: each field a category requires must be set by a **Set fields** step before **Create**, either one shown always or one shown only for that category. Saving also says when a fixed value doesn't suit its field, such as a date that isn't one. Its **Poster** has its name, its QR code and its one line of instructions, to print and put up, or to make into a label template.
+如果要归档的某种物品缺少该分类必填的字段，流程就无法保存：分类要求的每个字段，都必须在 **创建** 之前由某个 **设置字段** 步骤设置，而且该步骤要么始终显示，要么仅在对应分类下显示。如果固定值不适用于字段，例如无效的日期，保存时也会给出提示。流程的 **海报** 包含名称、二维码和一行说明，可打印张贴，也可制作成标签模板。
 
-Flows made before forms asked their own questions were converted when BAM! was updated: each form now asks what it asked before, in the same words, and a **Set fields** step before **Create** puts the answers into the same fields as before.
+在表单改为自行提问之前创建的流程，会在 BAM! 升级时转换：每个表单现在仍会以同样的措辞询问以前的问题，而 **创建** 之前的 **设置字段** 步骤会把回答写入与之前相同的字段。
 
-## A search page, for a kiosk
+## 用于自助终端的搜索页面
 
-A flow can be a **search page** instead of steps: in **What it does**, choose **A search page, for a kiosk or the shop's tablet**. Its page at `/f/` and its address is a search box, whose results show as the asset list shows them, with why each matched and related terms to try. A result opens on the same page, laid out as its scan page is but without its buttons, and **Back to the results** returns.
+流程可以不是分步操作，而是一个**搜索页面**：在 **它的作用** 中选择 **搜索页面，用于自助终端或车间平板**。它在 `/f/` 下的页面及其地址就是一个搜索框，搜索结果的显示方式与资产列表相同，并会显示每项资产匹配的原因以及可尝试的相关词。点击结果会在同一页面打开它，布局与它的扫码页面相同，但没有操作按钮；**返回结果** 可返回搜索列表。
 
-- **Heading** and **What to tell people** are what the page says above the box.
-- **Always keep to** is plain words or a query that every search keeps to, such as `condition = ok`, joined to whatever is typed. See [Assets](/help/assets) for how queries work.
-- **Results show** picks the columns beside each name: where it is, its categories, its stock, its codes.
-- **Clears after this many seconds unused** starts the page over for the next person: the search emptied, nothing opened. Leave it at 0 to never clear.
-- **Open to signed-out visitors** lets anyone use it without signing in, as on a kiosk left open in the shop. Signed out, it finds only what the public role may read in the flow's categories, and the page shows nothing but itself and **Sign in**. Saving says so when the public role can read nothing there, so the page would stay empty. Signed in, people search with their own permissions.
+- **标题**和**要告诉人们什么**是页面在搜索框上方显示的内容。
+- **始终限定为**是每次搜索都附带的条件，可以是普通词语或查询，例如 `condition = ok`，会与用户输入的内容合并。查询写法参见[资产](/help/assets)。
+- **结果显示**决定名称旁显示哪些列：存放位置、分类、库存、编号。
+- **闲置这么多秒后清空**会在下一个人使用前重置页面：清空搜索并关闭已打开的内容。设为 0 表示永不自动清空。
+- **对未登录访客开放**允许任何人无需登录使用，例如放在车间里开放使用的自助终端。未登录时，它只会查找流程分类中 public 角色可读取的内容，页面只显示页面本身和 **登录**。如果 public 角色在那里读不到任何内容，导致页面会一直为空，保存时会提示。登录后，人们会按自己的权限搜索。
 
-Only a search page can be open to signed-out visitors: a flow that files, changes or lends things needs someone signed in.
+只有搜索页面可以开放给未登录访客：会归档、更改或借出物品的流程必须有人登录。
 
-## Left past its date
+## 超过保留期限
 
-A flow can name a date to collect by, such as **Leave until**. Once that date has passed, what was left is listed on the **Flows** page as past its date, marked when someone looks for it, and announced once to the notification channels that follow it. Moving the date on clears it.
+流程可以指定一个领取日期，例如 **保留至**。该日期过后，仍留在那里的物品会在 **流程** 页面列为已逾期；有人查找它时会被标记，并向关注它的通知渠道发送一次通知。将日期改晚会清除该状态。
 
-## Starting from the thing itself
+## 从物品本身开始
 
-A flow that starts by finding something, such as **Collect it**, is offered on the pages of what it would find: scan the QR code on what you left, and **Collect it** is there, with it already found.
+以查找物品开始的流程（例如 **取走物品**）会显示在它可能找到的物品页面上：扫描你留下的物品上的二维码，**取走物品** 就会出现在那里，并且已经填好了该物品。

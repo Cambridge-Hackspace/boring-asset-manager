@@ -155,7 +155,7 @@
     previewName = '';
     if (!file) return;
     if (file.size > 1 << 20) {
-      error = 'A preview image is at most 1 MiB.';
+      error = '预览图片最大为 1 MiB。';
       input.value = '';
       return;
     }
@@ -177,7 +177,7 @@
       document.body.append(a);
       a.click();
       a.remove();
-      saved = `Your browser is saving ${name.trim()}.`;
+      saved = `你的浏览器正在保存 ${name.trim()}。`;
     } catch (err) {
       error = messageOf(err);
     } finally {
@@ -247,7 +247,7 @@
   </li>
 {/snippet}
 
-<PageHeader title="Import & export" lede="Categories, fields, templates and more as a package: to share with another instance, or to bring one in." />
+<PageHeader title="导入与导出" lede="将分类、字段、模板等打包：可以与另一个实例分享，或导入到本实例。" />
 
 <ImportSection {tree} onimported={() => void load()} />
 
@@ -256,23 +256,21 @@
 <OrderNumbering />
 
 <section class="card mb-6 max-w-3xl space-y-4" aria-labelledby="export-heading">
-  <h2 id="export-heading" class="text-lg font-semibold">Export a package</h2>
+  <h2 id="export-heading" class="text-lg font-semibold">导出包</h2>
   <p class="text-sm">
-    Choose part of this instance to share with another: categories, the things they use, and their assets if you like. What
-    something needs comes with it, ticked and marked, and stays ticked until what needs it is unticked. A package never holds
-    people, passwords, sessions, tokens, notification channels’ secrets or printers, and holds only what you can see.
+    选择此实例中要分享给另一个实例的部分：分类、它们使用的内容，以及你愿意包含的资产。某项内容所依赖的内容会自动包含，被勾选并标记，且在依赖它的内容取消勾选之前保持勾选。包中绝不包含人员、密码、会话、令牌、通知渠道的机密或打印机，并且只包含你能看到的内容。
   </p>
 
   {#if loading}
-    <p class="text-sm" role="status">Loading what can be packaged…</p>
+    <p class="text-sm" role="status">正在加载可打包的内容…</p>
   {:else}
     <fieldset class="space-y-1">
-      <legend class="text-sm font-medium">Categories</legend>
+      <legend class="text-sm font-medium">分类</legend>
       <p class="text-xs text-zinc-600 dark:text-zinc-400">
-        A category brings its fields, hooks, link types, label and scan templates, icon, the vendors it is bought from, and the flows that file into it.
+        分类会附带其字段、钩子、链接类型、标签模板和扫码模板、图标、采购来源供应商，以及归档到该分类的流程。
       </p>
       {#if tree.length === 0}
-        <p class="text-sm">There are no categories.</p>
+        <p class="text-sm">没有分类。</p>
       {:else}
         <ul class="space-y-1" data-testid="category-tree">
           {#each tree as node (node.id)}{@render branch(node)}{/each}
@@ -302,31 +300,30 @@
     {/each}
 
     <fieldset class="space-y-1">
-      <legend class="text-sm font-medium">Icons</legend>
-      {@render item('icons', 'icons', 'The icon library, palette and icon settings', icons, (on) => (icons = on))}
+      <legend class="text-sm font-medium">图标</legend>
+      {@render item('icons', 'icons', '图标图库、调色板和图标设置', icons, (on) => (icons = on))}
       <p class="text-xs text-zinc-600 dark:text-zinc-400">
-        A category’s icon comes with it, with the library files it uses. Chosen alone, the icons download as a zipped isolex
-        library folder, which isolex studio opens as it is.
+        分类的图标会随分类一起包含，并附带它使用的图库文件。单独选择图标时，会下载为 zip 压缩的 isolex 图库文件夹，isolex studio 可以直接打开。
       </p>
     </fieldset>
 
     <fieldset class="space-y-1">
-      <legend class="text-sm font-medium">Assets</legend>
-      <label class="flex gap-2 text-sm"><input type="radio" value="none" bind:group={assets} /> None</label>
-      <label class="flex gap-2 text-sm"><input type="radio" value="chosen" bind:group={assets} /> Those in the categories chosen</label>
-      <label class="flex gap-2 text-sm"><input type="radio" value="all" bind:group={assets} /> Every asset, with its categories</label>
+      <legend class="text-sm font-medium">资产</legend>
+      <label class="flex gap-2 text-sm"><input type="radio" value="none" bind:group={assets} /> 无</label>
+      <label class="flex gap-2 text-sm"><input type="radio" value="chosen" bind:group={assets} /> 所选分类中的资产</label>
+      <label class="flex gap-2 text-sm"><input type="radio" value="all" bind:group={assets} /> 所有资产及其分类</label>
       <div class="ml-6 flex flex-wrap gap-x-4">
-        <label class="flex gap-2 text-sm"><input type="checkbox" bind:checked={photos} disabled={assets === 'none'} /> Attachments, photos among them</label>
-        <label class="flex gap-2 text-sm"><input type="checkbox" bind:checked={links} disabled={assets === 'none'} /> Links between them</label>
-        <label class="flex gap-2 text-sm"><input type="checkbox" bind:checked={history} disabled={assets === 'none'} /> History, without who did what</label>
+        <label class="flex gap-2 text-sm"><input type="checkbox" bind:checked={photos} disabled={assets === 'none'} /> 附件（包括照片）</label>
+        <label class="flex gap-2 text-sm"><input type="checkbox" bind:checked={links} disabled={assets === 'none'} /> 它们之间的链接</label>
+        <label class="flex gap-2 text-sm"><input type="checkbox" bind:checked={history} disabled={assets === 'none'} /> 历史记录（不包含操作者）</label>
       </div>
       <label class="flex gap-2 pt-2 text-sm">
         <input type="checkbox" bind:checked={noDocuments} />
-        Leave out documents: only images among the categories’ and assets’ attachments
+        不包含文档：分类和资产的附件中只保留图片
       </label>
       <label class="flex gap-2 text-sm">
         <input type="checkbox" bind:checked={comments} />
-        With the categories’ comments, without who wrote them
+        包含分类的评论，但不包含作者
       </label>
     </fieldset>
 
@@ -334,10 +331,10 @@
       <div class="space-y-1 text-sm" role="status" data-testid="plan">
         <p>{planSummary(plan, photos)}</p>
         {#if plan.left_out.length > 0}
-          <p class="font-medium">Staying behind:</p>
+          <p class="font-medium">未包含的内容：</p>
           <ul class="list-disc pl-5" data-testid="left-out">
             {#each plan.left_out as l (`${l.kind}:${l.id}`)}
-              <li>{kindNames[l.kind]} {l.name}, named by {l.needed_by.map((b) => b.name).join(', ')}: {l.reason}.</li>
+              <li>{kindNames[l.kind]} {l.name}，被 {l.needed_by.map((b) => b.name).join('、')} 引用：{l.reason}。</li>
             {/each}
           </ul>
         {/if}
@@ -345,22 +342,22 @@
     {/if}
 
     <fieldset class="grid gap-3 sm:grid-cols-2">
-      <legend class="mb-2 text-sm font-medium">About the package</legend>
-      <label class="block text-sm sm:col-span-2">Name <input class="input mt-1" bind:value={name} required maxlength="200" /></label>
+      <legend class="mb-2 text-sm font-medium">关于此包</legend>
+      <label class="block text-sm sm:col-span-2">名称 <input class="input mt-1" bind:value={name} required maxlength="200" /></label>
       <label class="block text-sm sm:col-span-2">
-        Description <textarea class="input mt-1" rows="2" bind:value={description} maxlength="4000"></textarea>
+        描述 <textarea class="input mt-1" rows="2" bind:value={description} maxlength="4000"></textarea>
       </label>
-      <label class="block text-sm">Author <input class="input mt-1" bind:value={author} maxlength="200" /></label>
-      <label class="block text-sm">License <input class="input mt-1" bind:value={license} maxlength="200" placeholder="CC-BY-4.0" /></label>
-      <label class="block text-sm">Version <input class="input mt-1" bind:value={version} maxlength="64" placeholder="1.0" /></label>
+      <label class="block text-sm">作者 <input class="input mt-1" bind:value={author} maxlength="200" /></label>
+      <label class="block text-sm">许可证 <input class="input mt-1" bind:value={license} maxlength="200" placeholder="CC-BY-4.0" /></label>
+      <label class="block text-sm">版本 <input class="input mt-1" bind:value={version} maxlength="64" placeholder="1.0" /></label>
       <label class="block text-sm">
-        Preview image <input class="mt-1 block min-h-11 py-2 text-sm" type="file" accept="image/png,image/jpeg,image/webp" onchange={choosePreview} />
+        预览图片 <input class="mt-1 block min-h-11 py-2 text-sm" type="file" accept="image/png,image/jpeg,image/webp" onchange={choosePreview} />
         {#if previewName}<span class="text-xs">{previewName}</span>{/if}
       </label>
     </fieldset>
 
     <button type="button" class="btn-primary" disabled={!canExport} onclick={exportPackage} data-testid="export">
-      {exporting ? 'Exporting…' : 'Export'}
+      {exporting ? '正在导出…' : '导出'}
     </button>
     {#if saved}<p class="text-sm" role="status">{saved}</p>{/if}
   {/if}

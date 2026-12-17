@@ -55,29 +55,29 @@
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (writing === 'return') void move('return', 'Returned to draft.');
-    else void act('POST', `${path}/proposal/reject`, { note }, proposal?.new ? 'Rejected; the asset is archived.' : 'Rejected; it is back as it was.');
+    if (writing === 'return') void move('return', '已退回草稿。');
+    else void act('POST', `${path}/proposal/reject`, { note }, proposal?.new ? '已拒绝；该资产已归档。' : '已拒绝；它已恢复原样。');
   }
 
   const when = (iso: string) => iso.slice(0, 10);
 </script>
 
-<section class="mb-4 space-y-3" aria-label="Review">
+<section class="mb-4 space-y-3" aria-label="审核">
   {#if proposal}
-    <div class="notice-strong" role="region" aria-label="Assistant changes">
+    <div class="notice-strong" role="region" aria-label="助理修改">
       <p class="text-sm">
-        {#if proposal.new}Added{:else}Changed{/if} through {proposal.via || 'an assistant'}{#if proposal.by}{' '}by {actorName(proposal.by, session.user?.id)}{/if}, {when(proposal.updated_at)}.
-        {#if !proposal.undoable}These changes can only be accepted.{:else if proposal.new}Rejecting archives it.{:else}Rejecting puts it back as it was.{/if}
+        {#if proposal.new}新增{:else}修改{/if}：通过 {proposal.via || '助手'}{#if proposal.by}，操作人 {actorName(proposal.by, session.user?.id)}{/if}，{when(proposal.updated_at)}。
+        {#if !proposal.undoable}这些修改只能接受。{:else if proposal.new}拒绝会归档它。{:else}拒绝会把它恢复原样。{/if}
       </p>
       {#if mayEdit}
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="btn-primary" disabled={busy} onclick={() => act('POST', `${path}/proposal/accept`, {}, 'Accepted.')}>Accept</button>
+          <button type="button" class="btn-primary" disabled={busy} onclick={() => act('POST', `${path}/proposal/accept`, {}, '已接受。')}>接受</button>
           {#if mayConfirm}
-            <button type="button" class="btn-secondary" disabled={busy} onclick={() => act('POST', `${path}/proposal/accept`, { confirm: true }, 'Accepted and confirmed.')}>Accept and confirm</button>
+            <button type="button" class="btn-secondary" disabled={busy} onclick={() => act('POST', `${path}/proposal/accept`, { confirm: true }, '已接受并确认。')}>接受并确认</button>
           {/if}
-          <a class="btn-secondary" href="{path}/edit">Edit</a>
+          <a class="btn-secondary" href="{path}/edit">编辑</a>
           {#if proposal.undoable && (!proposal.new || session.canOn(asset.scopes, 'assets.delete'))}
-            <button type="button" class="btn-secondary" disabled={busy} onclick={() => ((writing = 'reject'), (note = ''))}>Reject…</button>
+            <button type="button" class="btn-secondary" disabled={busy} onclick={() => ((writing = 'reject'), (note = ''))}>拒绝…</button>
           {/if}
         </div>
       {/if}
@@ -89,38 +89,38 @@
       <span class={review.overdue ? 'font-medium text-red-700 dark:text-red-400' : review.due ? 'font-medium' : 'text-zinc-600 dark:text-zinc-400'}>{dueText(review)}</span>
     {/if}
     {#if review.confirmed_at}
-      <span class="text-zinc-600 dark:text-zinc-400">Confirmed {when(review.confirmed_at)}{#if review.confirmed_by}{' '}by {actorName(review.confirmed_by, session.user?.id)}{/if}</span>
+      <span class="text-zinc-600 dark:text-zinc-400">由 {#if review.confirmed_by}{actorName(review.confirmed_by, session.user?.id)}{:else}某人{/if} 于 {when(review.confirmed_at)} 确认</span>
     {/if}
     {#if !proposal}
       <span class="flex flex-wrap gap-2">
         {#if mayConfirm}
-          <button type="button" class="btn-secondary" disabled={busy} onclick={() => move('confirm', review.state === 'confirmed' ? 'Confirmed again.' : 'Confirmed.')}>
-            {review.state === 'draft' ? 'Confirm' : 'Confirm again'}
+          <button type="button" class="btn-secondary" disabled={busy} onclick={() => move('confirm', review.state === 'confirmed' ? '已再次确认。' : '已确认。')}>
+            {review.state === 'draft' ? '确认' : '再次确认'}
           </button>
         {/if}
         {#if mayVerify && review.state !== 'draft'}
-          <button type="button" class="btn-secondary" disabled={busy || ownConfirmation} title={ownConfirmation ? 'Someone else verifies what you confirmed' : undefined} onclick={() => move('verify', 'Verified.')}>
-            {review.state === 'verified' ? 'Verify again' : 'Verify'}
+          <button type="button" class="btn-secondary" disabled={busy || ownConfirmation} title={ownConfirmation ? '由其他人验证你确认的内容' : undefined} onclick={() => move('verify', '已验证。')}>
+            {review.state === 'verified' ? '再次验证' : '验证'}
           </button>
-          <button type="button" class="btn-secondary" disabled={busy} onclick={() => ((writing = 'return'), (note = ''))}>Return to draft…</button>
+          <button type="button" class="btn-secondary" disabled={busy} onclick={() => ((writing = 'return'), (note = ''))}>退回草稿…</button>
         {/if}
       </span>
     {/if}
   </div>
   {#if ownConfirmation && mayVerify && review.state !== 'draft' && !proposal}
-    <p class="text-sm text-zinc-600 dark:text-zinc-400">You confirmed it, so someone else verifies it.</p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">你已确认此项，因此由其他人验证。</p>
   {/if}
   <ErrorMessage {error} />
   {#if writing}
     <form class="card max-w-xl space-y-3" onsubmit={submit} aria-labelledby="review-note-heading">
-      <h2 id="review-note-heading" class="text-lg font-semibold">{writing === 'return' ? 'Return to draft' : 'Reject the changes'}</h2>
+      <h2 id="review-note-heading" class="text-lg font-semibold">{writing === 'return' ? '退回草稿' : '拒绝修改'}</h2>
       <div>
-        <label class="label" for="review-note">{writing === 'return' ? 'What is wrong with it?' : 'Why? (optional)'}</label>
+        <label class="label" for="review-note">{writing === 'return' ? '哪里有问题？' : '原因（可选）'}</label>
         <input id="review-note" class="input" maxlength="1000" required={writing === 'return'} bind:value={note} />
       </div>
       <div class="flex gap-2">
-        <button type="submit" class="btn-primary" disabled={busy}>{writing === 'return' ? 'Return to draft' : 'Reject'}</button>
-        <button type="button" class="btn-secondary" onclick={() => (writing = '')}>Cancel</button>
+        <button type="submit" class="btn-primary" disabled={busy}>{writing === 'return' ? '退回草稿' : '拒绝'}</button>
+        <button type="button" class="btn-secondary" onclick={() => (writing = '')}>取消</button>
       </div>
     </form>
   {/if}

@@ -22,8 +22,8 @@ export function personValue(ids: string[]): string {
 
 /** A person as a person field shows them: their name, and whether they have left or have no account. */
 export function personLabel(p: FieldPerson): string {
-  if (p.inactive) return `${p.name} (no longer active)`;
-  if (p.no_account) return `${p.name} (no account)`;
+  if (p.inactive) return `${p.name}（已不再活跃）`;
+  if (p.no_account) return `${p.name}（无账号）`;
   return p.name;
 }
 
@@ -39,7 +39,7 @@ export function fieldPeople(asset: Pick<AssetWithDetails, 'field_values' | 'peop
 export function fieldPeopleText(asset: Pick<AssetWithDetails, 'field_values' | 'people' | 'hidden_people'>, key: string): string {
   const { people, hidden } = fieldPeople(asset, key);
   const names = people.map(personLabel);
-  if (hidden > 0) names.push(names.length ? (hidden === 1 ? 'someone else' : `${hidden} others`) : hidden === 1 ? 'Someone' : `${hidden} people`);
+  if (hidden > 0) names.push(names.length ? (hidden === 1 ? '另一位' : `另外 ${hidden} 位`) : hidden === 1 ? '一位' : `${hidden} 位`);
   return names.join(', ');
 }
 

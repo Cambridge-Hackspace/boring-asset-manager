@@ -50,7 +50,7 @@
   aria-valuemax={359}
   aria-valuenow={value}
   aria-valuetext="{value}°"
-  title="{label}: drag to turn; Ctrl for 15° steps"
+  title="{label}：拖动以旋转；按住 Ctrl 以 15° 为步长"
   onpointerdown={(e) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     onbegin();

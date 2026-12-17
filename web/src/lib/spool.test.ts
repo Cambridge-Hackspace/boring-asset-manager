@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addedMessage, destinationName, entryWarnings, groupEntries, jobStateName, poolsFor, printedMessage, printersFor, queueNewLabels, rememberQueueNewLabels, shared, templatesFor } from './spool';
+import { addedMessage, destinationName, entryWarnings, groupEntries, jobStateName, poolsFor, printedMessage, printersFor, queueNewLabels, rememberQueueNewLabels, shared, templatesFor, templateName } from './spool';
 import type { Spool, SpoolEntry } from './models';
 
 const entry = (id: string, destination: SpoolEntry['destination'], template: string | null): SpoolEntry => ({
@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe('the spool', () => {
   it('says what adding did', () => {
-    expect(addedMessage({ added: [entry('1', '', null)], already_waiting: [], skipped: [] })).toBe('Added 1 label to the print queue.');
+    expect(addedMessage({ added: [entry('1', '', null)], already_waiting: [], skipped: [] })).toBe('已将 1 个标签加入打印队列。');
     expect(
       addedMessage({
         added: [],
@@ -47,7 +47,7 @@ describe('the spool', () => {
           { asset_id: 'd', reason: 'not found' },
         ],
       }),
-    ).toBe('Nothing new added to the print queue; 2 labels already waiting; 1 archived, never labeled; 1 not found.');
+    ).toBe('没有新标签加入打印队列；已有 2 个标签在等待；1 个已归档，从未打印标签；1 个未找到。');
   });
 
   it('groups entries by printer and template, printers first and nowhere last', () => {
@@ -63,9 +63,12 @@ describe('the spool', () => {
   it('names destinations, gone ones too', () => {
     const s = spool([]);
     expect(destinationName(s, 'printer:p1')).toBe('Front desk');
-    expect(destinationName(s, 'printer:gone')).toBe('A deleted printer');
-    expect(destinationName(s, 'download')).toBe('Download');
-    expect(destinationName(s, '')).toBe('No printer chosen');
+    expect(destinationName(s, 'printer:gone')).toBe('已删除的打印机');
+    expect(destinationName(s, 'download')).toBe('下载');
+    expect(destinationName(s, '')).toBe('未选择打印机');
+    expect(templateName(s, 'tag')).toBe('Tag');
+    expect(templateName(s, 'gone')).toBe('已删除的模板');
+    expect(templateName(s, null)).toBe('未选择模板');
   });
 
   it('offers only the printers a template suits, and the reverse', () => {
@@ -102,25 +105,28 @@ describe('the spool', () => {
 
   it('says what printing did, and how jobs stand', () => {
     const job = (labels: number) => ({ id: 'j', template_id: 't', template_name: 'Tag', printer_id: 'p', target: 'Front', download: false, state: 'waiting' as const, labels, printed: 0, entries: 1, created_by: { id: 'me' }, created_at: '' });
-    expect(printedMessage({ jobs: [job(2), job(3)], skipped: [] })).toBe('Sent 5 labels to print in 2 jobs.');
-    expect(printedMessage({ jobs: [], skipped: [{ entry_id: 'e', asset_name: 'Saw', reason: 'No template chosen' }] })).toBe(
-      'Nothing was ready to print; 1 label left out: Saw (No template chosen).',
+    expect(printedMessage({ jobs: [job(2), job(3)], skipped: [] })).toBe('已将 5 个标签发送打印，共 2 个任务。');
+    expect(printedMessage({ jobs: [], skipped: [{ entry_id: 'e', asset_name: 'Saw', reason: '未选择模板' }] })).toBe(
+      '没有可打印的标签；1 个标签被跳过：Saw（未选择模板）。',
     );
-    expect(jobStateName({ state: 'done', download: true })).toBe('Downloaded');
-    expect(jobStateName({ state: 'done', download: false })).toBe('Printed');
-    expect(jobStateName({ state: 'failed', download: false })).toBe('Failed');
+    expect(jobStateName({ state: 'waiting', download: false })).toBe('等待中');
+    expect(jobStateName({ state: 'sending', download: false })).toBe('发送中');
+    expect(jobStateName({ state: 'done', download: true })).toBe('已下载');
+    expect(jobStateName({ state: 'done', download: false })).toBe('已打印');
+    expect(jobStateName({ state: 'failed', download: false })).toBe('失败');
+    expect(jobStateName({ state: 'canceled', download: false })).toBe('已取消');
   });
 
   it('knows pools: their names, the templates they take, and their warnings', () => {
     const s = spool([entry('1', 'pool:bench', 'tag'), entry('2', 'printer:p1', 'shelf')]);
     expect(destinationName(s, 'pool:bench')).toBe('Bench');
-    expect(destinationName(s, 'pool:gone')).toBe('A deleted pool');
+    expect(destinationName(s, 'pool:gone')).toBe('已删除的打印机池');
     expect(poolsFor(s, 'shelf')).toEqual([]);
     expect(poolsFor(s, 'tag').map((p) => p.name)).toEqual(['Bench']);
     expect(templatesFor(s, 'pool:bench').map((t) => t.name)).toEqual(['Tag']);
     // Pools print, so they come with the printers.
     expect(groupEntries(s).map((g) => g.destination)).toEqual(['pool:bench', 'printer:p1']);
-    expect(printedMessage({ jobs: [], skipped: [], warnings: ['Wide sits out Bench'] })).toBe('Nothing was ready to print. Wide sits out Bench.');
+    expect(printedMessage({ jobs: [], skipped: [], warnings: ['Wide sits out Bench'] })).toBe('没有可打印的标签。 Wide sits out Bench。');
   });
 });
 

@@ -34,8 +34,9 @@ describe('scenes', () => {
   });
 
   it('says what an item is', () => {
-    expect(describeItem({ name: 'Web', code: 'SRV-1', condition: 'out_of_service', holds: 0 })).toBe('Web, SRV-1, out of service');
-    expect(describeItem({ name: 'Rack', condition: 'ok', holds: 3 })).toBe('Rack, holds 3');
+    expect(describeItem({ name: 'Web', code: 'SRV-1', condition: 'out_of_service', holds: 0 })).toBe('Web，SRV-1，已停用');
+    expect(describeItem({ name: 'Rack', condition: 'ok', holds: 3 })).toBe('Rack，内含 3 个');
+    expect(describeItem({ name: 'Lathe', condition: 'needs_maintenance', holds: 1 })).toBe('Lathe，需维修，内含 1 个');
   });
 
   it('turns a move across the page into tiles across the floor', () => {
@@ -69,7 +70,7 @@ describe('scenes', () => {
 
   it('names what an item overlaps', () => {
     const items = [{ id: 'a', name: 'Bench' }, { id: 'b', name: 'Crate' }];
-    expect(overlapNote({ overlaps: ['a', 'b'] }, items)).toBe('Overlaps Bench, Crate.');
+    expect(overlapNote({ overlaps: ['a', 'b'] }, items)).toBe('与 Bench、Crate 重叠。');
     expect(overlapNote({}, items)).toBe('');
   });
 

@@ -9,12 +9,12 @@
   const needs = $derived((route?.permissions ?? []).map(permissionLabel));
 </script>
 
-<h1 class="text-2xl font-bold">Not allowed</h1>
+<h1 class="text-2xl font-bold">无权访问</h1>
 <p class="mt-2">
   {#if route && needs.length}
-    {route.title} needs {needs.length === 1 ? '' : 'one of '}<strong>{needs.join(' or ')}</strong>, which your account does not have. Ask whoever manages users here.
+    {route.title} 需要{needs.length === 1 ? '' : '以下权限之一：'}<strong>{needs.join(' 或 ')}</strong>，但你的账号没有所需的权限。请联系本处的用户管理员。
   {:else}
-    Your account does not have permission to open this page.
+    你的账号无权打开此页面。
   {/if}
-  <a class="underline" href="/">Go home</a>.
+  <a class="underline" href="/">返回首页</a>。
 </p>

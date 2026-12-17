@@ -66,44 +66,43 @@ export interface Plan {
 
 /** The kinds a selection lists, each with its selection's key, in the order the page shows them. */
 export const groups: { kind: ItemKind; key: keyof Selection; label: string }[] = [
-  { kind: 'field', key: 'fields', label: 'Fields' },
-  { kind: 'hook', key: 'hooks', label: 'Hooks' },
-  { kind: 'relation_type', key: 'relation_types', label: 'Link types' },
-  { kind: 'label_template', key: 'label_templates', label: 'Label templates' },
-  { kind: 'scan_template', key: 'scan_templates', label: 'Scan templates' },
-  { kind: 'report', key: 'reports', label: 'Reports' },
-  { kind: 'flow', key: 'flows', label: 'Flows' },
-  { kind: 'vendor', key: 'vendors', label: 'Vendors' },
-  { kind: 'scope', key: 'scopes', label: 'Scopes' },
+  { kind: 'field', key: 'fields', label: '字段' },
+  { kind: 'hook', key: 'hooks', label: '钩子' },
+  { kind: 'relation_type', key: 'relation_types', label: '链接类型' },
+  { kind: 'label_template', key: 'label_templates', label: '标签模板' },
+  { kind: 'scan_template', key: 'scan_templates', label: '扫码模板' },
+  { kind: 'report', key: 'reports', label: '报表' },
+  { kind: 'flow', key: 'flows', label: '流程' },
+  { kind: 'vendor', key: 'vendors', label: '供应商' },
+  { kind: 'scope', key: 'scopes', label: '权限范围' },
 ];
 
-/** Plural names of what a plan lists, for what needs what and what stays behind. */
+/** Names of what a plan lists, for what needs what and what stays behind. */
 export const kindNames: Record<ItemKind, string> = {
-  category: 'category',
-  field: 'field',
-  hook: 'hook',
-  relation_type: 'link type',
-  label_template: 'label template',
-  scan_template: 'scan template',
-  report: 'report',
-  flow: 'flow',
-  scope: 'scope',
-  vendor: 'vendor',
-  icon_library_file: 'icon library file',
-  image: 'image',
-  printer: 'printer',
-  printer_pool: 'printer pool',
-  asset: 'asset',
-  icons: 'icons',
-  assets: 'assets',
-  category_icon: 'category’s icon',
-  palette_token: 'palette color',
+  category: '分类',
+  field: '字段',
+  hook: '钩子',
+  relation_type: '链接类型',
+  label_template: '标签模板',
+  scan_template: '扫码模板',
+  report: '报表',
+  flow: '流程',
+  scope: '权限范围',
+  vendor: '供应商',
+  icon_library_file: '图库文件',
+  image: '图片',
+  printer: '打印机',
+  printer_pool: '打印机池',
+  asset: '资产',
+  icons: '图标',
+  assets: '资产',
+  category_icon: '分类图标',
+  palette_token: '调色板颜色',
 };
 
-/** A kind's name with its article: "a field", "an icon library file". */
+/** A kind's name, as it reads after an item. */
 export function aKind(kind: ItemKind): string {
-  const name = kindNames[kind];
-  return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
+  return kindNames[kind];
 }
 
 export interface TreeNode {
@@ -160,28 +159,29 @@ export function needed(plan: Plan | null): Map<string, Ref[]> {
   return out;
 }
 
-/** Says what needs something: "Needed by Tools and Lend a tool". */
+/** Says what needs something, such as "Tools 和 Lend a tool 需要它". */
 export function neededBySaid(by: Ref[]): string {
   const names = by.map((r) => r.name);
-  if (names.length <= 1) return `Needed by ${names[0] ?? 'what you chose'}`;
-  return `Needed by ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (!names.length) return '你选择的内容需要它';
+  if (names.length === 1) return `${names[0]} 需要它`;
+  return `${names.slice(0, -1).join('、')} 和 ${names[names.length - 1]} 需要它`;
 }
 
-function count(n: number, one: string): string {
-  return `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
+function count(n: number, unit: string): string {
+  return `${n.toLocaleString()} ${unit}`;
 }
 
-/** Says what a plan holds: "The package holds 4 things and 2 assets with 1 attachment." */
+/** Says what a plan holds, such as "包中包含 4 项内容，以及 2 个资产（含 1 个附件）。" */
 export function planSummary(plan: Plan, withPhotos: boolean): string {
   const things = plan.items.filter((i) => i.kind !== 'assets' && i.kind !== 'icons').length;
-  let s = `The package holds ${count(things, 'thing')}`;
+  let s = `包中包含 ${count(things, '项内容')}`;
   if (plan.assets) {
-    s += ` and ${count(plan.assets.assets, 'asset')}`;
-    if (withPhotos) s += ` with ${count(plan.assets.photos, 'attachment')}`;
+    s += `，以及 ${count(plan.assets.assets, '个资产')}`;
+    if (withPhotos) s += `（含 ${count(plan.assets.photos, '个附件')}）`;
   }
-  s += '.';
+  s += '。';
   const unseen = plan.assets?.unreadable ?? 0;
-  if (unseen > 0) s += ` ${count(unseen, 'asset')} you cannot see ${unseen === 1 ? 'is' : 'are'} left out.`;
+  if (unseen > 0) s += `另有 ${count(unseen, '个资产')}你看不到，未包含在内。`;
   return s;
 }
 
@@ -213,7 +213,7 @@ export function base64Of(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ''));
-    reader.onerror = () => reject(reader.error ?? new Error('Could not read the file'));
+    reader.onerror = () => reject(reader.error ?? new Error('无法读取该文件'));
     reader.readAsDataURL(file);
   });
 }
@@ -225,11 +225,11 @@ export function base64Of(file: Blob): Promise<string> {
 export type Choice = 'create' | 'existing' | 'copy' | 'skip' | 'replace';
 
 export const choiceLabels: Record<Choice, string> = {
-  create: 'Create',
-  existing: 'Use the one here',
-  copy: 'Import as a copy',
-  skip: 'Skip',
-  replace: 'Replace the one here',
+  create: '创建',
+  existing: '使用此处已有的',
+  copy: '作为副本导入',
+  skip: '跳过',
+  replace: '替换此处已有的',
 };
 
 export interface ImportItem extends Ref {
@@ -318,29 +318,30 @@ export function clashes(plan: ImportPlan | null): ImportItem[] {
 export function actionSaid(it: ImportItem): string {
   switch (it.action) {
     case 'create':
-      return it.as ? `Created as ${it.as}` : 'Created';
+      return it.as ? `已创建为 ${it.as}` : '已创建';
     case 'existing':
-      return it.existing?.name ? `Uses ${it.existing.name}, here already` : 'Uses the one here already';
+      return it.existing?.name ? `使用此处已有的 ${it.existing.name}` : '使用此处已有的';
     case 'copy':
-      return `Imported as a copy, ${it.as}`;
+      return `已作为副本导入：${it.as}`;
     case 'skip':
-      return 'Skipped';
+      return '已跳过';
     case 'replace':
-      return 'Replaces the one here';
+      return '已替换此处已有的';
   }
 }
 
-/** Says what a plan does: "Creates 4 things, uses 1 here already and copies 1; 2 assets with 1 photo." */
+/** Says what a plan does: "创建 4 项内容（其中 1 项为副本），使用此处已有的 1 项，并带入 2 个资产、1 个附件和 0 个链接。" */
 export function importSummary(plan: ImportPlan): string {
   const n = (a: Choice) => plan.items.filter((i) => i.action === a).length;
-  const parts = [`creates ${count(n('create') + n('copy'), 'thing')}`];
-  if (n('copy') > 0) parts[0] += ` (${n('copy').toLocaleString()} of them copies)`;
-  if (n('replace') > 0) parts.push(`replaces ${n('replace').toLocaleString()}`);
-  if (n('existing') > 0) parts.push(`uses ${n('existing').toLocaleString()} here already`);
-  if (n('skip') > 0) parts.push(`skips ${n('skip').toLocaleString()}`);
-  let s = `It ${parts.join(', ')}`;
+  const copies = n('copy');
+  const parts = [`创建 ${count(n('create') + copies, '项内容')}`];
+  if (copies > 0) parts[0] += `（其中 ${copies.toLocaleString()} 项为副本）`;
+  if (n('replace') > 0) parts.push(`替换 ${n('replace').toLocaleString()} 项`);
+  if (n('existing') > 0) parts.push(`使用此处已有的 ${n('existing').toLocaleString()} 项`);
+  if (n('skip') > 0) parts.push(`跳过 ${n('skip').toLocaleString()} 项`);
+  let s = parts.join('，');
   if (plan.assets) {
-    s += `, and brings ${count(plan.assets.assets, 'asset')} with ${count(plan.assets.photos, 'attachment')} and ${count(plan.assets.links, 'link')}`;
+    s += `，并带入 ${count(plan.assets.assets, '个资产')}、${count(plan.assets.photos, '个附件')}和 ${count(plan.assets.links, '个链接')}`;
   }
-  return s + '.';
+  return s + '。';
 }

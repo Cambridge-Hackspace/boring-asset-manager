@@ -18,7 +18,7 @@
 
 {#if list.length}
   <section class="card" aria-labelledby="saved-searches-heading">
-    <h2 id="saved-searches-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">Saved searches</span></h2>
+    <h2 id="saved-searches-heading" class="mb-2 text-lg font-bold"><span class="shadow-[inset_0_-0.38em_0_var(--color-highlight)] dark:shadow-none">已保存的搜索</span></h2>
     <ul class="divide-y divide-zinc-300 text-sm dark:divide-zinc-700">
       {#each list as s (s.id)}
         <li class="flex flex-wrap items-center gap-2">

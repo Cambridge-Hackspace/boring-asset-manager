@@ -199,7 +199,7 @@ export function printWarnings(doc: TemplateDoc): { index: number; message: strin
   const tolerance = 1e-6;
   doc.elements.forEach((e, index) => {
     const name = e.name ? `“${e.name}”` : describeElement(e, index);
-    if (e.type === 'generator' && e.mirror) out.push({ index, message: `${name} is a mirrored code: it does not scan from the side the label is read from.` });
+    if (e.type === 'generator' && e.mirror) out.push({ index, message: `${name} 是镜像码：从标签阅读的一侧无法扫描。` });
     if (!doc.print_rotation) return;
     const r = ((e.rotation ?? 0) * Math.PI) / 180;
     const [cx, cy] = [e.x + e.width / 2, e.y + e.height / 2];
@@ -213,7 +213,7 @@ export function printWarnings(doc: TemplateDoc): { index: number; message: strin
       const [x, y] = printedPoint(doc, cx + dx * Math.cos(r) - dy * Math.sin(r), cy + dx * Math.sin(r) + dy * Math.cos(r));
       return x < -tolerance || y < -tolerance || x > doc.width + tolerance || y > doc.height + tolerance;
     });
-    if (off) out.push({ index, message: `Turned ${doc.print_rotation}° as it prints, ${name} goes partly off the label and is cut off.` });
+    if (off) out.push({ index, message: `打印时旋转了 ${doc.print_rotation}°，${name} 会有一部分超出标签并被裁掉。` });
   });
   return out;
 }
@@ -560,15 +560,15 @@ export function elementIndex(path: string): number | null {
 export function describeElement(e: TemplateElement, i: number): string {
   switch (e.type) {
     case 'generator':
-      return `Barcode ${i + 1} (${e.generator_type})`;
+      return `码 ${i + 1}（${e.generator_type}）`;
     case 'static_image':
-      return `Image ${i + 1}`;
+      return `图片 ${i + 1}`;
     case 'icon':
-      return `Icon ${i + 1}`;
+      return `图标 ${i + 1}`;
     case 'shape':
-      return `Shape ${i + 1} (${e.shape})`;
+      return `形状 ${i + 1}（${shapeNames[e.shape ?? 'rectangle']}）`;
     default:
-      return `Text ${i + 1}: ${e.content_binding || 'empty'}`;
+      return `文本 ${i + 1}：${e.content_binding || '空'}`;
   }
 }
 
@@ -691,7 +691,7 @@ export function elementsAt(doc: TemplateDoc, x: number, y: number): number[] {
   return hits;
 }
 
-const codeNames: Record<string, string> = { qr: 'QR code', micro_qr: 'Micro QR code', code128: 'Code 128' };
+const codeNames: Record<string, string> = { qr: '二维码', micro_qr: '微型二维码', code128: 'Code 128' };
 
 /** An element's name in the layers list: the name given it, or what it is and what it shows. */
 export function layerName(e: TemplateElement): string {
@@ -703,21 +703,21 @@ export function layerName(e: TemplateElement): string {
 export function kindName(e: TemplateElement): string {
   switch (e.type) {
     case 'generator': {
-      const kind = codeNames[e.generator_type ?? ''] ?? `${e.generator_type} code`;
-      return e.content_binding ? `${kind}: ${e.content_binding}` : kind;
+      const kind = codeNames[e.generator_type ?? ''] ?? `${e.generator_type} 码`;
+      return e.content_binding ? `${kind}：${e.content_binding}` : kind;
     }
     case 'static_image':
-      return 'Image';
+      return '图片';
     case 'icon':
-      return e.icon === ICON_OF_ASSET ? "Icon: the asset's" : `Icon: ${e.icon}`;
+      return e.icon === ICON_OF_ASSET ? '图标：资产自身的' : `图标：${e.icon}`;
     case 'shape':
       return shapeNames[e.shape ?? 'rectangle'];
     default:
-      return `Text: ${e.content_binding || 'empty'}`;
+      return `文本：${e.content_binding || '空'}`;
   }
 }
 
-export const shapeNames: Record<ShapeKind, string> = { rectangle: 'Rectangle', ellipse: 'Ellipse', line: 'Line', polygon: 'Polygon', path: 'Artwork' };
+export const shapeNames: Record<ShapeKind, string> = { rectangle: '矩形', ellipse: '椭圆', line: '线', polygon: '多边形', path: '图案' };
 
 /** A shape's stroke width when it is drawn: 0.25 mm. */
 export function defaultStroke(units: Units): number {
@@ -770,7 +770,7 @@ export function newNFCMark(doc: TemplateDoc): TemplateElement {
   return {
     type: 'shape',
     shape: 'path',
-    name: 'NFC mark',
+    name: 'NFC 标记',
     x: tidy((doc.width - side) / 2, doc.units),
     y: tidy((doc.height - side) / 2, doc.units),
     width: side,

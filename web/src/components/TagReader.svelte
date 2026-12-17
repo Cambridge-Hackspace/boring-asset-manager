@@ -79,17 +79,17 @@
       if (path) return onfound(path);
     }
     if (tag.serial && (await known(tag.serial))) return onfound(`/scan/${encodeURIComponent(tag.serial)}`);
-    const serial = tag.serial ? ', and its serial number isn’t any asset’s code' : '';
-    note = tag.links.length ? `That tag links to somewhere other than this BAM!${serial}.` : `That tag holds no link to an asset here${serial}.`;
+    const serial = tag.serial ? '，且其序列号不是任何资产的编号' : '';
+    note = tag.links.length ? `该标签指向的不是此 BAM!${serial}。` : `该标签不含指向此处资产的链接${serial}。`;
   }
 </script>
 
 {#if available}
-  <section aria-label="NFC tags" class="space-y-2">
+  <section aria-label="NFC 标签" class="space-y-2">
     {#if listening}
-      <p role="status" class="text-sm">Listening for NFC tags: hold one to the back of the phone.</p>
+      <p role="status" class="text-sm">正在读取 NFC 标签：请将标签贴近手机背面。</p>
     {:else}
-      <button type="button" class="btn-secondary" onclick={listen}>Read NFC tags</button>
+      <button type="button" class="btn-secondary" onclick={listen}>读取 NFC 标签</button>
     {/if}
     {#if note}<p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">{note}</p>{/if}
     <ErrorMessage {error} />

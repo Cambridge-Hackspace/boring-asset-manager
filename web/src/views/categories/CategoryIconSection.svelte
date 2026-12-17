@@ -60,8 +60,8 @@
   /** Which of its icons the section shows: on screen, or on labels. */
   let rendition = $state<Rendition>('screen');
   const renditions: { value: Rendition; label: string }[] = [
-    { value: 'screen', label: 'On screen' },
-    { value: 'label', label: 'On labels' },
+    { value: 'screen', label: '屏幕上' },
+    { value: 'label', label: '标签上' },
   ];
   /** A category icon route, for the rendition shown. */
   const route = (rest = '') => `/categories/${encodeURIComponent(id)}/icon${rest}${rendition === 'screen' ? '' : `?rendition=${rendition}`}`;
@@ -73,7 +73,7 @@
   const canEdit = $derived(session.can('categories.manage') && available);
   const shown = $derived(shownIcon(categories, icons, id, rendition));
   const parentShown = $derived(category.parent_id ? shownIcon(categories, icons, category.parent_id, rendition) : null);
-  const nameOf = (catId: string) => categories.find((c) => c.id === catId)?.name ?? 'another category';
+  const nameOf = (catId: string) => categories.find((c) => c.id === catId)?.name ?? '另一个分类';
   const file = $derived(iconFile(name));
   const doc = $derived(preview ?? build);
   const children = $derived(categories.filter((c) => c.parent_id === id));
@@ -201,7 +201,7 @@
 
   async function save() {
     if (!validIconName(name)) {
-      error = "An icon's name is 1 to 64 letters, digits, -, _ and ., not starting with . or bam-.";
+      error = '图标名称长度为 1–64 个字符，只能使用字母、数字、-、_ 和 .，且不能以 . 或 bam- 开头。';
       return;
     }
     saving = true;
@@ -213,12 +213,12 @@
       problems = split.here;
       elsewhere = split.elsewhere;
       if (out.save.published) {
-        message = 'Published.';
+        message = '已发布。';
         build = await request<IrDocument>('GET', '/icons/ir');
         preview = null;
       } else {
         const n = out.save.errors.length;
-        message = `Kept as a draft: ${n} problem${n === 1 ? '' : 's'} to fix before it is published. ${own?.source ? 'The published icon is still the one shown.' : ''}`.trim();
+        message = `已保存为草稿：发布前还需修复 ${n} 个问题。${own?.source ? '当前显示的仍是已发布的图标。' : ''}`.trim();
       }
     } catch (err) {
       error = messageOf(err);
@@ -235,7 +235,7 @@
       await load();
       void iconset.refresh();
       reset();
-      message = own ? 'The draft is discarded.' : 'The draft is discarded; this category has no icon of its own.';
+      message = own ? '草稿已丢弃。' : '草稿已丢弃；该分类没有自己的图标。';
     } catch (err) {
       error = messageOf(err);
     }
@@ -262,7 +262,7 @@
       await load();
       void iconset.refresh();
       reset();
-      message = `Renamed ${renameTo}.`;
+      message = `已重命名为 ${renameTo}。`;
     } catch (err) {
       refused(err);
     }
@@ -277,7 +277,7 @@
       await load();
       void iconset.refresh();
       reset();
-      message = 'The icon is deleted.';
+      message = '图标已删除。';
     } catch (err) {
       refused(err);
     }
@@ -313,13 +313,13 @@
         : 'border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950'}"
     style="min-width: {height + 16}px; min-height: {height + 16}px"
   >
-    {#if icon}<IsoIcon {icon} {height} {label} categoryColor={color} />{:else}<span class="p-2 text-xs text-zinc-500">none</span>{/if}
+    {#if icon}<IsoIcon {icon} {height} {label} categoryColor={color} />{:else}<span class="p-2 text-xs text-zinc-500">无</span>{/if}
   </div>
 {/snippet}
 
 <section class="mt-6" aria-labelledby="icon-heading">
-  <h2 id="icon-heading" class="mb-1 text-lg font-semibold">Icon</h2>
-  <div role="tablist" aria-label="Where the icon is drawn" class="mb-3 flex gap-1 border-b border-zinc-200 dark:border-zinc-700">
+  <h2 id="icon-heading" class="mb-1 text-lg font-semibold">图标</h2>
+  <div role="tablist" aria-label="图标显示位置" class="mb-3 flex gap-1 border-b border-zinc-200 dark:border-zinc-700">
     {#each renditions as r (r.value)}
       <button
         type="button"
@@ -339,11 +339,11 @@
   <div role="tabpanel" id="icon-panel" aria-labelledby="icon-tab-{rendition}">
   {#if rendition === 'label' && !loading}
     <p class="mb-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
-      Labels print in black and white, most often on small thermal tape, where shaded faces turn to noise: a label icon is best flat line art. Without one, labels print the screen icon.
+      标签以黑白方式打印，通常打印在小型热敏胶带上，大面积阴影会变成噪点：标签图标最好使用扁平线条。若未设置，标签将打印屏幕图标。
     </p>
   {/if}
   {#if loading}
-    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading…</p>
+    <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载…</p>
   {:else}
     {#if error}
       <div role="alert" class="mb-2 text-sm text-red-700 dark:text-red-400">
@@ -353,7 +353,7 @@
             {#each refusal as d, k (k)}
               {@const owner = fileCategory(d.file)}
               <li>
-                {#if owner}<a class="underline" href="/categories/{encodeURIComponent(owner.id)}?tab=icon">{owner.name}</a>{:else}<span class="font-mono">{d.file}</span>{/if}, line {d.line}: {d.message}
+                {#if owner}<a class="underline" href="/categories/{encodeURIComponent(owner.id)}?tab=icon">{owner.name}</a>{:else}<span class="font-mono">{d.file}</span>{/if}，第 {d.line} 行：{d.message}
               </li>
             {/each}
           </ul>
@@ -365,32 +365,32 @@
     {#if !editing}
       <div class="card flex max-w-2xl flex-wrap items-center gap-4">
         {#if shown && iconNamed(build, shown.name)}
-          {@render tile(shown.name, 64, 'page', `${category.name}'s icon`, category.color_hex)}
+          {@render tile(shown.name, 64, 'page', `${category.name} 的图标`, category.color_hex)}
         {/if}
         <div class="min-w-0 flex-1 text-sm">
           {#if own?.source}
-            <p>Its own {rendition === 'label' ? 'label icon' : 'icon'}, <span class="font-mono">{own.icon_name}</span>.</p>
+            <p>使用自己的{rendition === 'label' ? '标签图标' : '图标'}：<span class="font-mono">{own.icon_name}</span>。</p>
           {:else if shown && rendition === 'label' && shown.rendition === 'screen'}
             <p>
-              No label icon here or above, so labels print {shown.from === id ? 'its' : `${nameOf(shown.from)}'s`} screen icon,
+              此处及其上级分类都没有标签图标，因此标签将打印{shown.from === id ? '它自己的' : `${nameOf(shown.from)} 的`}屏幕图标
               <span class="font-mono">{shown.name}</span>.
             </p>
           {:else if shown}
-            <p>The {rendition === 'label' ? 'label icon' : 'icon'} of <a class="underline" href="/categories/{encodeURIComponent(shown.from)}?tab=icon">{nameOf(shown.from)}</a>, which it inherits.</p>
+            <p>继承自 <a class="underline" href="/categories/{encodeURIComponent(shown.from)}?tab=icon">{nameOf(shown.from)}</a> 的{rendition === 'label' ? '标签图标' : '图标'}。</p>
           {:else}
-            <p>No icon: it shows none, and neither does anything above it.</p>
+            <p>没有图标：此分类及其上级分类都没有设置图标。</p>
           {/if}
           {#if own?.draft}
             <p class="mt-1 text-amber-900 dark:text-amber-200">
-              <span aria-hidden="true">⚠ </span>A draft is waiting, with {own.draft_errors.length} problem{own.draft_errors.length === 1 ? '' : 's'}.
+              <span aria-hidden="true">⚠ </span>有一个草稿等待处理，包含 {own.draft_errors.length} 个问题。
             </p>
           {/if}
           {#if !available}
-            <p class="mt-1 text-zinc-600 dark:text-zinc-400">This server cannot compile icons, so they cannot change here.</p>
+            <p class="mt-1 text-zinc-600 dark:text-zinc-400">此服务器无法编译图标，因此无法在此修改。</p>
           {/if}
         </div>
         {#if canEdit && own}
-          <button type="button" class="btn-secondary" onclick={() => start(savedText)}>{own.draft ? 'Edit the draft' : 'Edit the icon'}</button>
+          <button type="button" class="btn-secondary" onclick={() => start(savedText)}>{own.draft ? '编辑草稿' : '编辑图标'}</button>
         {/if}
       </div>
 
@@ -402,20 +402,20 @@
 
       {#if canEdit && !own}
         <div class="mt-3 max-w-2xl">
-          <h3 class="text-sm font-medium">Draw it {rendition === 'label' ? 'a label icon' : 'an icon'} of its own</h3>
+          <h3 class="text-sm font-medium">绘制{rendition === 'label' ? '标签图标' : '图标'}</h3>
           <div class="mt-2 flex flex-wrap items-center gap-2">
             {#if rendition === 'label' && screenOwn?.source}
-              <button type="button" class="btn-secondary" onclick={() => start(extendingSource(name, screenOwn.icon_name))}>Extend its screen icon</button>
+              <button type="button" class="btn-secondary" onclick={() => start(extendingSource(name, screenOwn.icon_name))}>扩展其屏幕图标</button>
             {/if}
             {#if parentShown}
-              <button type="button" class="btn-secondary" onclick={() => start(extendingSource(name, parentShown.name))}>Extend {nameOf(parentShown.from)}'s {parentShown.rendition === 'label' ? 'label icon' : 'icon'}</button>
+              <button type="button" class="btn-secondary" onclick={() => start(extendingSource(name, parentShown.name))}>扩展 {nameOf(parentShown.from)} 的{parentShown.rendition === 'label' ? '标签图标' : '图标'}</button>
             {/if}
-            <button type="button" class="btn-secondary" onclick={() => start(boxSource(name, iconGroup(categories, id)))}>Start from a box</button>
+            <button type="button" class="btn-secondary" onclick={() => start(boxSource(name, iconGroup(categories, id)))}>从方框开始</button>
             {#if withIcons.length}
-              <label class="sr-only" for="icon-copy">Copy another category's icon</label>
+              <label class="sr-only" for="icon-copy">复制其他分类的图标</label>
               <select id="icon-copy" class="input w-auto" bind:value={copyFrom}>
-                <option value="">Copy another category's…</option>
-                {#each withIcons as i (iconKey(i))}<option value={iconKey(i)}>{nameOf(i.category_id)}{renditionOf(i) === 'label' ? ', on labels' : ''}</option>{/each}
+                <option value="">复制其他分类的图标…</option>
+                {#each withIcons as i (iconKey(i))}<option value={iconKey(i)}>{nameOf(i.category_id)}{renditionOf(i) === 'label' ? '，标签上' : ''}</option>{/each}
               </select>
               <button
                 type="button"
@@ -424,7 +424,7 @@
                 onclick={() => {
                   const from = withIcons.find((i) => iconKey(i) === copyFrom)!;
                   start(copiedSource(from.source!, from.icon_name, name));
-                }}>Copy</button
+                }}>复制</button
               >
             {/if}
           </div>
@@ -434,64 +434,64 @@
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0">
           {#if own}
-            <p class="mb-2 text-sm">Icon <span class="font-mono">{own.icon_name}</span></p>
+            <p class="mb-2 text-sm">图标 <span class="font-mono">{own.icon_name}</span></p>
           {:else}
             <div class="mb-3 max-w-sm">
-              <label class="label" for="icon-name">Its name</label>
+              <label class="label" for="icon-name">名称</label>
               <input id="icon-name" class="input font-mono" bind:value={name} aria-describedby="icon-name-help" aria-invalid={!validIconName(name)} />
-              <p id="icon-name-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">How other icons name it. Letters, digits, -, _ and .; it can be renamed later.</p>
+              <p id="icon-name-help" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">其他图标如何引用它。可使用字母、数字、-、_ 和 .；之后可以重命名。</p>
             </div>
           {/if}
-          <IconSourceEditor bind:value={text} {problems} {vocabulary} label="{category.name}'s {rendition === 'label' ? 'label icon' : 'icon'} source" readonly={!canEdit} />
+          <IconSourceEditor bind:value={text} {problems} {vocabulary} label="{category.name} 的{rendition === 'label' ? '标签图标' : '图标'}源码" readonly={!canEdit} />
           {#if elsewhere.length}
             <div class="mt-3 text-sm">
-              <h3 class="font-medium">Problems in other icons, caused by this</h3>
+              <h3 class="font-medium">由此导致的其他图标问题</h3>
               <ul class="mt-1 list-disc pl-5">
                 {#each elsewhere as d, k (k)}
                   {@const owner = fileCategory(d.file)}
                   <li>
-                    {#if owner}<a class="underline" href="/categories/{encodeURIComponent(owner.id)}?tab=icon">{owner.name}</a>{:else}<span class="font-mono">{d.file}</span>{/if}, line {d.line}: {d.message}
+                    {#if owner}<a class="underline" href="/categories/{encodeURIComponent(owner.id)}?tab=icon">{owner.name}</a>{:else}<span class="font-mono">{d.file}</span>{/if}，第 {d.line} 行：{d.message}
                   </li>
                 {/each}
               </ul>
             </div>
           {/if}
           <div class="mt-4 flex flex-wrap items-center gap-2">
-            <button type="button" class="btn-primary" disabled={saving || !text.trim()} onclick={save}>{saving ? 'Saving…' : 'Save'}</button>
-            <button type="button" class="btn-secondary" onclick={cancel}>Close</button>
+            <button type="button" class="btn-primary" disabled={saving || !text.trim()} onclick={save}>{saving ? '正在保存…' : '保存'}</button>
+            <button type="button" class="btn-secondary" onclick={cancel}>关闭</button>
             {#if own?.draft}
-              <ConfirmButton label="Discard the draft" question={own.source ? 'Go back to the published icon?' : 'Discard it? This category has no published icon.'} onconfirm={discard} />
+              <ConfirmButton label="丢弃草稿" question={own.source ? '回到已发布的图标？' : '丢弃草稿？此分类没有已发布的图标。'} onconfirm={discard} />
             {/if}
-            <span class="text-sm text-zinc-600 dark:text-zinc-400" role="status">{checking ? 'Checking…' : errorCount ? `${errorCount} problem${errorCount === 1 ? '' : 's'}` : text.trim() ? 'No problems' : ''}</span>
+            <span class="text-sm text-zinc-600 dark:text-zinc-400" role="status">{checking ? '正在检查…' : errorCount ? `${errorCount} 个问题` : text.trim() ? '没有问题' : ''}</span>
           </div>
         </div>
 
-        <aside aria-label="Preview" class="space-y-4">
+        <aside aria-label="预览" class="space-y-4">
           <div>
-            <h3 class="mb-2 text-sm font-medium">Preview</h3>
+            <h3 class="mb-2 text-sm font-medium">预览</h3>
             {#if iconNamed(doc, name)}
               <div class="flex gap-2">
-                {@render tile(name, 96, 'light', `${name}, light`, category.color_hex)}
-                {@render tile(name, 96, 'dark', `${name}, dark`, category.color_hex)}
+                {@render tile(name, 96, 'light', `${name}，浅色`, category.color_hex)}
+                {@render tile(name, 96, 'dark', `${name}，深色`, category.color_hex)}
               </div>
               <div class="mt-2 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-                {@render tile(name, 24, 'light', `${name}, small, light`, category.color_hex)}
-                {@render tile(name, 24, 'dark', `${name}, small, dark`, category.color_hex)}
-                <span>As in lists</span>
+                {@render tile(name, 24, 'light', `${name}，小图，浅色`, category.color_hex)}
+                {@render tile(name, 24, 'dark', `${name}，小图，深色`, category.color_hex)}
+                <span>列表中的效果</span>
               </div>
               {#if !preview && errorCount}
-                <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">The published icon: this source does not compile yet.</p>
+                <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">当前显示已发布的图标：这段源码尚未编译通过。</p>
               {/if}
               {#if rendition === 'label' && doc}
                 <div class="mt-3"><LabelIconPreview {doc} {name} {palette} categoryColor={category.color_hex} /></div>
               {/if}
             {:else}
-              <p class="text-sm text-zinc-600 dark:text-zinc-400">{errorCount ? 'Nothing to show until it compiles.' : 'Nothing drawn yet.'}</p>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400">{errorCount ? '编译通过前没有可显示的内容。' : '尚未绘制任何内容。'}</p>
             {/if}
           </div>
           {#if alsoDrawn.length}
             <div>
-              <h3 class="mb-2 text-sm font-medium">Its variants</h3>
+              <h3 class="mb-2 text-sm font-medium">它的变体</h3>
               <ul class="flex flex-wrap gap-3">
                 {#each alsoDrawn as v (v.name)}
                   <li class="text-center text-xs">
@@ -504,14 +504,14 @@
           {/if}
           {#if children.length}
             <div>
-              <h3 class="mb-2 text-sm font-medium">Its subcategories</h3>
+              <h3 class="mb-2 text-sm font-medium">它的子分类</h3>
               <ul class="flex flex-wrap gap-3">
                 {#each children as c (c.id)}
                   {@const shownHere = shownIcon(categories, icons, c.id, rendition)}
                   <li class="text-center text-xs">
-                    {#if shownHere}{@render tile(shownHere.name, 40, 'page', `${c.name}'s icon`, c.color_hex)}{/if}
+                    {#if shownHere}{@render tile(shownHere.name, 40, 'page', `${c.name} 的图标`, c.color_hex)}{/if}
                     <a class="underline" href="/categories/{encodeURIComponent(c.id)}?tab=icon">{c.name}</a>
-                    {#if shownHere && shownHere.from !== c.id}<span class="block text-zinc-600 dark:text-zinc-400">inherited</span>{/if}
+                    {#if shownHere && shownHere.from !== c.id}<span class="block text-zinc-600 dark:text-zinc-400">继承</span>{/if}
                   </li>
                 {/each}
               </ul>
@@ -523,16 +523,16 @@
       {#if own?.source}
         <div class="mt-6 grid max-w-2xl gap-4">
           <details ontoggle={history}>
-            <summary class="cursor-pointer text-sm font-medium">History</summary>
+            <summary class="cursor-pointer text-sm font-medium">历史记录</summary>
             {#if revisions === null}
-              <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400" role="status">Loading…</p>
+              <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400" role="status">正在加载…</p>
             {:else}
               <ul class="mt-2 space-y-1 text-sm">
                 {#each revisions as r, k (r.id)}
                   <li class="flex flex-wrap items-center gap-2">
                     <time datetime={r.created_at}>{new Date(r.created_at).toLocaleString()}</time>
-                    {#if k === 0}<span class="text-zinc-600 dark:text-zinc-400">published now</span>{/if}
-                    <button type="button" class="btn-sm" onclick={() => start(r.source)}>Load into the editor</button>
+                    {#if k === 0}<span class="text-zinc-600 dark:text-zinc-400">当前已发布</span>{/if}
+                    <button type="button" class="btn-sm" onclick={() => start(r.source)}>载入编辑器</button>
                   </li>
                 {/each}
               </ul>
@@ -541,14 +541,14 @@
           {#if canEdit}
             <form class="flex flex-wrap items-end gap-2" onsubmit={rename}>
               <div>
-                <label class="label" for="icon-rename">Rename it</label>
+                <label class="label" for="icon-rename">重命名</label>
                 <input id="icon-rename" class="input font-mono" bind:value={renameTo} aria-describedby="icon-rename-help" />
               </div>
-              <button class="btn-secondary" disabled={!validIconName(renameTo) || renameTo === own.icon_name}>Rename</button>
-              <p id="icon-rename-help" class="w-full text-xs text-zinc-600 dark:text-zinc-400">Its source must already draw it by the new name, and nothing else may still use the old one.</p>
+              <button class="btn-secondary" disabled={!validIconName(renameTo) || renameTo === own.icon_name}>重命名</button>
+              <p id="icon-rename-help" class="w-full text-xs text-zinc-600 dark:text-zinc-400">源码必须已用新名称绘制它，并且不能再有其他地方使用旧名称。</p>
             </form>
             <div>
-              <ConfirmButton label="Delete the icon" question="Delete this category's {rendition === 'label' ? 'label icon' : 'icon'} and its history?" onconfirm={remove} />
+              <ConfirmButton label="删除图标" question="删除此分类的{rendition === 'label' ? '标签图标' : '图标'}及其历史记录？" onconfirm={remove} />
             </div>
           {/if}
         </div>

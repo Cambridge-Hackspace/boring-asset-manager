@@ -15,7 +15,7 @@ export class History<T> {
   constructor(private readonly limit = 100) {}
 
   /** Records the state before a change, and what the change is. */
-  record(state: T, label = 'Change'): void {
+  record(state: T, label = '更改'): void {
     const snap = JSON.stringify(state);
     if (this.past[this.past.length - 1]?.snap === snap) {
       // The same state again: the change is renamed for the latest.

@@ -102,7 +102,7 @@
         printer_id: id,
       });
       return r.fits
-        ? { fits: true, warnings: [`Laid out at ${r.template!.width} × ${r.template!.height} ${r.template!.units} there.`, ...(r.notices ?? [])] }
+        ? { fits: true, warnings: [`在此打印机上按 ${r.template!.width} × ${r.template!.height} ${r.template!.units} 布局。`, ...(r.notices ?? [])] }
         : { fits: false, message: r.problem?.message };
     }
     const mm = (v: number) => toMM(v, snapshot.units);
@@ -126,7 +126,7 @@
         template,
         ...(assetId ? { asset_id: assetId } : {}),
       });
-      testStatus = `Sent a test label to ${chosenPrinter?.name ?? 'the printer'}.`;
+      testStatus = `已向 ${chosenPrinter?.name ?? '打印机'} 发送测试标签。`;
       testWarnings = res.warnings ?? [];
     } catch (err) {
       testError = messageOf(err);
@@ -220,55 +220,60 @@
 
   const named = (indices: number[] | undefined) =>
     (indices ?? []).filter((i) => doc.elements[i]).map((i) => describeElement(doc.elements[i]!, i)).join(', ');
-  /** The inks a palette has, in words: "black and white", "black, white and red". */
-  const inksText = (palette: string | null) => {
-    const names = paletteInks(palette).map((i) => inkName(i).toLowerCase());
-    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? '');
+  const inkLabels: Record<string, string> = {
+    black: '黑色', white: '白色', red: '红色', yellow: '黄色', green: '绿色', blue: '蓝色', orange: '橙色',
   };
-  const fedText = (f: FitAnswer) => (f.feed && doc.sizing !== 'adaptive' ? ` Fed with its width ${f.feed} the roll.` : '');
+  const inkLabel = (ink: string) => inkLabels[ink] ?? inkName(ink);
+
+  /** The inks a palette has, in words: "黑色和白色", "黑色、白色和红色". */
+  const inksText = (palette: string | null) => {
+    const names = paletteInks(palette).map(inkLabel);
+    return names.length > 1 ? `${names.slice(0, -1).join('、')}和${names.at(-1)}` : (names[0] ?? '');
+  };
+  const fedText = (f: FitAnswer) => (f.feed && doc.sizing !== 'adaptive' ? (f.feed === 'across' ? ' 宽度横向穿过卷纸。' : ' 宽度沿卷纸方向。') : '');
 </script>
 
 {#if printers.length}
   <div class="space-y-2">
     <label class="flex items-center gap-1 text-xs" for="tpl-printer">
-      <span class="text-zinc-600 dark:text-zinc-400">Printer</span>
+      <span class="text-zinc-600 dark:text-zinc-400">打印机</span>
       <select id="tpl-printer" class="input-sm" value={printerId} onchange={(e) => choose(e.currentTarget.value)}>
-        <option value="">None</option>
+        <option value="">无</option>
         {#each printers as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
       </select>
     </label>
     {#if printerMedia}
-      <p class="text-xs text-zinc-600 dark:text-zinc-400">Loaded: {printerMedia.media.name}{printerMedia.dpi ? `, ${printerMedia.dpi} DPI` : ''}.</p>
-      <p class="text-xs text-zinc-600 dark:text-zinc-400">Prints in {inksText(editor.palette)}.</p>
+      <p class="text-xs text-zinc-600 dark:text-zinc-400">已装纸：{printerMedia.media.name}{printerMedia.dpi ? `，${printerMedia.dpi} DPI` : ''}。</p>
+      <p class="text-xs text-zinc-600 dark:text-zinc-400">使用{inksText(editor.palette)}打印。</p>
     {/if}
     <div class="flex flex-wrap gap-1">
-      <button type="button" class="btn-sm" disabled={!printerMedia} onclick={() => sizeFromPrinter()}>Use its label size</button>
-      <button type="button" class="btn-sm" disabled={!printerMedia} onclick={() => sizeFromPrinter(true)}>Use it upright</button>
+      <button type="button" class="btn-sm" disabled={!printerMedia} onclick={() => sizeFromPrinter()}>使用此打印机的标签尺寸</button>
+      <button type="button" class="btn-sm" disabled={!printerMedia} onclick={() => sizeFromPrinter(true)}>竖向使用此尺寸</button>
       {#if chosenLaser}
         {#if templateId && session.can('labels.print')}
-          <a class="btn-sm" href="/lasers?template={encodeURIComponent(templateId)}&printer={encodeURIComponent(printerId)}{assetId ? `&asset=${encodeURIComponent(assetId)}` : ''}" title="Engraves the template as last saved">Engrave</a>
+          <a class="btn-sm" href="/lasers?template={encodeURIComponent(templateId)}&printer={encodeURIComponent(printerId)}{assetId ? `&asset=${encodeURIComponent(assetId)}` : ''}" title="按上次保存的模板进行雕刻">雕刻</a>
         {:else if !templateId}
-          <span class="text-xs text-zinc-600 dark:text-zinc-400">Save the template to engrave it.</span>
+          <span class="text-xs text-zinc-600 dark:text-zinc-400">保存模板后即可雕刻。</span>
         {/if}
       {:else if canTest}
-        <button type="button" class="btn-sm" disabled={!printerId || testing || fit?.fits === false} onclick={testPrint} title="Prints one label as it is here, saved or not, {assetId ? 'for the asset being previewed' : 'with placeholder data'}">Test print</button>
+        <button type="button" class="btn-sm" disabled={!printerId || testing || fit?.fits === false} onclick={testPrint} title="按此处当前内容打印一个标签，无论是否保存，{assetId ? '使用正在预览的资产' : '使用占位符数据'}">测试打印</button>
       {/if}
     </div>
     {#if chosenLaser}
       <div class="flex flex-wrap items-center gap-1 text-xs">
         <label class="flex items-center gap-1" for="tpl-anchor">
-          <span class="text-zinc-600 dark:text-zinc-400">On the workpiece</span>
+          <span class="text-zinc-600 dark:text-zinc-400">在工作件上的位置</span>
           <select id="tpl-anchor" class="input-sm" value={doc.workpiece_anchor?.corner ?? 'center'} onchange={(e) => setAnchor(e.currentTarget.value as Corner, doc.workpiece_anchor?.inset_mm ?? 0)}>
-            <option value="center">Centered</option>
-            <option value="top_left">Top left corner</option>
-            <option value="top_right">Top right corner</option>
-            <option value="bottom_left">Bottom left corner</option>
-            <option value="bottom_right">Bottom right corner</option>
+            <option value="center">居中</option>
+            <option value="top_left">左上角</option>
+            <option value="top_right">右上角</option>
+            <option value="bottom_left">左下角</option>
+            <option value="bottom_right">右下角</option>
           </select>
         </label>
         {#if doc.workpiece_anchor}
           <label class="flex items-center gap-1" for="tpl-anchor-inset">
-            <span class="text-zinc-600 dark:text-zinc-400">In (mm)</span>
+            <span class="text-zinc-600 dark:text-zinc-400">内缩（mm）</span>
             <input
               id="tpl-anchor-inset"
               class="input-sm w-16"
@@ -283,11 +288,11 @@
       </div>
     {/if}
     <label class="flex items-center gap-1 text-xs" for="tpl-feed">
-      <span class="text-zinc-600 dark:text-zinc-400">Feed</span>
+      <span class="text-zinc-600 dark:text-zinc-400">走纸方向</span>
       <select id="tpl-feed" class="input-sm" value={doc.feed ?? 'auto'} onchange={(e) => setFeed(e.currentTarget.value as Feed)}>
-        <option value="auto">As it fits</option>
-        <option value="across">Its width across the roll</option>
-        <option value="along">Its width along the roll</option>
+        <option value="auto">自动适应</option>
+        <option value="across">宽度横向穿过卷纸</option>
+        <option value="along">宽度沿卷纸方向</option>
       </select>
     </label>
     <label class="flex min-h-8 items-center gap-1 text-xs">
@@ -302,28 +307,28 @@
             // Storage unavailable: it lasts as long as the page.
           }
         }}
-      /> Shade what it does not print
+      /> 用阴影标出不可打印区域
     </label>
     <div aria-live="polite" class="space-y-1 text-xs">
       {#if fit?.fits && fit.warnings?.length && doc.sizing !== 'adaptive'}
         {@const n = fit.warnings.length}
-        <p class="text-amber-900 dark:text-amber-200">Fits {chosenPrinter?.name}, with {n} warning{n === 1 ? '' : 's'}.{fedText(fit)}</p>
+        <p class="text-amber-900 dark:text-amber-200">适合 {chosenPrinter?.name}，有 {n} 条警告。{fedText(fit)}</p>
         <FitWarnings warnings={fit.warnings} />
-        {#if named(fit.outside)}<p class="text-amber-900 dark:text-amber-200">In the shaded area, which it does not print: {named(fit.outside)}.</p>{/if}
-        {#if named(fit.near_edge)}<p class="text-amber-900 dark:text-amber-200">Near the edge: {named(fit.near_edge)}.</p>{/if}
+        {#if named(fit.outside)}<p class="text-amber-900 dark:text-amber-200">位于阴影标出的不可打印区域内：{named(fit.outside)}。</p>{/if}
+        {#if named(fit.near_edge)}<p class="text-amber-900 dark:text-amber-200">靠近边缘：{named(fit.near_edge)}。</p>{/if}
       {:else if fit?.fits}
-        <p class="text-green-700 dark:text-green-400">Fits {chosenPrinter?.name}.{fedText(fit)}</p>
-        <FitWarnings warnings={fit.warnings} label="Laid out there" />
+        <p class="text-green-700 dark:text-green-400">适合 {chosenPrinter?.name}。{fedText(fit)}</p>
+        <FitWarnings warnings={fit.warnings} label="在此打印机上的布局" />
       {:else if fit}
         <p class="error-text text-xs">{fit.message}</p>
       {:else if fitError}
         <p class="error-text text-xs">{fitError}</p>
       {/if}
       {#if testStatus}<p class="text-green-700 dark:text-green-400" role="status">{testStatus}</p>{/if}
-      <FitWarnings warnings={testWarnings} label="Printed, with warnings" />
+      <FitWarnings warnings={testWarnings} label="已打印，但有警告" />
       <ErrorMessage error={testError} />
     </div>
   </div>
 {:else}
-  <p class="text-xs text-zinc-600 dark:text-zinc-400">No printers are set up, or you may not see them. Sizes are entered by hand.</p>
+  <p class="text-xs text-zinc-600 dark:text-zinc-400">未设置打印机，或你可能无权查看。请手动输入尺寸。</p>
 {/if}

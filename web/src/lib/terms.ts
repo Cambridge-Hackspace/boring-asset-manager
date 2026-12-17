@@ -6,11 +6,10 @@ import type { Term, TermImport, TermImportItem, TermLink, TermSource } from './m
 export function sourceOf(s: TermSource, imports: TermImport[] = []): string {
   if (s.import_id) {
     const imp = imports.find((i) => i.id === s.import_id);
-    return imp ? `From the import ${imp.name}` : 'From an import';
+    return imp ? `来自导入项“${imp.name}”` : '来自某个导入项';
   }
-  const who = s.added_by_name ? `by ${s.added_by_name}` : '';
-  if (s.via) return ['Added', who, `through ${s.via}`].filter(Boolean).join(' ');
-  return who ? `Added ${who}` : '';
+  if (s.via) return s.added_by_name ? `由 ${s.added_by_name} 经由 ${s.via} 添加` : `经由 ${s.via} 添加`;
+  return s.added_by_name ? `由 ${s.added_by_name} 添加` : '';
 }
 
 export interface Neighbors {
@@ -63,7 +62,7 @@ export function parseImport(text: string, fallbackName: string): { name: string;
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('The file is not JSON.');
+    throw new Error('文件不是 JSON 格式。');
   }
   let name = fallbackName;
   let list: unknown = data;
@@ -72,11 +71,11 @@ export function parseImport(text: string, fallbackName: string): { name: string;
     if (typeof o.name === 'string' && o.name.trim()) name = o.name.trim();
     list = o.terms;
   }
-  if (!Array.isArray(list) || list.length === 0) throw new Error('The file holds no terms: give a list of them, or {"name", "terms"}.');
+  if (!Array.isArray(list) || list.length === 0) throw new Error('文件中没有术语：请提供术语列表，或 {"name", "terms"} 形式的对象。');
   const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : []);
   const terms = list.map((item, i): TermImportItem => {
     const o = (item ?? {}) as Record<string, unknown>;
-    if (typeof o.label !== 'string' || !o.label.trim()) throw new Error(`Term ${i + 1} has no label.`);
+    if (typeof o.label !== 'string' || !o.label.trim()) throw new Error(`第 ${i + 1} 个术语缺少名称。`);
     return { label: o.label, alt_labels: strings(o.alt_labels), note: typeof o.note === 'string' ? o.note : '', broader: strings(o.broader), related: strings(o.related) };
   });
   return { name, terms };

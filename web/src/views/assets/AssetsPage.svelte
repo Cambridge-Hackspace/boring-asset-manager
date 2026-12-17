@@ -188,44 +188,44 @@
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-  <h1 class="text-2xl font-bold">Assets</h1>
+  <h1 class="text-2xl font-bold">资产</h1>
   <div class="flex flex-wrap gap-2">
     {#if !archived}
-      <a class="btn-secondary" href={exportUrl(applied.search, applied.categoryId)} download>Export CSV</a>
-      <a class="btn-secondary" href={exportUrl(applied.search, applied.categoryId, 'xlsx')} download>Export Excel</a>
+      <a class="btn-secondary" href={exportUrl(applied.search, applied.categoryId)} download>导出 CSV</a>
+      <a class="btn-secondary" href={exportUrl(applied.search, applied.categoryId, 'xlsx')} download>导出 Excel</a>
       <PdfDownload base="/api/v1/assets/export.pdf" query={{ search: applied.search.trim(), category_id: applied.categoryId }} assetColumns />
-      <a class="btn-secondary" href={graphUrl(applied.search, applied.categoryId)}>Graph</a>
+      <a class="btn-secondary" href={graphUrl(applied.search, applied.categoryId)}>图谱</a>
     {/if}
     {#if session.can('assets.write')}
-      <a class="btn-secondary" href="/assets/import">Import CSV</a>
-      <a class="btn-primary" href="/assets/new">New asset</a>
+      <a class="btn-secondary" href="/assets/import">导入 CSV</a>
+      <a class="btn-primary" href="/assets/new">新建资产</a>
     {/if}
   </div>
 </div>
 
 <form class="mb-4 flex flex-wrap items-end gap-3" role="search" onsubmit={applyFilters}>
   <div class="min-w-48 flex-1">
-    <label class="label" for="asset-search">Search</label>
+    <label class="label" for="asset-search">搜索</label>
     <input
       id="asset-search"
       class="input"
       type="search"
-      placeholder="Words, or a query such as field.size > 2"
+      placeholder="关键词，或如 field.size > 2 的查询"
       aria-invalid={problem ? 'true' : undefined}
       aria-describedby={problem ? 'asset-search-problem' : undefined}
       bind:value={search}
     />
     {#if problem}<QueryProblem id="asset-search-problem" query={problemQuery} {problem} />{/if}
   </div>
-  <button type="button" class="btn-secondary" aria-expanded={building} aria-controls="query-builder" onclick={() => (building = !building)}>Build a query</button>
+  <button type="button" class="btn-secondary" aria-expanded={building} aria-controls="query-builder" onclick={() => (building = !building)}>构建查询</button>
   <button type="button" class="btn-secondary sm:hidden" aria-expanded={filtersOpen} aria-controls="asset-filters" onclick={() => (filtersOpen = !filtersOpen)}>
-    Filters{activeFilters ? ` (${activeFilters})` : ''}
+    筛选{activeFilters ? ` (${activeFilters})` : ''}
   </button>
   <div id="asset-filters" class="{filtersOpen ? 'flex' : 'hidden'} w-full flex-wrap items-end gap-3 sm:contents">
   <div>
-    <label class="label" for="asset-category">Category</label>
+    <label class="label" for="asset-category">分类</label>
     <select id="asset-category" class="input" bind:value={categoryId} onchange={() => applyFilters()}>
-      <option value="">All categories</option>
+      <option value="">全部分类</option>
       {#each categoryChoices as row (row.category.id)}
         <option value={row.category.id}>{' '.repeat(row.depth * 3)}{row.category.name}</option>
       {/each}
@@ -233,60 +233,60 @@
     </select>
   </div>
   <div>
-    <label class="label" for="asset-show">Show</label>
+    <label class="label" for="asset-show">显示</label>
     <select id="asset-show" class="input" bind:value={archived} onchange={switchList}>
-      <option value={false}>Active assets</option>
-      <option value={true}>Archived assets</option>
+      <option value={false}>在用资产</option>
+      <option value={true}>已归档资产</option>
     </select>
   </div>
   <div>
-    <label class="label" for="asset-condition">Condition</label>
+    <label class="label" for="asset-condition">状态</label>
     <select id="asset-condition" class="input" bind:value={condition} onchange={() => applyFilters()}>
-      <option value="">Any</option>
-      <option value="problem">Needs attention</option>
-      <option value="needs_maintenance">Needs maintenance</option>
-      <option value="out_of_service">Out of service</option>
-      <option value="ok">Working</option>
+      <option value="">任意</option>
+      <option value="problem">需要关注</option>
+      <option value="needs_maintenance">需要维护</option>
+      <option value="out_of_service">停用</option>
+      <option value="ok">正常</option>
     </select>
   </div>
   <div>
-    <label class="label" for="asset-loan">Loans</label>
+    <label class="label" for="asset-loan">借出</label>
     <select id="asset-loan" class="input" bind:value={loan} onchange={() => applyFilters()}>
-      <option value="">Any</option>
-      <option value="open">Lent out</option>
-      <option value="overdue">Overdue</option>
+      <option value="">任意</option>
+      <option value="open">借出中</option>
+      <option value="overdue">已逾期</option>
     </select>
   </div>
   {#if personFields.length}
     <div>
-      <label class="label" for="asset-person">Assigned to</label>
+      <label class="label" for="asset-person">分配给</label>
       <select id="asset-person" class="input" bind:value={person} onchange={() => applyFilters()}>
-        <option value="">Anyone</option>
-        <option value="me">Me</option>
+        <option value="">任何人</option>
+        <option value="me">我</option>
         {#if personFields.length > 1}
-          {#each personFields as f (f.key)}<option value="me:{f.key}">Me, as {f.label}</option>{/each}
+          {#each personFields as f (f.key)}<option value="me:{f.key}">我，作为 {f.label}</option>{/each}
         {/if}
       </select>
     </div>
   {/if}
   {#if reviewing}
     <div>
-      <label class="label" for="asset-review">Review</label>
+      <label class="label" for="asset-review">审核</label>
       <select id="asset-review" class="input" bind:value={review} onchange={() => applyFilters()}>
-        <option value="">Any</option>
+        <option value="">任意</option>
         {#each reviewFilters.slice(1) as f (f.value)}<option value={f.value}>{f.label}</option>{/each}
       </select>
     </div>
   {/if}
   <div>
-    <label class="label" for="asset-favorite">Favorites</label>
+    <label class="label" for="asset-favorite">收藏</label>
     <select id="asset-favorite" class="input" bind:value={favorite} onchange={() => applyFilters()}>
-      <option value={false}>Any</option>
-      <option value={true}>Only favorites</option>
+      <option value={false}>任意</option>
+      <option value={true}>仅收藏</option>
     </select>
   </div>
   </div>
-  <button type="submit" class="btn-secondary">Search</button>
+  <button type="submit" class="btn-secondary">搜索</button>
 </form>
 
 <SavedSearches search={applied.search} onopen={useQuery} />
@@ -298,32 +298,31 @@
 <ErrorMessage {error} />
 {#if conflict === 'scan_template' || conflict === 'label_template'}
   <p class="mb-3 text-sm" role="status">
-    <ConflictMark /> Showing assets whose {conflict === 'scan_template' ? 'scan' : 'label'} template was chosen by a tie between
-    categories as close to them as each other. Name a template on one of those categories to settle it.
-    <button type="button" class="underline" onclick={() => ((conflict = ''), applyFilters())}>Show all</button>
+    <ConflictMark /> 显示 {conflict === 'scan_template' ? '扫码' : '标签'} 模板由并列分类选定的资产。在其中一个分类上指定模板即可解决。
+    <button type="button" class="underline" onclick={() => ((conflict = ''), applyFilters())}>显示全部</button>
   </p>
 {/if}
 
 {#if icon}
   <p class="mb-3 text-sm" role="status">
-    Showing assets with the icon <span class="font-mono">{icon}</span> as their own.
-    <button type="button" class="underline" onclick={() => ((icon = ''), applyFilters())}>Show all</button>
+    显示图标为 <span class="font-mono">{icon}</span> 的资产。
+    <button type="button" class="underline" onclick={() => ((icon = ''), applyFilters())}>显示全部</button>
   </p>
 {/if}
 
 {#if !loading}<SearchSuggestions {suggestions} onpick={(s) => ((search = s), applyFilters())} />{/if}
 
 {#if loading}
-  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading assets…</p>
+  <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">正在加载资产…</p>
 {:else if assets.length === 0}
   <p class="text-sm text-zinc-600 dark:text-zinc-400">
-    {archived ? 'No archived assets match.' : 'No assets match.'}
-    {#if favorite}Star an asset on its page, or in this list, to make it a favorite.{/if}
+    {archived ? '没有匹配的已归档资产。' : '没有匹配的资产。'}
+    {#if favorite}在资产页面或此列表中为资产点星，即可收藏。{/if}
   </p>
 {:else}
-  <p class="sr-only" role="status">{assets.length} assets, {selected.length} selected.</p>
+  <p class="sr-only" role="status">共 {assets.length} 个资产，已选择 {selected.length} 个。</p>
   {#if canSpool && !archived}
-    <p class="mb-3"><AddToSpool what={() => ({ filter: shownFilter })} label="Add all {assets.length} to the print queue" /></p>
+    <p class="mb-3"><AddToSpool what={() => ({ filter: shownFilter })} label="将全部 {assets.length} 个加入打印队列" /></p>
   {/if}
   <AssetResults
     {assets}
@@ -337,8 +336,8 @@
 
   {#if selected.length && !archived}
     <div class="mt-6">
-      <p class="mb-2 text-sm font-medium">{selected.length} selected</p>
-      {#if canSpool}<p class="mb-3"><AddToSpool what={() => ({ asset_ids: selected })} label="Add {selected.length} to the print queue" /></p>{/if}
+      <p class="mb-2 text-sm font-medium">已选择 {selected.length} 个</p>
+      {#if canSpool}<p class="mb-3"><AddToSpool what={() => ({ asset_ids: selected })} label="将 {selected.length} 个加入打印队列" /></p>{/if}
       {#key selected.join(',')}
         <LabelActions assetIds={selected} />
       {/key}

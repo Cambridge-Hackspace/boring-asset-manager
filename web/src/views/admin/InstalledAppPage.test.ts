@@ -35,20 +35,20 @@ describe('InstalledAppPage', () => {
       'PUT /settings/offline': (body) => body,
     });
     render(InstalledAppPage, { params: {} });
-    const name = (await screen.findByLabelText('Name')) as HTMLInputElement;
+    const name = (await screen.findByRole('textbox', { name: '名称' })) as HTMLInputElement;
     expect(name.placeholder).toBe('Cambridge Hackspace');
-    expect(screen.getByText(/Left empty, the instance's name/).textContent).toContain('Cambridge Hackspace');
+    expect(screen.getByText(/留空则使用实例名称/).textContent).toContain('Cambridge Hackspace');
     expect(screen.getByRole('option', { name: 'logo.png' })).toBeTruthy();
 
-    await fireEvent.input(screen.getByLabelText('Short name'), { target: { value: 'Stores' } });
-    await fireEvent.change(screen.getByLabelText('Drawn from'), { target: { value: 'img-1' } });
-    await fireEvent.input(screen.getByLabelText('Bar above the app, light'), { target: { value: '#d41920' } });
+    await fireEvent.input(screen.getByLabelText('短名称'), { target: { value: 'Stores' } });
+    await fireEvent.change(screen.getByLabelText('图标来源'), { target: { value: 'img-1' } });
+    await fireEvent.input(screen.getByLabelText('应用顶部栏（浅色）'), { target: { value: '#d41920' } });
     // How often copies refresh, and whether thumbnails are kept, are the instance's to choose.
-    expect((screen.getByLabelText('Keep copies for use offline') as HTMLInputElement).checked).toBe(true);
-    await fireEvent.input(screen.getByLabelText('Refresh each copy every (minutes)'), { target: { value: '15' } });
-    await fireEvent.click(screen.getByLabelText('Let people keep thumbnails of photos in their copy'));
-    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText(/Saved/);
+    expect((screen.getByLabelText('保留副本以供离线使用') as HTMLInputElement).checked).toBe(true);
+    await fireEvent.input(screen.getByLabelText('每隔多少分钟刷新一次副本'), { target: { value: '15' } });
+    await fireEvent.click(screen.getByLabelText('允许人们在副本中保留照片缩略图'));
+    await fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    await screen.findByText(/已保存/);
     expect(sent.find((r) => r.method === 'PUT' && r.path === '/settings/offline')?.body).toEqual({ enabled: true, refresh_minutes: 15, thumbnails: false });
     expect(sent.find((r) => r.method === 'PUT')?.body).toEqual({
       name: '',
@@ -67,10 +67,10 @@ describe('InstalledAppPage', () => {
       'GET /images': () => ({ images: [] }),
     });
     render(InstalledAppPage, { params: {} });
-    const light = (await screen.findByLabelText('Bar above the app, light')) as HTMLInputElement;
+    const light = (await screen.findByLabelText('应用顶部栏（浅色）')) as HTMLInputElement;
     expect(light.value).toBe('#000000');
-    await fireEvent.click(screen.getByRole('button', { name: "BAM!'s colors" }));
+    await fireEvent.click(screen.getByRole('button', { name: 'BAM! 的默认颜色' }));
     expect(light.value).toBe('#faf7f0');
-    expect((screen.getByLabelText('Behind the icon, and as it opens') as HTMLInputElement).value).toBe('#faf7f0');
+    expect((screen.getByLabelText('图标背后及启动时的背景色') as HTMLInputElement).value).toBe('#faf7f0');
   });
 });

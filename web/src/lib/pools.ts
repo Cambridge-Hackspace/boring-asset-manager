@@ -21,14 +21,14 @@ export function placeName(place: PoolPlace): string {
 export function whereElse(pool: AssetPool, hereId: string): string {
   return pool.places
     .filter((p) => p.asset_id === hereId || p.quantity > 0)
-    .map((p) => (p.asset_id === hereId ? `${amount(p.quantity, pool.unit)} here` : `${amount(p.quantity, pool.unit)} in ${placeName(p)}`))
-    .join(', ');
+    .map((p) => (p.asset_id === hereId ? `此处 ${amount(p.quantity, pool.unit)}` : `${placeName(p)}：${amount(p.quantity, pool.unit)}`))
+    .join('，');
 }
 
 /** "M5 bolts: 440 pcs (threshold 200 pcs)": a pool's line. */
 export function poolLine(name: string, pool: Pick<PoolSummary, 'total' | 'unit' | 'low_stock_threshold'>): string {
-  const threshold = pool.low_stock_threshold ? ` (threshold ${amount(pool.low_stock_threshold, pool.unit)})` : '';
-  return `${name}: ${amount(pool.total, pool.unit)}${threshold}`;
+  const threshold = pool.low_stock_threshold ? `（阈值 ${amount(pool.low_stock_threshold, pool.unit)}）` : '';
+  return `${name}：${amount(pool.total, pool.unit)}${threshold}`;
 }
 
 /** The places other than here, once each, to move stock to or from. */

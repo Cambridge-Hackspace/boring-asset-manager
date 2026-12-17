@@ -9,7 +9,7 @@ const bars = [{ label: 'Assets', points: [{ label: 'Tools', value: 3 }, { label:
 describe('ReportChart', () => {
   it('draws bars, described for screen readers, with the data as a table', () => {
     render(ReportChart, { kind: 'bar', series: bars, title: 'By category' });
-    expect(screen.getByRole('img', { name: 'Bar chart of By category: Tools 3, Filament 2' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'By category 的柱状图：Tools 3, Filament 2' })).toBeTruthy();
     const table = screen.getByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Assets' })).toBeTruthy();
     expect(within(table).getByRole('rowheader', { name: 'Filament' }).nextElementSibling!.textContent).toBe('2');
@@ -17,7 +17,7 @@ describe('ReportChart', () => {
 
   it('draws a donut with its total, and a whole ring for a single slice', () => {
     const { container } = render(ReportChart, { kind: 'donut', series: bars, title: '' });
-    expect(screen.getByRole('img', { name: 'Donut chart of Assets: Tools 3, Filament 2' }).textContent).toContain('5');
+    expect(screen.getByRole('img', { name: 'Assets 的环形图：Tools 3, Filament 2' }).textContent).toContain('5');
     expect(container.querySelectorAll('path')).toHaveLength(2);
     cleanup();
     const one = render(ReportChart, { kind: 'donut', series: [{ label: 'Assets', points: [{ label: 'Tools', value: 4 }] }], title: '' });
@@ -31,8 +31,8 @@ describe('ReportChart', () => {
       { label: 'Used (pcs)', points: [{ label: 'Sep 2026', value: 0 }, { label: 'Oct 2026', value: 4 }] },
     ];
     const { container } = render(ReportChart, { kind: 'line', series, title: 'Use' });
-    expect(screen.getByRole('img', { name: /^Line chart of Use: Used \(g\): Sep 2026 100, Oct 2026 300; Used \(pcs\)/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Use 的折线图：Used \(g\): Sep 2026 100, Oct 2026 300; Used \(pcs\)/ })).toBeTruthy();
     expect(container.querySelectorAll('polyline')).toHaveLength(2);
-    expect(within(screen.getByRole('table')).getByRole('columnheader', { name: 'Period' })).toBeTruthy();
+    expect(within(screen.getByRole('table')).getByRole('columnheader', { name: '时段' })).toBeTruthy();
   });
 });

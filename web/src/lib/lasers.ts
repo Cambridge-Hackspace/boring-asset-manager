@@ -34,21 +34,21 @@ function round2(v: number): number {
 export function jobStateText(state: LaserJobState | string): string {
   switch (state) {
     case 'prepared':
-      return 'Prepared, not started';
+      return '已准备，尚未启动';
     case 'ready':
-      return 'Sent ready: press the button on the machine to start';
+      return '已发送就绪：请按机器上的按钮开始';
     case 'running':
-      return 'Running';
+      return '运行中';
     case 'paused':
-      return 'Paused';
+      return '已暂停';
     case 'done':
-      return 'Done';
+      return '已完成';
     case 'cancelled':
-      return 'Cancelled';
+      return '已取消';
     case 'failed':
-      return 'Failed';
+      return '失败';
     case 'discarded':
-      return 'Discarded: another job took its place';
+      return '已丢弃：被另一项任务取代';
   }
   return state;
 }
@@ -62,29 +62,29 @@ export function underWay(state: LaserJobState | string | undefined): boolean {
 export function interlockName(name: string): string {
   switch (name) {
     case 'lid':
-      return 'Lid';
+      return '机盖';
     case 'safety_key':
-      return 'Safety key';
+      return '安全钥匙';
     case 'flame':
-      return 'Flame detection';
+      return '火焰检测';
     case 'exhaust':
-      return 'Exhaust';
+      return '排风';
     case 'drawer':
-      return 'Drawer';
+      return '抽屉';
     case 'machine':
-      return 'Machine';
+      return '机器';
     case 'firmware':
-      return 'Firmware';
+      return '固件';
   }
   return name;
 }
 
-/** A material's settings in a line: "30% at 150 mm/s, 1 pass, 254 lines an inch; cuts at 100% at 8 mm/s, 2 passes". */
+/** A material's settings in a line, such as "雕刻：功率 30%、速度 150 mm/s、1 遍、每英寸 254 线；切割：…". */
 export function describeMaterial(m: Material): string {
-  const passes = (n: number) => (n === 1 ? '1 pass' : `${n} passes`);
-  let s = `Engraves at ${m.engrave.power}% and ${m.engrave.speed} mm/s, ${passes(m.engrave.passes)}, ${m.engrave.lpi} lines an inch`;
-  s += m.cut ? `; cuts at ${m.cut.power}% and ${m.cut.speed} mm/s, ${passes(m.cut.passes)}` : '; not cut';
-  if (m.from_back) s += '; engraved from the back, mirrored';
+  const passes = (n: number) => `${n} 遍`;
+  let s = `雕刻：功率 ${m.engrave.power}%、速度 ${m.engrave.speed} mm/s、${passes(m.engrave.passes)}、每英寸 ${m.engrave.lpi} 线`;
+  s += m.cut ? `；切割：功率 ${m.cut.power}%、速度 ${m.cut.speed} mm/s、${passes(m.cut.passes)}` : '；不切割';
+  if (m.from_back) s += '；从背面雕刻，镜像';
   return s;
 }
 
@@ -118,28 +118,28 @@ export function turnOf(p: LaserPlacement): string {
 export function cornerName(c: Corner | '' | undefined): string {
   switch (c) {
     case 'top_left':
-      return 'top left corner';
+      return '左上角';
     case 'top_right':
-      return 'top right corner';
+      return '右上角';
     case 'bottom_left':
-      return 'bottom left corner';
+      return '左下角';
     case 'bottom_right':
-      return 'bottom right corner';
+      return '右下角';
   }
-  return 'center';
+  return '居中';
 }
 
 /** Where the calibration marks' scrap goes, in a sentence. */
 export function scrapText(l: MarkLayout): string {
   const [x, y, w, h] = l.scrap.map(round1);
-  return `Lay light scrap at least ${w} × ${h} mm with its top left corner ${x} mm from the left of the work area and ${y} mm from its top`;
+  return `请铺设至少 ${w} × ${h} mm 的浅色废料，使其左上角距工作区域左侧 ${x} mm、距上侧 ${y} mm`;
 }
 
 /** A calibration in a sentence: its height, how many marks fitted, and how closely. */
 export function calibrationText(c: LaserCalibration | null): string {
-  if (!c) return 'Not calibrated: engrave the marks, then find them.';
+  if (!c) return '尚未校准：请先雕刻标记，然后查找它们。';
   const when = new Date(c.created_at).toLocaleString();
-  return `Calibrated ${when} for a surface ${c.z_mm} mm above the bed, from ${c.marks} marks fitting within ${c.rms_mm} mm (${c.max_mm} mm at worst).`;
+  return `已于 ${when} 完成校准，适用于高出加工床 ${c.z_mm} mm 的表面；使用了 ${c.marks} 个标记，拟合误差在 ${c.rms_mm} mm 以内（最差 ${c.max_mm} mm）。`;
 }
 
 /** Whether a height is near enough a calibration's to place by its camera. */
