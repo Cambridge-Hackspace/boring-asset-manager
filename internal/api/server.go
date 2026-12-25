@@ -257,6 +257,8 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 	handle("PUT /api/v1/roles/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleUpdateRole)))
 	handle("PUT /api/v1/roles/{id}/two-factor", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSetRoleTwoFactor)))
 	handle("DELETE /api/v1/roles/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleDeleteRole)))
+	// What a holder can do, where, and why (docs/access.md#effective-access).
+	handle("GET /api/v1/access/{kind}/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleAccess)))
 
 	// Archives uploaded in parts, resumably (docs/backups.md, #141), for
 	// replacing an instance with a backup.
