@@ -318,6 +318,34 @@ func adminTools() []tool {
 			}, _ map[string]any) string {
 				return fmt.Sprintf("It is in %d scopes.", len(in.ScopeIDs))
 			}),
+		simple(&mcp.Tool{Name: "scope_detail", Description: "What a scope covers (its own categories, those under them, its vendors, how many assets) and who holds what in it: each user, API token or incoming hook whose roles reach it, the permissions they hold there, and the roles that give them, given everywhere or here.",
+			Annotations: readOnly("Show a scope")}, "GET /api/v1/scopes/{id}", users,
+			func(in idIn) (request, error) {
+				return request{path: pathOf("/api/v1/scopes/{id}", in.ID)}, need(in.ID, "id")
+			},
+			func(_ idIn, out map[string]any) string {
+				cats, _ := out["categories"].([]any)
+				holders, _ := out["holders"].([]any)
+				return fmt.Sprintf("On %d categories, %v assets; %d holders hold something in it.", len(cats), out["assets"], len(holders))
+			}),
+		simple(&mcp.Tool{Name: "set_scope_categories", Description: "Put a scope on exactly these categories, the whole list, taking it off any other: each passes it down to its subcategories.",
+			Annotations: destroys("Set a scope's categories", true)}, "PUT /api/v1/scopes/{id}/categories", users,
+			func(in struct {
+				ScopeID     string   `json:"scope_id"`
+				CategoryIDs []string `json:"category_ids"`
+			}) (request, error) {
+				ids := in.CategoryIDs
+				if ids == nil {
+					ids = []string{}
+				}
+				return request{path: pathOf("/api/v1/scopes/{id}/categories", in.ScopeID), body: map[string]any{"category_ids": ids}}, need(in.ScopeID, "scope_id")
+			},
+			func(in struct {
+				ScopeID     string   `json:"scope_id"`
+				CategoryIDs []string `json:"category_ids"`
+			}, _ map[string]any) string {
+				return fmt.Sprintf("It is on %d categories of its own.", len(in.CategoryIDs))
+			}),
 		simple(&mcp.Tool{Name: "list_live_connections", Description: "The devices and people connected for live events now, on every server, by token or user.",
 			Annotations: readOnly("Live connections")}, "GET /api/v1/tokens/connections", users,
 			func(none) (request, error) { return request{path: "/api/v1/tokens/connections"}, nil },

@@ -446,7 +446,8 @@ People, roles and scopes need `users.manage`. Channels need `settings.manage`.
 | `holder_access` | `users.manage` | What a user, API token or incoming hook can do, where, and which role gives each (see [Effective access](access.md#effective-access)). |
 | `preview_access` | `users.manage` | What roles would let someone do, each in every scope or narrowed to some, before they are given. |
 | `list_scopes` | `users.manage` or `categories.manage` | |
-| `save_scope`, `delete_scope`, `set_category_scopes` | `users.manage` | |
+| `save_scope`, `delete_scope`, `set_category_scopes`, `set_scope_categories` | `users.manage` | |
+| `scope_detail` | `users.manage` | What a scope covers and who holds what in it. |
 | `list_live_connections` | `users.manage` | |
 | `list_identity_providers`, `save_identity_provider` (given whole; secrets left out are kept), `delete_identity_provider`, `set_password_sign_in` | `settings.manage` | Identity providers, and whether a password signs in ([Access](access.md#signing-in-with-an-identity-provider)). |
 | `list_user_identities`, `link_user_identity`, `unlink_user_identity` | `users.manage` | Someone's identities at providers. Signing in through one, and linking one's own, are a person's, in a browser. |

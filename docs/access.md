@@ -871,6 +871,21 @@ seeding recreates it by name and grants it every permission at each start.
   kiosks, and incoming hooks (shown to those who may list them), are listed too, and changed on
   their own pages; personal tokens act as their users and are not rows.
 
+### A scope's page
+
+Each scope's name on the access page opens its page, at `/scopes/{id}`:
+
+- **What it covers:** the categories it is put on, those under them (which have it from them), its
+  vendors, and how many assets that are not archived are in it. A scope on no category says so:
+  no asset is in it, so a role given there allows nothing. **Choose its categories** puts it on
+  exactly the categories ticked, at once.
+- **Who may do what here:** each user, API token or kiosk, and incoming hook whose roles reach the
+  scope, with what they may do there and the roles that give it, given here or given everywhere.
+  The public role's grants, which are everyone's, are left out.
+
+`GET /api/v1/scopes/{id}` answers the page, and `PUT /api/v1/scopes/{id}/categories`, with
+`{"category_ids": [...]}`, puts the scope on exactly those categories. Both need `users.manage`.
+
 ### Managing roles
 
 Roles are listed with those made here first, by name regardless of case, then the built-in
@@ -1048,6 +1063,8 @@ of the scopes each narrowed role holds, by role name.
 | `DELETE /api/v1/scopes/{id}` | `users.manage` | Delete an unused scope (`409` otherwise). |
 | `GET /api/v1/categories/{id}/scopes` | `users.manage` or `categories.manage` | A category's own scopes. |
 | `PUT /api/v1/categories/{id}/scopes` | `users.manage` | Set them, with `{"scope_ids": [...]}`. |
+| `GET /api/v1/scopes/{id}` | `users.manage` | What a scope covers and who holds what in it (see [A scope's page](#a-scope-s-page)). |
+| `PUT /api/v1/scopes/{id}/categories` | `users.manage` | Put the scope on exactly these categories, with `{"category_ids": [...]}`. |
 
 `GET /api/v1/scopes` gives, for each scope:
 
