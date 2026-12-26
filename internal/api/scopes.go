@@ -267,10 +267,40 @@ func redactLoan(r *http.Request, l models.Loan, track bool) models.Loan {
 }
 
 // redactEvent is an event of an asset as its history shows it: people by
-// name only, and only to those who track the asset.
-func redactEvent(e models.Event, track bool) models.Event {
+// name only, and only to those who track the asset; and other assets only
+// where the requester may read them (#441): a link to one, an asset a
+// contract covers, an asset an order made or restocked. readable says
+// whether the requester may read an asset, by ID.
+func redactEvent(e models.Event, track bool, readable func(id string) bool) models.Event {
 	if !track {
 		e.ActorUserID = nil
+	}
+	if len(e.Payload.Changes) > 0 {
+		kept := make([]models.EventChange, 0, len(e.Payload.Changes))
+		for _, c := range e.Payload.Changes {
+			if (c.What == "link" || c.What == "asset") && c.Key != "" && !readable(c.Key) {
+				continue
+			}
+			kept = append(kept, c)
+		}
+		e.Payload.Changes = kept
+	}
+	if len(e.Payload.OrderLines) > 0 {
+		lines := make([]models.EventOrderLine, len(e.Payload.OrderLines))
+		for i, l := range e.Payload.OrderLines {
+			if l.AssetID != "" && !readable(l.AssetID) {
+				l.AssetID = ""
+			}
+			var assets []models.NamedThing
+			for _, a := range l.Assets {
+				if readable(a.ID) {
+					assets = append(assets, a)
+				}
+			}
+			l.Assets = assets
+			lines[i] = l
+		}
+		e.Payload.OrderLines = lines
 	}
 	for _, p := range []**models.EventActor{&e.Payload.Actor, &e.Payload.Borrower} {
 		switch {
@@ -336,4 +366,29 @@ func (s *Server) handleSetScopeCategories(w http.ResponseWriter, r *http.Request
 		return
 	}
 	s.handleScopeDetail(w, r)
+}
+
+// readableAssets says whether the request may read an asset, by ID: always,
+// for one holding assets.read in every scope; otherwise, as the asset's
+// scopes allow, an asset that no longer exists being unreadable. Lookups are
+// kept for the request.
+func (s *Server) readableAssets(r *http.Request) func(id string) bool {
+	if UserPermissions(r.Context())[rbac.PermAssetsRead] {
+		return func(string) bool { return true }
+	}
+	known := map[string]bool{}
+	return func(id string) bool {
+		if v, ok := known[id]; ok {
+			return v
+		}
+		scopes, err := s.store.AssetScopes([]string{id})
+		v := false
+		if err == nil {
+			if sc, ok := scopes[id]; ok {
+				v = Allows(r.Context(), rbac.PermAssetsRead, sc)
+			}
+		}
+		known[id] = v
+		return v
+	}
 }

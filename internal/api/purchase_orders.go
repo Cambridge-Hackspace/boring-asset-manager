@@ -589,7 +589,7 @@ func (s *Server) handleOrderHistory(w http.ResponseWriter, r *http.Request) {
 	}
 	track, prices := tracksVendor(r.Context(), scopes), seesCosts(r.Context(), scopes)
 	for i := range events {
-		events[i] = redactEvent(events[i], track)
+		events[i] = redactEvent(events[i], track, s.readableAssets(r))
 		if !prices {
 			events[i] = withoutOrderPrices(events[i])
 		}

@@ -239,3 +239,23 @@ func (s *Server) hasLocationType() bool {
 	}
 	return false
 }
+
+// handleAssetsByCode names the assets a code is on, among those the request
+// may read: GET /api/v1/codes/{code}. Where scanning answers with a scan
+// page and needs assets.scan, this finds an asset by its code for one that
+// may read it (#441), as an assistant does when told an asset's code.
+func (s *Server) handleAssetsByCode(w http.ResponseWriter, r *http.Request) {
+	ids, err := s.store.AssetsByCode(r.PathValue("code"))
+	if err != nil {
+		writeServerError(w, err, "find the code")
+		return
+	}
+	readable := s.readableAssets(r)
+	shown := []string{}
+	for _, id := range ids {
+		if readable(id) {
+			shown = append(shown, id)
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"asset_ids": shown})
+}

@@ -570,7 +570,7 @@ func (s *Server) handleAdjustQuantity(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, store.ErrRestockedSince):
 		track := Allows(r.Context(), rbac.PermAssetsTrack, before.Scopes)
 		for i := range restocked {
-			restocked[i] = redactEvent(restocked[i], track)
+			restocked[i] = redactEvent(restocked[i], track, s.readableAssets(r))
 		}
 		now, err := s.store.GetAssetByID(r.PathValue("id"))
 		if err != nil {
@@ -635,7 +635,7 @@ func (s *Server) handleAssetHistory(w http.ResponseWriter, r *http.Request) {
 	shown := events[:0]
 	for _, e := range events {
 		changed := len(e.Payload.Changes) > 0
-		e = redactPriceChanges(redactEvent(e, track), prices)
+		e = redactPriceChanges(redactEvent(e, track, s.readableAssets(r)), prices)
 		// An edit of nothing but what the request may not see is left out.
 		if changed && len(e.Payload.Changes) == 0 {
 			continue

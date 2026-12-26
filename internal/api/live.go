@@ -281,21 +281,22 @@ func (s *Server) liveRound() {
 			continue
 		}
 		for _, c := range conns {
-			c.deliver(e, categories[place], scopes[place])
+			c.deliver(e, categories[place], scopes[place], s.readableAssets)
 		}
 	}
 }
 
 // deliver sends an event to the connection, if it may see it and wants
-// it: people by name only, and only to those who track them.
-func (c *liveConn) deliver(e models.Event, categories map[string]bool, scopes []string) {
+// it: people by name only, and only to those who track them; other assets
+// only where it may read them.
+func (c *liveConn) deliver(e models.Event, categories map[string]bool, scopes []string, readable func(*http.Request) func(string) bool) {
 	c.mu.Lock()
 	req, filter := c.req, c.filter
 	c.mu.Unlock()
 	if e.CreatedAt.Before(c.opened) || !filter.matches(e, categories) || !Allows(req.Context(), rbac.PermEventsRead, scopes) {
 		return
 	}
-	shown := redactPriceChanges(redactEvent(e, Allows(req.Context(), rbac.PermAssetsTrack, scopes)), Allows(req.Context(), rbac.PermPurchasesRead, scopes))
+	shown := redactPriceChanges(redactEvent(e, Allows(req.Context(), rbac.PermAssetsTrack, scopes), readable(req)), Allows(req.Context(), rbac.PermPurchasesRead, scopes))
 	data, err := json.Marshal(map[string]any{"type": "event", "event": shown})
 	if err != nil {
 		return

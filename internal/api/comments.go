@@ -368,7 +368,7 @@ func (s *Server) handleCommentHistory(w http.ResponseWriter, r *http.Request) {
 	}
 	track := Allows(r.Context(), rbac.PermAssetsTrack, v.scopes(c))
 	for i := range events {
-		events[i] = redactEvent(events[i], track)
+		events[i] = redactEvent(events[i], track, s.readableAssets(r))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"events": events})
 }

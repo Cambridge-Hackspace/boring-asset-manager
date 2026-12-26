@@ -67,10 +67,37 @@ func (s *Server) handleOrderSuggestions(w http.ResponseWriter, r *http.Request) 
 	byVendor := map[string]*OrderSuggestion{}
 	var vendorOrder []string
 	already, without := []SuggestedLine{}, []SuggestedLine{}
+	scopesOf, err := s.store.ScopeResolver()
+	if err != nil {
+		writeServerError(w, err, "read the categories' scopes")
+		return
+	}
 	for _, c := range cands {
 		if c.AssetID != "" {
 			if sc, ok := assetScopes[c.AssetID]; !ok || !Allows(ctx, rbac.PermAssetsRead, sc) {
 				continue
+			}
+		} else {
+			// A category the request may not read is not suggested, and one
+			// it may is measured over the assets it may see, as its page
+			// measures it (#441).
+			if !Allows(ctx, rbac.PermAssetsRead, scopesOf([]string{c.CategoryID})) {
+				continue
+			}
+			cat, err := s.store.GetCategoryByID(c.CategoryID)
+			if err != nil {
+				writeServerError(w, err, "read a category")
+				return
+			}
+			count, total, err := s.categoryLevel(r, cat)
+			if err != nil {
+				writeServerError(w, err, "measure a category")
+				return
+			}
+			if c.Weighs {
+				c.Level = total
+			} else {
+				c.Level = count
 			}
 		}
 		line := SuggestedLine{CategoryID: c.CategoryID, AssetID: c.AssetID, Name: c.Name, Level: c.Level, Threshold: c.Threshold, Unit: c.Unit}

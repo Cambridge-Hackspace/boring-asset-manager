@@ -307,7 +307,7 @@ func (e *env) locationType(ctx context.Context) (models.RelationType, error) {
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
 // assetID finds the asset a reference names: its ID, or any of its codes,
-// looked up as scanning does (assets.scan).
+// among the assets the caller may read (assets.read, not assets.scan: #441).
 func (e *env) assetID(ctx context.Context, reference string) (string, error) {
 	reference = strings.TrimSpace(reference)
 	if reference == "" {
@@ -317,14 +317,19 @@ func (e *env) assetID(ctx context.Context, reference string) (string, error) {
 		return reference, nil
 	}
 	var found struct {
-		Asset struct {
-			ID string `json:"id"`
-		} `json:"asset"`
+		AssetIDs []string `json:"asset_ids"`
 	}
-	if err := e.call(ctx, http.MethodGet, "/api/v1/scan/"+url.PathEscape(reference), nil, &found); err != nil {
+	if err := e.call(ctx, http.MethodGet, "/api/v1/codes/"+url.PathEscape(reference), nil, &found); err != nil {
 		return "", fmt.Errorf("finding the asset with code %q: %w", reference, err)
 	}
-	return found.Asset.ID, nil
+	switch len(found.AssetIDs) {
+	case 0:
+		return "", fmt.Errorf("no asset you may see has the code %q", reference)
+	case 1:
+		return found.AssetIDs[0], nil
+	default:
+		return "", fmt.Errorf("the code %q is on %d assets; name one by its ID", reference, len(found.AssetIDs))
+	}
 }
 
 // asset reads an asset by ID or code.

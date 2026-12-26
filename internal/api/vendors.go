@@ -295,7 +295,7 @@ func (s *Server) handleVendorHistory(w http.ResponseWriter, r *http.Request) {
 	}
 	track := tracksVendor(r.Context(), scopes)
 	for i := range events {
-		events[i] = redactEvent(events[i], track)
+		events[i] = redactEvent(events[i], track, s.readableAssets(r))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"events": events, "more": more})
 }
