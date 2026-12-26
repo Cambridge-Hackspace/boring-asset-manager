@@ -1274,6 +1274,8 @@ export interface APIToken {
   roles: RoleAssignment[];
   /** Set on a personal token, which acts as this user, for an assistant. */
   user_id?: string;
+  /** Set on the token a machine's kiosk job is: its roles are changed on the machine. */
+  machine_id?: string;
   user_name?: string;
   /** The assistant a grant signed in through OAuth went to. */
   oauth_client?: string;

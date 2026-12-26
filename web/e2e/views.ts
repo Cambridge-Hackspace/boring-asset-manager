@@ -287,7 +287,7 @@ export async function seedViews(page: Page): Promise<[string, string][]> {
     ['/relays', 'Relays'],
     ['/incoming-hooks', 'Incoming hooks'],
     ['/users', 'Users'],
-    ['/roles', 'Roles'],
+    ['/roles', 'Access'],
     ['/tokens', 'API tokens'],
     ['/sign-in-settings', 'Sign-in'],
     ['/assistant-settings', 'Assistant'],

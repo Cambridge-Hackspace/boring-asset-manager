@@ -192,7 +192,7 @@ test('a user changes their own password', async ({ signedIn: admin, api, browser
 
 test('roles: create one that only records stock, edit it, and delete it', async ({ signedIn: page }) => {
   const name = unique('Stores');
-  await goTo(page, 'Roles');
+  await goTo(page, 'Access');
   // admin cannot be changed.
   const admin = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'admin', exact: true }) });
   await expect(admin).toContainText('always has every permission');
@@ -203,7 +203,7 @@ test('roles: create one that only records stock, edit it, and delete it', async 
 
   await page.getByRole('button', { name: 'New role' }).click();
   await page.getByLabel('Name', { exact: true }).fill(name);
-  await page.getByRole('checkbox', { name: /Record stock/ }).check();
+  await page.getByRole('checkbox', { name: /^Record stock/ }).check(); // the editor's, not the matrix's "Role: Record stock"
   await page.getByRole('button', { name: 'Create role' }).click();
   await expect(page.getByRole('status')).toHaveText(`Created ${name}.`);
   const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) });
@@ -215,7 +215,7 @@ test('roles: create one that only records stock, edit it, and delete it', async 
   await expect(page.getByRole('checkbox', { name })).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
 
-  await goTo(page, 'Roles');
+  await goTo(page, 'Access');
   await card.getByRole('button', { name: `Edit ${name}` }).click();
   await page.getByLabel('Description (optional)').fill('Counts and restocks');
   await page.getByRole('button', { name: 'Save role' }).click();
@@ -282,7 +282,7 @@ test('scopes: a keeper of the tools edits the tools and nothing else', async ({ 
   const { asset: other } = await api.call('POST', '/assets', { name: unique('Kettle') });
 
   // The scope, and the category it labels.
-  await goTo(page, 'Roles');
+  await goTo(page, 'Access');
   await page.getByLabel('New scope').fill(scope);
   await page.getByRole('button', { name: 'Create scope' }).click();
   await expect(page.getByRole('status')).toHaveText(`Created the scope ${scope}.`);
@@ -295,7 +295,7 @@ test('scopes: a keeper of the tools edits the tools and nothing else', async ({ 
   // A role that edits, given in the scope only (#440), beside one that
   // reads everywhere: the keeper reads everything and edits the tools.
   const name = unique('Keepers');
-  await goTo(page, 'Roles');
+  await goTo(page, 'Access');
   await page.getByRole('button', { name: 'New role' }).click();
   await page.getByLabel('Name', { exact: true }).fill(name);
   await expect(page.getByText(/Where a role applies is chosen when it is given to someone/)).toBeVisible();

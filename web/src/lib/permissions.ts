@@ -36,6 +36,21 @@ export const permissions: { key: Permission; label: string; description: string 
   { key: 'users.manage', label: 'Manage users', description: 'Create and archive users, and manage roles and what they allow.' },
 ];
 
+/**
+ * The permissions in groups, for the access matrix's columns. Every
+ * permission is in exactly one group; permissions.test.ts holds them to it.
+ */
+export const permissionGroups: { name: string; keys: Permission[] }[] = [
+  { name: 'Assets', keys: ['assets.read', 'assets.scan', 'assets.track', 'assets.write', 'assets.delete', 'assets.report', 'assets.hook'] },
+  { name: 'Stock and lending', keys: ['stock.record', 'assets.borrow', 'assets.lend'] },
+  { name: 'Review', keys: ['assets.confirm', 'assets.verify'] },
+  { name: 'Vendors and prices', keys: ['purchases.read', 'vendors.manage'] },
+  { name: 'Comments', keys: ['comments.write', 'comments.moderate'] },
+  { name: 'Labels and printing', keys: ['labels.print', 'templates.manage', 'lasers.run'] },
+  { name: 'Flows, reports and search', keys: ['flows.run', 'flows.manage', 'reports.manage', 'searches.share', 'terms.manage', 'events.read'] },
+  { name: 'Administration', keys: ['categories.manage', 'icons.manage', 'settings.manage', 'people.add', 'users.manage', 'assistant.use'] },
+];
+
 /** A permission's label, or its key if it is not one this app knows. */
 export function permissionLabel(key: string): string {
   return permissions.find((p) => p.key === key)?.label ?? key;

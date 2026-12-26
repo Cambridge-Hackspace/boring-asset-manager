@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeAssignment, describeHeld, describeKey, heldIn, narrowedOut, permissions, scopable, setHeld } from './permissions';
+import { describeAssignment, describeHeld, describeKey, heldIn, narrowedOut, permissionGroups, permissions, scopable, setHeld } from './permissions';
 
 describe('scoped permissions', () => {
   it('reads where a role holds a permission', () => {
@@ -27,6 +27,14 @@ describe('permissions', () => {
     const keys = permissions.map((p) => p.key);
     expect(keys.indexOf('vendors.manage')).toBe(keys.indexOf('categories.manage') + 1);
     expect(describeKey('workshop:vendors.manage')).toBe('Manage vendors in workshop');
+  });
+});
+
+describe('permissionGroups', () => {
+  it('puts every permission in exactly one group, and nothing else', () => {
+    const grouped = permissionGroups.flatMap((g) => g.keys);
+    expect([...grouped].sort()).toEqual(permissions.map((p) => p.key).sort());
+    expect(new Set(grouped).size).toBe(grouped.length);
   });
 });
 

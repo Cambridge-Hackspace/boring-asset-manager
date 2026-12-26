@@ -851,6 +851,22 @@ Seeding grants every permission to the `admin` role, including permissions added
 releases. The `admin` role is protected: it cannot be renamed, edited or deleted (`409`), since
 seeding recreates it by name and grants it every permission at each start.
 
+### The access page
+
+**Admin → Access** shows who can do what as two matrices.
+
+- **Roles:** a row per role, a column per permission, grouped (Assets; Stock and lending; Review;
+  Vendors and prices; Comments; Labels and printing; Flows, reports and search; Administration).
+  Ticking a cell saves the role. The admin role holds everything and cannot change. The public
+  role shows only what it may hold, and in which scopes; its scopes are chosen in its own form.
+  Below the matrix, each role's card has its description, how many hold it, two-factor sign-in
+  and deleting it; choosing a role's name opens its form.
+- **People:** a row per holder, a column per role (not the public role, which is everyone's). A
+  cell says *everywhere*, the scopes the role is given in, or nothing. Choosing a user's cell
+  changes that one assignment: held or not, and in every scope or only some. API tokens and
+  kiosks, and incoming hooks (shown to those who may list them), are listed too, and changed on
+  their own pages; personal tokens act as their users and are not rows.
+
 ### Managing roles
 
 Roles are listed with those made here first, by name regardless of case, then the built-in

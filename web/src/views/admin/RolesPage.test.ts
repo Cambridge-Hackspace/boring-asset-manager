@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/sve
 import RolesPage from './RolesPage.svelte';
 import { fakeApi } from '../../test/fetch';
 import { session } from '../../lib/session.svelte';
+import { router } from '../../lib/router.svelte';
 import type { Role, Scope } from '../../lib/models';
 
 const admin: Role = { id: 'admin', name: 'admin', description: 'Everything', permissions: ['assets.read', 'users.manage'], user_count: 1, requires_two_factor: true, protected: true, public: false };
@@ -10,7 +11,15 @@ const stores: Role = { id: 'stores', name: 'Stores', description: '', permission
 const defaultScope: Scope = { id: 'd', name: 'default', created_at: '', reserved: true, category_count: 0, role_count: 0, assignment_count: 0 };
 const tools: Scope = { id: 't', name: 'tools', created_at: '', reserved: false, category_count: 1, role_count: 1, assignment_count: 0 };
 
+// Opens the page at a tab, as a link to it would.
+function at(tab: string) {
+  history.replaceState(null, '', tab ? `/roles?tab=${tab}` : '/roles');
+  router.path = location.pathname;
+  router.search = location.search;
+}
+
 beforeEach(() => {
+  at('');
   session.permissions = ['users.manage'];
 });
 afterEach(() => {
@@ -53,7 +62,7 @@ describe('RolesPage', () => {
     expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ name: 'Readers', description: '', permissions: ['assets.read'], requires_two_factor: false });
 
     await fireEvent.click(within(storesCard).getByRole('button', { name: 'Edit Stores' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Print labels/ }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /^Print labels — / }));
     await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
     await screen.findByText('Saved Stores.');
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
@@ -141,7 +150,7 @@ describe('RolesPage', () => {
     for (const label of ['Read assets', 'Edit assets', 'Manage vendors']) {
       expect(screen.queryByRole('combobox', { name: `Where: ${label}` })).toBeNull();
     }
-    await fireEvent.click(screen.getByRole('checkbox', { name: /Print labels/ }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /^Print labels — / }));
     await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
     await screen.findByText('Saved Keepers.');
     expect((sent.find((r) => r.method === 'PUT')!.body as Role).permissions).toEqual(['assets.read', 'assets.write', 'labels.print']);
@@ -209,5 +218,112 @@ describe('RolesPage', () => {
     const scopeCard = screen.getAllByRole('heading', { name: 'public' })[1]!.closest('li')!;
     expect(scopeCard.textContent).toContain('make their assets public. On 2 categories.');
     expect(within(scopeCard).queryByRole('button')).toBeNull();
+  });
+});
+
+describe('the access matrices (#436)', () => {
+  const publicRole: Role = { id: 'p', name: 'public', description: '', permissions: ['public:assets.read'], user_count: 0, requires_two_factor: false, protected: false, public: true };
+
+  it('shows each role by permission, and saves a role as a cell is ticked', async () => {
+    const { sent } = fakeApi({
+      'GET /roles': () => ({ roles: [admin, stores, publicRole] }),
+      'GET /scopes': () => ({ scopes: [defaultScope, tools] }),
+      'PUT /roles/stores': (body) => ({ role: { ...stores, ...(body as object) } }),
+    });
+    render(RolesPage, { params: {} });
+    const matrix = await screen.findByRole('region', { name: 'Roles and their permissions' });
+    const cell = (name: string) => within(matrix).getByRole('checkbox', { name }) as HTMLInputElement;
+    expect(cell('Stores: Record stock').checked).toBe(true);
+    expect(cell('Stores: Print labels').checked).toBe(false);
+    // The admin role holds everything, and cannot change.
+    expect(cell('admin: Manage settings').checked).toBe(true);
+    expect(cell('admin: Manage settings').disabled).toBe(true);
+    // The public role may only look, says where, and is changed in its form.
+    expect(within(matrix).queryByRole('checkbox', { name: 'public: Edit assets' })).toBeNull();
+    expect(cell('public: Read assets').checked).toBe(true);
+    expect(cell('public: Read assets').disabled).toBe(true);
+    expect(cell('public: Read assets').closest('td')!.textContent).toContain('public');
+
+    await fireEvent.click(cell('Stores: Print labels'));
+    await screen.findByText('Saved Stores.');
+    expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ name: 'Stores', description: '', permissions: ['assets.read', 'stock.record', 'labels.print'] });
+  });
+
+  it('shows who holds which role, where, and changes one assignment', async () => {
+    const reader: Role = { ...stores, id: 'readers', name: 'Readers', permissions: ['assets.read'] };
+    const users = [
+      { id: 'u1', email: 'ada@hackspace.org', name: 'Ada', role_ids: ['stores', 'readers'], roles: [{ role_id: 'stores', scope_ids: [] }, { role_id: 'readers', scope_ids: ['t'] }] },
+      { id: 'u2', email: 'bo@hackspace.org', name: '', role_ids: [], roles: [] },
+    ];
+    const tokens = [
+      { id: 'k1', name: 'Shelf scanner', role_ids: ['readers'], roles: [{ role_id: 'readers', scope_ids: ['t'] }], revoked_at: null },
+      { id: 'k2', name: 'Wood shop kiosk', role_ids: ['stores'], roles: [{ role_id: 'stores', scope_ids: [] }], machine_id: 'm1', revoked_at: null },
+      { id: 'k3', name: 'Ada laptop', role_ids: [], roles: [], user_id: 'u1', revoked_at: null },
+      { id: 'k4', name: 'Old', role_ids: ['stores'], roles: [{ role_id: 'stores', scope_ids: [] }], revoked_at: '2026-01-01T00:00:00Z' },
+    ];
+    const { sent } = fakeApi({
+      'GET /roles': () => ({ roles: [admin, stores, reader, publicRole] }),
+      'GET /scopes': () => ({ scopes: [defaultScope, tools] }),
+      'GET /users': () => ({ users }),
+      'GET /tokens': () => ({ tokens }),
+      // A user manager without settings.manage cannot list hooks; the page goes on without them.
+      'GET /incoming': () => ({ status: 403, body: { error: 'Forbidden: insufficient permissions' } }),
+      'PUT /users/u1/roles': () => ({}),
+    });
+    render(RolesPage, { params: {} });
+    // People is a link to the page's second view, which keeps it in the address.
+    expect((await screen.findByRole('link', { name: 'People' })).getAttribute('href')).toBe('/roles?tab=people');
+    expect(sent.some((r) => r.path === '/users')).toBe(false); // not read until shown
+    cleanup();
+    at('people');
+    render(RolesPage, { params: {} });
+    const matrix = await screen.findByRole('region', { name: 'Who holds which role' });
+    // The public role is everyone's: no column.
+    expect(within(matrix).queryByRole('columnheader', { name: 'public' })).toBeNull();
+    expect(within(matrix).getByRole('button', { name: 'Ada, Stores: everywhere' })).toBeTruthy();
+    expect(within(matrix).getByRole('button', { name: 'Ada, Readers: tools' })).toBeTruthy();
+    // No name: the email.
+    expect(within(matrix).getByRole('button', { name: 'bo@hackspace.org, Stores: not held' })).toBeTruthy();
+    // Tokens are shown and changed elsewhere; a kiosk on its machine. Personal and revoked ones are not rows.
+    const scanner = within(matrix).getByRole('rowheader', { name: /Shelf scanner/ });
+    expect(within(scanner).getByRole('link', { name: 'change on its page' }).getAttribute('href')).toBe('/tokens');
+    const kiosk = within(matrix).getByRole('rowheader', { name: /Wood shop kiosk/ });
+    expect(within(kiosk).getByRole('link').getAttribute('href')).toBe('/machines');
+    expect(within(matrix).queryByRole('rowheader', { name: /Ada laptop/ })).toBeNull();
+    expect(within(matrix).queryByRole('rowheader', { name: /^Old/ })).toBeNull();
+    expect(within(matrix).queryByRole('button', { name: /Shelf scanner/ })).toBeNull();
+
+    // Ada's Stores, narrowed to tools; her Readers left as they were.
+    await fireEvent.click(within(matrix).getByRole('button', { name: 'Ada, Stores: everywhere' }));
+    const form = screen.getByRole('form', { name: 'Ada: Stores' });
+    expect((within(form).getByRole('checkbox', { name: 'Holds Stores' }) as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(within(form).getByRole('checkbox', { name: 'Stores in tools' }));
+    await fireEvent.click(within(form).getByRole('button', { name: 'Save' }));
+    await screen.findByText('Roles updated for Ada.');
+    expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({
+      roles: [
+        { role_id: 'readers', scope_ids: ['t'] },
+        { role_id: 'stores', scope_ids: ['t'] },
+      ],
+    });
+  });
+
+  it('takes a role away from someone', async () => {
+    const users = [{ id: 'u1', email: 'ada@hackspace.org', name: 'Ada', role_ids: ['stores'], roles: [{ role_id: 'stores', scope_ids: [] }] }];
+    const { sent } = fakeApi({
+      'GET /roles': () => ({ roles: [stores] }),
+      'GET /scopes': () => ({ scopes: [defaultScope] }),
+      'GET /users': () => ({ users }),
+      'GET /tokens': () => ({ tokens: [] }),
+      'GET /incoming': () => ({ incoming_hooks: [] }),
+      'PUT /users/u1/roles': () => ({}),
+    });
+    at('people');
+    render(RolesPage, { params: {} });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Ada, Stores: everywhere' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Holds Stores' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Roles updated for Ada.');
+    expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ roles: [] });
   });
 });

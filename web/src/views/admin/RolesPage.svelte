@@ -1,12 +1,18 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { request } from '../../lib/api';
   import { messageOf } from '../../lib/errors';
-  import type { Permission, PermissionKey, Role, Scope } from '../../lib/models';
+  import type { APIToken, IncomingHook, Permission, PermissionKey, Role, RoleAssignment, Scope, UserWithRoles } from '../../lib/models';
+  import type { Holder } from '../../lib/access';
+  import PeopleMatrix from '../../components/PeopleMatrix.svelte';
+  import RoleMatrix from '../../components/RoleMatrix.svelte';
   import { describeKey, heldIn, permissions, publicAllowed, scopable, setHeld } from '../../lib/permissions';
   import ConfirmButton from '../../components/ConfirmButton.svelte';
   import ErrorMessage from '../../components/ErrorMessage.svelte';
   import PageHeader from '../../components/PageHeader.svelte';
+  import TabLinks from '../../components/TabLinks.svelte';
+  import { router } from '../../lib/router.svelte';
+  import { currentTab } from '../../lib/tabs';
 
   let { params: _params }: { params: Record<string, string> } = $props();
 
@@ -161,9 +167,73 @@
   }
 
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  // The two views of who can do what (#436): roles by permission, and
+  // holders by role.
+  // Its two views, kept in the address as ?tab= so either can be linked to.
+  const tabs = [
+    { key: 'roles', label: 'Roles' },
+    { key: 'people', label: 'People' },
+  ];
+  const tab = $derived(currentTab(router.search, tabs.map((t) => t.key)) as 'roles' | 'people');
+
+  // A cell of the role matrix: saves the role with its other details as they are.
+  async function saveRolePermissions(role: Role, permissions: PermissionKey[]) {
+    error = status = '';
+    try {
+      await request('PUT', `/roles/${encodeURIComponent(role.id)}`, { name: role.name, description: role.description, permissions });
+      status = `Saved ${role.name}.`;
+      await load();
+    } catch (err) {
+      error = explain(err);
+      await load();
+    }
+  }
+
+  let holderRows = $state<Holder[]>([]);
+  let holdersLoaded = $state(false);
+
+  async function loadHolders() {
+    try {
+      const [users, tokens, hooks] = await Promise.all([
+        request<{ users: UserWithRoles[] }>('GET', '/users').then((r) => r.users ?? []),
+        request<{ tokens: APIToken[] }>('GET', '/tokens').then((r) => r.tokens ?? [], () => [] as APIToken[]),
+        // Listing incoming hooks takes settings.manage, which a user manager may lack.
+        request<{ incoming_hooks: IncomingHook[] }>('GET', '/incoming').then((r) => r.incoming_hooks ?? [], () => [] as IncomingHook[]),
+      ]);
+      holderRows = [
+        ...users.map((u) => ({ kind: 'user' as const, id: u.id, name: u.name || u.email, roles: u.roles ?? [], editable: true })),
+        // A personal token is its user, and holds no roles of its own.
+        ...tokens
+          .filter((t) => !t.user_id && !t.revoked_at)
+          .map((t) => ({ kind: 'token' as const, id: t.id, name: t.name, roles: t.roles ?? [], editable: false, href: t.machine_id ? '/machines' : '/tokens' })),
+        ...hooks.map((h) => ({ kind: 'hook' as const, id: h.id, name: h.name, roles: h.roles ?? [], editable: false, href: '/incoming-hooks' })),
+      ];
+      holdersLoaded = true;
+    } catch (err) {
+      error = messageOf(err);
+    }
+  }
+
+  // Who holds what is read when it is first shown.
+  $effect(() => {
+    if (tab === 'people' && !holdersLoaded) untrack(() => loadHolders());
+  });
+
+  async function saveHolderRoles(holder: Holder, assigned: RoleAssignment[]) {
+    error = status = '';
+    try {
+      await request('PUT', `/users/${encodeURIComponent(holder.id)}/roles`, { roles: assigned });
+      status = `Roles updated for ${holder.name}.`;
+      await Promise.all([loadHolders(), load()]);
+    } catch (err) {
+      error = explain(err);
+      throw err;
+    }
+  }
 </script>
 
-<PageHeader title="Roles" lede="A role is a set of permissions. People hold any number of roles and may do everything any of them allows.">
+<PageHeader title="Access" lede="A role is a set of permissions; it is given to someone in every scope or only in some. People may do everything any of their roles allows, where it is given.">
   {#snippet actions()}
     {#if editing === null}<button type="button" class="btn-primary" onclick={() => start()}>New role</button>{/if}
   {/snippet}
@@ -251,9 +321,22 @@
   </form>
 {/if}
 
-{#if loading}
+<div class="mb-4"><TabLinks label="Access" {tabs} /></div>
+
+{#if tab === 'people'}
+  <div id="panel-people">
+    {#if !holdersLoaded}
+      <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading who holds what…</p>
+    {:else}
+      <PeopleMatrix roles={roles.filter((r) => !r.public)} {scopes} holders={holderRows} onsave={saveHolderRoles} />
+    {/if}
+  </div>
+{:else if loading}
   <p role="status" class="text-sm text-zinc-600 dark:text-zinc-400">Loading roles…</p>
 {:else}
+  <div id="panel-roles" class="mb-6">
+    <RoleMatrix {roles} onsave={saveRolePermissions} onedit={(r) => start(r)} />
+  </div>
   <ul class="space-y-3">
     {#each roles as r (r.id)}
       <li class="card">
@@ -300,6 +383,7 @@
   </ul>
 {/if}
 
+{#if tab === 'roles'}
 <section class="mt-8 max-w-2xl" aria-labelledby="scopes-heading">
   <h2 id="scopes-heading" class="mb-2 text-xl font-semibold">Scopes</h2>
   <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
@@ -349,3 +433,4 @@
     {/each}
   </ul>
 </section>
+{/if}
