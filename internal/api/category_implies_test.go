@@ -216,17 +216,14 @@ func TestMovingStockOverTheAPI(t *testing.T) {
 	}
 	path := "/api/v1/assets/" + f.laserBin + "/move"
 	// stock.record in both bins' scopes.
-	workshopOnly, err := srv.store.CreateRole(store.RoleInput{Name: "Workshop stores", Permissions: []string{
-		"workshop" + rbac.ScopeSeparator + rbac.PermAssetsRead, "workshop" + rbac.ScopeSeparator + rbac.PermStockRecord,
-		"laser" + rbac.ScopeSeparator + rbac.PermAssetsRead}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	workshopOnly := grantsOf(t, srv.store, "Workshop stores",
+		"workshop"+rbac.ScopeSeparator+rbac.PermAssetsRead, "workshop"+rbac.ScopeSeparator+rbac.PermStockRecord,
+		"laser"+rbac.ScopeSeparator+rbac.PermAssetsRead)
 	u, err := srv.store.CreateNamedUser("stores@test.org", "Stores", "StoresSecret123!", true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := srv.store.Exec("INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)", u.ID, workshopOnly.ID); err != nil {
+	if err := srv.store.SetUserRoleAssignments(u.ID, workshopOnly); err != nil {
 		t.Fatal(err)
 	}
 	stores := sessionCookie(t, srv, u.ID)

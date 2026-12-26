@@ -122,28 +122,26 @@ func TestFavoritesHideWhatCannotBeSeen(t *testing.T) {
 		t.Fatal(err)
 	}
 	drill, _ := st.CreateAsset("Drill", []string{toolsCat.ID}, nil, nil)
-	keepers, err := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{"tools:" + rbac.PermAssetsRead}})
+	readers, err := st.CreateRole(store.RoleInput{Name: "Readers", Permissions: []string{rbac.PermAssetsRead}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	others, err := st.CreateRole(store.RoleInput{Name: "Others", Permissions: []string{"default:" + rbac.PermAssetsRead}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	def := scopeID(t, srv, rbac.DefaultScope)
 	user, _ := st.CreateNamedUser("keeper@hackspace.org", "Keeper", "UserSecret123!", true)
-	assign := func(role string) {
+	// assign gives the keeper the readers' role in one scope.
+	assign := func(scope string) {
 		t.Helper()
-		if rec := doJSON(t, srv, adminCookie, http.MethodPut, "/api/v1/users/"+user.ID+"/roles", `{"roles":[{"role_id":"`+role+`"}]}`); rec.Code != http.StatusOK {
+		if rec := doJSON(t, srv, adminCookie, http.MethodPut, "/api/v1/users/"+user.ID+"/roles", `{"roles":[{"role_id":"`+readers.ID+`","scope_ids":["`+scope+`"]}]}`); rec.Code != http.StatusOK {
 			t.Fatalf("assigning: %d %s", rec.Code, rec.Body)
 		}
 	}
-	assign(keepers.ID)
+	assign(tools.ID)
 	keeper := sessionCookie(t, srv, user.ID)
 	if rec := doJSON(t, srv, keeper, http.MethodPut, "/api/v1/auth/me/favorites/asset/"+drill.Asset.ID, ""); rec.Code != http.StatusOK {
 		t.Fatalf("starring the drill: %d %s", rec.Code, rec.Body)
 	}
 
-	assign(others.ID)
+	assign(def)
 	if got := favoriteKinds(t, srv, keeper); len(got) != 0 {
 		t.Errorf("without the tools scope: %v", got)
 	}
@@ -155,7 +153,7 @@ func TestFavoritesHideWhatCannotBeSeen(t *testing.T) {
 		t.Errorf("starring unseen: %d", rec.Code)
 	}
 
-	assign(keepers.ID)
+	assign(tools.ID)
 	if got := favoriteKinds(t, srv, keeper); len(got) != 1 || got[0] != "asset/Drill" {
 		t.Errorf("with the tools scope again: %v", got)
 	}

@@ -333,7 +333,10 @@ func TestPurchasesReadIsGrantedWhereAssetsAreRead(t *testing.T) {
 			t.Fatalf("%s: %v", stmt, err)
 		}
 	}
-	if err := st.Migrate(); err != nil {
+	// Up to the move of scopes onto assignments (#440), which takes the
+	// kitchen's scoped grants off the role; TestScopesMoveOntoAssignments
+	// covers that.
+	if err := migrations.MigrateTo(st.DB, st.Dialect, migrations.ScopesOntoAssignmentsVersion-1); err != nil {
 		t.Fatal(err)
 	}
 	held := func(query string) []string {

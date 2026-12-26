@@ -157,7 +157,7 @@ func newOfflineFixture(t *testing.T) offlineFixture {
 	f.bits = createStocked(t, srv, f.admin, `{"name":"Drill bits","category_ids":["`+f.tools.ID+`"],"stock":{"quantity":3,"unit":"pcs","low_stock_threshold":10}}`)
 	f.kettle = createStocked(t, srv, f.admin, `{"name":"Kettle descaler","category_ids":["`+f.kitchen.ID+`"],"stock":{"quantity":1,"low_stock_threshold":5}}`)
 
-	role, err := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{"tools:" + rbac.PermAssetsRead, "tools:" + rbac.PermStockRecord}})
+	role, err := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermStockRecord}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +166,7 @@ func newOfflineFixture(t *testing.T) offlineFixture {
 		t.Fatal(err)
 	}
 	f.keeperID = user.ID
-	if rec := doJSON(t, srv, f.admin, http.MethodPut, "/api/v1/users/"+user.ID+"/roles", `{"roles":[{"role_id":"`+role.ID+`"}]}`); rec.Code != http.StatusOK {
+	if rec := doJSON(t, srv, f.admin, http.MethodPut, "/api/v1/users/"+user.ID+"/roles", `{"roles":[{"role_id":"`+role.ID+`","scope_ids":["`+scope.ID+`"]}]}`); rec.Code != http.StatusOK {
 		t.Fatalf("assigning: %d %s", rec.Code, rec.Body)
 	}
 	f.keeper = sessionCookie(t, srv, user.ID)

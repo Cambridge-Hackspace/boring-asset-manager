@@ -114,6 +114,28 @@ describe('SignInPage', () => {
     expect(await screen.findByRole('heading', { name: 'Hackspace' })).toBeTruthy();
   });
 
+  it('narrows a default role to scopes, as any role given', async () => {
+    const tools = { id: 's-tools', name: 'tools' };
+    const stored = provider({ provision: true, default_role_ids: ['r-members'], default_role_scopes: { 'r-members': ['s-tools'] } });
+    const { sent } = fakeApi({
+      'GET /auth/providers': () => ({ providers: [stored], protocols, roles, scopes: [tools, { id: 's-wood', name: 'wood' }], local_passwords: true, secret_key: true }),
+      'PUT /auth/providers/p1': () => ({ provider: stored }),
+    });
+    render(SignInPage, { params: {} });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Edit Hackspace' }));
+    const form = screen.getByRole('form', { name: 'Edit Hackspace' });
+    // As stored: narrowed to tools.
+    expect((within(form).getByRole('checkbox', { name: 'Members in tools' }) as HTMLInputElement).checked).toBe(true);
+    expect((within(form).getByRole('checkbox', { name: 'Members in wood' }) as HTMLInputElement).checked).toBe(false);
+    await fireEvent.click(within(form).getByRole('checkbox', { name: 'Members in wood' }));
+    await fireEvent.click(within(form).getByRole('button', { name: 'Save provider' }));
+    await screen.findByText('Provider saved.');
+    expect(sent.find((r) => r.method === 'PUT')!.body).toMatchObject({
+      default_role_ids: ['r-members'],
+      default_role_scopes: { 'r-members': ['s-tools', 's-wood'] },
+    });
+  });
+
   it('keeps a stored secret when left blank, and shows where the provider sends people back', async () => {
     const { sent } = fakeApi({
       'GET /auth/providers': () => ({ providers: [provider()], protocols, roles, scopes: [], local_passwords: true, secret_key: true }),

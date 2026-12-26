@@ -246,20 +246,23 @@ type AuthConfig struct {
 // ProviderConfig is an identity provider set in the configuration. Its
 // settings and secrets are the protocol's; its rules give roles by name.
 type ProviderConfig struct {
-	Key            string            `toml:"key" json:"key"`
-	Name           string            `toml:"name" json:"name"`
-	Protocol       string            `toml:"protocol" json:"protocol"`
-	Settings       map[string]string `toml:"settings" json:"settings"`
-	Secrets        map[string]string `toml:"secrets" json:"secrets"`
-	ButtonLabel    string            `toml:"button_label" json:"button_label"`
-	Icon           string            `toml:"icon" json:"icon"`
-	Disabled       bool              `toml:"disabled" json:"disabled"`
-	Provision      bool              `toml:"provision" json:"provision"`
-	DefaultRoles   []string          `toml:"default_roles" json:"default_roles"`
-	AllowedDomains []string          `toml:"allowed_domains" json:"allowed_domains"`
-	AllowedGroups  []string          `toml:"allowed_groups" json:"allowed_groups"`
-	LinkByEmail    bool              `toml:"link_by_email" json:"link_by_email"`
-	TrustEmail     bool              `toml:"trust_email" json:"trust_email"`
+	Key          string            `toml:"key" json:"key"`
+	Name         string            `toml:"name" json:"name"`
+	Protocol     string            `toml:"protocol" json:"protocol"`
+	Settings     map[string]string `toml:"settings" json:"settings"`
+	Secrets      map[string]string `toml:"secrets" json:"secrets"`
+	ButtonLabel  string            `toml:"button_label" json:"button_label"`
+	Icon         string            `toml:"icon" json:"icon"`
+	Disabled     bool              `toml:"disabled" json:"disabled"`
+	Provision    bool              `toml:"provision" json:"provision"`
+	DefaultRoles []string          `toml:"default_roles" json:"default_roles"`
+	// DefaultRoleScopes narrows default roles to scopes, both by name: a
+	// role it does not name is given in every scope.
+	DefaultRoleScopes map[string][]string `toml:"default_role_scopes,omitempty" json:"default_role_scopes,omitempty"`
+	AllowedDomains    []string            `toml:"allowed_domains" json:"allowed_domains"`
+	AllowedGroups     []string            `toml:"allowed_groups" json:"allowed_groups"`
+	LinkByEmail       bool                `toml:"link_by_email" json:"link_by_email"`
+	TrustEmail        bool                `toml:"trust_email" json:"trust_email"`
 	// MFAAMR, left out, is the default amr values that count as two-factor
 	// (docs/access.md#requiring-two-factor-sign-in).
 	MFAAMR         []string       `toml:"mfa_amr,omitempty" json:"mfa_amr,omitempty"`

@@ -67,6 +67,22 @@ func (s *Server) syncConfigProviders() error {
 			}
 			in.DefaultRoleIDs = append(in.DefaultRoleIDs, id)
 		}
+		for name, scopes := range p.DefaultRoleScopes {
+			id, ok := roleIDs[name]
+			if !ok || !slices.Contains(p.DefaultRoles, name) {
+				return fmt.Errorf("identity provider %q: default_role_scopes names %q, which is not one of its default_roles", p.Key, name)
+			}
+			for _, sn := range scopes {
+				sid, ok := scopeIDs[sn]
+				if !ok {
+					return fmt.Errorf("identity provider %q: no scope is named %q", p.Key, sn)
+				}
+				if in.DefaultRoleScopes == nil {
+					in.DefaultRoleScopes = map[string][]string{}
+				}
+				in.DefaultRoleScopes[id] = append(in.DefaultRoleScopes[id], sid)
+			}
+		}
 		for _, r := range p.Rules {
 			rule := store.ProviderRule{Claim: r.Claim, Value: r.Value, RoleID: roleIDs[r.Role]}
 			if rule.RoleID == "" {
@@ -240,10 +256,12 @@ type ProviderRequest struct {
 	Position       int               `json:"position"`
 	Provision      bool              `json:"provision"`
 	DefaultRoleIDs []string          `json:"default_role_ids"`
-	AllowedDomains []string          `json:"allowed_domains"`
-	AllowedGroups  []string          `json:"allowed_groups"`
-	LinkByEmail    bool              `json:"link_by_email"`
-	TrustEmail     bool              `json:"trust_email"`
+	// DefaultRoleScopes narrows default roles to scopes, by role ID.
+	DefaultRoleScopes map[string][]string `json:"default_role_scopes"`
+	AllowedDomains    []string            `json:"allowed_domains"`
+	AllowedGroups     []string            `json:"allowed_groups"`
+	LinkByEmail       bool                `json:"link_by_email"`
+	TrustEmail        bool                `json:"trust_email"`
 	// MFAAMR, left out, is store.DefaultMFAAMR.
 	MFAAMR         []string             `json:"mfa_amr"`
 	MFAACR         []string             `json:"mfa_acr"`
@@ -310,7 +328,7 @@ func (s *Server) providerInput(req ProviderRequest, stored *store.Provider) (sto
 	}
 	in := store.ProviderInput{
 		Key: req.Key, Name: req.Name, Protocol: req.Protocol, Settings: settings, ButtonLabel: req.ButtonLabel, Icon: req.Icon,
-		Enabled: req.Enabled, Position: req.Position, Provision: req.Provision, DefaultRoleIDs: req.DefaultRoleIDs,
+		Enabled: req.Enabled, Position: req.Position, Provision: req.Provision, DefaultRoleIDs: req.DefaultRoleIDs, DefaultRoleScopes: req.DefaultRoleScopes,
 		AllowedDomains: req.AllowedDomains, AllowedGroups: req.AllowedGroups, LinkByEmail: req.LinkByEmail, TrustEmail: req.TrustEmail,
 		MFAAMR: req.MFAAMR, MFAACR: req.MFAACR, MFAFallback: req.MFAFallback, MFAAlwaysLocal: req.MFAAlwaysLocal,
 		Rules: req.Rules,
@@ -933,7 +951,7 @@ func (s *Server) accountFor(p *store.Provider, c *idp.Claims) (*models.User, str
 	if !verified {
 		return nil, p.Name + " did not vouch for your email, so no account can be made with it.", nil
 	}
-	user, err := s.store.CreateProvisionedUser(c.Email, c.Name, p.DefaultRoleIDs)
+	user, err := s.store.CreateProvisionedUser(c.Email, c.Name, p.DefaultRoles())
 	if errors.Is(err, store.ErrEmailTaken) {
 		return nil, noAccount(p), nil
 	}

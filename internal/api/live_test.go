@@ -39,15 +39,13 @@ func liveServer(t *testing.T, srv *Server) *httptest.Server {
 	return ts
 }
 
-// deviceToken makes an API token whose role holds perms.
+// deviceToken makes an API token holding perms, scoped ones among them
+// (see grantsOf).
 func deviceToken(t *testing.T, st *store.Store, name string, perms ...string) (*models.APIToken, string) {
 	t.Helper()
-	role, err := st.CreateRole(store.RoleInput{Name: name + " role", Permissions: perms})
-	if err != nil {
-		t.Fatal(err)
-	}
+	grants := grantsOf(t, st, name+" role", perms...)
 	admins, _ := st.ListUsers()
-	tok, secret, err := st.CreateToken(name, []string{role.ID}, nil, admins[0].ID)
+	tok, secret, err := st.CreateTokenWithRoles(name, grants, nil, admins[0].ID)
 	if err != nil {
 		t.Fatal(err)
 	}

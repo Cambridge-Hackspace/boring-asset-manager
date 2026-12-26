@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 )
@@ -15,14 +16,10 @@ const containsType = "0d3f1c6a-5b2e-4f7a-9c8d-1e2f3a4b5c15"
 
 // TestScopedAccessToAssets follows a keeper of the tools, who reads and
 // edits the assets in the tools scope only, through every way of reaching
-// an asset: once holding a role whose permissions are in the tools scope,
-// and once a role holding them everywhere, assigned in the tools scope only.
+// an asset, holding a role assigned in the tools scope only. It once also
+// did so holding a role whose permissions were in the tools scope; roles
+// no longer hold scopes (#440), so that variant went with them.
 func TestScopedAccessToAssets(t *testing.T) {
-	t.Run("a scoped role", func(t *testing.T) { scopedAccessToAssets(t, false) })
-	t.Run("a role narrowed to the scope", func(t *testing.T) { scopedAccessToAssets(t, true) })
-}
-
-func scopedAccessToAssets(t *testing.T, narrowed bool) {
 	srv, admin, _ := setupTestServer(t)
 	adminCookie := sessionCookie(t, srv, admin.ID)
 	st := srv.store
@@ -47,11 +44,7 @@ func scopedAccessToAssets(t *testing.T, narrowed bool) {
 		t.Fatal(err)
 	}
 
-	perms := []string{"tools:" + rbac.PermAssetsRead, "tools:" + rbac.PermAssetsWrite, "tools:" + rbac.PermAssetsTrack, rbac.PermLabelsPrint}
-	if narrowed {
-		perms = []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermAssetsTrack}
-	}
-	role, err := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: perms})
+	role, err := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermAssetsTrack, rbac.PermLabelsPrint}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,15 +57,11 @@ func scopedAccessToAssets(t *testing.T, narrowed bool) {
 		}
 		return rec.Body.String()
 	}
-	// assign gives the keeper the tool keepers' role, narrowed when the
-	// role holds its permissions everywhere, and other roles unrestricted.
+	// assign gives the keeper the tool keepers' role, narrowed to the tools,
+	// and other roles unrestricted.
 	assign := func(others ...string) {
 		t.Helper()
-		keepers := `{"role_id":"` + role.ID + `","scope_ids":[]}`
-		if narrowed {
-			keepers = `{"role_id":"` + role.ID + `","scope_ids":["` + tools.ID + `"]}`
-		}
-		roles := []string{keepers}
+		roles := []string{`{"role_id":"` + role.ID + `","scope_ids":["` + tools.ID + `"]}`}
 		for _, id := range others {
 			roles = append(roles, `{"role_id":"`+id+`"}`)
 		}
@@ -84,7 +73,7 @@ func scopedAccessToAssets(t *testing.T, narrowed bool) {
 
 	// What they hold, as the web app learns it.
 	if body := expect("me", keeper, http.MethodGet, "/api/v1/auth/me", "", http.StatusOK); !strings.Contains(body, `"tools:assets.write"`) ||
-		strings.Contains(body, `"assets.read"`) || strings.Contains(body, `"labels.print"`) == narrowed {
+		strings.Contains(body, `"assets.read"`) || strings.Contains(body, `"labels.print"`) {
 		// Narrowed, the role grants nothing but its asset permissions.
 		t.Errorf("me: %s", body)
 	}
@@ -166,9 +155,9 @@ func TestScopedImports(t *testing.T) {
 	}
 	drill, _ := st.CreateAsset("Drill", []string{toolsCat.ID}, nil, nil)
 	kettle, _ := st.CreateAsset("Kettle", nil, nil, nil)
-	role, _ := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{"tools:" + rbac.PermAssetsRead, "tools:" + rbac.PermAssetsWrite}})
+	role, _ := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite}})
 	u, _ := st.CreateNamedUser("keeper@hackspace.org", "Keeper", "UserSecret123!", true)
-	if err := st.SetUserRoles(u.ID, []string{role.ID}); err != nil {
+	if err := st.SetUserRoleAssignments(u.ID, []models.RoleAssignment{{RoleID: role.ID, ScopeIDs: []string{tools.ID}}}); err != nil {
 		t.Fatal(err)
 	}
 	keeper := sessionCookie(t, srv, u.ID)
@@ -257,8 +246,8 @@ func TestManagingScopesThroughTheAPI(t *testing.T) {
 	expect("renaming the default", adminCookie, http.MethodPut, "/api/v1/scopes/"+def, `{"name":"x"}`, http.StatusConflict)
 	expect("the default on a category", adminCookie, http.MethodPut, path, `{"scope_ids":["`+def+`"]}`, http.StatusConflict)
 
-	// Roles hold permissions in scopes by name.
-	expect("a scoped role", adminCookie, http.MethodPost, "/api/v1/roles", `{"name":"Keepers","permissions":["workshop:assets.read"]}`, http.StatusCreated)
+	// Roles hold permissions only; a role is given in a scope instead (#440).
+	expect("a scoped role", adminCookie, http.MethodPost, "/api/v1/roles", `{"name":"Keepers","permissions":["workshop:assets.read"]}`, http.StatusBadRequest)
 	expect("an unknown scope in a role", adminCookie, http.MethodPost, "/api/v1/roles", `{"name":"Others","permissions":["kitchen:assets.read"]}`, http.StatusBadRequest)
 	expect("a scoped unscopable permission", adminCookie, http.MethodPost, "/api/v1/roles", `{"name":"Others","permissions":["workshop:users.manage"]}`, http.StatusBadRequest)
 }

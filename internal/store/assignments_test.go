@@ -36,7 +36,10 @@ func TestNarrowedAssignments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	editor, err := st.CreateRole(RoleInput{Name: "Editor", Permissions: []string{"assets.read", "kitchen:assets.write", "tools:assets.write", "labels.print"}})
+	// Before #440 a role could also hold a permission in some scopes only,
+	// and narrowing it met those scopes with the assignment's. Roles hold
+	// permissions only now, so what is left to test is the assignment's.
+	editor, err := st.CreateRole(RoleInput{Name: "Editor", Permissions: []string{"assets.read", "assets.write", "labels.print"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,12 +67,12 @@ func TestNarrowedAssignments(t *testing.T) {
 	if err := set(models.RoleAssignment{RoleID: editor.ID}); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := permsOf(), []string{"assets.read", "kitchen:assets.write", "labels.print", "tools:assets.write"}; !reflect.DeepEqual(got, want) {
+	if got, want := permsOf(), []string{"assets.read", "assets.write", "labels.print"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("unrestricted: %v, want %v", got, want)
 	}
 
-	// Narrowed to tools: what it holds everywhere, in tools; what it holds
-	// in some scopes, where both name; and labels.print, not at all.
+	// Narrowed to tools: what it holds, in tools; and labels.print, which
+	// cannot be held in a scope, not at all.
 	if err := set(models.RoleAssignment{RoleID: editor.ID, ScopeIDs: []string{tools.ID}}); err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +103,7 @@ func TestNarrowedAssignments(t *testing.T) {
 		models.RoleAssignment{RoleID: reader.ID, ScopeIDs: []string{kitchen.ID}}); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := permsOf(), []string{"assets.read", "kitchen:assets.read", "kitchen:assets.write", "labels.print", "tools:assets.write"}; !reflect.DeepEqual(got, want) {
+	if got, want := permsOf(), []string{"assets.read", "assets.write", "kitchen:assets.read", "labels.print"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("unrestricted beside narrowed: %v, want %v", got, want)
 	}
 

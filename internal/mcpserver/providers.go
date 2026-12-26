@@ -31,16 +31,18 @@ type providerIn struct {
 	Position       int               `json:"position,omitempty" jsonschema:"its place among the buttons, lowest first"`
 	Provision      bool              `json:"provision,omitempty" jsonschema:"make an account for someone it vouches for and BAM! has never seen"`
 	DefaultRoleIDs []string          `json:"default_role_ids,omitempty" jsonschema:"roles a new account starts with"`
-	AllowedDomains []string          `json:"allowed_domains,omitempty" jsonschema:"make accounts only for emails at these domains"`
-	AllowedGroups  []string          `json:"allowed_groups,omitempty" jsonschema:"make accounts only for members of these groups"`
-	LinkByEmail    bool              `json:"link_by_email,omitempty" jsonschema:"link to an account with the same verified email"`
-	TrustEmail     bool              `json:"trust_email,omitempty" jsonschema:"count its emails as verified though it does not say"`
-	MFAAMR         []string          `json:"mfa_amr,omitempty" jsonschema:"amr values that make a sign-in count as two-factor; left out, mfa, otp, hwk, swk and fpt"`
-	MFAACR         []string          `json:"mfa_acr,omitempty" jsonschema:"acr values, or SAML AuthnContextClassRef, that make a sign-in count as two-factor"`
-	MFAFallback    bool              `json:"mfa_fallback,omitempty" jsonschema:"ask for BAM!'s own second factor when the provider's sign-in does not count, rather than refusing someone whose roles require one"`
-	MFAAlwaysLocal bool              `json:"mfa_always_local,omitempty" jsonschema:"always ask for BAM!'s own second factor, whatever the provider says"`
-	Rules          []providerRuleIn  `json:"rules,omitempty" jsonschema:"roles given from claims, re-applied at every sign-in; the whole list"`
-	RenewKeys      bool              `json:"renew_keys,omitempty" jsonschema:"make again the keys a protocol makes itself, such as a SAML provider's; its identity provider must then read BAM!'s metadata again"`
+	// DefaultRoleScopes narrows default roles, as any role given may be.
+	DefaultRoleScopes map[string][]string `json:"default_role_scopes,omitempty" jsonschema:"default roles narrowed to scopes: role ID to scope IDs from list_scopes; a role not named is given in every scope"`
+	AllowedDomains    []string            `json:"allowed_domains,omitempty" jsonschema:"make accounts only for emails at these domains"`
+	AllowedGroups     []string            `json:"allowed_groups,omitempty" jsonschema:"make accounts only for members of these groups"`
+	LinkByEmail       bool                `json:"link_by_email,omitempty" jsonschema:"link to an account with the same verified email"`
+	TrustEmail        bool                `json:"trust_email,omitempty" jsonschema:"count its emails as verified though it does not say"`
+	MFAAMR            []string            `json:"mfa_amr,omitempty" jsonschema:"amr values that make a sign-in count as two-factor; left out, mfa, otp, hwk, swk and fpt"`
+	MFAACR            []string            `json:"mfa_acr,omitempty" jsonschema:"acr values, or SAML AuthnContextClassRef, that make a sign-in count as two-factor"`
+	MFAFallback       bool                `json:"mfa_fallback,omitempty" jsonschema:"ask for BAM!'s own second factor when the provider's sign-in does not count, rather than refusing someone whose roles require one"`
+	MFAAlwaysLocal    bool                `json:"mfa_always_local,omitempty" jsonschema:"always ask for BAM!'s own second factor, whatever the provider says"`
+	Rules             []providerRuleIn    `json:"rules,omitempty" jsonschema:"roles given from claims, re-applied at every sign-in; the whole list"`
+	RenewKeys         bool                `json:"renew_keys,omitempty" jsonschema:"make again the keys a protocol makes itself, such as a SAML provider's; its identity provider must then read BAM!'s metadata again"`
 }
 
 func providerTools() []tool {
@@ -64,7 +66,7 @@ func providerTools() []tool {
 				}
 				body := map[string]any{"key": in.Key, "name": in.Name, "protocol": in.Protocol, "settings": in.Settings, "secrets": in.Secrets,
 					"button_label": in.ButtonLabel, "icon": in.Icon, "enabled": in.Enabled, "position": in.Position, "provision": in.Provision,
-					"default_role_ids": in.DefaultRoleIDs, "allowed_domains": in.AllowedDomains, "allowed_groups": in.AllowedGroups,
+					"default_role_ids": in.DefaultRoleIDs, "default_role_scopes": in.DefaultRoleScopes, "allowed_domains": in.AllowedDomains, "allowed_groups": in.AllowedGroups,
 					"link_by_email": in.LinkByEmail, "trust_email": in.TrustEmail, "rules": rules,
 					"mfa_amr": in.MFAAMR, "mfa_acr": in.MFAACR, "mfa_fallback": in.MFAFallback, "mfa_always_local": in.MFAAlwaysLocal,
 					"renew_keys": in.RenewKeys}

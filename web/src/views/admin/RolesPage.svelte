@@ -199,7 +199,9 @@
     <fieldset class="space-y-2">
       <legend class="label">Permissions</legend>
       {#if editingPublic}
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">Everyone holds this role, signed in or not, so it may only look.</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">Everyone holds this role, signed in or not, so it may only look, and only in the scopes chosen here.</p>
+      {:else if scoped}
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">Where a role applies is chosen when it is given to someone: in every scope, or only in some.</p>
       {/if}
       {#each offered as p (p.key)}
         {@const held = heldIn(draft.permissions, p.key)}
@@ -213,7 +215,7 @@
             />
             <span><span class="font-medium">{p.label}</span> <span class="text-zinc-600 dark:text-zinc-400">— {p.description}</span></span>
           </label>
-          {#if scoped && scopable.includes(p.key) && chosen(p.key, held)}
+          {#if editingPublic && scoped && scopable.includes(p.key) && chosen(p.key, held)}
             <div class="mt-1 ml-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <select
                 class="input w-auto"
@@ -301,8 +303,8 @@
 <section class="mt-8 max-w-2xl" aria-labelledby="scopes-heading">
   <h2 id="scopes-heading" class="mb-2 text-xl font-semibold">Scopes</h2>
   <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-    A scope is a label on categories, passed down to their subcategories. A role can hold asset permissions in some
-    scopes only, and then acts on the assets in those. Assets in no other scope are in <span class="font-mono">default</span>.
+    A scope is a label on categories, passed down to their subcategories. A role given to someone in some scopes only
+    acts on the assets in those. Assets in no other scope are in <span class="font-mono">default</span>.
   </p>
   <form class="mb-4 flex flex-wrap items-end gap-2" onsubmit={(e) => saveScope(e)}>
     <div>

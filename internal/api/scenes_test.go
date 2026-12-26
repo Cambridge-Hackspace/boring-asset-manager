@@ -78,9 +78,9 @@ func TestAssetScenes(t *testing.T) {
 	}
 
 	// one who cannot see the vault does not see the safe
-	role, _ := st.CreateRole(store.RoleInput{Name: "Visitors", Permissions: []string{rbac.DefaultScope + ":" + rbac.PermAssetsRead}})
+	visitorRoles := grantsOf(t, st, "Visitors", rbac.DefaultScope+":"+rbac.PermAssetsRead)
 	visitor, _ := st.CreateNamedUser("visitor@hackspace.org", "Visitor", "UserSecret123!", true)
-	if err := st.SetUserRoles(visitor.ID, []string{role.ID}); err != nil {
+	if err := st.SetUserRoleAssignments(visitor.ID, visitorRoles); err != nil {
 		t.Fatal(err)
 	}
 	var seen SceneResponse
@@ -175,9 +175,9 @@ func TestArrangingScenes(t *testing.T) {
 	}
 
 	// one who can only look sees it, but may not move it
-	role, _ := st.CreateRole(store.RoleInput{Name: "Visitors", Permissions: []string{rbac.DefaultScope + ":" + rbac.PermAssetsRead}})
+	visitorRoles := grantsOf(t, st, "Visitors", rbac.DefaultScope+":"+rbac.PermAssetsRead)
 	visitor, _ := st.CreateNamedUser("visitor@hackspace.org", "Visitor", "UserSecret123!", true)
-	if err := st.SetUserRoles(visitor.ID, []string{role.ID}); err != nil {
+	if err := st.SetUserRoleAssignments(visitor.ID, visitorRoles); err != nil {
 		t.Fatal(err)
 	}
 	vc := sessionCookie(t, srv, visitor.ID)
@@ -277,9 +277,9 @@ func TestSceneImages(t *testing.T) {
 	}
 
 	// one who cannot see the vault does not see the safe drawn
-	role, _ := st.CreateRole(store.RoleInput{Name: "Visitors", Permissions: []string{rbac.DefaultScope + ":" + rbac.PermAssetsRead}})
+	visitorRoles := grantsOf(t, st, "Visitors", rbac.DefaultScope+":"+rbac.PermAssetsRead)
 	visitor, _ := st.CreateNamedUser("visitor@hackspace.org", "Visitor", "UserSecret123!", true)
-	if err := st.SetUserRoles(visitor.ID, []string{role.ID}); err != nil {
+	if err := st.SetUserRoleAssignments(visitor.ID, visitorRoles); err != nil {
 		t.Fatal(err)
 	}
 	if body := doJSON(t, srv, sessionCookie(t, srv, visitor.ID), "GET", path, "").Body.String(); strings.Count(body, "<g transform=") != 1 {
