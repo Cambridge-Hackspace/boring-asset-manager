@@ -48,3 +48,14 @@ func (s *Server) handleAccessPreview(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"access": a})
 	}
 }
+
+// handleAccessWarnings lists what makes access other than it looks
+// (docs/access.md#warnings): GET /api/v1/access/warnings.
+func (s *Server) handleAccessWarnings(w http.ResponseWriter, r *http.Request) {
+	ws, err := s.store.AccessWarnings()
+	if err != nil {
+		writeServerError(w, err, "read the access warnings")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"warnings": ws})
+}

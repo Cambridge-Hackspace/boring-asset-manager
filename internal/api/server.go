@@ -260,6 +260,7 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 	// What a holder can do, where, and why (docs/access.md#effective-access).
 	handle("GET /api/v1/access/{kind}/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleAccess)))
 	handle("POST /api/v1/access/preview", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleAccessPreview)))
+	handle("GET /api/v1/access/warnings", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleAccessWarnings)))
 
 	// Archives uploaded in parts, resumably (docs/backups.md, #141), for
 	// replacing an instance with a backup.

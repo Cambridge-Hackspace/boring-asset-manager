@@ -208,6 +208,10 @@ func adminTools() []tool {
 				return fmt.Sprintf("%v holds %d permissions.", a["name"], len(grants))
 			}),
 
+		simple(&mcp.Tool{Name: "access_warnings", Description: "What makes access other than it looks: scopes someone is given a role in that are on no category (so allow nothing), roles given in some scopes whose permissions another role of the same holder gives everywhere, and roles given in some scopes that leave permissions out. Each says what to change.",
+			Annotations: readOnly("Access warnings")}, "GET /api/v1/access/warnings", users,
+			func(none) (request, error) { return request{path: "/api/v1/access/warnings"}, nil },
+			func(_ none, out map[string]any) string { return fmt.Sprintf("%d warnings.", count(out, "warnings")) }),
 		simple(&mcp.Tool{Name: "preview_access", Description: "What roles would let someone do, each in every scope or narrowed to some, before they are given: the same answer as holder_access, for roles not given yet. Changes nothing.",
 			Annotations: readOnly("Preview what roles grant")}, "POST /api/v1/access/preview", users,
 			func(in previewAccessIn) (request, error) {

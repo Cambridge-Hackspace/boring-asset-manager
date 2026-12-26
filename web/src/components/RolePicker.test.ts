@@ -64,6 +64,34 @@ describe('RolePicker', () => {
     expect(screen.getByText(/Editors, given in tools only, does not give: Print labels\./)).toBeTruthy();
   });
 
+  it('says when a role given in a scope is outranked by one given everywhere (#439)', async () => {
+    const outranked: Access = {
+      kind: 'preview',
+      active: true,
+      grants: [{ permission: 'assets.write', everywhere: true, from: [{ role_id: 'r-mem', role_name: 'Members' }, { role_id: 'r-ed', role_name: 'Editors', scopes: ['tools'] }] }],
+      assignments: [
+        { role_id: 'r-ed', role_name: 'Editors', scopes: ['tools'], grants: ['tools:assets.read', 'tools:assets.write'], left_out: ['labels.print'] },
+        { role_id: 'r-mem', role_name: 'Members', grants: ['assets.write'] },
+      ],
+    };
+    fakeApi({ 'POST /access/preview': () => ({ access: outranked }) });
+    render(RolePicker, { roles: [editors, members], scopes: [tools], value: [{ role_id: 'r-mem', scope_ids: [] }], id: 'o' });
+    const note = await screen.findByRole('note');
+    expect(note.textContent!.replace(/\s+/g, ' ')).toContain('Editors, given in tools only, is not limited for Edit assets: Members already gives it everywhere.');
+  });
+
+  it('flags nothing when no role given everywhere gives the same', async () => {
+    // Two roles narrowed to different scopes share a permission: neither outranks the other.
+    const both: Access = {
+      ...narrowed,
+      assignments: [...narrowed.assignments, { role_id: 'r-mem', role_name: 'Members', scopes: ['wood'], grants: ['wood:assets.write'] }],
+    };
+    fakeApi({ 'POST /access/preview': () => ({ access: both }) });
+    render(RolePicker, { roles: [editors], scopes: [tools], value: [{ role_id: 'r-ed', scope_ids: ['s-tools'] }], id: 'n' });
+    await screen.findByRole('table', { name: 'What these roles would allow' });
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
   it('shows the answer to the last question, not the slowest', async () => {
     // The first preview is answered after the second: what shows must be the second's.
     let first: (v: unknown) => void = () => {};

@@ -886,6 +886,23 @@ Each scope's name on the access page opens its page, at `/scopes/{id}`:
 `GET /api/v1/scopes/{id}` answers the page, and `PUT /api/v1/scopes/{id}/categories`, with
 `{"category_ids": [...]}`, puts the scope on exactly those categories. Both need `users.manage`.
 
+### Warnings
+
+The access page lists what makes access other than it looks, each with what to change, and
+`GET /api/v1/access/warnings` (`users.manage`) gives the same list:
+
+- **A scope on no category and no vendor** that someone is given a role in: no asset is in it, so
+  the role allows nothing there. The warning links to the scope's page.
+- **A role given in some scopes whose permissions another role of the holder's, given
+  everywhere, already gives:** the narrowing changes nothing for those, as "Admin, only
+  fiber_arts" beside "Member" everywhere is Member everywhere. The role picker says the same as
+  roles are chosen.
+- **A role given in some scopes that leaves permissions out:** those that cannot be limited to a
+  scope, named.
+
+Users, tokens and hooks that are not active are left out, since nothing is done as them. The public
+role, held by everyone, is not counted as outranking anyone's roles.
+
 ### Managing roles
 
 Roles are listed with those made here first, by name regardless of case, then the built-in
@@ -1057,6 +1074,7 @@ of the scopes each narrowed role holds, by role name.
 | `DELETE /api/v1/roles/{id}` | `users.manage` | Delete a role. |
 | `GET /api/v1/access/{kind}/{id}` | `users.manage` | What a user, token or incoming hook can do, where, and which assignment gives each (see [Effective access](#effective-access)). |
 | `POST /api/v1/access/preview` | `users.manage` | What roles would grant before they are given, with `{"roles": [{"role_id", "scope_ids"}]}` (see [Effective access](#effective-access)). |
+| `GET /api/v1/access/warnings` | `users.manage` | What makes access other than it looks, and what to change (see [Warnings](#warnings)). |
 | `GET /api/v1/scopes` | `users.manage` or `categories.manage` | List scopes. |
 | `POST /api/v1/scopes` | `users.manage` | Create a scope, with `{"name"}`. |
 | `PUT /api/v1/scopes/{id}` | `users.manage` | Rename a scope, with `{"name"}`. |
