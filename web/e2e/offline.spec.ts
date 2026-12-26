@@ -90,10 +90,11 @@ test('the copy holds nothing outside the person’s scopes, and is cleared on si
   const theirs = unique('Petty cash tin');
   await api.call('POST', '/assets', { name: mine, category_ids: [category.id] });
   await api.call('POST', '/assets', { name: theirs });
-  const { role } = await api.call('POST', '/roles', { name: unique('Stores keepers'), permissions: [`${scope}:assets.read`, `${scope}:stock.record`] });
+  // A role holds permissions; it is given in the scope (#440).
+  const { role } = await api.call('POST', '/roles', { name: unique('Stores keepers'), permissions: ['assets.read', 'stock.record'] });
   const email = `${unique('keeper')}@hackspace.org`;
   const { user } = await api.call('POST', '/users', { email, name: 'Keeper', password: 'KeepPass123!' });
-  await api.call('PUT', `/users/${user.id}/roles`, { role_ids: [role.id] });
+  await api.call('PUT', `/users/${user.id}/roles`, { roles: [{ role_id: role.id, scope_ids: [made.id] }] });
 
   const context = await browser.newContext({ serviceWorkers: 'allow' });
   const keeper = await context.newPage();

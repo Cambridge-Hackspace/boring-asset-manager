@@ -9,21 +9,17 @@ import (
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/archive"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
-	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 )
 
 // scopedReader is someone who reads assets in one scope only.
 func scopedReader(t *testing.T, srv *Server, scope string) *http.Cookie {
 	t.Helper()
-	role, err := srv.store.CreateRole(store.RoleInput{Name: "Readers of " + scope, Permissions: []string{scope + rbac.ScopeSeparator + rbac.PermAssetsRead}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	grants := grantsOf(t, srv.store, "Readers of "+scope, scope+rbac.ScopeSeparator+rbac.PermAssetsRead)
 	u, err := srv.store.CreateNamedUser(scope+"-reader@test.org", "Reader", "ReaderSecret123!", true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := srv.store.Exec("INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)", u.ID, role.ID); err != nil {
+	if err := srv.store.SetUserRoleAssignments(u.ID, grants); err != nil {
 		t.Fatal(err)
 	}
 	return sessionCookie(t, srv, u.ID)

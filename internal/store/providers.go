@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -75,10 +76,13 @@ type Provider struct {
 	Position       int               `json:"position"`
 	Provision      bool              `json:"provision"`
 	DefaultRoleIDs []string          `json:"default_role_ids"`
-	AllowedDomains []string          `json:"allowed_domains"`
-	AllowedGroups  []string          `json:"allowed_groups"`
-	LinkByEmail    bool              `json:"link_by_email"`
-	TrustEmail     bool              `json:"trust_email"`
+	// DefaultRoleScopes narrows default roles to scopes, by role ID; a role
+	// it does not name is given in every scope (#440).
+	DefaultRoleScopes map[string][]string `json:"default_role_scopes"`
+	AllowedDomains    []string            `json:"allowed_domains"`
+	AllowedGroups     []string            `json:"allowed_groups"`
+	LinkByEmail       bool                `json:"link_by_email"`
+	TrustEmail        bool                `json:"trust_email"`
 	// MFAAMR and MFAACR are the amr, and acr or AuthnContextClassRef,
 	// values that make a sign-in through the provider count as two-factor
 	// (docs/access.md#requiring-two-factor-sign-in).
@@ -98,7 +102,7 @@ type Provider struct {
 
 const providerColumns = `id, provider_key, name, protocol, settings, secrets, button_label, icon, enabled, position, provision,
 	default_role_ids, allowed_domains, allowed_groups, link_by_email, trust_email, from_config, created_at, updated_at,
-	mfa_amr, mfa_acr, mfa_fallback, mfa_always_local`
+	mfa_amr, mfa_acr, mfa_fallback, mfa_always_local, default_role_scopes`
 
 // DefaultMFAAMR are the amr values that count as two-factor unless a
 // provider says otherwise: a second factor, a one-time code, a hardware or
@@ -108,11 +112,17 @@ var DefaultMFAAMR = []string{"mfa", "otp", "hwk", "swk", "fpt"}
 func scanProvider(row interface{ Scan(...any) error }) (*Provider, error) {
 	var p Provider
 	var settings, roles, domains, groups string
-	var amr, acr sql.NullString
+	var amr, acr, roleScopes sql.NullString
 	if err := row.Scan(&p.ID, &p.Key, &p.Name, &p.Protocol, &settings, &p.SealedSecrets, &p.ButtonLabel, &p.Icon, &p.Enabled,
 		&p.Position, &p.Provision, &roles, &domains, &groups, &p.LinkByEmail, &p.TrustEmail, &p.FromConfig, &p.CreatedAt, &p.UpdatedAt,
-		&amr, &acr, &p.MFAFallback, &p.MFAAlwaysLocal); err != nil {
+		&amr, &acr, &p.MFAFallback, &p.MFAAlwaysLocal, &roleScopes); err != nil {
 		return nil, err
+	}
+	p.DefaultRoleScopes = map[string][]string{}
+	if roleScopes.Valid && roleScopes.String != "" {
+		if err := json.Unmarshal([]byte(roleScopes.String), &p.DefaultRoleScopes); err != nil {
+			return nil, fmt.Errorf("reading provider %s: %w", p.Key, err)
+		}
 	}
 	// A provider saved before #192 trusts the default amr values.
 	p.MFAAMR, p.MFAACR = append([]string{}, DefaultMFAAMR...), []string{}
@@ -241,10 +251,12 @@ type ProviderInput struct {
 	Position       int
 	Provision      bool
 	DefaultRoleIDs []string
-	AllowedDomains []string
-	AllowedGroups  []string
-	LinkByEmail    bool
-	TrustEmail     bool
+	// DefaultRoleScopes narrows default roles to scopes, by role ID.
+	DefaultRoleScopes map[string][]string
+	AllowedDomains    []string
+	AllowedGroups     []string
+	LinkByEmail       bool
+	TrustEmail        bool
 	// MFAAMR, left nil, is DefaultMFAAMR.
 	MFAAMR         []string
 	MFAACR         []string
@@ -293,6 +305,16 @@ func (in *ProviderInput) normalize() error {
 	if in.DefaultRoleIDs == nil {
 		in.DefaultRoleIDs = []string{}
 	}
+	scoped := map[string][]string{}
+	for role, scopes := range in.DefaultRoleScopes {
+		if !slices.Contains(in.DefaultRoleIDs, role) {
+			return fmt.Errorf("%w: scopes are given for a role that is not a default role", ErrInvalidProvider)
+		}
+		if len(scopes) > 0 {
+			scoped[role] = scopes
+		}
+	}
+	in.DefaultRoleScopes = scoped
 	for i := range in.Rules {
 		r := &in.Rules[i]
 		r.Claim, r.Value = strings.TrimSpace(r.Claim), strings.TrimSpace(r.Value)
@@ -304,6 +326,30 @@ func (in *ProviderInput) normalize() error {
 		}
 	}
 	return nil
+}
+
+// defaultRoles are the default roles as assignments, each narrowed to the
+// scopes DefaultRoleScopes names for it.
+func (in *ProviderInput) defaultRoles() []models.RoleAssignment {
+	return assignmentsOf(in.DefaultRoleIDs, in.DefaultRoleScopes)
+}
+
+// DefaultRoles are the roles an account the provider makes starts with,
+// each narrowed to the scopes DefaultRoleScopes names for it.
+func (p *Provider) DefaultRoles() []models.RoleAssignment {
+	return assignmentsOf(p.DefaultRoleIDs, p.DefaultRoleScopes)
+}
+
+func assignmentsOf(ids []string, scopes map[string][]string) []models.RoleAssignment {
+	out := make([]models.RoleAssignment, 0, len(ids))
+	for _, id := range ids {
+		s := scopes[id]
+		if s == nil {
+			s = []string{}
+		}
+		out = append(out, models.RoleAssignment{RoleID: id, ScopeIDs: s})
+	}
+	return out
 }
 
 func jsonText(v any) string {
@@ -356,6 +402,10 @@ func (s *Store) saveProvider(id string, in ProviderInput, fromConfig bool) (*Pro
 			return nil, fmt.Errorf("%w: %s", ErrRoleNotFound, roleID)
 		}
 	}
+	// A narrowed default role is checked as any narrowed assignment is.
+	if _, err := s.mergeAssignments(tx, in.defaultRoles()); err != nil {
+		return nil, err
+	}
 	for _, r := range in.Rules {
 		if _, err := s.mergeAssignments(tx, []models.RoleAssignment{{RoleID: r.RoleID, ScopeIDs: r.ScopeIDs}}); err != nil {
 			return nil, err
@@ -373,17 +423,17 @@ func (s *Store) saveProvider(id string, in ProviderInput, fromConfig bool) (*Pro
 	}
 	settings, roles, domains, groups := jsonText(in.Settings), jsonText(in.DefaultRoleIDs), jsonText(in.AllowedDomains), jsonText(in.AllowedGroups)
 	if created {
-		_, err = s.TxExec(tx, "INSERT INTO auth_providers ("+providerColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		_, err = s.TxExec(tx, "INSERT INTO auth_providers ("+providerColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			id, in.Key, in.Name, in.Protocol, settings, sealed, in.ButtonLabel, in.Icon, in.Enabled, in.Position, in.Provision,
 			roles, domains, groups, in.LinkByEmail, in.TrustEmail, fromConfig, now, now,
-			jsonText(in.MFAAMR), jsonText(in.MFAACR), in.MFAFallback, in.MFAAlwaysLocal)
+			jsonText(in.MFAAMR), jsonText(in.MFAACR), in.MFAFallback, in.MFAAlwaysLocal, jsonText(in.DefaultRoleScopes))
 	} else {
 		_, err = s.TxExec(tx, `UPDATE auth_providers SET provider_key = ?, name = ?, protocol = ?, settings = ?, button_label = ?, icon = ?,
 			enabled = ?, position = ?, provision = ?, default_role_ids = ?, allowed_domains = ?, allowed_groups = ?, link_by_email = ?,
-			trust_email = ?, updated_at = ?, mfa_amr = ?, mfa_acr = ?, mfa_fallback = ?, mfa_always_local = ? WHERE id = ?`,
+			trust_email = ?, updated_at = ?, mfa_amr = ?, mfa_acr = ?, mfa_fallback = ?, mfa_always_local = ?, default_role_scopes = ? WHERE id = ?`,
 			in.Key, in.Name, in.Protocol, settings, in.ButtonLabel, in.Icon, in.Enabled, in.Position, in.Provision,
 			roles, domains, groups, in.LinkByEmail, in.TrustEmail, now,
-			jsonText(in.MFAAMR), jsonText(in.MFAACR), in.MFAFallback, in.MFAAlwaysLocal, id)
+			jsonText(in.MFAAMR), jsonText(in.MFAACR), in.MFAFallback, in.MFAAlwaysLocal, jsonText(in.DefaultRoleScopes), id)
 		if err == nil && in.Seal != nil {
 			_, err = s.TxExec(tx, "UPDATE auth_providers SET secrets = ? WHERE id = ?", sealed, id)
 		}
@@ -623,7 +673,7 @@ func HasPassword(u *models.User) bool {
 
 // CreateProvisionedUser makes an account for someone a provider vouches
 // for, with no password, and the roles given by hand.
-func (s *Store) CreateProvisionedUser(email, name string, roleIDs []string) (*models.User, error) {
+func (s *Store) CreateProvisionedUser(email, name string, roles []models.RoleAssignment) (*models.User, error) {
 	normalized := auth.NormalizeEmail(email)
 	if normalized == "" {
 		return nil, fmt.Errorf("%w: the provider gave no email", ErrInvalidUser)
@@ -647,8 +697,8 @@ func (s *Store) CreateProvisionedUser(email, name string, roleIDs []string) (*mo
 		}
 		return nil, fmt.Errorf("inserting user: %w", err)
 	}
-	if len(roleIDs) > 0 {
-		if err := s.SetUserRoles(userID, roleIDs); err != nil {
+	if len(roles) > 0 {
+		if err := s.SetUserRoleAssignments(userID, roles); err != nil {
 			return nil, err
 		}
 	}

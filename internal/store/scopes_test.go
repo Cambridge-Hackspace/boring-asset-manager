@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
 )
 
@@ -110,17 +111,26 @@ func TestManagingScopes(t *testing.T) {
 		}
 	}
 
-	// A scope in use stays until nothing uses it; renaming carries roles along.
+	// A scope in use stays until nothing uses it; renaming carries
+	// assignments along. Since #440 only the public role holds permissions
+	// in a scope (its RoleCount above), so a role is given in one instead.
 	tools, _ := st.CreateScope(" tools ")
 	cat, _ := st.CreateCategory("Tools", nil, "", false, false)
 	if _, err := st.SetCategoryScopes(cat.ID, []string{tools.ID}); err != nil {
 		t.Fatal(err)
 	}
-	role, err := st.CreateRole(RoleInput{Name: "Tool keepers", Permissions: []string{"tools:" + rbac.PermAssetsWrite}})
+	role, err := st.CreateRole(RoleInput{Name: "Tool keepers", Permissions: []string{rbac.PermAssetsWrite}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := st.GetScope(tools.ID); got.Name != "tools" || got.CategoryCount != 1 || got.RoleCount != 1 {
+	u, err := st.CreateNamedUser("ada@hackspace.org", "Ada", "a long enough password", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SetUserRoleAssignments(u.ID, []models.RoleAssignment{{RoleID: role.ID, ScopeIDs: []string{tools.ID}}}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := st.GetScope(tools.ID); got.Name != "tools" || got.CategoryCount != 1 || got.AssignmentCount != 1 || got.RoleCount != 0 {
 		t.Errorf("counts: %+v", got)
 	}
 	if err := st.DeleteScope(tools.ID); !errors.Is(err, ErrScopeInUse) {
@@ -129,13 +139,13 @@ func TestManagingScopes(t *testing.T) {
 	if _, err := st.RenameScope(tools.ID, "workshop"); err != nil {
 		t.Fatal(err)
 	}
-	if r, _ := st.GetRole(role.ID); !reflect.DeepEqual(r.Permissions, []string{"workshop:" + rbac.PermAssetsWrite}) {
-		t.Errorf("after renaming: %v", r.Permissions)
+	if perms, _ := st.GetUserPermissions(u.ID); !reflect.DeepEqual(perms, map[string]bool{"workshop:" + rbac.PermAssetsWrite: true}) {
+		t.Errorf("after renaming: %v", perms)
 	}
 	if _, err := st.SetCategoryScopes(cat.ID, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.DeleteRole(role.ID); err != nil {
+	if err := st.SetUserRoleAssignments(u.ID, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.DeleteScope(tools.ID); err != nil {
@@ -146,53 +156,51 @@ func TestManagingScopes(t *testing.T) {
 	}
 }
 
-func TestScopedRolePermissions(t *testing.T) {
+// TestARoleHoldsPermissionsOnly: since #440 a role holds permissions and
+// its assignments say where it applies, so making or editing a role refuses
+// a permission written in a scope. The public role, which no one is
+// assigned, alone still holds permissions in scopes.
+func TestARoleHoldsPermissionsOnly(t *testing.T) {
 	st := setupTestStore(t)
 	defer st.Close()
 	if _, err := st.CreateScope("tools"); err != nil {
 		t.Fatal(err)
 	}
 	for what, perms := range map[string][]string{
+		"a scoped permission":      {rbac.PermAssetsRead, "tools:" + rbac.PermAssetsWrite},
+		"a scoped default":         {"default:" + rbac.PermAssetsLend},
 		"an unscopable permission": {"tools:" + rbac.PermUsersManage},
 		"an unknown scope":         {"kitchen:" + rbac.PermAssetsRead},
 		"an unknown permission":    {"tools:assets.fly"},
 	} {
 		if _, err := st.CreateRole(RoleInput{Name: what, Permissions: perms}); !errors.Is(err, ErrInvalidRole) {
-			t.Errorf("%s: %v", what, err)
+			t.Errorf("making a role with %s: %v", what, err)
 		}
 	}
+	if roles, _ := st.ListRoles(); len(roles) != 2 {
+		t.Errorf("a refused role was made: %+v", roles)
+	}
 
-	// A permission in every scope covers it in one.
-	role, err := st.CreateRole(RoleInput{Name: "Keepers", Permissions: []string{
-		"tools:" + rbac.PermAssetsWrite, rbac.PermAssetsRead, "tools:" + rbac.PermAssetsRead, "default:" + rbac.PermAssetsLend,
-	}})
+	role, err := st.CreateRole(RoleInput{Name: "Keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{rbac.PermAssetsRead, "default:" + rbac.PermAssetsLend, "tools:" + rbac.PermAssetsWrite}
-	if !reflect.DeepEqual(role.Permissions, want) {
-		t.Errorf("role: %v", role.Permissions)
+	if _, err := st.UpdateRole(role.ID, RoleInput{Name: "Keepers", Permissions: []string{rbac.PermAssetsRead, "tools:" + rbac.PermAssetsWrite}}); !errors.Is(err, ErrInvalidRole) {
+		t.Errorf("editing a role to hold a scoped permission: %v", err)
+	}
+	if r, _ := st.GetRole(role.ID); !reflect.DeepEqual(r.Permissions, []string{rbac.PermAssetsRead, rbac.PermAssetsWrite}) {
+		t.Errorf("a refused edit changed the role: %v", r.Permissions)
 	}
 
-	u, _ := st.CreateNamedUser("ada@hackspace.org", "Ada", "a long enough password", true)
-	if err := st.SetUserRoles(u.ID, []string{role.ID}); err != nil {
-		t.Fatal(err)
-	}
-	perms, err := st.GetUserPermissions(u.ID)
-	if err != nil || !reflect.DeepEqual(perms, map[string]bool{want[0]: true, want[1]: true, want[2]: true}) {
-		t.Errorf("user: %v, %v", perms, err)
-	}
-	_, secret, err := st.CreateToken("Script", []string{role.ID}, nil, u.ID)
+	public, err := st.GetRoleByName(rbac.PublicRole)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, perms, err := st.AuthenticateToken(secret); err != nil || !reflect.DeepEqual(perms, map[string]bool{want[0]: true, want[1]: true, want[2]: true}) {
-		t.Errorf("token: %v, %v", perms, err)
+	if r, err := st.UpdateRole(public.ID, RoleInput{Name: rbac.PublicRole, Permissions: []string{"public:" + rbac.PermAssetsRead}}); err != nil || !reflect.DeepEqual(r.Permissions, []string{"public:" + rbac.PermAssetsRead}) {
+		t.Errorf("the public role in its scope: %+v, %v", r, err)
 	}
-
-	// Editing the role replaces both kinds of grant.
-	if r, err := st.UpdateRole(role.ID, RoleInput{Name: "Keepers", Permissions: []string{"tools:" + rbac.PermAssetsRead}}); err != nil || !reflect.DeepEqual(r.Permissions, []string{"tools:" + rbac.PermAssetsRead}) {
-		t.Errorf("edited: %+v, %v", r, err)
+	if perms, err := st.PublicPermissions(); err != nil || !reflect.DeepEqual(perms, map[string]bool{"public:" + rbac.PermAssetsRead: true}) {
+		t.Errorf("public permissions: %v, %v", perms, err)
 	}
 }
 
@@ -229,7 +237,7 @@ func TestAssetsTrackIsGrantedToRolesThatRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	readers, _ := st.CreateRole(RoleInput{Name: "Readers", Permissions: []string{rbac.PermAssetsRead}})
-	keepers, _ := st.CreateRole(RoleInput{Name: "Keepers", Permissions: []string{"tools:" + rbac.PermAssetsRead, rbac.PermLabelsPrint}})
+	keepers := roleFromBefore(t, st, "Keepers", "tools:"+rbac.PermAssetsRead, rbac.PermLabelsPrint)
 	printers, _ := st.CreateRole(RoleInput{Name: "Printers", Permissions: []string{rbac.PermLabelsPrint}})
 
 	for _, stmt := range []string{
@@ -284,10 +292,7 @@ func TestAPublicRoleFromBeforeStaysTheirs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	theirs, err := st.CreateRole(RoleInput{Name: "public", Permissions: []string{rbac.PermAssetsWrite, "public:" + rbac.PermAssetsDelete}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	theirs := roleFromBefore(t, st, "public", rbac.PermAssetsWrite, "public:"+rbac.PermAssetsDelete)
 	if err := st.Migrate(); err != nil {
 		t.Fatal(err)
 	}

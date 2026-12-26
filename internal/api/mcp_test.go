@@ -11,19 +11,15 @@ import (
 	"testing"
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/mcpserver"
-	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// tokenWith makes an API token holding a role with the permissions, and
-// returns its secret.
+// tokenWith makes an API token holding the permissions, scoped ones among
+// them (see grantsOf), and returns its secret.
 func tokenWith(t *testing.T, srv *Server, createdBy, name string, perms ...string) string {
 	t.Helper()
-	role, err := srv.store.CreateRole(store.RoleInput{Name: "role for " + name, Permissions: perms})
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, secret, err := srv.store.CreateToken(name, []string{role.ID}, nil, createdBy)
+	grants := grantsOf(t, srv.store, "role for "+name, perms...)
+	_, secret, err := srv.store.CreateTokenWithRoles(name, grants, nil, createdBy)
 	if err != nil {
 		t.Fatal(err)
 	}

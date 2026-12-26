@@ -954,6 +954,8 @@ export interface Provider {
   position: number;
   provision: boolean;
   default_role_ids: string[];
+  /** Default roles narrowed to scopes, by role ID; one not named is in every scope. */
+  default_role_scopes?: Record<string, string[]>;
   allowed_domains: string[];
   allowed_groups: string[];
   link_by_email: boolean;

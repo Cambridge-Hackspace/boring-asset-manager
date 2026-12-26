@@ -14,18 +14,22 @@ import (
 )
 
 // namedHolder makes a named person holding a role of these permissions,
-// narrowed to scopes if any are given, signed in.
+// narrowed to scopes if any are given, signed in. With no scopes given, perms
+// may include scoped ones (see grantsOf).
 func namedHolder(t *testing.T, srv *Server, name string, scopes []string, perms ...string) (*models.User, *http.Cookie) {
 	t.Helper()
-	role, err := srv.store.CreateRole(store.RoleInput{Name: "Role of " + name, Permissions: perms})
-	if err != nil {
-		t.Fatal(err)
+	grants := grantsOf(t, srv.store, "Role of "+name, perms...)
+	if len(scopes) > 0 {
+		if len(grants) != 1 || grants[0].ScopeIDs != nil {
+			t.Fatalf("narrowing %s to scopes, perms must all be plain: %v", name, perms)
+		}
+		grants[0].ScopeIDs = scopes
 	}
 	u, err := srv.store.CreateNamedUser(strings.ToLower(name)+"@hackspace.org", name, "UserSecret123!", true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := srv.store.SetUserRoleAssignments(u.ID, []models.RoleAssignment{{RoleID: role.ID, ScopeIDs: scopes}}); err != nil {
+	if err := srv.store.SetUserRoleAssignments(u.ID, grants); err != nil {
 		t.Fatal(err)
 	}
 	return u, sessionCookie(t, srv, u.ID)

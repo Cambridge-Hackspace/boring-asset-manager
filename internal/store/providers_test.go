@@ -28,8 +28,8 @@ func testProvider(t *testing.T, st *Store, key string, rules ...ProviderRule) *P
 	return p
 }
 
-// assignmentsOf is a user's roles, each with its scopes.
-func assignmentsOf(t *testing.T, st *Store, userID string) map[string][]string {
+// userAssignmentsOf is a user's roles, each with its scopes.
+func userAssignmentsOf(t *testing.T, st *Store, userID string) map[string][]string {
 	t.Helper()
 	all, err := st.UserRoleAssignments()
 	if err != nil {
@@ -207,7 +207,7 @@ func TestProviderRolesLeaveHandGivenOnes(t *testing.T) {
 	if _, err := st.ApplyProviderRoles(u.ID, p.ID, wanted); err != nil {
 		t.Fatal(err)
 	}
-	if got := assignmentsOf(t, st, u.ID); !reflect.DeepEqual(got, map[string][]string{readers: {}, writers: {wood.ID}}) {
+	if got := userAssignmentsOf(t, st, u.ID); !reflect.DeepEqual(got, map[string][]string{readers: {}, writers: {wood.ID}}) {
 		t.Errorf("given: %v", got)
 	}
 	if grants, _ := st.RoleGrants(u.ID); !reflect.DeepEqual(grants, map[string]string{writers: p.ID}) {
@@ -226,7 +226,7 @@ func TestProviderRolesLeaveHandGivenOnes(t *testing.T) {
 	if _, err := st.ApplyProviderRoles(u.ID, other.ID, nil); err != nil {
 		t.Fatal(err)
 	}
-	if got := assignmentsOf(t, st, u.ID); len(got) != 2 {
+	if got := userAssignmentsOf(t, st, u.ID); len(got) != 2 {
 		t.Errorf("after another provider: %v", got)
 	}
 
@@ -234,7 +234,7 @@ func TestProviderRolesLeaveHandGivenOnes(t *testing.T) {
 	if _, err := st.ApplyProviderRoles(u.ID, p.ID, nil); err != nil {
 		t.Fatal(err)
 	}
-	if got := assignmentsOf(t, st, u.ID); !reflect.DeepEqual(got, map[string][]string{readers: {}}) {
+	if got := userAssignmentsOf(t, st, u.ID); !reflect.DeepEqual(got, map[string][]string{readers: {}}) {
 		t.Errorf("after the claim went: %v", got)
 	}
 
@@ -245,7 +245,7 @@ func TestProviderRolesLeaveHandGivenOnes(t *testing.T) {
 	if err := st.DeleteProvider(p.ID); err != nil {
 		t.Fatal(err)
 	}
-	if got := assignmentsOf(t, st, u.ID); len(got) != 2 {
+	if got := userAssignmentsOf(t, st, u.ID); len(got) != 2 {
 		t.Errorf("after deleting the provider: %v", got)
 	}
 	if grants, _ := st.RoleGrants(u.ID); len(grants) != 0 {
@@ -269,7 +269,7 @@ func TestProviderRolesKeepTheLastAdmin(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(kept, []string{"Keepers"}) {
 		t.Fatalf("kept %v, %v", kept, err)
 	}
-	if got := assignmentsOf(t, st, u.ID); len(got) != 1 {
+	if got := userAssignmentsOf(t, st, u.ID); len(got) != 1 {
 		t.Errorf("roles: %v", got)
 	}
 	events, _ := st.ListEvents(1)
@@ -285,7 +285,7 @@ func TestProviderRolesKeepTheLastAdmin(t *testing.T) {
 	if kept, err := st.ApplyProviderRoles(u.ID, p.ID, nil); err != nil || len(kept) != 0 {
 		t.Errorf("with another admin: %v, %v", kept, err)
 	}
-	if got := assignmentsOf(t, st, u.ID); len(got) != 0 {
+	if got := userAssignmentsOf(t, st, u.ID); len(got) != 0 {
 		t.Errorf("roles with another admin: %v", got)
 	}
 }

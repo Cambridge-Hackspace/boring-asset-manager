@@ -206,7 +206,7 @@ func adminTools() []tool {
 			Annotations: readOnly("List roles")}, "GET /api/v1/roles", users,
 			func(none) (request, error) { return request{path: "/api/v1/roles"}, nil },
 			func(_ none, out map[string]any) string { return fmt.Sprintf("%d roles.", count(out, "roles")) }),
-		define(&mcp.Tool{Name: "save_role", Description: "Make a role, or change one: its name, description, permissions (the whole list), or whether its holders must sign in with a second factor. The admin role cannot change.",
+		define(&mcp.Tool{Name: "save_role", Description: "Make a role, or change one: its name, description, permissions (the whole list), or whether its holders must sign in with a second factor. A role holds permissions; where it applies is chosen when it is given (set_user_roles narrows it to scopes), so scope:key is refused, except in the public role's. The admin role cannot change.",
 			Annotations: destroys("Save a role", true)}, []string{"POST /api/v1/roles", "PUT /api/v1/roles/{id}"}, users,
 			func(ctx context.Context, e *env, in roleIn) (reply[map[string]any], error) {
 				out := map[string]any{}

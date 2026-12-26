@@ -8,7 +8,6 @@ import (
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
-	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 )
 
 func assetNames(t *testing.T, srv *Server, cookie *http.Cookie, path string) []string {
@@ -53,9 +52,11 @@ func TestSearchingAssetsFindsWhatIsInAPlace(t *testing.T) {
 	}
 
 	// Someone who may not read the room does not find things by its name.
-	role, _ := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{"tools:" + rbac.PermAssetsRead}})
+	keeperRoles := grantsOf(t, st, "Tool keepers", "tools:"+rbac.PermAssetsRead)
 	keeperUser, _ := st.CreateNamedUser("keeper@hackspace.org", "Keeper", "UserSecret123!", true)
-	_ = st.SetUserRoles(keeperUser.ID, []string{role.ID})
+	if err := st.SetUserRoleAssignments(keeperUser.ID, keeperRoles); err != nil {
+		t.Fatal(err)
+	}
 	keeper := sessionCookie(t, srv, keeperUser.ID)
 	if got := assetNames(t, srv, cookie, "/api/v1/assets?search=locked"); len(got) != 4 {
 		t.Errorf("the admin searching for the room: %v", got)

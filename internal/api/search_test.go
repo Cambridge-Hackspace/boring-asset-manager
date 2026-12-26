@@ -9,7 +9,6 @@ import (
 
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
-	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 )
 
 // filamentShelf is three spools of filament with a diameter and a
@@ -119,9 +118,11 @@ func TestAQueryCannotSeeWhatIsHidden(t *testing.T) {
 	srv, _, _ := setupTestServer(t)
 	_, _ = filamentShelf(t, srv)
 	st := srv.store
-	role, _ := st.CreateRole(store.RoleInput{Name: "Shop", Permissions: []string{"shop:" + rbac.PermAssetsRead}})
+	shop := grantsOf(t, st, "Shop", "shop:"+rbac.PermAssetsRead)
 	user, _ := st.CreateNamedUser("keeper@hackspace.org", "Keeper", "UserSecret123!", true)
-	_ = st.SetUserRoles(user.ID, []string{role.ID})
+	if err := st.SetUserRoleAssignments(user.ID, shop); err != nil {
+		t.Fatal(err)
+	}
 	keeper := sessionCookie(t, srv, user.ID)
 	// The shelf is in a room the keeper may not see, so they can't find
 	// it, or tell that it is somewhere, by the room.

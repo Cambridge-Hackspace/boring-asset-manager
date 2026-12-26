@@ -267,7 +267,7 @@ var Tables = []Table{
 	// Identity providers' secrets are sealed with the configuration's key,
 	// as second factors are; those set in the configuration file have none.
 	{Name: "auth_providers", Kind: KindSettings, Since: 57, Key: []string{"id"},
-		Columns: []Column{{"id", Text}, {"provider_key", Text}, {"name", Text}, {"protocol", Text}, {"settings", JSON}, {"secrets", Text}, {"button_label", Text}, {"icon", Text}, {"enabled", Bool}, {"position", Int}, {"provision", Bool}, {"default_role_ids", JSON}, {"allowed_domains", JSON}, {"allowed_groups", JSON}, {"link_by_email", Bool}, {"trust_email", Bool}, {"from_config", Bool}, {"created_at", Time}, {"updated_at", Time}, {"mfa_amr", JSON}, {"mfa_acr", JSON}, {"mfa_fallback", Bool}, {"mfa_always_local", Bool}},
+		Columns: []Column{{"id", Text}, {"provider_key", Text}, {"name", Text}, {"protocol", Text}, {"settings", JSON}, {"secrets", Text}, {"button_label", Text}, {"icon", Text}, {"enabled", Bool}, {"position", Int}, {"provision", Bool}, {"default_role_ids", JSON}, {"allowed_domains", JSON}, {"allowed_groups", JSON}, {"link_by_email", Bool}, {"trust_email", Bool}, {"from_config", Bool}, {"created_at", Time}, {"updated_at", Time}, {"mfa_amr", JSON}, {"mfa_acr", JSON}, {"mfa_fallback", Bool}, {"mfa_always_local", Bool}, {"default_role_scopes", JSON}},
 		Secret:  []string{"secrets"},
 	},
 	{Name: "auth_provider_rules", Kind: KindSettings, Since: 57, Key: []string{"id"},

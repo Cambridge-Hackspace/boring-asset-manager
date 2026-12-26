@@ -45,6 +45,14 @@
   let enabled = $state(start?.enabled ?? true);
   let provision = $state(start?.provision ?? false);
   let defaultRoles = $state<string[]>([...(start?.default_role_ids ?? [])]);
+  // Each default role in every scope, or narrowed to some (#440).
+  let defaultScopes = $state<Record<string, string[]>>(
+    Object.fromEntries(Object.entries(start?.default_role_scopes ?? {}).map(([role, ids]) => [role, [...ids]])),
+  );
+  function toggleDefaultScope(role: string, scope: string, on: boolean) {
+    const now = defaultScopes[role] ?? [];
+    defaultScopes = { ...defaultScopes, [role]: on ? [...now, scope] : now.filter((s) => s !== scope) };
+  }
   let domains = $state((start?.allowed_domains ?? []).join(', '));
   let groups = $state((start?.allowed_groups ?? []).join(', '));
   let linkByEmail = $state(start?.link_by_email ?? false);
@@ -78,6 +86,9 @@
     const body = {
       key, name, protocol, settings, secrets: sentSecrets, button_label: buttonLabel, icon, enabled,
       position: start?.position ?? position, provision, default_role_ids: defaultRoles,
+      default_role_scopes: Object.fromEntries(
+        defaultRoles.filter((role) => (defaultScopes[role] ?? []).length).map((role) => [role, defaultScopes[role]!]),
+      ),
       allowed_domains: list(domains), allowed_groups: list(groups), link_by_email: linkByEmail, trust_email: trustEmail,
       mfa_amr: list(mfaAMR), mfa_acr: list(mfaACR), mfa_fallback: mfaFallback, mfa_always_local: mfaAlwaysLocal,
       rules: rules.map((r) => ({ claim: r.claim, value: r.value, role_id: r.role_id, scope_ids: r.scope_ids })),
@@ -198,6 +209,24 @@
         <legend class="text-sm">Roles a new account starts with</legend>
         {#each roles as r (r.id)}
           <label class="flex items-center gap-2 text-sm"><input type="checkbox" value={r.id} bind:group={defaultRoles} /> {r.name}</label>
+          {#if defaultRoles.includes(r.id) && scopes.length}
+            <fieldset class="mb-2 ml-6">
+              <legend class="text-xs text-zinc-600 dark:text-zinc-400">{r.name}: only in these scopes (none ticked: in every scope)</legend>
+              <div class="flex flex-wrap gap-x-4">
+                {#each scopes as sc (sc.id)}
+                  <label class="inline-flex items-center gap-1 text-sm">
+                    <input
+                      type="checkbox"
+                      aria-label="{r.name} in {sc.name}"
+                      checked={(defaultScopes[r.id] ?? []).includes(sc.id)}
+                      onchange={(e) => toggleDefaultScope(r.id, sc.id, e.currentTarget.checked)}
+                    />
+                    <span class="font-mono">{sc.name}</span>
+                  </label>
+                {/each}
+              </div>
+            </fieldset>
+          {/if}
         {/each}
         <p class="text-xs text-zinc-600 dark:text-zinc-400">With none, the account sees nothing until someone gives it a role.</p>
       </fieldset>

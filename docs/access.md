@@ -422,8 +422,9 @@ When someone signs in and no identity matches:
    fields naming them are already theirs. Only someone with no password and no identity is joined;
    an unverified email joins no one. They join with no roles but those the provider's rules give.
 2. **Otherwise, an account is made,** when that is on for the provider. It gets the email and name
-   the provider gives, no password, and the provider's default roles. With none, the account can
-   see nothing until someone gives it a role. Accounts can be limited to emails at given domains,
+   the provider gives, no password, and the provider's default roles, each in every scope or
+   narrowed to some, as any role given may be. With none, the account can see nothing until
+   someone gives it a role. Accounts can be limited to emails at given domains,
    or to members of given groups. The email must be verified.
 3. **Otherwise, signing in is refused,** and the sign-in page says why.
 
@@ -654,8 +655,11 @@ decide who reaches what. Moving categories under others changes their assets' sc
 
 ### Scoped permissions
 
-A role holds each permission either in every scope (`assets.write`) or in some
-(`tools:assets.write`, `default:assets.write`). Only the asset permissions are scopable:
+What someone can do is **their roles' permissions, each limited to the scopes the role is given
+in**. A role holds permissions; where it applies is said when it is given to someone, in every
+scope or narrowed to some (see [Narrowing a role](#narrowing-a-role-to-scopes)). A request holds
+each permission in every scope (`assets.write`) or in some (`tools:assets.write`,
+`default:assets.write`). Only the asset permissions are scopable:
 `assets.read`, `assets.scan`, `assets.hook`, `events.read`, `assets.track`, `assets.write`,
 `assets.delete`, `assets.report`, `assets.borrow`, `assets.lend`, `stock.record`, `purchases.read`,
 `assets.confirm`, `assets.verify` and `flows.run`, and `vendors.manage`, since vendors are in scopes as assets are (see
@@ -663,7 +667,13 @@ A role holds each permission either in every scope (`assets.write`) or in some
 comments are on (see [Comments](comments.md#who-sees-and-writes-them)).
 
 A permission in any one of an asset's scopes is enough. A permission held in every scope covers
-each scope, and a role given it both ways keeps the wider.
+each scope, and one given both ways keeps the wider.
+
+Until migration `091` a role could also hold a permission in some scopes only, and an assignment
+narrowed it again; the two intersected, so a role holding `kitchen:assets.write` given "in
+`tools`" granted nothing, and said so nowhere. The migration moved those scopes onto the
+assignments (see [Scopes moved onto assignments](#scopes-moved-onto-assignments)). Only the public
+role, which no one is given, still holds permissions in scopes.
 
 ### How checks work
 
@@ -693,13 +703,9 @@ scopes allow.
 Assigning a role to someone may narrow it to some scopes, as "Editor, in `tools`". That way a
 role need not be copied for each combination of scopes.
 
-Naming no scopes is the usual case, and works as it always has: the role applies in every scope
-its permissions name. Narrowed, a role grants:
+Naming no scopes is the usual case: the role applies in every scope. Narrowed, a role grants:
 
-- each scopable permission it holds in every scope (`assets.write`) in each scope the assignment
-  names (`tools:assets.write`);
-- each scopable permission it holds in some scopes (`kitchen:assets.write`) in the scopes both
-  name, and not at all if they share none;
+- each scopable permission it holds in each scope the assignment names (`tools:assets.write`);
 - none of its permissions that are not scopable (`users.manage`, `labels.print` and the rest). So
   "Admin, in `tools`" manages no one.
 
@@ -712,7 +718,32 @@ assignment, over the union of its scopes, or unrestricted if either is.
 `default` and `public` can be named like any other scope. The public role, held by everyone,
 cannot be narrowed (`400`).
 
-API tokens' roles are narrowed the same way (see [API tokens](#api-tokens)).
+API tokens' roles are narrowed the same way (see [API tokens](#api-tokens)), and so are incoming
+hooks', the roles sign-in providers' rules give, and providers' default roles.
+
+### Scopes moved onto assignments
+
+Migration `091` (#440) moved each permission a role held in some scopes only onto the
+assignments that give the role, and changed no one's access:
+
+- A role whose permissions held in some scopes all share one set of scopes keeps its name and ID
+  and holds them plainly; each assignment of it is narrowed to that set, or to the scopes the
+  set shares with the assignment's own. An assignment whose scopes shared none of them, and so
+  granted nothing, is taken away.
+- Any other role keeps the permissions it held everywhere, and a new role holds each set of
+  permissions held in the same scopes, named after it and them, as "Editor (kitchen)". Each holder
+  of the role is also given the new roles, narrowed as above. A part of a role a sign-in
+  provider's rule gave is marked as given by it too.
+- Users, API tokens and kiosks, incoming hooks, sign-in providers' rules and their default roles
+  are all moved.
+
+Before writing anything, the migration works out what every holder could do before and after,
+with the same narrowing requests use, and refuses to run if any holder would hold one permission
+more or less in any scope, naming them. Run again, it finds nothing to move.
+
+A provider set in the configuration file is set from it again at every start, so the migration
+cannot change it for good. When it changes one, it logs what to write in the configuration file:
+rules take `scopes`, and default roles take `default_role_scopes`.
 
 ### Effective access
 
@@ -827,8 +858,8 @@ Roles are listed with those made here first, by name regardless of case, then th
 hold it (`user_count`), and whether it is `protected`.
 
 - Role names are unique and up to 64 characters.
-- Permissions must be known keys, each alone or, if scopable, as `scope:key` naming an existing
-  scope.
+- Permissions must be known keys, each alone: where a role applies is said when it is given. A
+  `scope:key` is refused (`400`), except in the public role's, which no one is given.
 - Deleting a role takes it from everyone who holds it, tokens included.
 - Editing and deleting roles follow the anti-lockout rule.
 
@@ -968,7 +999,7 @@ turning the user back on brings no assistant back.
 | `GET` or `POST /api/v1/auth/providers/{key}/callback` | Anyone | The provider's answer. One posted without the sign-in's cookie, as from a SAML identity provider's site, is answered with a page that posts it again from here. |
 | `GET /auth/saml/{key}/metadata` | Anyone | BAM!'s SAML metadata for a SAML provider, enabled or not, as `application/samlmetadata+xml`. |
 | `GET /api/v1/auth/providers` | `settings.manage` | Every provider, with its rules and which secrets are set; the `protocols` and their fields; `local_passwords`; the roles and scopes rules can give; and `passkey_host`, base_url's host, with `passkeys_elsewhere`, how many passkeys were added at another. |
-| `POST /api/v1/auth/providers`, `PUT /api/v1/auth/providers/{id}` | `settings.manage` | Save a provider, given whole. A secret left blank keeps the one stored. With `renew_keys`, a SAML provider's key is made again. One from the configuration is refused with `409`. |
+| `POST /api/v1/auth/providers`, `PUT /api/v1/auth/providers/{id}` | `settings.manage` | Save a provider, given whole. A secret left blank keeps the one stored. `default_role_scopes` narrows default roles to scopes, as `{"<role id>": ["<scope id>", ...]}`. With `renew_keys`, a SAML provider's key is made again. One from the configuration is refused with `409`. |
 | `DELETE /api/v1/auth/providers/{id}` | `settings.manage` | Remove a provider, with the identities at it. |
 | `PUT /api/v1/auth/settings` | `settings.manage` | Turn passwords off or on, with `{"local_passwords": false}`. |
 | `PUT /api/v1/users/{id}/roles` | `users.manage` | Set a user's roles. |

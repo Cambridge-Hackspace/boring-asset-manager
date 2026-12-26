@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"strings"
 	"testing"
 
@@ -12,19 +13,80 @@ import (
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 )
 
-// holderOf is a user holding a role with these permissions, scoped ones
-// among them, signed in.
-func holderOf(t *testing.T, srv *Server, email string, perms ...string) *http.Cookie {
+// grantsOf makes the roles that give perms, and returns them as
+// assignments. A permission written scope:perm is held in that scope only:
+// since #440 a role holds permissions and its assignment says where, so the
+// permissions held in each set of scopes share a role narrowed to that set,
+// and those written plainly share one role given everywhere.
+func grantsOf(t *testing.T, st *store.Store, name string, perms ...string) []models.RoleAssignment {
 	t.Helper()
-	role, err := srv.store.CreateRole(store.RoleInput{Name: "Role of " + email, Permissions: perms})
+	scopes, err := st.ListScopes()
 	if err != nil {
 		t.Fatal(err)
 	}
+	idOf := map[string]string{}
+	for _, s := range scopes {
+		idOf[s.Name] = s.ID
+	}
+	var plain []string
+	where := map[string][]string{}
+	var order []string
+	for _, p := range perms {
+		scope, perm, ok := strings.Cut(p, ":")
+		if !ok {
+			plain = append(plain, p)
+			continue
+		}
+		if idOf[scope] == "" {
+			t.Fatalf("no scope %q for %s", scope, p)
+		}
+		if where[perm] == nil {
+			order = append(order, perm)
+		}
+		where[perm] = append(where[perm], scope)
+	}
+	sets := map[string][]string{}
+	var setOrder []string
+	for _, perm := range order {
+		sort.Strings(where[perm])
+		set := strings.Join(where[perm], ", ")
+		if sets[set] == nil {
+			setOrder = append(setOrder, set)
+		}
+		sets[set] = append(sets[set], perm)
+	}
+	var out []models.RoleAssignment
+	if len(plain) > 0 || len(sets) == 0 {
+		role, err := st.CreateRole(store.RoleInput{Name: name, Permissions: plain})
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, models.RoleAssignment{RoleID: role.ID})
+	}
+	for _, set := range setOrder {
+		role, err := st.CreateRole(store.RoleInput{Name: name + " (" + set + ")", Permissions: sets[set]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ids []string
+		for _, scope := range strings.Split(set, ", ") {
+			ids = append(ids, idOf[scope])
+		}
+		out = append(out, models.RoleAssignment{RoleID: role.ID, ScopeIDs: ids})
+	}
+	return out
+}
+
+// holderOf is a user holding these permissions, scoped ones among them
+// (see grantsOf), signed in.
+func holderOf(t *testing.T, srv *Server, email string, perms ...string) *http.Cookie {
+	t.Helper()
+	grants := grantsOf(t, srv.store, "Role of "+email, perms...)
 	u, err := srv.store.CreateNamedUser(email, "Someone", "UserSecret123!", true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := srv.store.AssignUserRole(u.ID, role.ID); err != nil {
+	if err := srv.store.SetUserRoleAssignments(u.ID, grants); err != nil {
 		t.Fatal(err)
 	}
 	return sessionCookie(t, srv, u.ID)

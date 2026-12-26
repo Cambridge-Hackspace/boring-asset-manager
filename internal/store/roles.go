@@ -311,6 +311,19 @@ func (in *RoleInput) normalize() error {
 	return nil
 }
 
+// refuseScopedKeys refuses a permission held in some scopes only: a role
+// holds permissions, and the scopes it applies in are its assignments'
+// (docs/access.md#narrowing-a-role-to-scopes, #440). Only the public role,
+// which no one is assigned, holds permissions in scopes.
+func refuseScopedKeys(perms []string) error {
+	for _, p := range perms {
+		if scope, key := rbac.SplitKey(p); scope != "" {
+			return fmt.Errorf("%w: %s holds %s in %s only; a role holds permissions, and is given in a scope instead", ErrInvalidRole, p, key, scope)
+		}
+	}
+	return nil
+}
+
 // GetRole returns a role with its permissions, or ErrRoleNotFound.
 func (s *Store) GetRole(id string) (*models.RoleWithPermissions, error) {
 	roles, err := s.ListRoles()
@@ -329,6 +342,9 @@ func (s *Store) GetRole(id string) (*models.RoleWithPermissions, error) {
 // in use fails as a unique violation.
 func (s *Store) CreateRole(in RoleInput) (*models.RoleWithPermissions, error) {
 	if err := in.normalize(); err != nil {
+		return nil, err
+	}
+	if err := refuseScopedKeys(in.Permissions); err != nil {
 		return nil, err
 	}
 	id := uuid.NewString()
@@ -367,6 +383,11 @@ func (s *Store) UpdateRole(id string, in RoleInput) (*models.RoleWithPermissions
 		name, err := s.editableRoleTx(tx, id)
 		if err != nil {
 			return err
+		}
+		if name != rbac.PublicRole {
+			if err := refuseScopedKeys(in.Permissions); err != nil {
+				return err
+			}
 		}
 		if name == rbac.PublicRole {
 			if in.Name != rbac.PublicRole {

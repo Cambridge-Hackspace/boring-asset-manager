@@ -17,14 +17,14 @@ import (
 // accessFixture is a small instance with two scopes, two roles and a holder
 // of each shape the effective-access answer has to get right.
 type accessFixture struct {
-	srv                       *Server
-	admin                     *http.Cookie
-	keepers, kitchen          *models.RoleWithPermissions
-	tools, kitchenScope       *models.Scope
-	whole, narrow, miss, both *models.User
-	inactive                  *models.User
-	token, personal, hook     string
-	personalSecret            string
+	srv                   *Server
+	admin                 *http.Cookie
+	keepers, kitchen      *models.RoleWithPermissions
+	tools, kitchenScope   *models.Scope
+	whole, narrow, both   *models.User
+	inactive              *models.User
+	token, personal, hook string
+	personalSecret        string
 }
 
 func newAccessFixture(t *testing.T) *accessFixture {
@@ -39,13 +39,13 @@ func newAccessFixture(t *testing.T) *accessFixture {
 	if f.kitchenScope, err = st.CreateScope("kitchen"); err != nil {
 		t.Fatal(err)
 	}
-	// Keepers hold three permissions everywhere, one of them unscopable;
-	// kitchen staff hold one in the kitchen only and one everywhere.
+	// Keepers hold three permissions, one of them unscopable; kitchen staff
+	// hold two. Where each applies is its assignment's (#440).
 	keepers, err := st.CreateRole(store.RoleInput{Name: "Keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermLabelsPrint}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	kitchen, err := st.CreateRole(store.RoleInput{Name: "Kitchen staff", Permissions: []string{"kitchen:" + rbac.PermAssetsWrite, rbac.PermStockRecord}})
+	kitchen, err := st.CreateRole(store.RoleInput{Name: "Kitchen staff", Permissions: []string{rbac.PermAssetsWrite, rbac.PermStockRecord}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,8 +64,7 @@ func newAccessFixture(t *testing.T) *accessFixture {
 	inTools := []string{f.tools.ID}
 	f.whole = user("whole@hackspace.org", models.RoleAssignment{RoleID: keepers.ID})
 	f.narrow = user("narrow@hackspace.org", models.RoleAssignment{RoleID: keepers.ID, ScopeIDs: inTools})
-	f.miss = user("miss@hackspace.org", models.RoleAssignment{RoleID: kitchen.ID, ScopeIDs: inTools})
-	f.both = user("both@hackspace.org", models.RoleAssignment{RoleID: keepers.ID, ScopeIDs: inTools}, models.RoleAssignment{RoleID: kitchen.ID})
+	f.both = user("both@hackspace.org", models.RoleAssignment{RoleID: keepers.ID, ScopeIDs: inTools}, models.RoleAssignment{RoleID: kitchen.ID, ScopeIDs: []string{f.kitchenScope.ID}})
 	f.inactive = user("gone@hackspace.org", models.RoleAssignment{RoleID: keepers.ID})
 	if err := st.UpdateUserStatus(f.inactive.ID, false); err != nil {
 		t.Fatal(err)
@@ -83,7 +82,7 @@ func newAccessFixture(t *testing.T) *accessFixture {
 	h, _, err := st.CreateIncomingHook(store.IncomingInput{Name: "Pantry sensor", Enabled: true, Auth: models.IncomingBearer,
 		Action: models.IncomingQuantity, RateLimit: store.MaxIncomingRate,
 		Settings: models.IncomingSettings{Asset: models.IncomingAsset{By: models.IncomingAssetFixed, AssetID: assetForHook(t, st)}},
-		Roles:    []models.RoleAssignment{{RoleID: kitchen.ID}}}, "")
+		Roles:    []models.RoleAssignment{{RoleID: kitchen.ID}, {RoleID: keepers.ID, ScopeIDs: []string{f.kitchenScope.ID}}}}, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,14 +178,16 @@ func TestAccessSaysWhatEachHolderHolds(t *testing.T) {
 		{"held everywhere", store.HolderUser, f.whole.ID, with(rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermLabelsPrint)},
 		// Narrowed to tools: tools only, and labels.print dropped.
 		{"narrowed", store.HolderUser, f.narrow.ID, with("tools:"+rbac.PermAssetsRead, "tools:"+rbac.PermAssetsWrite)},
-		// A kitchen-only permission narrowed to tools grants nothing.
-		{"scopes that do not meet", store.HolderUser, f.miss.ID, with("tools:" + rbac.PermStockRecord)},
-		// Narrowed keepers plus kitchen staff everywhere.
-		{"two roles", store.HolderUser, f.both.ID, with("kitchen:"+rbac.PermAssetsWrite, "tools:"+rbac.PermAssetsRead, "tools:"+rbac.PermAssetsWrite, rbac.PermStockRecord)},
+		// Keepers in tools plus kitchen staff in the kitchen: assets.write in
+		// both scopes. (A role held in some scopes, narrowed to others, so
+		// granting nothing, was a shape until #440 took scopes off roles.)
+		{"two roles", store.HolderUser, f.both.ID, with("kitchen:"+rbac.PermAssetsWrite, "kitchen:"+rbac.PermStockRecord, "tools:"+rbac.PermAssetsRead, "tools:"+rbac.PermAssetsWrite)},
 		{"a deactivated user", store.HolderUser, f.inactive.ID, nil},
 		{"an API token", store.HolderToken, f.token, with("kitchen:"+rbac.PermAssetsRead, "kitchen:"+rbac.PermAssetsWrite)},
 		{"a personal token", store.HolderToken, f.personal, with("tools:"+rbac.PermAssetsRead, "tools:"+rbac.PermAssetsWrite)},
-		{"an incoming hook", store.HolderHook, f.hook, with("kitchen:"+rbac.PermAssetsWrite, rbac.PermStockRecord)},
+		// Kitchen staff everywhere plus keepers in the kitchen: assets.write
+		// everywhere covers it in the kitchen, and labels.print is dropped.
+		{"an incoming hook", store.HolderHook, f.hook, with(rbac.PermAssetsWrite, rbac.PermStockRecord, "kitchen:"+rbac.PermAssetsRead)},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			a := f.access(t, c.kind, c.id)
@@ -203,7 +204,7 @@ func TestAccessSaysWhatEachHolderHolds(t *testing.T) {
 // caller, so for every person (and a personal token) the two must agree.
 func TestAccessAgreesWithWhatRequestsGet(t *testing.T) {
 	f := newAccessFixture(t)
-	for _, u := range []*models.User{f.whole, f.narrow, f.miss, f.both} {
+	for _, u := range []*models.User{f.whole, f.narrow, f.both} {
 		t.Run(u.Email, func(t *testing.T) {
 			got := keysOf(f.access(t, store.HolderUser, u.ID))
 			if want := mePermissions(t, f.srv, sessionCookie(t, f.srv, u.ID), ""); !slices.Equal(got, want) {

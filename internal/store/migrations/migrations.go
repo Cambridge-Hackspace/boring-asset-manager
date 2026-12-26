@@ -85,6 +85,7 @@ var codeMigrations = []codeMigration{
 	{33, "template_layering", layerTemplates},
 	{HooksVersion, "hooks", renameHooks},
 	{FormQuestionsVersion, "form_questions", upgradeFlows},
+	{ScopesOntoAssignmentsVersion, "scopes_onto_assignments", moveScopesOntoAssignments},
 }
 
 // layerTemplates puts each template's elements in the order they were drawn

@@ -292,23 +292,31 @@ test('scopes: a keeper of the tools edits the tools and nothing else', async ({ 
   await page.getByRole('button', { name: 'Save scopes' }).click();
   await expect(page.getByRole('status')).toHaveText('Scopes saved.');
 
-  // A role that reads everything but edits in the scope only.
+  // A role that edits, given in the scope only (#440), beside one that
+  // reads everywhere: the keeper reads everything and edits the tools.
   const name = unique('Keepers');
   await goTo(page, 'Roles');
   await page.getByRole('button', { name: 'New role' }).click();
   await page.getByLabel('Name', { exact: true }).fill(name);
+  await expect(page.getByText(/Where a role applies is chosen when it is given to someone/)).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Where: Edit assets' })).toHaveCount(0);
   await page.getByRole('checkbox', { name: /^Edit assets/ }).check();
-  await page.getByRole('combobox', { name: 'Where: Edit assets' }).selectOption('some');
-  await page.getByRole('checkbox', { name: `Edit assets in ${scope}` }).check();
   await page.getByRole('button', { name: 'Create role' }).click();
   await expect(page.getByRole('status')).toHaveText(`Created ${name}.`);
   const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) });
-  await expect(card).toContainText(`Read assets, Edit assets in ${scope}`);
+  await expect(card).toContainText('Read assets, Edit assets');
   const roles = (await api.call('GET', '/roles')).roles as { id: string; name: string }[];
+  const { role: readers } = await api.call('POST', '/roles', { name: unique('Readers'), description: '', permissions: ['assets.read'] });
+  const made = ((await api.call('GET', '/scopes')).scopes as { id: string; name: string }[]).find((s) => s.name === scope)!;
 
   const email = `${unique('keeper')}@hackspace.org`;
   const { user } = await api.call('POST', '/users', { email, name: 'Keeper', password: 'KeepPass123!' });
-  await api.call('PUT', `/users/${user.id}/roles`, { role_ids: [roles.find((r) => r.name === name)!.id] });
+  await api.call('PUT', `/users/${user.id}/roles`, {
+    roles: [
+      { role_id: roles.find((r) => r.name === name)!.id, scope_ids: [made.id] },
+      { role_id: readers.id, scope_ids: [] },
+    ],
+  });
 
   await page.context().clearCookies();
   await signIn(page, email, 'KeepPass123!');

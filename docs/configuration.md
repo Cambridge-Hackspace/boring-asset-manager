@@ -178,6 +178,7 @@ icon = ""                                 # optional
 disabled = false
 provision = true                          # make accounts on first sign-in
 default_roles = ["Members"]
+default_role_scopes = { "Members" = ["laser_cutting"] }  # optional: a default role narrowed to scopes
 allowed_domains = ["hackspace.org"]
 allowed_groups = []
 link_by_email = false

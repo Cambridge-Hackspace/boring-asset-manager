@@ -165,7 +165,7 @@ func TestFlowPermissionsAreGrantedByMigration(t *testing.T) {
 	}
 	curators, _ := st.CreateRole(RoleInput{Name: "Curators", Permissions: []string{rbac.PermCategoriesManage}})
 	writers, _ := st.CreateRole(RoleInput{Name: "Writers", Permissions: []string{rbac.PermAssetsWrite}})
-	keepers, _ := st.CreateRole(RoleInput{Name: "Keepers", Permissions: []string{"tools:" + rbac.PermAssetsWrite, rbac.PermAssetsRead}})
+	keepers := roleFromBefore(t, st, "Keepers", "tools:"+rbac.PermAssetsWrite, rbac.PermAssetsRead)
 	readers, _ := st.CreateRole(RoleInput{Name: "Readers", Permissions: []string{rbac.PermAssetsRead}})
 	for _, stmt := range []string{
 		"DELETE FROM permissions WHERE permission_key IN ('flows.manage', 'flows.run')",

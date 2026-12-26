@@ -229,8 +229,11 @@ func TestMigratingCarriesActionsOverToHooks(t *testing.T) {
 			t.Fatalf("%s: %v", q.sql, err)
 		}
 	}
+	// Up to the move of scopes onto assignments (#440), which takes r2's
+	// scoped grant off the role; TestScopesMoveOntoAssignments covers that.
+	upTo := migrations.ScopesOntoAssignmentsVersion - 1
 	for run := 0; run < 2; run++ {
-		if err := migrations.MigrateTo(st.DB, st.Dialect, 0); err != nil {
+		if err := migrations.MigrateTo(st.DB, st.Dialect, upTo); err != nil {
 			t.Fatal(err)
 		}
 		if run == 1 {
@@ -238,7 +241,7 @@ func TestMigratingCarriesActionsOverToHooks(t *testing.T) {
 			if _, err := st.Exec("DELETE FROM schema_migrations WHERE version = ?", migrations.HooksVersion); err != nil {
 				t.Fatal(err)
 			}
-			if err := migrations.MigrateTo(st.DB, st.Dialect, 0); err != nil {
+			if err := migrations.MigrateTo(st.DB, st.Dialect, upTo); err != nil {
 				t.Fatal(err)
 			}
 		}

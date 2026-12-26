@@ -136,12 +136,12 @@ func TestHooksInScopes(t *testing.T) {
 	}
 	drill, _ := st.CreateAsset("Drill", []string{toolsCat.ID}, nil, nil)
 	kettle, _ := st.CreateAsset("Kettle", []string{kitchen.ID}, nil, nil)
-	role, err := st.CreateRole(store.RoleInput{Name: "Tool keepers", Permissions: []string{rbac.PermAssetsRead, "tools:" + rbac.PermAssetsHook}})
-	if err != nil {
+	// assets.read everywhere, and assets.hook in tools only.
+	roles := grantsOf(t, st, "Tool keepers", rbac.PermAssetsRead, "tools:"+rbac.PermAssetsHook)
+	u, _ := st.CreateNamedUser("keeper@test.org", "Keeper", "UserSecret123!", true)
+	if err := st.SetUserRoleAssignments(u.ID, roles); err != nil {
 		t.Fatal(err)
 	}
-	u, _ := st.CreateNamedUser("keeper@test.org", "Keeper", "UserSecret123!", true)
-	_ = st.SetUserRoles(u.ID, []string{role.ID})
 	keeper := sessionCookie(t, srv, u.ID)
 	if rec := doJSON(t, srv, keeper, http.MethodPost, "/api/v1/assets/"+drill.Asset.ID+"/hooks/identify", ""); rec.Code != http.StatusCreated {
 		t.Errorf("in the tools scope: %d %s", rec.Code, rec.Body)

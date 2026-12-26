@@ -9,7 +9,6 @@ import (
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/fields"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/models"
 	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/rbac"
-	"github.com/Cambridge-Hackspace/boring-asset-manager/internal/store"
 )
 
 // spoolList is GET /api/v1/spool, decoded.
@@ -235,12 +234,11 @@ func TestSpoolPermissions(t *testing.T) {
 	secret, _ := st.CreateAsset("Secret", nil, nil, nil)
 
 	reader := userWithPermissions(t, srv, "reader@test.org", rbac.PermAssetsRead)
-	role, err := st.CreateRole(store.RoleInput{Name: "Workshop printers", Permissions: []string{"workshop:" + rbac.PermAssetsRead, rbac.PermLabelsPrint}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	// labels.print everywhere and assets.read in the workshop: two roles,
+	// one narrowed, since a narrowed role holds no labels.print.
+	roles := grantsOf(t, st, "Workshop printers", "workshop:"+rbac.PermAssetsRead, rbac.PermLabelsPrint)
 	printerUser, _ := st.CreateNamedUser("printer@test.org", "Printer", "UserSecret123!", true)
-	if err := st.SetUserRoles(printerUser.ID, []string{role.ID}); err != nil {
+	if err := st.SetUserRoleAssignments(printerUser.ID, roles); err != nil {
 		t.Fatal(err)
 	}
 	printer := sessionCookie(t, srv, printerUser.ID)

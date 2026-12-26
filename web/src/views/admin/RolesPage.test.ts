@@ -114,8 +114,10 @@ describe('RolesPage', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('would remove the last one');
   });
 
-  it('gives permissions in some scopes only, and manages scopes', async () => {
-    const keepers: Role = { id: 'keepers', name: 'Keepers', description: '', permissions: ['assets.read', 'tools:assets.write'], user_count: 0, requires_two_factor: false, protected: false, public: false };
+  it('gives an ordinary role permissions alone, and manages scopes', async () => {
+    // Where a role applies is chosen when it is given (#440): an ordinary
+    // role's form offers no scopes, and saves its permissions plainly.
+    const keepers: Role = { id: 'keepers', name: 'Keepers', description: '', permissions: ['assets.read', 'assets.write'], user_count: 0, requires_two_factor: false, protected: false, public: false };
     let scopes = [defaultScope, tools];
     const { sent } = fakeApi({
       'GET /roles': () => ({ roles: [keepers] }),
@@ -134,29 +136,15 @@ describe('RolesPage', () => {
     render(RolesPage, { params: {} });
 
     const card = (await screen.findByRole('heading', { name: 'Keepers' })).closest('li')!;
-    expect(card.textContent).toContain('Read assets, Edit assets in tools');
-
-    // Editing in the default scope as well as the tools.
     await fireEvent.click(within(card).getByRole('button', { name: 'Edit Keepers' }));
-    expect((screen.getByRole('combobox', { name: 'Where: Read assets' }) as HTMLSelectElement).value).toBe('all');
-    expect((screen.getByRole('combobox', { name: 'Where: Edit assets' }) as HTMLSelectElement).value).toBe('some');
-    expect((screen.getByRole('checkbox', { name: 'Edit assets in tools' }) as HTMLInputElement).checked).toBe(true);
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Edit assets in default' }));
-    // Unscoped permissions offer no choice.
+    expect(screen.getByText(/Where a role applies is chosen when it is given to someone/)).toBeTruthy();
+    for (const label of ['Read assets', 'Edit assets', 'Manage vendors']) {
+      expect(screen.queryByRole('combobox', { name: `Where: ${label}` })).toBeNull();
+    }
     await fireEvent.click(screen.getByRole('checkbox', { name: /Print labels/ }));
-    expect(screen.queryByRole('combobox', { name: 'Where: Print labels' })).toBeNull();
-    // Narrowing reading to some scopes keeps it chosen until one is ticked.
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Where: Read assets' }), { target: { value: 'some' } });
-    expect((screen.getByRole('checkbox', { name: /^Read assets — / }) as HTMLInputElement).checked).toBe(true);
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Read assets in tools' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
     await screen.findByText('Saved Keepers.');
-    expect((sent.find((r) => r.method === 'PUT')!.body as Role).permissions).toEqual([
-      'tools:assets.write',
-      'default:assets.write',
-      'labels.print',
-      'tools:assets.read',
-    ]);
+    expect((sent.find((r) => r.method === 'PUT')!.body as Role).permissions).toEqual(['assets.read', 'assets.write', 'labels.print']);
 
     // Scopes: the default cannot be changed; others are added, renamed and deleted.
     const defaultCard = screen.getByRole('heading', { name: 'default' }).closest('li')!;
@@ -179,32 +167,24 @@ describe('RolesPage', () => {
     await screen.findByText('Deleted the scope kitchen.');
   });
 
-  it('gives managing vendors in some scopes only, and counts the vendors on a scope', async () => {
+  it('counts the vendors on a scope', async () => {
     const keepers: Role = { id: 'keepers', name: 'Keepers', description: '', permissions: ['assets.read'], user_count: 0, requires_two_factor: false, protected: false, public: false };
-    const { sent } = fakeApi({
+    fakeApi({
       'GET /roles': () => ({ roles: [keepers] }),
       'GET /scopes': () => ({ scopes: [defaultScope, { ...tools, vendor_count: 2 }] }),
-      'PUT /roles/keepers': (body) => ({ role: { ...keepers, ...(body as object) } }),
     });
     render(RolesPage, { params: {} });
-    const card = (await screen.findByRole('heading', { name: 'Keepers' })).closest('li')!;
+    await screen.findByRole('heading', { name: 'Keepers' });
     expect(screen.getByRole('heading', { name: 'tools' }).closest('li')!.textContent).toContain('On 1 category and 2 vendors; used by 1 role.');
-
-    await fireEvent.click(within(card).getByRole('button', { name: 'Edit Keepers' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: /^Manage vendors — / }));
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Where: Manage vendors' }), { target: { value: 'some' } });
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Manage vendors in tools' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
-    await screen.findByText('Saved Keepers.');
-    expect((sent.find((r) => r.method === 'PUT')!.body as Role).permissions).toEqual(['assets.read', 'tools:vendors.manage']);
   });
 
   it('lets the public role only look, under its own name', async () => {
     const publicRole: Role = { id: 'p', name: 'public', description: 'Everyone, signed in or not', permissions: ['public:assets.read'], user_count: 0, requires_two_factor: false, protected: false, public: true };
     const publicScope: Scope = { ...tools, id: 'ps', name: 'public', reserved: true, category_count: 2, role_count: 1 };
-    fakeApi({
+    const { sent } = fakeApi({
       'GET /roles': () => ({ roles: [publicRole] }),
-      'GET /scopes': () => ({ scopes: [defaultScope, publicScope] }),
+      'GET /scopes': () => ({ scopes: [defaultScope, publicScope, tools] }),
+      'PUT /roles/p': (body) => ({ role: { ...publicRole, ...(body as object) } }),
     });
     render(RolesPage, { params: {} });
     // The role, then the scope of the same name.
@@ -218,6 +198,13 @@ describe('RolesPage', () => {
     const offered = screen.getAllByRole('checkbox', { name: / — / });
     // Looking, scanning and seeing prices, nothing else.
     expect(offered.map((c) => c.parentElement!.textContent!.trim().split(' — ')[0])).toEqual(['Read assets', 'Scan codes', 'See prices']);
+    // The one role whose permissions say where: no one is given it.
+    expect((screen.getByRole('combobox', { name: 'Where: Read assets' }) as HTMLSelectElement).value).toBe('some');
+    expect((screen.getByRole('checkbox', { name: 'Read assets in public' }) as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Read assets in tools' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Save role' }));
+    await screen.findByText('Saved public.');
+    expect((sent.find((r) => r.method === 'PUT')!.body as Role).permissions).toEqual(['public:assets.read', 'tools:assets.read']);
 
     const scopeCard = screen.getAllByRole('heading', { name: 'public' })[1]!.closest('li')!;
     expect(scopeCard.textContent).toContain('make their assets public. On 2 categories.');
