@@ -67,7 +67,7 @@
   let applied = $state({ search: router.query.get('search') ?? '', categoryId: router.query.get('category') ?? '' });
   // The filters the list shows, which adding them all to the print queue follows.
   let shownFilter = $state<Record<string, string>>({});
-  const canSpool = session.can('labels.print');
+  const canSpool = session.canEverywhere('labels.print');
   // Each result offers its configured page, its scan page, beside its own.
   const canScan = session.can('assets.scan');
 

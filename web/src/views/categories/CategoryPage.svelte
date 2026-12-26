@@ -31,7 +31,10 @@
   // The app remounts the page when the path changes, so these never change.
   const id = untrack(() => params.id ?? '');
   const isNew = !id;
-  const canManage = $derived(session.can('categories.manage'));
+  // Whether this category may be changed here, as the server says (#442): an area's
+  // admin manages its own categories only. A new one is checked where it is put.
+  let serverCanManage = $state<boolean | null>(null);
+  const canManage = $derived(isNew ? session.can('categories.manage') : !!serverCanManage);
 
   let categories = $state<Category[]>([]);
   let effective = $state<EffectiveField[]>([]);
@@ -71,7 +74,8 @@
       : [],
   );
   const templateName = (tid: string) => labelTemplates.find((t) => t.id === tid)?.name ?? 'A deleted template';
-  const canSpool = $derived(session.can('labels.print'));
+  // The print queue is every area's, so it takes printing labels everywhere (#442).
+  const canSpool = $derived(session.canEverywhere('labels.print'));
   // Vendors (docs/vendors.md): those it is bought from, in order of
   // preference, as the running-low list offers them.
   let vendors = $state<Vendor[]>([]);
@@ -233,8 +237,9 @@
         assetCount = await request<{ assets: unknown[] }>('GET', `/assets?category_id=${encodeURIComponent(id)}`)
           .then((r) => (r.assets ?? []).length)
           .catch(() => null);
-        const level = await request<{ active_count: number; total?: number; link_warnings?: LinkWarning[] }>('GET', `/categories/${encodeURIComponent(id)}`);
+        const level = await request<{ active_count: number; total?: number; link_warnings?: LinkWarning[]; can_manage?: boolean }>('GET', `/categories/${encodeURIComponent(id)}`);
         activeCount = level.active_count;
+        serverCanManage = level.can_manage ?? session.canEverywhere('categories.manage');
         total = level.total ?? null;
         linkWarnings = level.link_warnings ?? [];
         impliesList = [...(c.implies ?? [])];
@@ -819,7 +824,7 @@
 
   {#if !isSystem}
     <div class="mt-6" id="tab-icon" hidden={tab !== 'icon'}>
-      <CategoryIconSection {category} {categories} bind:unsaved={iconUnsaved} />
+      <CategoryIconSection {category} {categories} {canManage} bind:unsaved={iconUnsaved} />
     </div>
   {/if}
 

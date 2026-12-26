@@ -225,3 +225,54 @@ func closeAll(rows *sql.Rows) error {
 	}
 	return rows.Err()
 }
+
+// TemplateReach says what a label template is used by: the categories that
+// name it, and whether anything every area shares does (a display shows it,
+// or a flow prints with it), for deciding who may change it (#442).
+func (s *Store) TemplateReach(id string) (categories []string, shared bool, err error) {
+	rows, err := s.Query("SELECT category_id FROM category_label_templates WHERE template_id = ?", id)
+	if err != nil {
+		return nil, false, fmt.Errorf("reading the categories that use the template: %w", err)
+	}
+	for rows.Next() {
+		var c string
+		if err := rows.Scan(&c); err != nil {
+			rows.Close()
+			return nil, false, err
+		}
+		categories = append(categories, c)
+	}
+	if err := closeAll(rows); err != nil {
+		return nil, false, err
+	}
+	var n int
+	if err := s.QueryRow("SELECT COUNT(*) FROM displays WHERE template_id = ?", id).Scan(&n); err != nil {
+		return nil, false, fmt.Errorf("reading the displays that show the template: %w", err)
+	}
+	if n > 0 {
+		return categories, true, nil
+	}
+	if err := s.QueryRow("SELECT COUNT(*) FROM flows WHERE definition LIKE ?", "%\""+id+"\"%").Scan(&n); err != nil {
+		return nil, false, fmt.Errorf("reading the flows that print with the template: %w", err)
+	}
+	return categories, n > 0, nil
+}
+
+// CategoriesUsingScanTemplate lists the categories a scan template is set
+// on, for deciding who may change it (#442).
+func (s *Store) CategoriesUsingScanTemplate(id string) ([]string, error) {
+	rows, err := s.Query("SELECT id FROM categories WHERE scan_template_id = ?", id)
+	if err != nil {
+		return nil, fmt.Errorf("reading the categories using the scan template: %w", err)
+	}
+	var out []string
+	for rows.Next() {
+		var c string
+		if err := rows.Scan(&c); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, closeAll(rows)
+}

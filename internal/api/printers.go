@@ -305,6 +305,9 @@ func (s *Server) preparePrint(w http.ResponseWriter, r *http.Request, printerID 
 	} else if !checkAssetIDs(w, req.AssetIDs) {
 		return nil, false
 	}
+	if !s.mayPrint(w, r, req) {
+		return nil, false
+	}
 	if total := max(len(req.AssetIDs), 1) * req.Copies; total > MaxExportAssets {
 		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("a print job is limited to %d labels (asked for %d)", MaxExportAssets, total))
 		return nil, false

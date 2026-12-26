@@ -89,7 +89,7 @@
   let tagListening = $state<AbortController | null>(null);
   const canReadTags = nfcAvailable();
   // New assets' labels join the print queue (docs/printing.md), as each person last chose.
-  const canSpool = isNew && session.can('labels.print');
+  const canSpool = isNew && session.canEverywhere('labels.print');
   // Where its categories use review states (docs/review.md), it is a draft
   // unless whoever adds it may confirm it and chooses to.
   let confirmIt = $state(false);

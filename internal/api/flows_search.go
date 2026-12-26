@@ -63,7 +63,7 @@ func (s *Server) handleFlowSearch(w http.ResponseWriter, r *http.Request) {
 			writeServerError(w, err, "read the flow")
 			return
 		}
-		if !may && !HasPermission(r.Context(), rbac.PermFlowsManage) {
+		if !may && !HoldsEverywhere(r.Context(), rbac.PermFlowsManage) {
 			writeJSONError(w, http.StatusNotFound, "Flow not found")
 			return
 		}

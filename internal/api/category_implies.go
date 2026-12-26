@@ -174,6 +174,24 @@ func (s *Server) handleSetCategoryLinks(w http.ResponseWriter, r *http.Request) 
 		writeJSONError(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
+	// A link changes what each category it joins counts, so the request
+	// must manage each (#442).
+	for _, list := range []*[]string{req.Implies, req.IncludedBy} {
+		if list == nil {
+			continue
+		}
+		for _, other := range *list {
+			ok, err := s.mayOnCategory(r, rbac.PermCategoriesManage, other)
+			if err != nil {
+				writeServerError(w, err, "check the categories")
+				return
+			}
+			if !ok {
+				writeJSONError(w, http.StatusForbidden, "You may not link to a category outside the scopes you manage categories in")
+				return
+			}
+		}
+	}
 	cat, err := s.actingStore(r).SetCategoryLinks(r.PathValue("id"), store.CategoryLinks{Implies: req.Implies, IncludedBy: req.IncludedBy})
 	switch {
 	// The category itself; one named in the lists comes wrapped, and is the

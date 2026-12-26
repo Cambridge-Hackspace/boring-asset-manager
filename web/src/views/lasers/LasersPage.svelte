@@ -57,7 +57,7 @@
   let preview = $state('');
   let busy = $state(false);
 
-  const canPrint = $derived(session.can('labels.print'));
+  const canPrint = $derived(session.canEverywhere('labels.print'));
   const canRun = $derived(session.can('lasers.run'));
   const canManage = $derived(session.can('settings.manage'));
   const laser = $derived(lasers.find((l) => l.printer.id === printerID));

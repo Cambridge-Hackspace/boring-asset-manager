@@ -418,14 +418,14 @@
             <dt class="text-zinc-600 dark:text-zinc-400">Scan page</dt>
             <dd>
               <a class="inline-flex min-h-11 items-center underline" href="/scan/{encodeURIComponent(asset.asset.id)}">What scanning it shows</a>
-              {#if !archived && session.can('labels.print')}<div class="mt-1"><WriteTag assetId={asset.asset.id} /></div>{/if}
+              {#if !archived && session.canOn(asset.scopes, 'labels.print')}<div class="mt-1"><WriteTag assetId={asset.asset.id} /></div>{/if}
               {#if asset.scan_template?.conflict}
                 <span class="block"><ConflictMark /> Its template was chosen by a tie between categories as close to it as each other.
                 <a class="underline" href="/categories">Name a template on one of them</a> to settle it.</span>
               {/if}
             </dd>
           {/if}
-          {#if asset.label_template?.conflict && session.can('labels.print')}
+          {#if asset.label_template?.conflict && session.canOn(asset.scopes, 'labels.print')}
             <dt class="text-zinc-600 dark:text-zinc-400">Label template</dt>
             <dd>
               <ConflictMark label="Label template chosen by a tie between categories" /> Chosen by a tie between categories as close to it as

@@ -177,7 +177,7 @@
       <PoolsSection pools={scan.asset.pools} hereId={scan.asset.id} linked={!!session.user} />
     </section>
   {/if}
-  {#if session.can('labels.print')}
+  {#if session.canEverywhere('labels.print')}
     {@const assetId = scan.asset.id}
     <p class="mt-4"><AddToSpool what={() => ({ asset_ids: [assetId] })} label="Add its label to the print queue" /></p>
     <div class="mt-4"><WriteTag {assetId} /></div>

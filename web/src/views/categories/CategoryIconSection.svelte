@@ -30,9 +30,11 @@
     categories: Category[];
     /** Whether the source in the editor differs from what is saved. */
     unsaved?: boolean;
+    /** Whether this category may be changed here (#442); its page asks the server. */
+    canManage?: boolean;
   }
 
-  let { category, categories, unsaved = $bindable(false) }: Props = $props();
+  let { category, categories, unsaved = $bindable(false), canManage = false }: Props = $props();
 
   const id = $derived(category.id);
   let loading = $state(true);
@@ -70,7 +72,7 @@
   const own = $derived(icons.find((i) => i.category_id === id && renditionOf(i) === rendition) ?? null);
   const screenOwn = $derived(icons.find((i) => i.category_id === id && renditionOf(i) === 'screen') ?? null);
   const savedText = $derived(own?.draft ?? own?.source ?? '');
-  const canEdit = $derived(session.can('categories.manage') && available);
+  const canEdit = $derived(canManage && available);
   const shown = $derived(shownIcon(categories, icons, id, rendition));
   const parentShown = $derived(category.parent_id ? shownIcon(categories, icons, category.parent_id, rendition) : null);
   const nameOf = (catId: string) => categories.find((c) => c.id === catId)?.name ?? 'another category';

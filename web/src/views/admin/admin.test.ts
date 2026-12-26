@@ -383,7 +383,7 @@ describe('UsersPage', () => {
       'GET /roles': () => ({
         roles: [
           { id: 'viewer', name: 'viewer', description: '', permissions: ['assets.read'] },
-          { id: 'editor', name: 'editor', description: '', permissions: ['assets.write', 'labels.print'] },
+          { id: 'editor', name: 'editor', description: '', permissions: ['assets.write', 'settings.manage'] },
         ],
       }),
       'GET /scopes': () => ({ scopes: [{ id: 's-tools', name: 'tools' }, { id: 's-kitchen', name: 'kitchen' }] }),
@@ -403,7 +403,7 @@ describe('UsersPage', () => {
     const editorScopes = within(bo).getAllByRole('group', { name: 'Only in these scopes' })[1]!;
     expect(editorScopes.textContent).toContain('None ticked: in every scope');
     await fireEvent.click(within(editorScopes).getByRole('checkbox', { name: 'kitchen' }));
-    expect(editorScopes.textContent).toContain('Leaves out: Print labels.');
+    expect(editorScopes.textContent).toContain('Leaves out: Manage settings.');
 
     await fireEvent.click(within(bo).getByRole('button', { name: 'Save roles' }));
     await vi.waitFor(() => expect(sent.some((r) => r.path === '/users/u2/roles')).toBe(true));

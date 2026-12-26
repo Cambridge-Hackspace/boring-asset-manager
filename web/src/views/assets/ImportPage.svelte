@@ -22,7 +22,7 @@
   let dragging = $state(false);
   const userId = $derived(session.user?.id ?? '');
   // New assets' labels join the print queue (docs/printing.md), as each person last chose.
-  const canSpool = session.can('labels.print');
+  const canSpool = session.canEverywhere('labels.print');
   let queueLabels = $state(canSpool && queueNewLabels(session.user?.id ?? ''));
   let spooled = $state('');
 

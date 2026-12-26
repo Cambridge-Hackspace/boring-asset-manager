@@ -205,6 +205,15 @@ var scopable = map[string]bool{
 	PermPurchasesRead:    true,
 	PermAssetsConfirm:    true,
 	PermAssetsVerify:     true,
+	// What an area's admin does in its area (#442): each endpoint checks the
+	// thing it acts on, and what every area shares stays for those who hold
+	// the permission everywhere.
+	PermLabelsPrint:      true,
+	PermCategoriesManage: true,
+	PermTemplatesManage:  true,
+	PermFlowsManage:      true,
+	PermReportsManage:    true,
+	PermSearchesShare:    true,
 }
 
 // Scopable reports whether perm may be held in some scopes only.

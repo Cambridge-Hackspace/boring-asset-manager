@@ -43,7 +43,7 @@ func (s *Server) flowFor(w http.ResponseWriter, r *http.Request) (*models.Flow, 
 		writeServerError(w, err, "read the flow")
 		return nil, false
 	}
-	if HasPermission(r.Context(), rbac.PermFlowsManage) {
+	if HoldsEverywhere(r.Context(), rbac.PermFlowsManage) {
 		return f, true
 	}
 	may, err := s.mayRun(r, f)
@@ -100,7 +100,7 @@ func (s *Server) handleListFlows(w http.ResponseWriter, r *http.Request) {
 		writeServerError(w, err, "list flows")
 		return
 	}
-	if HasPermission(r.Context(), rbac.PermFlowsManage) {
+	if HoldsEverywhere(r.Context(), rbac.PermFlowsManage) {
 		writeJSON(w, http.StatusOK, map[string]any{"flows": all, "overdue": overdue})
 		return
 	}
@@ -196,6 +196,20 @@ func (s *Server) handleSaveFlow(w http.ResponseWriter, r *http.Request) {
 		}
 		existing = f
 	}
+	// An area's admin manages the flows over its categories alone, as they
+	// are and as they would be (#442).
+	for _, d := range []*flows.Definition{&req.Definition, definitionOf(existing)} {
+		if d == nil {
+			continue
+		}
+		if ok, err := s.mayManageFlow(r, d); err != nil {
+			writeServerError(w, err, "check the flow's categories")
+			return
+		} else if !ok {
+			writeJSONError(w, http.StatusForbidden, "You may manage only flows whose every category is in the scopes you manage flows in")
+			return
+		}
+	}
 	if req.Definition.Version == 1 {
 		// Read as version 2, the rest would say only what this does.
 		writeJSON(w, http.StatusBadRequest, FlowProblems{Error: "The flow cannot be saved: " + flows.V1Refused, Problems: []flows.Problem{{Message: flows.V1Refused}}})
@@ -279,6 +293,15 @@ func (s *Server) handleSaveFlow(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleDeleteFlow(w http.ResponseWriter, r *http.Request) {
 	f, err := s.store.GetFlow(r.PathValue("slug"))
 	if err == nil {
+		ok, perr := s.mayManageFlow(r, &f.Definition)
+		if perr != nil {
+			writeServerError(w, perr, "check the flow's categories")
+			return
+		}
+		if !ok {
+			writeJSONError(w, http.StatusForbidden, "You may manage only flows whose every category is in the scopes you manage flows in")
+			return
+		}
 		err = s.store.DeleteFlow(f.ID)
 	}
 	switch {

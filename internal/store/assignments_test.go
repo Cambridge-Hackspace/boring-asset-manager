@@ -39,7 +39,7 @@ func TestNarrowedAssignments(t *testing.T) {
 	// Before #440 a role could also hold a permission in some scopes only,
 	// and narrowing it met those scopes with the assignment's. Roles hold
 	// permissions only now, so what is left to test is the assignment's.
-	editor, err := st.CreateRole(RoleInput{Name: "Editor", Permissions: []string{"assets.read", "assets.write", "labels.print"}})
+	editor, err := st.CreateRole(RoleInput{Name: "Editor", Permissions: []string{"assets.read", "assets.write", "settings.manage"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,11 +67,11 @@ func TestNarrowedAssignments(t *testing.T) {
 	if err := set(models.RoleAssignment{RoleID: editor.ID}); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := permsOf(), []string{"assets.read", "assets.write", "labels.print"}; !reflect.DeepEqual(got, want) {
+	if got, want := permsOf(), []string{"assets.read", "assets.write", "settings.manage"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("unrestricted: %v, want %v", got, want)
 	}
 
-	// Narrowed to tools: what it holds, in tools; and labels.print, which
+	// Narrowed to tools: what it holds, in tools; and settings.manage, which
 	// cannot be held in a scope, not at all.
 	if err := set(models.RoleAssignment{RoleID: editor.ID, ScopeIDs: []string{tools.ID}}); err != nil {
 		t.Fatal(err)
@@ -103,7 +103,7 @@ func TestNarrowedAssignments(t *testing.T) {
 		models.RoleAssignment{RoleID: reader.ID, ScopeIDs: []string{kitchen.ID}}); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := permsOf(), []string{"assets.read", "assets.write", "kitchen:assets.read", "labels.print"}; !reflect.DeepEqual(got, want) {
+	if got, want := permsOf(), []string{"assets.read", "assets.write", "kitchen:assets.read", "settings.manage"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("unrestricted beside narrowed: %v, want %v", got, want)
 	}
 
@@ -200,7 +200,14 @@ func TestNarrowedAdminAndAntiLockout(t *testing.T) {
 	if !rbac.Allows(perms, rbac.PermAssetsDelete, []string{"tools"}) || rbac.Allows(perms, rbac.PermAssetsRead, []string{rbac.DefaultScope}) {
 		t.Errorf("admin in tools: %v", keysOf(perms))
 	}
-	for _, p := range []string{rbac.PermUsersManage, rbac.PermSettingsManage, rbac.PermLabelsPrint} {
+	// Since #442 an admin of an area prints its labels and manages its
+	// categories; what every area shares stays out of reach.
+	for _, p := range []string{rbac.PermLabelsPrint, rbac.PermCategoriesManage} {
+		if !rbac.Allows(perms, p, []string{"tools"}) || rbac.Allows(perms, p, []string{rbac.DefaultScope}) {
+			t.Errorf("admin in tools: %s in tools %v, elsewhere %v", p, rbac.Allows(perms, p, []string{"tools"}), rbac.Allows(perms, p, []string{rbac.DefaultScope}))
+		}
+	}
+	for _, p := range []string{rbac.PermUsersManage, rbac.PermSettingsManage, rbac.PermIconsManage} {
 		if rbac.HasPermission(perms, p) {
 			t.Errorf("admin in tools holds %s", p)
 		}
@@ -227,7 +234,7 @@ func TestNarrowedTokens(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reader, err := st.CreateRole(RoleInput{Name: "Reader", Permissions: []string{"assets.read", "labels.print"}})
+	reader, err := st.CreateRole(RoleInput{Name: "Reader", Permissions: []string{"assets.read", "settings.manage"}})
 	if err != nil {
 		t.Fatal(err)
 	}

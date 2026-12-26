@@ -85,9 +85,10 @@ func TestAccessWarningsCatchTheSpacesThreeAdmins(t *testing.T) {
 		t.Fatalf("warnings %v, want %v", keys, want)
 	}
 	// The member role, held everywhere, outranks abby's admin in fiber arts
-	// for what both give.
+	// for what both give, label printing among them since it can be given in
+	// a scope (#442).
 	o := got["outranked abby fiber_arts"]
-	if !slices.Equal(o.By, []string{"member"}) || !slices.Equal(o.Permissions, []string{rbac.PermAssetsRead, rbac.PermAssetsWrite}) {
+	if !slices.Equal(o.By, []string{"member"}) || !slices.Equal(o.Permissions, []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermLabelsPrint}) {
 		t.Errorf("outranked: %+v", o)
 	}
 	if !strings.Contains(o.Message, "member already gives") || !strings.Contains(o.Message, "Narrow member too") {
@@ -95,7 +96,7 @@ func TestAccessWarningsCatchTheSpacesThreeAdmins(t *testing.T) {
 	}
 	// What narrowing drops, named: labels and categories among them.
 	d := got["dropped ash printing"]
-	for _, p := range []string{rbac.PermLabelsPrint, rbac.PermCategoriesManage, rbac.PermUsersManage} {
+	for _, p := range []string{rbac.PermSettingsManage, rbac.PermUsersManage, rbac.PermIconsManage} {
 		if !slices.Contains(d.Permissions, p) {
 			t.Errorf("dropped does not name %s: %v", p, d.Permissions)
 		}

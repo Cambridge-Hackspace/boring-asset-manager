@@ -39,7 +39,7 @@
   let testWarnings = $state<string[]>([]);
 
   const canManage = $derived(session.can('settings.manage'));
-  const canPrint = $derived(session.can('labels.print'));
+  const canPrint = $derived(session.canEverywhere('labels.print'));
 
   async function load() {
     try {

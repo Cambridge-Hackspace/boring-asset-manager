@@ -336,7 +336,7 @@ test('users: a role given in one scope only acts there, and allows nothing else'
   const { asset: tool } = await api.call('POST', '/assets', { name: unique('Vise'), category_ids: [category.id] });
   const { asset: other } = await api.call('POST', '/assets', { name: unique('Mug') });
   const editors = unique('Editors');
-  await api.call('POST', '/roles', { name: editors, permissions: ['assets.read', 'assets.write', 'labels.print'] });
+  await api.call('POST', '/roles', { name: editors, permissions: ['assets.read', 'assets.write', 'terms.manage'] }); // terms.manage stays whole-site; labels.print is scopable since #442
   const readers = unique('Readers');
   await api.call('POST', '/roles', { name: readers, permissions: ['assets.read'] });
   const email = `${unique('cy')}@hackspace.org`;
@@ -350,7 +350,7 @@ test('users: a role given in one scope only acts there, and allows nothing else'
   const where = row.getByRole('group', { name: 'Only in these scopes' }).first();
   await expect(where).toContainText('None ticked: in every scope');
   await where.getByRole('checkbox', { name: scope }).check();
-  await expect(where).toContainText('Leaves out: Print labels.');
+  await expect(where).toContainText('Leaves out: Manage search terms.');
   const results = await new AxeBuilder({ page }).include('table').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   await row.getByRole('button', { name: 'Save roles' }).click();

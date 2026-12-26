@@ -3,6 +3,8 @@ package rbac
 import (
 	"errors"
 	"reflect"
+	"slices"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -92,7 +94,7 @@ func TestScopedPermissions(t *testing.T) {
 // TestNarrow is the intersection table of #118: a role's permission in every
 // scope, or in some, against the scopes an assignment names.
 func TestNarrow(t *testing.T) {
-	role := []string{PermAssetsRead, "tools:" + PermAssetsWrite, "kitchen:" + PermAssetsWrite, PermUsersManage, PermLabelsPrint}
+	role := []string{PermAssetsRead, "tools:" + PermAssetsWrite, "kitchen:" + PermAssetsWrite, PermUsersManage, PermSettingsManage}
 	cases := []struct {
 		name   string
 		scopes []string
@@ -101,13 +103,13 @@ func TestNarrow(t *testing.T) {
 	}{
 		{"unrestricted", nil, role, nil},
 		{"every scope × one", []string{"tools"},
-			[]string{"tools:" + PermAssetsRead, "tools:" + PermAssetsWrite}, []string{PermLabelsPrint, PermUsersManage}},
+			[]string{"tools:" + PermAssetsRead, "tools:" + PermAssetsWrite}, []string{PermSettingsManage, PermUsersManage}},
 		{"some scopes × overlapping", []string{"tools", "workshop"},
-			[]string{"tools:" + PermAssetsRead, "tools:" + PermAssetsWrite, "workshop:" + PermAssetsRead}, []string{PermLabelsPrint, PermUsersManage}},
+			[]string{"tools:" + PermAssetsRead, "tools:" + PermAssetsWrite, "workshop:" + PermAssetsRead}, []string{PermSettingsManage, PermUsersManage}},
 		{"some scopes × disjoint", []string{"workshop"},
-			[]string{"workshop:" + PermAssetsRead}, []string{PermAssetsWrite, PermLabelsPrint, PermUsersManage}},
+			[]string{"workshop:" + PermAssetsRead}, []string{PermAssetsWrite, PermSettingsManage, PermUsersManage}},
 		{"the reserved scopes", []string{DefaultScope, PublicScope},
-			[]string{DefaultScope + ":" + PermAssetsRead, PublicScope + ":" + PermAssetsRead}, []string{PermAssetsWrite, PermLabelsPrint, PermUsersManage}},
+			[]string{DefaultScope + ":" + PermAssetsRead, PublicScope + ":" + PermAssetsRead}, []string{PermAssetsWrite, PermSettingsManage, PermUsersManage}},
 	}
 	for _, c := range cases {
 		if got := Narrow(role, c.scopes); !reflect.DeepEqual(got, c.want) {
@@ -145,5 +147,23 @@ func TestScopeNames(t *testing.T) {
 		if ValidScopeName(name) != want {
 			t.Errorf("ValidScopeName(%q) != %v", name, want)
 		}
+	}
+}
+
+// TestWhatStaysWholeSite pins the permissions that cannot be held in a
+// scope: they change what every area shares (docs/access.md). Restated here
+// rather than read from the map, so changing it means changing this.
+func TestWhatStaysWholeSite(t *testing.T) {
+	var whole []string
+	for _, p := range AllPermissions() {
+		if !Scopable(p) {
+			whole = append(whole, p)
+		}
+	}
+	sort.Strings(whole)
+	want := []string{PermAssistantUse, PermIconsManage, PermLasersRun, PermPeopleAdd, PermSettingsManage, PermTermsManage, PermUsersManage}
+	sort.Strings(want)
+	if !slices.Equal(whole, want) {
+		t.Errorf("whole-site permissions %v, want %v", whole, want)
 	}
 }

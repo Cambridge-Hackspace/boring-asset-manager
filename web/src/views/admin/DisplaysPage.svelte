@@ -33,7 +33,7 @@
   let tokenNames = $state<Record<string, string>>({});
 
   const canManage = $derived(session.can('settings.manage'));
-  const canPrint = $derived(session.can('labels.print'));
+  const canPrint = $derived(session.canEverywhere('labels.print'));
   const moment = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString() : '');
 
   async function load() {
