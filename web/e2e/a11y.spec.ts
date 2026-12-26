@@ -108,17 +108,17 @@ test('keyboard only: a section opens its first page, with a row of its pages', a
   // The section is marked, and its row lists its pages with this one current.
   await expect(admin).toHaveAttribute('aria-current', 'true');
   const row = page.getByRole('navigation', { name: 'Admin' });
-  await expect(row.getByRole('link')).toHaveText(['Users', 'Roles', 'API tokens', 'Notifications', 'Machines', 'Relays', 'Incoming hooks', 'Sign-in', 'Assistant', 'Backups', 'Installed app', 'Import & export']);
+  await expect(row.getByRole('link')).toHaveText(['Users', 'Access', 'API tokens', 'Notifications', 'Machines', 'Relays', 'Incoming hooks', 'Sign-in', 'Assistant', 'Backups', 'Installed app', 'Import & export']);
   await expect(row.getByRole('link', { name: 'Users' })).toHaveAttribute('aria-current', 'page');
 
   // Its links take Tab in order, and lead to their pages.
   await row.getByRole('link', { name: 'Users' }).focus();
   await page.keyboard.press('Tab');
-  const roles = row.getByRole('link', { name: 'Roles' });
+  const roles = row.getByRole('link', { name: 'Access' });
   await expect(roles).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Roles');
-  await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Roles' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Access');
+  await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Access' })).toHaveAttribute('aria-current', 'page');
   await expect(admin).toHaveAttribute('aria-current', 'true');
 
   // Another section's page shows that section's row instead.
@@ -134,7 +134,7 @@ test('the home page lists the same pages, in the same groups', async ({ signedIn
   for (const [group, links] of [
     ['Catalog', ['Categories', 'Vendors', 'Contracts', 'Orders', 'Fields', 'Link types', 'Search terms', 'Hooks', 'Icons']],
     ['Labels', ['Templates', 'Images', 'Printers', 'Displays', 'Lasers']],
-    ['Admin', ['Users', 'Roles', 'API tokens', 'Notifications', 'Machines', 'Relays', 'Incoming hooks', 'Sign-in', 'Assistant', 'Backups', 'Installed app', 'Import & export']],
+    ['Admin', ['Users', 'Access', 'API tokens', 'Notifications', 'Machines', 'Relays', 'Incoming hooks', 'Sign-in', 'Assistant', 'Backups', 'Installed app', 'Import & export']],
   ] as const) {
     const section = main.getByRole('region', { name: group });
     await expect(section.getByRole('link')).toHaveText([...links]);

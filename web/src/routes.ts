@@ -139,7 +139,7 @@ export const routes: Route[] = [
   { pattern: '/displays', component: DisplaysPage, title: 'Displays', permissions: ['settings.manage', 'labels.print'], nav: 'Displays', group: 'Labels' },
   { pattern: '/lasers', component: LasersPage, title: 'Lasers', permissions: ['settings.manage', 'labels.print'], nav: 'Lasers', group: 'Labels' },
   { pattern: '/users', component: UsersPage, title: 'Users', permissions: ['users.manage'], nav: 'Users', group: 'Admin' },
-  { pattern: '/roles', component: RolesPage, title: 'Roles', permissions: ['users.manage'], nav: 'Roles', group: 'Admin' },
+  { pattern: '/roles', component: RolesPage, title: 'Access', permissions: ['users.manage'], nav: 'Access', group: 'Admin' },
   { pattern: '/tokens', component: TokensPage, title: 'API tokens', permissions: ['users.manage'], nav: 'API tokens', group: 'Admin' },
   { pattern: '/notifications', component: NotificationsPage, title: 'Notifications', permissions: ['settings.manage'], nav: 'Notifications', group: 'Admin' },
   { pattern: '/machines', component: MachinesPage, title: 'Machines', permissions: ['settings.manage'], nav: 'Machines', group: 'Admin' },

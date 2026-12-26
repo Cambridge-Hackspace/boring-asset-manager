@@ -32,7 +32,7 @@ test('the header is one row with a menu, and pages fit the screen', async ({ sig
   const menu = page.getByRole('button', { name: /^Menu/ });
   await menu.click();
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'Roles' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Access' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Your account' })).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
