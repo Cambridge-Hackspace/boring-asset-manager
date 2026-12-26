@@ -31,6 +31,12 @@ type UpdateUserStatusRequest struct {
 
 // handleListUsers lists all non-archived users.
 func (s *Server) handleListUsers(w http.ResponseWriter, r *http.Request) {
+	// One who gives roles in an area, not managing users, sees names alone
+	// (#443).
+	if !managesUsers(r) {
+		s.listPeopleToGive(w, r)
+		return
+	}
 	users, err := s.store.ListUsers()
 	if err != nil {
 		writeServerError(w, err, "list users")
@@ -272,6 +278,42 @@ func (s *Server) handleSetUserRoles(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "roles is required: a list of {role_id, scope_ids}, or role_ids")
 		return
 	}
+	// One who gives roles in an area changes only the assignments that are
+	// theirs; the rest stay as they are, unseen (#443).
+	var g *giver
+	if !managesUsers(r) {
+		if g, err = s.giverOf(r); err != nil {
+			writeServerError(w, err, "read the scopes")
+			return
+		}
+		all, err := s.store.UserRoleAssignments()
+		if err != nil {
+			writeServerError(w, err, "read roles")
+			return
+		}
+		if _, err := s.store.GetUserByID(r.PathValue("id")); errors.Is(err, store.ErrUserNotFound) {
+			writeJSONError(w, http.StatusNotFound, "User not found")
+			return
+		} else if err != nil {
+			writeServerError(w, err, "find the user")
+			return
+		}
+		problem, err := s.givingProblem(r, g, assignments)
+		if errors.Is(err, store.ErrRoleNotFound) {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if err != nil {
+			writeServerError(w, err, "check the roles")
+			return
+		}
+		if problem != "" {
+			writeJSONError(w, http.StatusForbidden, problem)
+			return
+		}
+		_, rest := g.split(all[r.PathValue("id")])
+		assignments = append(rest, assignments...)
+	}
 	err = s.store.SetUserRoleAssignments(r.PathValue("id"), assignments)
 	switch {
 	case errors.Is(err, store.ErrUserNotFound):
@@ -285,6 +327,11 @@ func (s *Server) handleSetUserRoles(w http.ResponseWriter, r *http.Request) {
 		all, err := s.store.UserRoleAssignments()
 		if err != nil {
 			writeServerError(w, err, "read roles")
+			return
+		}
+		if g != nil {
+			mine, _ := g.split(all[r.PathValue("id")])
+			writeJSON(w, http.StatusOK, map[string]any{"roles": mine})
 			return
 		}
 		u := withRoles(models.User{}, all[r.PathValue("id")])

@@ -36,6 +36,10 @@ describe('navSections', () => {
     expect(labels([])).toEqual([]);
   });
 
+  it('offers one who gives roles in an area the Users page alone among the admin pages (#443)', () => {
+    expect(labels(['roles.give'])).toEqual([['Admin', ['Users']]]);
+  });
+
   it('lists every navigation page in a known group or on its own', () => {
     for (const r of routes.filter((r) => r.nav)) expect(['Catalog', 'Labels', 'Admin', undefined]).toContain(r.group);
   });

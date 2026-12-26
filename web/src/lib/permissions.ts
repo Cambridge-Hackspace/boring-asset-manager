@@ -33,6 +33,7 @@ export const permissions: { key: Permission; label: string; description: string 
   { key: 'reports.manage', label: 'Manage reports', description: 'Create, edit and delete saved reports; anyone who reads assets can run them.' },
   { key: 'settings.manage', label: 'Manage settings', description: 'Set up printers and notification channels.' },
   { key: 'people.add', label: 'Add people', description: 'Add people without accounts, to name in person fields; managing users includes it.' },
+  { key: 'roles.give', label: 'Give roles in an area', description: 'Give people roles in the scopes this is held in, and take those away: only roles holding what they may do there themselves. Accounts stay with whoever manages users.' },
   { key: 'users.manage', label: 'Manage users', description: 'Create and archive users, and manage roles and what they allow.' },
 ];
 
@@ -48,7 +49,7 @@ export const permissionGroups: { name: string; keys: Permission[] }[] = [
   { name: 'Comments', keys: ['comments.write', 'comments.moderate'] },
   { name: 'Labels and printing', keys: ['labels.print', 'templates.manage', 'lasers.run'] },
   { name: 'Flows, reports and search', keys: ['flows.run', 'flows.manage', 'reports.manage', 'searches.share', 'terms.manage', 'events.read'] },
-  { name: 'Administration', keys: ['categories.manage', 'icons.manage', 'settings.manage', 'people.add', 'users.manage', 'assistant.use'] },
+  { name: 'Administration', keys: ['categories.manage', 'icons.manage', 'settings.manage', 'people.add', 'users.manage', 'roles.give', 'assistant.use'] },
 ];
 
 /** A permission's label, or its key if it is not one this app knows. */
@@ -62,7 +63,7 @@ export function permissionLabel(key: string): string {
  * are in scopes as assets are, and writing and moderating comments, in
  * the scopes of what they are on.
  */
-export const scopable: Permission[] = ['assets.read', 'assets.scan', 'assets.hook', 'events.read', 'assets.track', 'stock.record', 'assets.report', 'assets.borrow', 'assets.lend', 'assets.write', 'assets.delete', 'flows.run', 'vendors.manage', 'comments.write', 'comments.moderate', 'purchases.read', 'assets.confirm', 'assets.verify', 'labels.print', 'categories.manage', 'templates.manage', 'flows.manage', 'reports.manage', 'searches.share'];
+export const scopable: Permission[] = ['assets.read', 'assets.scan', 'assets.hook', 'events.read', 'assets.track', 'stock.record', 'assets.report', 'assets.borrow', 'assets.lend', 'assets.write', 'assets.delete', 'flows.run', 'vendors.manage', 'comments.write', 'comments.moderate', 'purchases.read', 'assets.confirm', 'assets.verify', 'labels.print', 'categories.manage', 'templates.manage', 'flows.manage', 'reports.manage', 'searches.share', 'roles.give'];
 
 /**
  * The permissions of a role that assigning it in these scopes only leaves

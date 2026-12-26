@@ -60,6 +60,11 @@ const (
 	// PermPeopleAdd adds people without accounts, to name in person fields
 	// (docs/data-model.md#person-fields). users.manage includes it.
 	PermPeopleAdd = "people.add"
+	// PermRolesGive gives and takes away roles narrowed to the scopes it is
+	// held in, never one holding what the holder may not do there, and
+	// touches no assignment reaching past them (#443,
+	// docs/access.md#giving-roles-in-an-area). Accounts are users.manage's.
+	PermRolesGive = "roles.give"
 	// PermAssetsConfirm moves an asset from draft to confirmed
 	// (docs/review.md), in the scopes held, and files new ones as confirmed.
 	PermAssetsConfirm = "assets.confirm"
@@ -125,6 +130,7 @@ func AllPermissions() []string {
 		PermLasersRun,
 		PermTermsManage,
 		PermSearchesShare,
+		PermRolesGive,
 	}
 }
 
@@ -214,6 +220,7 @@ var scopable = map[string]bool{
 	PermFlowsManage:      true,
 	PermReportsManage:    true,
 	PermSearchesShare:    true,
+	PermRolesGive:        true,
 }
 
 // Scopable reports whether perm may be held in some scopes only.

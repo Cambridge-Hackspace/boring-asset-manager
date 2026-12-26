@@ -394,6 +394,6 @@ test('users: set a password for someone who forgot theirs, who is told on sign-i
   await fran.goto('/account');
   await expect(fran.getByRole('region', { name: 'What you may do' })).toContainText('You hold no roles yet.');
   await fran.goto('/users');
-  await expect(fran.getByRole('main')).toContainText('Users needs Manage users, which your account does not have.');
+  await expect(fran.getByRole('main')).toContainText('Users needs one of Manage users or Give roles in an area, which your account does not have.');
   await fran.close();
 });

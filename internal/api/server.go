@@ -233,7 +233,7 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 	handle("POST /api/v1/auth/me/factors/recovery", RequireAuth(http.HandlerFunc(s.handleRegenerateRecoveryCodes)))
 
 	// User administration endpoints (requires users.manage)
-	handle("GET /api/v1/users", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleListUsers)))
+	handle("GET /api/v1/users", RequireAnyPermission(rbac.PermUsersManage, rbac.PermRolesGive)(http.HandlerFunc(s.handleListUsers)))
 	handle("POST /api/v1/users", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleCreateUser)))
 	handle("POST /api/v1/users/{id}/invite", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleInviteUser)))
 	handle("PATCH /api/v1/users/{id}/status", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleUpdateUserStatus)))
@@ -245,21 +245,21 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 	handle("GET /api/v1/users/{id}/identities", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleListUserIdentities)))
 	handle("POST /api/v1/users/{id}/identities", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleLinkUserIdentity)))
 	handle("DELETE /api/v1/users/{id}/identities/{identity}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleUnlinkUserIdentity)))
-	handle("PUT /api/v1/users/{id}/roles", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSetUserRoles)))
+	handle("PUT /api/v1/users/{id}/roles", RequireAnyPermission(rbac.PermUsersManage, rbac.PermRolesGive)(http.HandlerFunc(s.handleSetUserRoles)))
 	handle("POST /api/v1/users/{id}/merge", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleMergePerson)))
 	// People for person fields (docs/data-model.md#person-fields): those a
 	// field may be set to, to those who see who, and adding someone without
 	// an account, with people.add.
 	handle("GET /api/v1/people/choices", RequirePermission(rbac.PermAssetsRead)(http.HandlerFunc(s.handleChoosePeople)))
 	handle("POST /api/v1/people", RequireAnyPermission(rbac.PermPeopleAdd, rbac.PermUsersManage)(http.HandlerFunc(s.handleAddPerson)))
-	handle("GET /api/v1/roles", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleListRoles)))
+	handle("GET /api/v1/roles", RequireAnyPermission(rbac.PermUsersManage, rbac.PermRolesGive)(http.HandlerFunc(s.handleListRoles)))
 	handle("POST /api/v1/roles", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleCreateRole)))
 	handle("PUT /api/v1/roles/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleUpdateRole)))
 	handle("PUT /api/v1/roles/{id}/two-factor", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSetRoleTwoFactor)))
 	handle("DELETE /api/v1/roles/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleDeleteRole)))
 	// What a holder can do, where, and why (docs/access.md#effective-access).
 	handle("GET /api/v1/access/{kind}/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleAccess)))
-	handle("POST /api/v1/access/preview", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleAccessPreview)))
+	handle("POST /api/v1/access/preview", RequireAnyPermission(rbac.PermUsersManage, rbac.PermRolesGive)(http.HandlerFunc(s.handleAccessPreview)))
 	handle("GET /api/v1/access/warnings", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleAccessWarnings)))
 
 	// Archives uploaded in parts, resumably (docs/backups.md, #141), for
@@ -292,8 +292,9 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 
 	// Scopes (docs/access.md): who may see and change assets is users.manage's
 	// to decide; category managers read them to see what labels are there.
-	// Vendor managers read them to put vendors in them (docs/vendors.md).
-	seeScopes := RequireAnyPermission(rbac.PermUsersManage, rbac.PermCategoriesManage, rbac.PermVendorsManage)
+	// Vendor managers read them to put vendors in them (docs/vendors.md);
+	// those giving roles in an area, to narrow the roles they give (#443).
+	seeScopes := RequireAnyPermission(rbac.PermUsersManage, rbac.PermCategoriesManage, rbac.PermVendorsManage, rbac.PermRolesGive)
 	handle("GET /api/v1/scopes", seeScopes(http.HandlerFunc(s.handleListScopes)))
 	handle("POST /api/v1/scopes", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSaveScope)))
 	handle("PUT /api/v1/scopes/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSaveScope)))

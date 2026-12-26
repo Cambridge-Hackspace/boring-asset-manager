@@ -352,6 +352,41 @@ describe('UsersPage', () => {
     expect(await screen.findByText('Invitation sent to bo@hackspace.org.')).toBeTruthy();
   });
 
+  it('lets one who gives roles in an area give them there, by name, and nothing about accounts (#443)', async () => {
+    session.permissions = ['assets.read', 'tools:roles.give', 'tools:assets.write'];
+    const tools = { id: 't', name: 'tools', created_at: '', reserved: false, category_count: 1, role_count: 0, assignment_count: 0 };
+    const fiber = { id: 'f', name: 'fiber', created_at: '', reserved: false, category_count: 1, role_count: 0, assignment_count: 0 };
+    const { sent } = fakeApi({
+      // As the server answers one giving roles: names, and the roles in their scopes.
+      'GET /users': () => ({ users: [{ id: 'u2', name: 'Bo', roles: [] }] }),
+      'GET /roles': () => ({
+        roles: [
+          { id: 'writer', name: 'writer', description: '', permissions: ['assets.write'] },
+          { id: 'deleter', name: 'deleter', description: '', permissions: ['assets.delete'] },
+        ],
+      }),
+      'GET /scopes': () => ({ scopes: [tools, fiber] }),
+      'PUT /users/u2/roles': () => ({ roles: [{ role_id: 'writer', scope_ids: ['t'] }] }),
+    });
+    render(UsersPage, { params: {} });
+    const change = await screen.findByRole('button', { name: 'Change roles for Bo' });
+    for (const name of ['New user', 'Add person without account', 'Rename Bo', 'Set password for Bo', 'Identities of Bo', 'Disable Bo', 'What Bo can do', 'Send Bo an invitation', 'Archive']) {
+      expect(screen.queryByRole('button', { name }), name).toBeNull();
+    }
+    await fireEvent.click(change);
+    expect(screen.getByText(/You give roles in tools: tick those scopes under each role/)).toBeTruthy();
+    // Only roles they may give, and only their scopes to narrow them to.
+    expect(screen.getByRole('checkbox', { name: 'writer' })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: 'deleter' })).toBeNull();
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'writer' }));
+    expect(screen.getByRole('checkbox', { name: 'tools' })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: 'fiber' })).toBeNull();
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'tools' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Save roles' }));
+    expect(await screen.findByText('Roles updated for Bo.')).toBeTruthy();
+    expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ roles: [{ role_id: 'writer', scope_ids: ['t'] }] });
+  });
+
   it('shows who wrong passwords hold back, and lets them sign in again at once', async () => {
     const { sent } = fakeApi({
       'GET /users': () => ({
