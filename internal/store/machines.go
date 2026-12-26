@@ -265,14 +265,30 @@ func (s *Store) RevokeMachine(id string) (*models.Machine, error) {
 		return m, nil
 	}
 	now := time.Now()
-	if m.RevokedAt == nil {
-		_, err = s.Exec("UPDATE machines SET revoked_at = ?, credential_hash = NULL, code_hash = NULL, code_expires_at = NULL, online = ?, status_at = ? WHERE id = ?", dbTime(now), false, dbTime(now), id)
-		if err != nil {
-			return nil, fmt.Errorf("revoking a machine: %w", err)
+	// Revoked and read back in one transaction: a sweep of revoked
+	// machines (listing relays sweeps, as the server does whenever one
+	// links) may otherwise forget it in between, and a revoke that worked
+	// would answer that the machine was not found.
+	err = s.withTx(func(tx *sql.Tx) error {
+		if m.RevokedAt == nil {
+			if _, err := s.TxExec(tx, "UPDATE machines SET revoked_at = ?, credential_hash = NULL, code_hash = NULL, code_expires_at = NULL, online = ?, status_at = ? WHERE id = ?", dbTime(now), false, dbTime(now), id); err != nil {
+				return fmt.Errorf("revoking a machine: %w", err)
+			}
 		}
-	}
-	m, err = s.GetMachine(id)
+		got, err := scanMachine(s.TxQueryRow(tx, "SELECT "+machineColumns+" FROM machines WHERE id = ?", id))
+		if err == sql.ErrNoRows {
+			return ErrMachineNotFound
+		}
+		if err != nil {
+			return err
+		}
+		m = got
+		return nil
+	})
 	if err != nil {
+		return nil, err
+	}
+	if m, err = s.withKiosk(m, nil); err != nil {
 		return nil, err
 	}
 	// With no certificate outstanding nothing it holds works: it is
