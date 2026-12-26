@@ -3,8 +3,8 @@
   import { onMount } from 'svelte';
   import { request } from '../../lib/api';
   import { messageOf } from '../../lib/errors';
-  import type { PublicProviders, Role, RoleAssignment, Scope, UserWithRoles } from '../../lib/models';
-  import { describeAssignment } from '../../lib/permissions';
+  import type { Permission, PublicProviders, Role, RoleAssignment, Scope, UserWithRoles } from '../../lib/models';
+  import { describeAssignment, scopable } from '../../lib/permissions';
   import { session } from '../../lib/session.svelte';
   import ConfirmButton from '../../components/ConfirmButton.svelte';
   import ErrorMessage from '../../components/ErrorMessage.svelte';
@@ -24,6 +24,21 @@
   });
   let roles = $state<Role[]>([]);
   let scopes = $state<Scope[]>([]);
+  // Giving roles in an area, without managing users (#443): people by name,
+  // the roles they hold in one's scopes, and nothing about their accounts.
+  const manages = $derived(session.can('users.manage'));
+  const givesEverywhere = $derived(session.canEverywhere('roles.give'));
+  const myScopes = $derived(givesEverywhere ? scopes : scopes.filter((s) => session.canOn([s.name], 'roles.give')));
+  const scopesToOffer = $derived(manages ? scopes : myScopes);
+  // A role is offered when what it grants narrowed (its scopable permissions;
+  // the rest narrowing drops) is what one may do in one of those scopes, as
+  // the server checks.
+  const givable = (role: Role) =>
+    manages ||
+    role.permissions.every(
+      (p) => !scopable.includes(p as Permission) || session.canEverywhere(p as Permission) || myScopes.some((s) => session.canOn([s.name], p as Permission)),
+    );
+  const rolesToOffer = $derived(roles.filter(givable));
   let loading = $state(true);
   let error = $state('');
   let status = $state('');
@@ -168,8 +183,8 @@
 
 <PageHeader title="Users" lede="The people who can sign in, those without accounts whom fields name, and the roles that decide what each may do.">
   {#snippet actions()}
-    {#if !addingPerson}<button type="button" class="btn-secondary" onclick={() => (addingPerson = true)}>Add person without account</button>{/if}
-    {#if !creating}<button type="button" class="btn-primary" onclick={() => (creating = true)}>New user</button>{/if}
+    {#if !addingPerson && session.canAny('people.add', 'users.manage')}<button type="button" class="btn-secondary" onclick={() => (addingPerson = true)}>Add person without account</button>{/if}
+    {#if !creating && manages}<button type="button" class="btn-primary" onclick={() => (creating = true)}>New user</button>{/if}
   {/snippet}
 </PageHeader>
 <ErrorMessage {error} />
@@ -283,7 +298,8 @@
             </td>
             <td class="py-2 pr-4">
               {#if editingRoles === u.id}
-                <RolePicker id="roles-{u.id}" legend="Roles for {who(u)}" {roles} {scopes} bind:value={roleDraft} />
+                {#if !manages}<p class="text-xs text-zinc-600 dark:text-zinc-400">{givesEverywhere ? 'You give roles everywhere: only roles holding what you may do yourself.' : `You give roles in ${myScopes.map((s) => s.name).join(', ')}: tick those scopes under each role. Roles they hold elsewhere are not shown, and stay as they are.`}</p>{/if}
+                <RolePicker id="roles-{u.id}" legend="Roles for {who(u)}" roles={rolesToOffer} scopes={scopesToOffer} bind:value={roleDraft} />
                 <div class="flex gap-2 pt-1">
                   <button type="button" class="btn-secondary" onclick={() => act(async () => { await request('PUT', `/users/${encodeURIComponent(u.id)}/roles`, { roles: roleDraft }); if (editingRoles === u.id) editingRoles = null; }, `Roles updated for ${who(u)}.`)}>Save roles</button>
                   <button type="button" class="btn-secondary" onclick={() => (editingRoles = null)}>Cancel</button>
@@ -291,28 +307,28 @@
               {:else}
                 {u.roles.map(described).join(', ') || 'None'}
                 {#if u.can_sign_in !== false}
-                  <div class="mt-1"><HolderAccess kind="user" id={u.id} name={who(u)} /></div>
+                  {#if manages}<div class="mt-1"><HolderAccess kind="user" id={u.id} name={who(u)} /></div>{/if}
                 {/if}
               {/if}
             </td>
             <td class="py-2 text-right">
               <span class="inline-flex flex-wrap justify-end gap-2">
-                {#if renaming !== u.id}
+                {#if renaming !== u.id && manages}
                   <button type="button" class="btn-secondary" aria-label="Rename {who(u)}" onclick={() => startRename(u)}>Rename</button>
                 {/if}
                 {#if editingRoles !== u.id && u.can_sign_in !== false}
                   <button type="button" class="btn-secondary" aria-label="Change roles for {who(u)}" onclick={() => startRoles(u)}>Change roles</button>
                 {/if}
-                {#if u.can_sign_in === false && merging !== u.id}
+                {#if u.can_sign_in === false && merging !== u.id && manages}
                   <button type="button" class="btn-secondary" aria-label="Merge {who(u)} into someone" onclick={() => { merging = u.id; mergeInto = ''; }}>Merge into…</button>
                 {/if}
-                {#if settingPassword !== u.id && passwordsOn}
+                {#if settingPassword !== u.id && passwordsOn && manages}
                   <button type="button" class="btn-secondary" aria-label="Set password for {who(u)}" onclick={() => { settingPassword = u.id; passwordDraft = ''; }}>Set password</button>
                 {/if}
-                {#if showingIdentities !== u.id}
+                {#if showingIdentities !== u.id && manages}
                   <button type="button" class="btn-secondary" aria-label="Identities of {who(u)}" onclick={() => (showingIdentities = u.id)}>Identities</button>
                 {/if}
-                {#if u.is_active && u.email}
+                {#if u.is_active && u.email && manages}
                   <button
                     type="button"
                     class="btn-secondary"
@@ -334,6 +350,7 @@
                     onconfirm={() => act(() => request('DELETE', `/users/${encodeURIComponent(u.id)}/factors`), `${who(u)} signs in with their password alone now.`)}
                   />
                 {/if}
+                {#if manages}
                 <button
                   type="button"
                   class="btn-secondary"
@@ -347,6 +364,7 @@
                   question="Archive {who(u)}? They will be signed out and cannot sign in again."
                   onconfirm={() => act(() => request('DELETE', `/users/${encodeURIComponent(u.id)}`), `${who(u)} archived.`)}
                 />
+                {/if}
               </span>
               {#if showingIdentities === u.id}
                 <UserIdentities userId={u.id} email={who(u)} onclose={() => (showingIdentities = null)} />

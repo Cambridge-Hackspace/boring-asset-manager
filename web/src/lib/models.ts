@@ -28,6 +28,7 @@ export type Permission =
   | 'comments.moderate'
   | 'purchases.read'
   | 'people.add'
+  | 'roles.give'
   | 'assets.confirm'
   | 'assets.verify'
   | 'assistant.use'

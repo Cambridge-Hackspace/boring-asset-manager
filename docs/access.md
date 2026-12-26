@@ -664,7 +664,8 @@ shares: `settings.manage`, `icons.manage`, `assistant.use`, `terms.manage`, `use
 `people.add`, and, for now, `lasers.run`. The asset permissions act on assets in their scopes; `vendors.manage` on vendors in
 them (see [Vendors](vendors.md)); `comments.write` and `comments.moderate` in the scopes of what
 comments are on (see [Comments](comments.md#who-sees-and-writes-them)); and those an area's admin
-uses act on its categories and what they hold (see [An area's admin](#an-area-s-admin)).
+uses act on its categories and what they hold (see [An area's admin](#an-area-s-admin)); and
+`roles.give` gives roles in its scopes (see [Giving roles in an area](#giving-roles-in-an-area)).
 
 A permission in any one of an asset's scopes is enough. A permission held in every scope covers
 each scope, and one given both ways keeps the wider.
@@ -878,6 +879,30 @@ A category's page says whether the requester may change it (`can_manage` on
 `GET /api/v1/categories/{id}`), so it shows only what the server would allow. Starting lasers
 (`lasers.run`) stays whole-site for now: a job's preparation and the printer it runs on are every
 area's.
+
+### Giving roles in an area
+
+Someone's account is no area's: `users.manage`, which makes accounts, sets passwords and
+second factors, renames, disables, archives, merges and edits roles and scopes, is held everywhere
+or not at all. What an area's admin does for people is add them to the area: **`roles.give`**,
+held in some scopes, gives and takes away roles narrowed to those scopes.
+
+- **What is theirs:** an assignment narrowed to scopes that are all ones they give roles in. They
+  see those alone, and change those alone. Any other assignment, a role given everywhere or one
+  reaching another area, they do not see, and it stays as it is when they save.
+
+  So with Alice an admin of fiber arts, Bob a member everywhere (and so of fiber arts too), and
+  Charlie a member narrowed to fiber arts: Alice removes Charlie from fiber arts, never Bob.
+- **What they may give:** a role narrowed to their scopes, holding only what they may do there
+  themselves. A role's permissions that are not scopable are dropped by narrowing, and so are not
+  theirs to have. Each refusal names the role and why.
+- **Who they see:** every user, by name alone: no email, second factors or sign-in delay. The
+  users page shows them only the roles they could change, and offers only roles they may give and
+  their own scopes.
+- **Never:** anything about an account, roles or scopes themselves, API tokens, the access page.
+
+`roles.give` held everywhere gives roles anywhere, still only holding what the giver holds where
+they are given. Over MCP, listing users and setting their roles still need `users.manage`.
 
 ### The access page
 
