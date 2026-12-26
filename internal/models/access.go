@@ -48,3 +48,49 @@ type AccessAssignment struct {
 	// LeftOut are the role's permissions narrowing drops.
 	LeftOut []string `json:"left_out,omitempty"`
 }
+
+// ScopeDetail is what a scope covers and who holds what in it
+// (docs/access.md#a-scope-s-page).
+type ScopeDetail struct {
+	Scope Scope `json:"scope"`
+	// Categories are those in the scope: its own (Own), and those under
+	// them, which have it from them.
+	Categories []ScopeCategory `json:"categories"`
+	Vendors    []ScopeVendor   `json:"vendors"`
+	// Assets counts those not archived that are in the scope.
+	Assets  int           `json:"assets"`
+	Holders []ScopeHolder `json:"holders"`
+}
+
+// ScopeCategory is a category in a scope.
+type ScopeCategory struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	ParentID string `json:"parent_id,omitempty"`
+	// Own is set when the scope is put on the category itself, rather than
+	// on one above it.
+	Own bool `json:"own"`
+}
+
+// ScopeVendor is a vendor in a scope.
+type ScopeVendor struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ScopeHolder is a user, API token or incoming hook that holds something
+// in a scope through its roles.
+type ScopeHolder struct {
+	Kind        string            `json:"kind"`
+	ID          string            `json:"id"`
+	Name        string            `json:"name"`
+	Permissions []string          `json:"permissions"`
+	Roles       []ScopeHolderRole `json:"roles"`
+}
+
+// ScopeHolderRole is a role that gives a holder something in a scope:
+// given everywhere, or given here.
+type ScopeHolderRole struct {
+	Name  string `json:"name"`
+	Where string `json:"where"`
+}

@@ -308,3 +308,32 @@ func redactEvent(e models.Event, track bool) models.Event {
 // UnnamedUser stands for a person who has no name yet: asset pages never
 // show emails.
 const UnnamedUser = "Unnamed user"
+
+// handleScopeDetail says what a scope covers and who holds what in it
+// (docs/access.md#a-scope-s-page): GET /api/v1/scopes/{id}.
+func (s *Server) handleScopeDetail(w http.ResponseWriter, r *http.Request) {
+	d, err := s.store.ScopeDetail(r.PathValue("id"))
+	if err != nil {
+		writeScopeError(w, err, "read the scope")
+		return
+	}
+	writeJSON(w, http.StatusOK, d)
+}
+
+// handleSetScopeCategories puts a scope on exactly the categories given,
+// taking it off any other: PUT /api/v1/scopes/{id}/categories with
+// {"category_ids": [...]}.
+func (s *Server) handleSetScopeCategories(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		CategoryIDs []string `json:"category_ids"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.CategoryIDs == nil {
+		writeJSONError(w, http.StatusBadRequest, "category_ids is required: the categories to put the scope on, all of them")
+		return
+	}
+	if err := s.store.SetScopeCategories(r.PathValue("id"), req.CategoryIDs); err != nil {
+		writeScopeError(w, err, "put the scope on categories")
+		return
+	}
+	s.handleScopeDetail(w, r)
+}

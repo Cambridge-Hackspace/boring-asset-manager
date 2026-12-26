@@ -30,6 +30,7 @@ import DisplaysPage from './views/admin/DisplaysPage.svelte';
 import LasersPage from './views/lasers/LasersPage.svelte';
 import UsersPage from './views/admin/UsersPage.svelte';
 import RolesPage from './views/admin/RolesPage.svelte';
+import ScopePage from './views/admin/ScopePage.svelte';
 import TokensPage from './views/admin/TokensPage.svelte';
 import IncomingHooksPage from './views/admin/IncomingHooksPage.svelte';
 import ReportsPage from './views/reports/ReportsPage.svelte';
@@ -140,6 +141,7 @@ export const routes: Route[] = [
   { pattern: '/lasers', component: LasersPage, title: 'Lasers', permissions: ['settings.manage', 'labels.print'], nav: 'Lasers', group: 'Labels' },
   { pattern: '/users', component: UsersPage, title: 'Users', permissions: ['users.manage'], nav: 'Users', group: 'Admin' },
   { pattern: '/roles', component: RolesPage, title: 'Access', permissions: ['users.manage'], nav: 'Access', group: 'Admin' },
+  { pattern: '/scopes/:id', component: ScopePage, title: 'Scope', permissions: ['users.manage'] },
   { pattern: '/tokens', component: TokensPage, title: 'API tokens', permissions: ['users.manage'], nav: 'API tokens', group: 'Admin' },
   { pattern: '/notifications', component: NotificationsPage, title: 'Notifications', permissions: ['settings.manage'], nav: 'Notifications', group: 'Admin' },
   { pattern: '/machines', component: MachinesPage, title: 'Machines', permissions: ['settings.manage'], nav: 'Machines', group: 'Admin' },

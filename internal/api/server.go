@@ -297,6 +297,9 @@ func NewServer(cfg *config.Config, st *store.Store) *Server {
 	handle("POST /api/v1/scopes", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSaveScope)))
 	handle("PUT /api/v1/scopes/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSaveScope)))
 	handle("DELETE /api/v1/scopes/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleDeleteScope)))
+	// What a scope covers and who holds what in it (docs/access.md#a-scope-s-page).
+	handle("GET /api/v1/scopes/{id}", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleScopeDetail)))
+	handle("PUT /api/v1/scopes/{id}/categories", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSetScopeCategories)))
 	handle("GET /api/v1/categories/{id}/scopes", seeScopes(http.HandlerFunc(s.handleCategoryScopes)))
 	handle("PUT /api/v1/categories/{id}/scopes", RequirePermission(rbac.PermUsersManage)(http.HandlerFunc(s.handleSetCategoryScopes)))
 

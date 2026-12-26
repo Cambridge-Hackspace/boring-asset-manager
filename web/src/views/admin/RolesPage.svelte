@@ -411,7 +411,7 @@
           </form>
         {:else}
           <div>
-            <h3 class="font-mono font-semibold">{s.name}</h3>
+            <h3 class="font-mono font-semibold"><a class="inline-flex min-h-11 min-w-11 items-center underline-offset-2 hover:underline" href="/scopes/{s.id}">{s.name}</a></h3>
             <p class="text-sm text-zinc-600 dark:text-zinc-400">
               {s.name === 'public'
                 ? `Built in: what everyone, signed in or not, may see. Put it on categories to make their assets public. On ${count(s.category_count, 'category', 'categories')}${s.vendor_count ? ` and ${count(s.vendor_count, 'vendor', 'vendors')}` : ''}.`
