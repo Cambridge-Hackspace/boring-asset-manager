@@ -443,6 +443,7 @@ People, roles and scopes need `users.manage`. Channels need `settings.manage`.
 | `reset_user_factors` | `users.manage` | Removes someone's second factors, for one who has lost theirs, and signs them out everywhere. Setting up one's own is never over MCP. |
 | `set_user_roles` | `users.manage` | Each role in every scope, or narrowed to some. |
 | `list_roles`, `save_role` (changing only what is given), `delete_role` | `users.manage` | `save_role` sets whether a role requires two-factor sign-in, but not the admin role's: turning that off stays with a person. |
+| `holder_access` | `users.manage` | What a user, API token or incoming hook can do, where, and which role gives each (see [Effective access](access.md#effective-access)). |
 | `list_scopes` | `users.manage` or `categories.manage` | |
 | `save_scope`, `delete_scope`, `set_category_scopes` | `users.manage` | |
 | `list_live_connections` | `users.manage` | |

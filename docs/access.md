@@ -714,6 +714,29 @@ cannot be narrowed (`400`).
 
 API tokens' roles are narrowed the same way (see [API tokens](#api-tokens)).
 
+### Effective access
+
+What a holder can do is the sum of everything above: each role they hold, narrowed or not, and
+the public role, which everyone holds. `GET /api/v1/access/{kind}/{id}` lays that sum out, for a
+user (`user`), an API token or a kiosk's token (`token`), or an incoming hook (`hook`). It needs
+`users.manage`, and answers:
+
+- `grants`: each permission held, in the order permissions are listed, `everywhere` or in the
+  `scopes` named, and `from`: the assignments that give it, each with its role and the scopes it
+  is narrowed to. A permission held everywhere covers every scope, so a grant that is
+  `everywhere` names no scopes.
+- `assignments`: each role given, with the scopes it is narrowed to, what it grants so narrowed
+  (`grants`, as `key` or `scope:key`), and what narrowing leaves out (`left_out`). The public role
+  comes last, marked `public`.
+- `active`: false for a deactivated or archived user, a revoked token, or a disabled incoming hook.
+  What it holds is still listed, and `grants` is empty, since nothing is done as it.
+
+A personal token holds no roles of its own: it is answered as its user, with `acts_as_user`
+naming them.
+
+The grants come from the same reckoning a request's permissions do, so they are what the server
+allows, not a second account of it.
+
 ### Seeing people
 
 Without `assets.track` for an asset:
@@ -966,6 +989,7 @@ of the scopes each narrowed role holds, by role name.
 | `PUT /api/v1/roles/{id}` | `users.manage` | Change a role, with the same body; `requires_two_factor` left out keeps what it was. |
 | `PUT /api/v1/roles/{id}/two-factor` | `users.manage` | Set whether a role requires two-factor sign-in, with `{"required"}`; the admin role's too. |
 | `DELETE /api/v1/roles/{id}` | `users.manage` | Delete a role. |
+| `GET /api/v1/access/{kind}/{id}` | `users.manage` | What a user, token or incoming hook can do, where, and which assignment gives each (see [Effective access](#effective-access)). |
 | `GET /api/v1/scopes` | `users.manage` or `categories.manage` | List scopes. |
 | `POST /api/v1/scopes` | `users.manage` | Create a scope, with `{"name"}`. |
 | `PUT /api/v1/scopes/{id}` | `users.manage` | Rename a scope, with `{"name"}`. |

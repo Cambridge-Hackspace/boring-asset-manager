@@ -15,6 +15,11 @@ type userIn struct {
 	ID string `json:"id" jsonschema:"the user, from list_users"`
 }
 
+type holderIn struct {
+	Kind string `json:"kind" jsonschema:"user, token or hook"`
+	ID   string `json:"id" jsonschema:"the user (list_users), API token (list_tokens) or incoming hook (list_incoming_hooks)"`
+}
+
 type userRolesIn struct {
 	ID      string   `json:"id" jsonschema:"the user, from list_users"`
 	RoleIDs []string `json:"role_ids,omitempty" jsonschema:"roles held in every scope their permissions name"`
@@ -178,6 +183,23 @@ func adminTools() []tool {
 				return request{path: pathOf("/api/v1/users/{id}/invite", in.ID)}, need(in.ID, "id")
 			},
 			func(_ idIn, out map[string]any) string { return fmt.Sprint(out["message"]) + "." }),
+
+		simple(&mcp.Tool{Name: "holder_access", Description: "What a user, API token (a kiosk is its token) or incoming hook can do, where, and which of their roles gives each: every role they hold, each in every scope or narrowed to some, added up as the server adds them, with what narrowing leaves out.",
+			Annotations: readOnly("Show what a holder can do")}, "GET /api/v1/access/{kind}/{id}", users,
+			func(in holderIn) (request, error) {
+				if err := need(in.Kind, "kind"); err != nil {
+					return request{}, err
+				}
+				return request{path: pathOf("/api/v1/access/{kind}/{id}", in.Kind, in.ID)}, need(in.ID, "id")
+			},
+			func(_ holderIn, out map[string]any) string {
+				a, _ := out["access"].(map[string]any)
+				grants, _ := a["grants"].([]any)
+				if active, _ := a["active"].(bool); !active {
+					return fmt.Sprintf("%v is not active, so holds nothing.", a["name"])
+				}
+				return fmt.Sprintf("%v holds %d permissions.", a["name"], len(grants))
+			}),
 
 		// Roles and scopes.
 		simple(&mcp.Tool{Name: "list_roles", Description: "The roles, with their permissions, how many people hold each, and which are built in.",
