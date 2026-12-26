@@ -22,6 +22,7 @@ const eventsWindow = time.Hour
 // ?hooks= and ?categories= as a live connection takes them, and ?limit=
 // (100 unless given, at most 500).
 func (s *Server) handleListEvents(w http.ResponseWriter, r *http.Request) {
+	readable := s.readableAssets(r)
 	q := r.URL.Query()
 	limit := 100
 	if v := q.Get("limit"); v != "" {
@@ -91,7 +92,7 @@ func (s *Server) handleListEvents(w http.ResponseWriter, r *http.Request) {
 			more = true
 			break
 		}
-		shown := redactEvent(e, Allows(r.Context(), rbac.PermAssetsTrack, scopes[place]))
+		shown := redactEvent(e, Allows(r.Context(), rbac.PermAssetsTrack, scopes[place]), readable)
 		out = append(out, redactPriceChanges(shown, Allows(r.Context(), rbac.PermPurchasesRead, scopes[place])))
 	}
 	// A full read may have stopped short of the newest.

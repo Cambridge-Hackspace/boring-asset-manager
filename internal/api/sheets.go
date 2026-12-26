@@ -172,7 +172,7 @@ func (s *Server) drawSheet(r *http.Request, d *render.Document, a *models.AssetW
 		table := render.Table{Columns: []string{"When", "Who", "What"}}
 		group := render.TableGroup{}
 		for _, e := range events {
-			e = redactPriceChanges(redactEvent(e, track), prices)
+			e = redactPriceChanges(redactEvent(e, track, s.readableAssets(r)), prices)
 			group.Rows = append(group.Rows, render.TableRow{Cells: []string{
 				e.CreatedAt.In(loc).Format("2006-01-02 15:04"), eventActor(e), eventText(e),
 			}})

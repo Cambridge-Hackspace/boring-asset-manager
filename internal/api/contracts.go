@@ -374,7 +374,7 @@ func (s *Server) handleContractHistory(w http.ResponseWriter, r *http.Request) {
 	}
 	track, costs := tracksVendor(r.Context(), scopes), seesCosts(r.Context(), scopes)
 	for i := range events {
-		events[i] = redactEvent(events[i], track)
+		events[i] = redactEvent(events[i], track, s.readableAssets(r))
 		if !costs {
 			events[i] = withoutContractCosts(events[i])
 		}

@@ -118,9 +118,29 @@ func (s *Server) handleAddLink(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "type_id and asset_id are required")
 		return
 	}
-	// A link changes both assets: it shows, and is recorded, on each.
-	for _, id := range []string{r.PathValue("id"), req.AssetID} {
+	// A link changes both assets: it shows, and is recorded, on each. A
+	// single relation's link also takes the far end out of where it was,
+	// which changes that asset too (#441), as an import checks it.
+	ids := []string{r.PathValue("id"), req.AssetID}
+	old, err := s.store.MovedFrom(r.PathValue("id"), req.TypeID, req.AssetID, req.Outgoing)
+	if err != nil {
+		writeLinkError(w, err, "link the assets")
+		return
+	}
+	for _, id := range ids {
 		if _, ok := s.assetFor(w, r, id, rbac.PermAssetsWrite); !ok {
+			return
+		}
+	}
+	if old != "" {
+		scopes, err := s.store.AssetScopes([]string{old})
+		if err != nil {
+			writeServerError(w, err, "check where it is kept")
+			return
+		}
+		// Not named by the request, so not named in the answer either.
+		if !Allows(r.Context(), rbac.PermAssetsWrite, scopes[old]) {
+			writeJSONError(w, http.StatusForbidden, "This would take it out of where it is, which you may not change")
 			return
 		}
 	}

@@ -614,3 +614,31 @@ func (s *Store) checkSlugs(id string, in RelationTypeInput) error {
 	}
 	return nil
 }
+
+// MovedFrom is the asset a link would take otherID's end out of: for a
+// single relation (each asset has one link of it at its far end, such as
+// where it is kept), the asset that end is linked from now, which adding
+// this link removes (#441). Empty when nothing would move. The arguments
+// are AddLink's.
+func (s *Store) MovedFrom(assetID, typeID, otherID string, outgoing bool) (string, error) {
+	t, err := s.GetRelationType(typeID)
+	if err != nil {
+		return "", err
+	}
+	if !t.IsSingle {
+		return "", nil
+	}
+	from, to := assetID, otherID
+	if !outgoing && !t.IsSymmetric {
+		from, to = to, from
+	}
+	var old string
+	err = s.QueryRow("SELECT from_asset_id FROM asset_links WHERE relation_type_id = ? AND to_asset_id = ?", t.ID, to).Scan(&old)
+	if err == sql.ErrNoRows || old == from {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("checking where it is: %w", err)
+	}
+	return old, nil
+}

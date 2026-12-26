@@ -181,7 +181,7 @@ func findingTools() []tool {
 				"its links, condition, stock, loan, photos, the hooks it offers, the icon it is drawn with, and where it came from: " +
 				"its vendor, dates, warranty end, and, with purchases.read, its price, order number and invoice.",
 			Annotations: readOnly("Get an asset"),
-		}, []string{"GET /api/v1/assets/{id}", "GET /api/v1/scan/{code}"}, []string{rbac.PermAssetsRead}, func(ctx context.Context, e *env, in assetIn) (reply[assetDetail], error) {
+		}, []string{"GET /api/v1/assets/{id}", "GET /api/v1/codes/{code}"}, []string{rbac.PermAssetsRead}, func(ctx context.Context, e *env, in assetIn) (reply[assetDetail], error) {
 			a, err := e.asset(ctx, in.Asset)
 			if err != nil {
 				return reply[assetDetail]{}, err

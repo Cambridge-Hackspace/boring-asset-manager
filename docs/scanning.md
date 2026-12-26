@@ -184,6 +184,10 @@ every role that reads assets, in the same scopes, the public role among them
 
 ### Looking up a code
 
+`GET /api/v1/codes/{code}` (`assets.read`) names the active assets that code is on, among those the
+requester may read, as `{"asset_ids": [...]}`: finding an asset by its code without a scan page, as
+an assistant does when told one (#441). An asset's MCP tools take a code this way.
+
 `GET /api/v1/scan/{code}` finds the active asset with that assigned code, of any generator type,
 or with that ID. It answers with:
 

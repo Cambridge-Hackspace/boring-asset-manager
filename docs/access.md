@@ -684,13 +684,17 @@ Holding a permission in any scope opens its endpoints and pages. Each then check
 - An asset they can read but not act on answers `403`.
 
 Lists, exports, reports, loans and labels hold only the assets the requester can read. An asset's
-links and location leave out the assets the requester cannot read.
+links and location leave out the assets the requester cannot read, and so do histories and
+events: a link to an asset, an asset a contract covers, and what a purchase order made or restocked
+are left out where the requester cannot read that asset. Purchase order suggestions leave out the
+categories the requester cannot read, and measure the rest over the assets they can.
 
 Some actions check more than one set of scopes:
 
 - Creating an asset, or moving one to other categories, needs `assets.write` in the scopes it ends
   up in as well as the scopes it was in.
-- A link needs `assets.write` on both assets.
+- A link needs `assets.write` on both assets, and, when it takes one out of where it was kept
+  (a single relation, such as where things are), on that one too.
 - An import checks each row and link the same way, and reports what it may not change as
   problems. Assets it cannot read are, to it, unknown.
 - Flagging a category running low needs `stock.record` in the scopes its assets get from it.
