@@ -309,3 +309,68 @@ func TestAccessIsRefusedOrNotFound(t *testing.T) {
 		}
 	}
 }
+
+// TestAccessPreviewIsWhatSavingWouldGive checks the preview against the
+// saved path: for each holder's assignments, previewing them before they
+// are given answers what Access answers once they are.
+func TestAccessPreviewIsWhatSavingWouldGive(t *testing.T) {
+	f := newAccessFixture(t)
+	assignments, err := f.srv.store.UserRoleAssignments()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []*models.User{f.whole, f.narrow, f.both} {
+		t.Run(u.Email, func(t *testing.T) {
+			body, _ := json.Marshal(map[string]any{"roles": assignments[u.ID]})
+			rec := doJSON(t, f.srv, f.admin, http.MethodPost, "/api/v1/access/preview", string(body))
+			if rec.Code != http.StatusOK {
+				t.Fatalf("preview: %d %s", rec.Code, rec.Body)
+			}
+			var out struct {
+				Access models.Access `json:"access"`
+			}
+			if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+				t.Fatal(err)
+			}
+			saved := f.access(t, store.HolderUser, u.ID)
+			if got, want := keysOf(out.Access), keysOf(saved); !slices.Equal(got, want) {
+				t.Errorf("preview %v, saved %v", got, want)
+			}
+			// And each assignment as saving would narrow it.
+			describe := func(as []models.AccessAssignment) []string {
+				var out []string
+				for _, a := range as {
+					out = append(out, a.RoleName+"@"+strings.Join(a.Scopes, ",")+"="+strings.Join(a.Grants, "+")+"-"+strings.Join(a.LeftOut, "+"))
+				}
+				return out
+			}
+			if got, want := describe(out.Access.Assignments), describe(saved.Assignments); !slices.Equal(got, want) {
+				t.Errorf("preview's assignments %v, saved %v", got, want)
+			}
+		})
+	}
+}
+
+func TestAccessPreviewRefusesWhatSavingWould(t *testing.T) {
+	f := newAccessFixture(t)
+	var public string
+	if err := f.srv.store.QueryRow("SELECT id FROM roles WHERE name = ?", rbac.PublicRole).Scan(&public); err != nil {
+		t.Fatal(err)
+	}
+	for what, c := range map[string]struct {
+		body string
+		want int
+	}{
+		"an unknown role":           {`{"roles":[{"role_id":"no-such-role"}]}`, http.StatusBadRequest},
+		"an unknown scope":          {`{"roles":[{"role_id":"` + f.keepers.ID + `","scope_ids":["no-such-scope"]}]}`, http.StatusBadRequest},
+		"the public role, narrowed": {`{"roles":[{"role_id":"` + public + `","scope_ids":["` + f.tools.ID + `"]}]}`, http.StatusBadRequest},
+		"no body":                   {`not json`, http.StatusBadRequest},
+	} {
+		if rec := doJSON(t, f.srv, f.admin, http.MethodPost, "/api/v1/access/preview", c.body); rec.Code != c.want {
+			t.Errorf("%s: %d, want %d: %s", what, rec.Code, c.want, rec.Body)
+		}
+	}
+	if rec := doJSON(t, f.srv, sessionCookie(t, f.srv, f.whole.ID), http.MethodPost, "/api/v1/access/preview", `{"roles":[]}`); rec.Code != http.StatusForbidden {
+		t.Errorf("without users.manage: %d", rec.Code)
+	}
+}

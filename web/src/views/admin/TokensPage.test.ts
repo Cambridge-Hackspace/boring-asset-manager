@@ -55,7 +55,7 @@ describe('TokensPage', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
 
     expect(((await screen.findByLabelText('The new token')) as HTMLInputElement).value).toBe('bam_secret');
-    expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ name: 'Dashboard', roles: [{ role_id: 'counters', scope_ids: [] }], expires_at: null });
+    expect(sent.find((r) => r.method === 'POST' && r.path !== '/access/preview')!.body).toEqual({ name: 'Dashboard', roles: [{ role_id: 'counters', scope_ids: [] }], expires_at: null });
     const row = (await screen.findByRole('cell', { name: 'Dashboard' })).closest('tr')!;
     expect(row.textContent).toContain('Never expires');
     await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
@@ -79,7 +79,7 @@ describe('TokensPage', () => {
     await fireEvent.change(screen.getByLabelText('Expires after'), { target: { value: '30' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await screen.findByLabelText('The new token');
-    const expires = new Date((sent.find((r) => r.method === 'POST')!.body as { expires_at: string }).expires_at);
+    const expires = new Date((sent.find((r) => r.method === 'POST' && r.path !== '/access/preview')!.body as { expires_at: string }).expires_at);
     const days = (expires.getTime() - Date.now()) / 86_400_000;
     expect(days).toBeGreaterThan(29.9);
     expect(days).toBeLessThan(30.1);

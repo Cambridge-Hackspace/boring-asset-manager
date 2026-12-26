@@ -290,6 +290,28 @@ describe('UsersPage', () => {
     });
   }
 
+  it('says what someone can do, asked as their row is opened (#437)', async () => {
+    const access = {
+      kind: 'user',
+      active: true,
+      grants: [{ permission: 'assets.read', everywhere: false, scopes: ['tools'], from: [{ role_id: 'viewer', role_name: 'viewer', scopes: ['tools'] }] }],
+      assignments: [{ role_id: 'viewer', role_name: 'viewer', scopes: ['tools'], grants: ['tools:assets.read'] }],
+    };
+    const { sent } = fakeApi({
+      'GET /users': () => ({ users: [{ id: 'u2', email: 'bo@hackspace.org', name: 'Bo', is_active: true, created_at: '', updated_at: '', role_ids: ['viewer'], roles: [{ role_id: 'viewer', scope_ids: ['t'] }] }] }),
+      'GET /roles': () => ({ roles: [{ id: 'viewer', name: 'viewer', description: '', permissions: ['assets.read'] }] }),
+      'GET /access/user/u2': () => ({ access }),
+    });
+    render(UsersPage, { params: {} });
+    const open = await screen.findByRole('button', { name: 'What bo@hackspace.org can do' });
+    expect(sent.some((r) => r.path.startsWith('/access'))).toBe(false); // not until asked
+    await fireEvent.click(open);
+    const table = await screen.findByRole('table', { name: 'What bo@hackspace.org can do' });
+    expect(table.textContent).toContain('Read assets');
+    expect(table.textContent).toContain('viewer (in tools)');
+    expect(open.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('sets roles, and explains an anti-lockout refusal', async () => {
     const { sent } = api(() => ({ status: 400, body: { error: "anti-lockout guard: operation rejected because at least one active user must retain 'users.manage'" } }));
     render(UsersPage, { params: {} });

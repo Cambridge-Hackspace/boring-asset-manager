@@ -881,6 +881,17 @@ export interface Role {
 }
 
 /** A role as a user or token holds it: in every scope, or, when scope_ids names any, narrowed to those (docs/access.md). */
+/** What a holder can do, where, and why (docs/access.md#effective-access). */
+export interface Access {
+  kind: string;
+  id?: string;
+  name?: string;
+  active: boolean;
+  acts_as_user?: string;
+  grants: { permission: string; everywhere: boolean; scopes?: string[]; from: { role_id: string; role_name: string; scopes?: string[] }[] }[];
+  assignments: { role_id: string; role_name: string; scopes?: string[]; public?: boolean; grants: string[]; left_out?: string[] }[];
+}
+
 export interface RoleAssignment {
   role_id: string;
   scope_ids: string[];

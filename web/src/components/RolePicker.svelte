@@ -2,8 +2,10 @@
   // Roles to hold, each in every scope or narrowed to some (docs/access.md):
   // ticking scopes under a role narrows it to them, and says what that leaves
   // out. Ticking none holds it in every scope its permissions name.
-  import type { Role, RoleAssignment, Scope } from '../lib/models';
+  import type { Access, Role, RoleAssignment, Scope } from '../lib/models';
   import { narrowedOut, permissionLabel } from '../lib/permissions';
+  import { request } from '../lib/api';
+  import EffectiveAccess from './EffectiveAccess.svelte';
 
   let {
     roles,
@@ -11,7 +13,35 @@
     value = $bindable(),
     id,
     legend = 'Roles',
-  }: { roles: Role[]; scopes: Scope[]; value: RoleAssignment[]; id: string; legend?: string } = $props();
+    preview = true,
+  }: {
+    roles: Role[];
+    scopes: Scope[];
+    value: RoleAssignment[];
+    id: string;
+    legend?: string;
+    /** Show what the chosen roles add up to, asked of the server as they change (#437). */
+    preview?: boolean;
+  } = $props();
+
+  // What the roles chosen would allow, as the server works it out: every
+  // role counts, so one given everywhere is seen beside one given in a scope
+  // only. Nothing is shown to someone who may not ask (users.manage).
+  let access = $state<Access | null>(null);
+  let asked = 0;
+  $effect(() => {
+    if (!preview) return;
+    const roles = value.map((a) => ({ role_id: a.role_id, scope_ids: [...a.scope_ids] }));
+    const n = ++asked;
+    request<{ access: Access }>('POST', '/access/preview', { roles }).then(
+      (r) => {
+        if (n === asked) access = r.access;
+      },
+      () => {
+        if (n === asked) access = null;
+      },
+    );
+  });
 
   const held = (roleId: string) => value.find((a) => a.role_id === roleId);
 
@@ -64,4 +94,9 @@
       {/if}
     </div>
   {/each}
+  {#if preview && access}
+    <div class="mt-3 rounded border border-zinc-200 p-3 dark:border-zinc-700" aria-live="polite">
+      <EffectiveAccess {access} caption="What these roles would allow" />
+    </div>
+  {/if}
 </fieldset>

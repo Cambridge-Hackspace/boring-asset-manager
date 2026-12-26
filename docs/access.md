@@ -765,6 +765,10 @@ user (`user`), an API token or a kiosk's token (`token`), or an incoming hook (`
 A personal token holds no roles of its own: it is answered as its user, with `acts_as_user`
 naming them.
 
+`POST /api/v1/access/preview`, with `{"roles": [{"role_id", "scope_ids"}]}`, gives the same answer
+for roles not given yet, checked and merged as giving them would. The role picker on every page that
+gives roles shows it as the roles are chosen, before anything is saved.
+
 The grants come from the same reckoning a request's permissions do, so they are what the server
 allows, not a second account of it.
 
@@ -1037,6 +1041,7 @@ of the scopes each narrowed role holds, by role name.
 | `PUT /api/v1/roles/{id}/two-factor` | `users.manage` | Set whether a role requires two-factor sign-in, with `{"required"}`; the admin role's too. |
 | `DELETE /api/v1/roles/{id}` | `users.manage` | Delete a role. |
 | `GET /api/v1/access/{kind}/{id}` | `users.manage` | What a user, token or incoming hook can do, where, and which assignment gives each (see [Effective access](#effective-access)). |
+| `POST /api/v1/access/preview` | `users.manage` | What roles would grant before they are given, with `{"roles": [{"role_id", "scope_ids"}]}` (see [Effective access](#effective-access)). |
 | `GET /api/v1/scopes` | `users.manage` or `categories.manage` | List scopes. |
 | `POST /api/v1/scopes` | `users.manage` | Create a scope, with `{"name"}`. |
 | `PUT /api/v1/scopes/{id}` | `users.manage` | Rename a scope, with `{"name"}`. |

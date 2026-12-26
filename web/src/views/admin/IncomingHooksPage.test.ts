@@ -57,7 +57,7 @@ describe('IncomingHooksPage', () => {
 
     expect(((await screen.findByLabelText('The new secret')) as HTMLInputElement).value).toBe('bamin_secret');
     expect(screen.getByText('https://bam.example.org/api/v1/incoming/new', { selector: 'section code' })).toBeTruthy();
-    expect(sent.find((r) => r.method === 'POST')!.body).toEqual({
+    expect(sent.find((r) => r.method === 'POST' && r.path !== '/access/preview')!.body).toEqual({
       name: 'Drawer button',
       enabled: true,
       auth: 'bearer',

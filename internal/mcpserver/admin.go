@@ -15,6 +15,13 @@ type userIn struct {
 	ID string `json:"id" jsonschema:"the user, from list_users"`
 }
 
+type previewAccessIn struct {
+	Roles []struct {
+		RoleID   string   `json:"role_id"`
+		ScopeIDs []string `json:"scope_ids,omitempty" jsonschema:"scopes from list_scopes to narrow the role to; none for every scope"`
+	} `json:"roles" jsonschema:"the roles, from list_roles, each in every scope or narrowed to some"`
+}
+
 type holderIn struct {
 	Kind string `json:"kind" jsonschema:"user, token or hook"`
 	ID   string `json:"id" jsonschema:"the user (list_users), API token (list_tokens) or incoming hook (list_incoming_hooks)"`
@@ -199,6 +206,25 @@ func adminTools() []tool {
 					return fmt.Sprintf("%v is not active, so holds nothing.", a["name"])
 				}
 				return fmt.Sprintf("%v holds %d permissions.", a["name"], len(grants))
+			}),
+
+		simple(&mcp.Tool{Name: "preview_access", Description: "What roles would let someone do, each in every scope or narrowed to some, before they are given: the same answer as holder_access, for roles not given yet. Changes nothing.",
+			Annotations: readOnly("Preview what roles grant")}, "POST /api/v1/access/preview", users,
+			func(in previewAccessIn) (request, error) {
+				roles := []map[string]any{}
+				for _, a := range in.Roles {
+					scopes := a.ScopeIDs
+					if scopes == nil {
+						scopes = []string{}
+					}
+					roles = append(roles, map[string]any{"role_id": a.RoleID, "scope_ids": scopes})
+				}
+				return request{path: "/api/v1/access/preview", body: map[string]any{"roles": roles}}, nil
+			},
+			func(_ previewAccessIn, out map[string]any) string {
+				a, _ := out["access"].(map[string]any)
+				grants, _ := a["grants"].([]any)
+				return fmt.Sprintf("They would hold %d permissions.", len(grants))
 			}),
 
 		// Roles and scopes.

@@ -10,6 +10,7 @@
   import ErrorMessage from '../../components/ErrorMessage.svelte';
   import PageHeader from '../../components/PageHeader.svelte';
   import RolePicker from '../../components/RolePicker.svelte';
+  import HolderAccess from '../../components/HolderAccess.svelte';
   import UserIdentities from './UserIdentities.svelte';
 
   let { params: _params }: { params: Record<string, string> } = $props();
@@ -289,6 +290,9 @@
                 </div>
               {:else}
                 {u.roles.map(described).join(', ') || 'None'}
+                {#if u.can_sign_in !== false}
+                  <div class="mt-1"><HolderAccess kind="user" id={u.id} name={who(u)} /></div>
+                {/if}
               {/if}
             </td>
             <td class="py-2 text-right">
