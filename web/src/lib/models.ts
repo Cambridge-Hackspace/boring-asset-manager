@@ -892,6 +892,19 @@ export interface Access {
   assignments: { role_id: string; role_name: string; scopes?: string[]; public?: boolean; grants: string[]; left_out?: string[] }[];
 }
 
+/** Something that makes access other than it looks, and what to change (docs/access.md#warnings). */
+export interface AccessWarning {
+  kind: 'empty_scope' | 'outranked' | 'dropped';
+  holder?: { kind: 'user' | 'token' | 'hook'; id: string; name: string };
+  holders?: { kind: 'user' | 'token' | 'hook'; id: string; name: string }[];
+  role?: string;
+  scopes?: string[];
+  scope_id?: string;
+  permissions?: string[];
+  by?: string[];
+  message: string;
+}
+
 export interface RoleAssignment {
   role_id: string;
   scope_ids: string[];

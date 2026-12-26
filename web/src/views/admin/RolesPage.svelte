@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { request } from '../../lib/api';
   import { messageOf } from '../../lib/errors';
-  import type { APIToken, IncomingHook, Permission, PermissionKey, Role, RoleAssignment, Scope, UserWithRoles } from '../../lib/models';
+  import type { AccessWarning, APIToken, IncomingHook, Permission, PermissionKey, Role, RoleAssignment, Scope, UserWithRoles } from '../../lib/models';
   import type { Holder } from '../../lib/access';
   import PeopleMatrix from '../../components/PeopleMatrix.svelte';
   import RoleMatrix from '../../components/RoleMatrix.svelte';
@@ -44,8 +44,15 @@
     } finally {
       loading = false;
     }
+    // What makes access other than it looks (#439). The page stands without them.
+    request<{ warnings: AccessWarning[] }>('GET', '/access/warnings').then(
+      (w) => (warnings = w.warnings ?? []),
+      () => (warnings = []),
+    );
   }
   onMount(load);
+
+  let warnings = $state<AccessWarning[]>([]);
 
   // The server refuses changes that would leave no one able to manage users;
   // say so plainly.
@@ -319,6 +326,24 @@
       <button type="button" class="btn-secondary" onclick={() => (editing = null)}>Cancel</button>
     </div>
   </form>
+{/if}
+
+{#if warnings.length}
+  <section class="mb-6 max-w-3xl rounded border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950" aria-labelledby="warnings-heading">
+    <h2 id="warnings-heading" class="mb-1 font-semibold">Access that is not what it looks like ({warnings.length})</h2>
+    <ul class="list-disc space-y-1 pl-5 text-sm">
+      {#each warnings as w, i (i)}
+        <li>
+          {w.message}
+          {#if w.kind === 'empty_scope' && w.scope_id}
+            <a class="underline" href="/scopes/{w.scope_id}">Choose its categories</a>
+          {:else if w.holder?.kind === 'user'}
+            <a class="underline" href="/roles?tab=people">See who holds what</a>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  </section>
 {/if}
 
 <div class="mb-4"><TabLinks label="Access" {tabs} /></div>

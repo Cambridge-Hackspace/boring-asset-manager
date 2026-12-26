@@ -94,3 +94,29 @@ type ScopeHolderRole struct {
 	Name  string `json:"name"`
 	Where string `json:"where"`
 }
+
+// AccessWarning is something that makes access other than it looks
+// (docs/access.md#warnings), and what to change.
+type AccessWarning struct {
+	// Kind is empty_scope, outranked or dropped.
+	Kind string `json:"kind"`
+	// Holder is the holder it is about, for outranked and dropped.
+	Holder *WarningHolder `json:"holder,omitempty"`
+	// Holders are those given a role in an empty scope.
+	Holders []WarningHolder `json:"holders,omitempty"`
+	Role    string          `json:"role,omitempty"`
+	Scopes  []string        `json:"scopes,omitempty"`
+	ScopeID string          `json:"scope_id,omitempty"`
+	// Permissions are those outranked, or those left out.
+	Permissions []string `json:"permissions,omitempty"`
+	// By are the roles, given everywhere, that outrank it.
+	By      []string `json:"by,omitempty"`
+	Message string   `json:"message"`
+}
+
+// WarningHolder is a holder a warning names.
+type WarningHolder struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}

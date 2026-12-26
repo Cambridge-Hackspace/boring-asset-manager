@@ -331,3 +331,37 @@ describe('the access matrices (#436)', () => {
     expect(sent.find((r) => r.method === 'PUT')!.body).toEqual({ roles: [] });
   });
 });
+
+describe('access warnings (#439)', () => {
+  it('lists what makes access other than it looks, and where to change it', async () => {
+    const warnings = [
+      { kind: 'empty_scope', scopes: ['machining'], scope_id: 's-m', holders: [{ kind: 'user', id: 'u3', name: 'matteo' }], message: 'The scope machining is on no category and no vendor.' },
+      { kind: 'outranked', holder: { kind: 'user', id: 'u2', name: 'abby' }, role: 'admin', scopes: ['fiber_arts'], permissions: ['assets.read'], by: ['member'], message: 'abby holds admin in fiber_arts only, but member already gives assets.read in every scope.' },
+    ];
+    fakeApi({
+      'GET /roles': () => ({ roles: [stores] }),
+      'GET /scopes': () => ({ scopes: [defaultScope] }),
+      'GET /access/warnings': () => ({ warnings }),
+      'GET /users': () => ({ users: [] }),
+      'GET /tokens': () => ({ tokens: [] }),
+      'GET /incoming': () => ({ incoming_hooks: [] }),
+    });
+    render(RolesPage, { params: {} });
+    const section = await screen.findByRole('region', { name: 'Access that is not what it looks like (2)' });
+    expect(section.textContent).toContain('The scope machining is on no category');
+    expect(within(section).getByRole('link', { name: 'Choose its categories' }).getAttribute('href')).toBe('/scopes/s-m');
+    // An inline link to the page's People view (?tab=people, opened by address in the tests above).
+    expect(within(section).getByRole('link', { name: 'See who holds what' }).getAttribute('href')).toBe('/roles?tab=people');
+  });
+
+  it('says nothing when there is nothing to say, or the warnings cannot be read', async () => {
+    fakeApi({
+      'GET /roles': () => ({ roles: [stores] }),
+      'GET /scopes': () => ({ scopes: [defaultScope] }),
+      'GET /access/warnings': () => ({ status: 403, body: { error: 'Forbidden' } }),
+    });
+    render(RolesPage, { params: {} });
+    await screen.findByRole('region', { name: 'Roles and their permissions' });
+    expect(screen.queryByRole('region', { name: /not what it looks like/ })).toBeNull();
+  });
+});

@@ -24,6 +24,20 @@
   }
 
   const leftOut = $derived(access.assignments.filter((a) => (a.left_out ?? []).length > 0));
+
+  // A role given in some scopes whose permissions another role, given
+  // everywhere, already gives (#439): the narrowing changes nothing for them.
+  const outranked = $derived(
+    access.assignments
+      .filter((a) => !a.public && (a.scopes ?? []).length > 0)
+      .map((a) => {
+        const others = access.assignments.filter((o) => o.role_id !== a.role_id && !o.public && !(o.scopes ?? []).length);
+        const perms = [...new Set(a.grants.map((k) => k.slice(k.indexOf(':') + 1)))].filter((p) => others.some((o) => o.grants.includes(p)));
+        const by = others.filter((o) => perms.some((p) => o.grants.includes(p))).map((o) => o.role_name);
+        return { role: a.role_name, scopes: a.scopes ?? [], perms, by };
+      })
+      .filter((x) => x.perms.length > 0),
+  );
 </script>
 
 <div class="space-y-2">
@@ -51,6 +65,12 @@
       {/each}
     </tbody>
   </table>
+  {#each outranked as o (o.role)}
+    <p class="text-xs font-medium text-amber-900 dark:text-amber-200" role="note">
+      {o.role}, given in {o.scopes.join(', ')} only, is not limited for {o.perms.map(permissionLabel).join(', ')}: {o.by.join(' and ')} already
+      gives {o.perms.length === 1 ? 'it' : 'them'} everywhere.
+    </p>
+  {/each}
   {#each leftOut as a (a.role_id)}
     <p class="text-xs text-zinc-600 dark:text-zinc-400">
       {a.role_name}, given in {(a.scopes ?? []).join(', ')} only, does not give: {(a.left_out ?? []).map(permissionLabel).join(', ')}.
