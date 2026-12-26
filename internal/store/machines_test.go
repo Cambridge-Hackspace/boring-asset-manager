@@ -3,6 +3,7 @@ package store
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -361,5 +362,46 @@ func TestRelaysFromBeforeMachinesAreMachinesWithTheRelayJob(t *testing.T) {
 	}
 	if _, err := st.RelayIdentityKey("old-press"); !errors.Is(err, ErrRelayNotFound) {
 		t.Errorf("the revoked relay's key: %v", err)
+	}
+}
+
+// Revoking answers with the machine it revoked even while something else
+// sweeps revoked machines: listing relays, as the server does whenever one
+// links, forgets a revoked machine with no certificate outstanding, and
+// once did so between RevokeMachine's write and its reading the row back,
+// so a revoke that had worked answered "Machine not found".
+func TestRevokingAMachineAnswersWhileOthersSweep(t *testing.T) {
+	st := setupTestStore(t)
+	stop := make(chan struct{})
+	swept := make(chan struct{})
+	go func() {
+		defer close(swept)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				if _, err := st.ListRelays(); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		}
+	}()
+	defer func() { close(stop); <-swept }()
+	for i := 0; i < 200; i++ {
+		name := fmt.Sprintf("kiosk-%d", i)
+		m, err := st.CreateMachine(name, "code-"+name, time.Now().Add(time.Hour), false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key := bytes.Repeat([]byte{byte(i)}, 32)
+		if _, err := st.JoinMachine(MachineJoin{CodeHash: "code-" + name, IdentityKey: key, CredentialHash: "cred-" + name}); err != nil {
+			t.Fatal(err)
+		}
+		got, err := st.RevokeMachine(m.ID)
+		if err != nil || got.RevokedAt == nil {
+			t.Fatalf("revoking %s while relays are listed: %+v %v", name, got, err)
+		}
 	}
 }
