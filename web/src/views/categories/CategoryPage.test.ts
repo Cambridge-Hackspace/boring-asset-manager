@@ -158,6 +158,27 @@ describe('CategoryPage', () => {
     expect(sent.filter((r) => r.method === 'PUT')[1]!.body).toMatchObject({ is_consumable: false, unit: '', is_running_low: false, low_stock_threshold: null });
   });
 
+  it('lets an area admin change their own categories only, as the server says (#442)', async () => {
+    session.permissions = ['assets.read', 'tools:categories.manage'];
+    const { sent } = api({
+      'GET /categories/power': () => ({ category: categories[1], active_count: 4, can_manage: true }),
+      'GET /categories/paint': () => ({ category: categories[3], active_count: 2, can_manage: false }),
+    });
+    // Each page is read once the server has answered for its category, not before.
+    const answered = async (id: string) => {
+      await vi.waitFor(() => expect(sent.some((r) => r.path === `/categories/${id}`)).toBe(true));
+      await new Promise((r) => setTimeout(r, 50));
+    };
+    render(CategoryPage, { params: { id: 'power' } });
+    await answered('power');
+    expect(screen.queryByLabelText('Name')).toBeTruthy();
+    cleanup();
+    render(CategoryPage, { params: { id: 'paint' } });
+    await answered('paint');
+    expect(screen.getByRole('heading', { name: categories[3]!.name })).toBeTruthy();
+    expect(screen.queryByLabelText('Name')).toBeNull();
+  });
+
   it('shows stock and lets people with stock.record flag it by hand', async () => {
     session.permissions = ['assets.read', 'stock.record'];
     const { sent } = api({ 'PUT /categories/paint/running-low': () => ({ category: categories[3], changed: true }) });

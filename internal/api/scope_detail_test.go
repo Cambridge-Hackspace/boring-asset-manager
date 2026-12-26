@@ -48,7 +48,7 @@ func TestAScopesPage(t *testing.T) {
 	_, err = st.CreateVendor(store.VendorInput{Name: "Tool shop", ScopeIDs: []string{tools.ID}})
 	must(err)
 
-	keepers, err := st.CreateRole(store.RoleInput{Name: "Keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermLabelsPrint}})
+	keepers, err := st.CreateRole(store.RoleInput{Name: "Keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermSettingsManage}})
 	must(err)
 	members, err := st.CreateRole(store.RoleInput{Name: "Members", Permissions: []string{rbac.PermAssetsRead}})
 	must(err)
@@ -111,7 +111,7 @@ func TestAScopesPage(t *testing.T) {
 		}
 		holders[h.Kind+" "+h.Name] = strings.Join(h.Permissions, ",") + " by " + strings.Join(roles, ",")
 	}
-	// The keeper, narrowed here (labels.print is not given in a scope); the
+	// The keeper, narrowed here (settings.manage is not given in a scope); the
 	// member, given everywhere; the token, narrowed here. Not the cook
 	// (garden), the deactivated keeper, or the personal token (its user's).
 	want := map[string]string{

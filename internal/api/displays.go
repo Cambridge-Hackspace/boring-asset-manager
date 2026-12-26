@@ -672,7 +672,7 @@ func (s *Server) handleDisplayImage(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusForbidden, "A display's token fetches only its own display's image")
 			return
 		}
-	case !HasPermission(r.Context(), rbac.PermLabelsPrint) && !HasPermission(r.Context(), rbac.PermSettingsManage) && !HasPermission(r.Context(), rbac.PermTemplatesManage):
+	case !HoldsEverywhere(r.Context(), rbac.PermLabelsPrint) && !HasPermission(r.Context(), rbac.PermSettingsManage) && !HoldsEverywhere(r.Context(), rbac.PermTemplatesManage):
 		refuse(w, r)
 		return
 	}

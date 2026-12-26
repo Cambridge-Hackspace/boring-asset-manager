@@ -26,7 +26,7 @@
   let weighs = $state<Record<string, string>>({});
   let likes = $state<Record<string, { id: string; name: string }[]>>({});
   let receivedOn = $state(todayOf());
-  const canSpool = session.can('labels.print');
+  const canSpool = session.canEverywhere('labels.print');
   let queueLabels = $state(canSpool && queueNewLabels(session.user?.id ?? ''));
   let loading = $state(true);
   let error = $state('');

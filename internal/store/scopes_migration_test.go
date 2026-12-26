@@ -42,7 +42,7 @@ func TestScopesMoveOntoAssignments(t *testing.T) {
 		}
 		return r.ID
 	}
-	editor := role("Editor", []string{rbac.PermAssetsRead, rbac.PermLabelsPrint}, "kitchen:"+rbac.PermAssetsWrite, "kitchen:"+rbac.PermAssetsDelete, "tools:"+rbac.PermStockRecord, "kitchen:"+rbac.PermStockRecord)
+	editor := role("Editor", []string{rbac.PermAssetsRead, rbac.PermSettingsManage}, "kitchen:"+rbac.PermAssetsWrite, "kitchen:"+rbac.PermAssetsDelete, "tools:"+rbac.PermStockRecord, "kitchen:"+rbac.PermStockRecord)
 	kiosk := role("Print kiosk", nil, "printing:"+rbac.PermAssetsRead, "printing:"+rbac.PermStockRecord)
 	plain := role("Plain", []string{rbac.PermAssetsRead})
 
@@ -135,7 +135,7 @@ func TestScopesMoveOntoAssignments(t *testing.T) {
 	before := holdings()
 	// The test's own reading of before: the shapes the move must keep.
 	for name, want := range map[string]string{
-		"user everywhere": "assets.read kitchen:assets.delete kitchen:assets.write kitchen:stock.record labels.print tools:stock.record",
+		"user everywhere": "assets.read kitchen:assets.delete kitchen:assets.write kitchen:stock.record settings.manage tools:stock.record",
 		"user in tools":   "tools:assets.read tools:stock.record",
 		"user in garden":  "garden:assets.read",
 		"user kiosk away": "",
@@ -182,7 +182,7 @@ func TestScopesMoveOntoAssignments(t *testing.T) {
 	sort.Strings(names)
 	got := strings.Join(names, " | ")
 	for _, want := range []string{
-		"Editor=assets.read+labels.print",
+		"Editor=assets.read+settings.manage",
 		"Editor (kitchen)=assets.delete+assets.write",
 		"Editor (kitchen, tools)=stock.record",
 		"Print kiosk=assets.read+stock.record", // moved, not split

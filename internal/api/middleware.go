@@ -344,6 +344,44 @@ func RequirePermission(permKey string) func(http.Handler) http.Handler {
 	}
 }
 
+// HoldsEverywhere reports whether the request holds perm in every scope:
+// what an endpoint acting on something every area shares asks for, once
+// perm can be held in some scopes only (#442).
+func HoldsEverywhere(ctx context.Context, perm string) bool {
+	return UserPermissions(ctx)[perm]
+}
+
+// RequireEverywhere allows the request only when it holds the permission in
+// every scope: for what all areas share, such as field definitions or a
+// printer's calibration, which a permission held in one area does not reach.
+func RequireEverywhere(permKey string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !HoldsEverywhere(r.Context(), permKey) {
+				refuse(w, r)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+// RequireAnyEverywhere allows the request when it holds at least one of the
+// permissions in every scope.
+func RequireAnyEverywhere(permKeys ...string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			for _, p := range permKeys {
+				if HoldsEverywhere(r.Context(), p) {
+					next.ServeHTTP(w, r)
+					return
+				}
+			}
+			refuse(w, r)
+		})
+	}
+}
+
 // RequireAnyPermission allows the request when the user holds at least one of
 // the listed permissions.
 func RequireAnyPermission(permKeys ...string) func(http.Handler) http.Handler {

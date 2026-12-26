@@ -143,7 +143,8 @@
   $effect(() => {
     editor.palette = chosenPrinter ? (chosenPrinter.loaded?.palette ?? 'bw') : null;
   });
-  const canTest = $derived(session.can('labels.print'));
+  // A test print needs printing labels and managing templates everywhere (#442).
+  const canTest = $derived(session.canEverywhere('labels.print') && session.canEverywhere('templates.manage'));
 
   /** The chosen printer's media and resolution. */
   const printerMedia = $derived.by(() => {

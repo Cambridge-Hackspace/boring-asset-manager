@@ -41,7 +41,7 @@ func newAccessFixture(t *testing.T) *accessFixture {
 	}
 	// Keepers hold three permissions, one of them unscopable; kitchen staff
 	// hold two. Where each applies is its assignment's (#440).
-	keepers, err := st.CreateRole(store.RoleInput{Name: "Keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermLabelsPrint}})
+	keepers, err := st.CreateRole(store.RoleInput{Name: "Keepers", Permissions: []string{rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermSettingsManage}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -174,9 +174,9 @@ func TestAccessSaysWhatEachHolderHolds(t *testing.T) {
 		name, kind, id string
 		want           []string
 	}{
-		// Everywhere, including the unscopable labels.print.
-		{"held everywhere", store.HolderUser, f.whole.ID, with(rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermLabelsPrint)},
-		// Narrowed to tools: tools only, and labels.print dropped.
+		// Everywhere, including the unscopable settings.manage.
+		{"held everywhere", store.HolderUser, f.whole.ID, with(rbac.PermAssetsRead, rbac.PermAssetsWrite, rbac.PermSettingsManage)},
+		// Narrowed to tools: tools only, and settings.manage dropped.
 		{"narrowed", store.HolderUser, f.narrow.ID, with("tools:"+rbac.PermAssetsRead, "tools:"+rbac.PermAssetsWrite)},
 		// Keepers in tools plus kitchen staff in the kitchen: assets.write in
 		// both scopes. (A role held in some scopes, narrowed to others, so
@@ -186,7 +186,7 @@ func TestAccessSaysWhatEachHolderHolds(t *testing.T) {
 		{"an API token", store.HolderToken, f.token, with("kitchen:"+rbac.PermAssetsRead, "kitchen:"+rbac.PermAssetsWrite)},
 		{"a personal token", store.HolderToken, f.personal, with("tools:"+rbac.PermAssetsRead, "tools:"+rbac.PermAssetsWrite)},
 		// Kitchen staff everywhere plus keepers in the kitchen: assets.write
-		// everywhere covers it in the kitchen, and labels.print is dropped.
+		// everywhere covers it in the kitchen, and settings.manage is dropped.
 		{"an incoming hook", store.HolderHook, f.hook, with(rbac.PermAssetsWrite, rbac.PermStockRecord, "kitchen:"+rbac.PermAssetsRead)},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -270,8 +270,8 @@ func TestAccessNamesWhereEachGrantComesFrom(t *testing.T) {
 			keepers = &a.Assignments[i]
 		}
 	}
-	if keepers == nil || !slices.Equal(keepers.Scopes, []string{"tools"}) || !slices.Equal(keepers.LeftOut, []string{rbac.PermLabelsPrint}) {
-		t.Errorf("keepers assignment %+v, want narrowed to tools, leaving out labels.print", keepers)
+	if keepers == nil || !slices.Equal(keepers.Scopes, []string{"tools"}) || !slices.Equal(keepers.LeftOut, []string{rbac.PermSettingsManage}) {
+		t.Errorf("keepers assignment %+v, want narrowed to tools, leaving out settings.manage", keepers)
 	}
 	// And what it grants so narrowed: tools only, nothing everywhere.
 	if want := []string{"tools:" + rbac.PermAssetsRead, "tools:" + rbac.PermAssetsWrite}; keepers == nil || !slices.Equal(keepers.Grants, want) {

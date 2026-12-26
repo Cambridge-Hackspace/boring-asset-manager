@@ -76,7 +76,7 @@ func (s *Server) favorite(r *http.Request, kind, id string) (*FavoriteResponse, 
 			return nil, err
 		}
 		// Seen as GET /api/v1/flows/{slug} sees it.
-		if !HasPermission(ctx, rbac.PermFlowsManage) {
+		if !HoldsEverywhere(ctx, rbac.PermFlowsManage) {
 			may, err := s.mayRun(r, f)
 			if err != nil {
 				return nil, err

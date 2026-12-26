@@ -30,6 +30,11 @@ class Session {
     return this.permissions.some((k) => k === permission || k.endsWith(':' + permission));
   }
 
+  /** Holds the permission in every scope: what something every area shares, such as fields or printers, takes (#442). */
+  canEverywhere(permission: Permission): boolean {
+    return this.permissions.includes(permission);
+  }
+
   canAny(...permissions: Permission[]): boolean {
     return permissions.some((p) => this.can(p));
   }

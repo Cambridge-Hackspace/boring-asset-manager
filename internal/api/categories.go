@@ -116,10 +116,18 @@ func (s *Server) handleGetCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Whether the request may change it (#442), so the page shows only what
+	// the server would allow: categories.manage in its scopes, or everywhere.
+	canManage, err := s.mayOnCategory(r, rbac.PermCategoriesManage, id)
+	if err != nil {
+		writeServerError(w, err, "check the category's scopes")
+		return
+	}
 	body := map[string]any{
 		"category":      cat,
 		"active_count":  count,
 		"link_warnings": warnings,
+		"can_manage":    canManage,
 	}
 	// A category with a unit is measured by the total of its stock in it.
 	if cat.Unit != "" {
@@ -132,6 +140,13 @@ func (s *Server) handleCreateCategory(w http.ResponseWriter, r *http.Request) {
 	var req CreateCategoryRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeJSONError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+	if ok, err := s.mayPlaceCategory(r, req.ParentID); err != nil {
+		writeServerError(w, err, "check where it goes")
+		return
+	} else if !ok {
+		writeJSONError(w, http.StatusForbidden, "You may not put a category there: under a category in the scopes you manage categories in, or at the top level only if you manage them everywhere")
 		return
 	}
 
@@ -163,6 +178,22 @@ func (s *Server) handleCloneCategory(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
+	// A copy goes beside its original, under the same parent: for an area's
+	// admin, under a category they manage.
+	if !HoldsEverywhere(r.Context(), rbac.PermCategoriesManage) {
+		orig, err := s.store.GetCategoryByID(r.PathValue("id"))
+		if err != nil {
+			writeStoreError(w, err, "copy the category")
+			return
+		}
+		if ok, err := s.mayPlaceCategory(r, orig.ParentID); err != nil {
+			writeServerError(w, err, "check where it goes")
+			return
+		} else if !ok {
+			writeJSONError(w, http.StatusForbidden, "You may not put a category there: under a category in the scopes you manage categories in, or at the top level only if you manage them everywhere")
+			return
+		}
+	}
 	cat, err := s.actingStore(r).CloneCategory(r.PathValue("id"), req.Name)
 	if errors.Is(err, store.ErrCategoryNotFound) {
 		writeJSONError(w, http.StatusNotFound, "Category not found")
@@ -192,6 +223,21 @@ func (s *Server) handleUpdateCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Moving it is putting it under its new parent.
+	current, err := s.store.GetCategoryByID(id)
+	if err != nil {
+		writeStoreError(w, err, "update the category")
+		return
+	}
+	if parentOf(current.ParentID) != parentOf(req.ParentID) {
+		if ok, err := s.mayPlaceCategory(r, req.ParentID); err != nil {
+			writeServerError(w, err, "check where it goes")
+			return
+		} else if !ok {
+			writeJSONError(w, http.StatusForbidden, "You may not put a category there: under a category in the scopes you manage categories in, or at the top level only if you manage them everywhere")
+			return
+		}
+	}
 	cat, err := s.actingStore(r).UpdateCategoryFrom(id, CreateCategoryRequest(req).input())
 	if errors.Is(err, store.ErrCategoryNotFound) {
 		writeJSONError(w, http.StatusNotFound, "Category not found")
@@ -384,4 +430,12 @@ func (s *Server) handleEffectiveFieldsForAsset(w http.ResponseWriter, r *http.Re
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"fields": fields})
+}
+
+// parentOf is a parent ID, or "" for the top level.
+func parentOf(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
 }

@@ -50,18 +50,18 @@ describe('describeHeld', () => {
 
 // The same table as the server's TestNarrow (internal/rbac).
 describe('narrowedOut', () => {
-  const role = ['assets.read', 'tools:assets.write', 'kitchen:assets.write', 'users.manage', 'labels.print'];
+  const role = ['assets.read', 'tools:assets.write', 'kitchen:assets.write', 'users.manage', 'settings.manage'];
   it('leaves nothing out of a role in every scope', () => {
     expect(narrowedOut(role, [])).toEqual([]);
   });
   it('leaves out what is not scopable, and what the role holds only elsewhere', () => {
-    expect(narrowedOut(role, ['tools'])).toEqual(['labels.print', 'users.manage']);
-    expect(narrowedOut(role, ['tools', 'workshop'])).toEqual(['labels.print', 'users.manage']);
-    expect(narrowedOut(role, ['workshop'])).toEqual(['assets.write', 'labels.print', 'users.manage']);
+    expect(narrowedOut(role, ['tools'])).toEqual(['settings.manage', 'users.manage']);
+    expect(narrowedOut(role, ['tools', 'workshop'])).toEqual(['settings.manage', 'users.manage']);
+    expect(narrowedOut(role, ['workshop'])).toEqual(['assets.write', 'settings.manage', 'users.manage']);
   });
   it('keeps managing vendors in the scopes named, as vendors are in scopes', () => {
     expect(scopable).toContain('vendors.manage');
-    expect(narrowedOut(['vendors.manage', 'categories.manage'], ['tools'])).toEqual(['categories.manage']);
+    expect(narrowedOut(['vendors.manage', 'icons.manage'], ['tools'])).toEqual(['icons.manage']);
     expect(narrowedOut(['kitchen:vendors.manage'], ['tools'])).toEqual(['vendors.manage']);
   });
   it('keeps writing and moderating comments in the scopes named, as comments are on things in scopes', () => {

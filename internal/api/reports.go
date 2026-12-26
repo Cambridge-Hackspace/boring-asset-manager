@@ -198,9 +198,16 @@ func (s *Server) handleSaveReport(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "kind must be report or scan")
 		return
 	}
-	_, canonical, err := s.parseSpecOf(kind, req.Spec)
+	parsed, canonical, err := s.parseSpecOf(kind, req.Spec)
 	if err != nil {
 		writeReportError(w, err, "check the report")
+		return
+	}
+	if ok, err := s.mayManageReport(r, kind, parsed, id); err != nil {
+		writeReportError(w, err, "check the report's categories")
+		return
+	} else if !ok {
+		writeJSONError(w, http.StatusForbidden, "You may manage only reports kept to categories in the scopes you manage reports in")
 		return
 	}
 	var report *models.Report
@@ -224,6 +231,18 @@ func (s *Server) handleSaveReport(w http.ResponseWriter, r *http.Request) {
 
 // handleDeleteReport: DELETE /api/v1/reports/{id}
 func (s *Server) handleDeleteReport(w http.ResponseWriter, r *http.Request) {
+	report, err := s.store.GetReport(r.PathValue("id"))
+	if err != nil {
+		writeReportError(w, err, "read the report")
+		return
+	}
+	if ok, err := s.mayManageReport(r, report.Kind, nil, report.ID); err != nil {
+		writeReportError(w, err, "check the report's categories")
+		return
+	} else if !ok {
+		writeJSONError(w, http.StatusForbidden, "You may manage only reports kept to categories in the scopes you manage reports in")
+		return
+	}
 	if err := s.store.DeleteReport(r.PathValue("id")); err != nil {
 		writeReportError(w, err, "delete the report")
 		return

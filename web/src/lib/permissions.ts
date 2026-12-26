@@ -62,7 +62,7 @@ export function permissionLabel(key: string): string {
  * are in scopes as assets are, and writing and moderating comments, in
  * the scopes of what they are on.
  */
-export const scopable: Permission[] = ['assets.read', 'assets.scan', 'assets.hook', 'events.read', 'assets.track', 'stock.record', 'assets.report', 'assets.borrow', 'assets.lend', 'assets.write', 'assets.delete', 'flows.run', 'vendors.manage', 'comments.write', 'comments.moderate', 'purchases.read', 'assets.confirm', 'assets.verify'];
+export const scopable: Permission[] = ['assets.read', 'assets.scan', 'assets.hook', 'events.read', 'assets.track', 'stock.record', 'assets.report', 'assets.borrow', 'assets.lend', 'assets.write', 'assets.delete', 'flows.run', 'vendors.manage', 'comments.write', 'comments.moderate', 'purchases.read', 'assets.confirm', 'assets.verify', 'labels.print', 'categories.manage', 'templates.manage', 'flows.manage', 'reports.manage', 'searches.share'];
 
 /**
  * The permissions of a role that assigning it in these scopes only leaves

@@ -469,7 +469,7 @@ func atTheMachine(next http.Handler) http.Handler {
 			writeJSONError(w, http.StatusForbidden, "Only a person at the laser starts it or traces its outline; an incoming hook cannot")
 			return
 		}
-		if !HasPermission(r.Context(), rbac.PermLasersRun) {
+		if !HoldsEverywhere(r.Context(), rbac.PermLasersRun) {
 			if !authenticated(r.Context()) {
 				writeJSONError(w, http.StatusUnauthorized, "Authentication required")
 				return

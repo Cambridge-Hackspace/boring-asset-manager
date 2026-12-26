@@ -659,12 +659,12 @@ What someone can do is **their roles' permissions, each limited to the scopes th
 in**. A role holds permissions; where it applies is said when it is given to someone, in every
 scope or narrowed to some (see [Narrowing a role](#narrowing-a-role-to-scopes)). A request holds
 each permission in every scope (`assets.write`) or in some (`tools:assets.write`,
-`default:assets.write`). Only the asset permissions are scopable:
-`assets.read`, `assets.scan`, `assets.hook`, `events.read`, `assets.track`, `assets.write`,
-`assets.delete`, `assets.report`, `assets.borrow`, `assets.lend`, `stock.record`, `purchases.read`,
-`assets.confirm`, `assets.verify` and `flows.run`, and `vendors.manage`, since vendors are in scopes as assets are (see
-[Vendors](vendors.md)), and `comments.write` and `comments.moderate`, in the scopes of what
-comments are on (see [Comments](comments.md#who-sees-and-writes-them)).
+`default:assets.write`). Every permission is scopable but those that change what every area
+shares: `settings.manage`, `icons.manage`, `assistant.use`, `terms.manage`, `users.manage` and
+`people.add`, and, for now, `lasers.run`. The asset permissions act on assets in their scopes; `vendors.manage` on vendors in
+them (see [Vendors](vendors.md)); `comments.write` and `comments.moderate` in the scopes of what
+comments are on (see [Comments](comments.md#who-sees-and-writes-them)); and those an area's admin
+uses act on its categories and what they hold (see [An area's admin](#an-area-s-admin)).
 
 A permission in any one of an asset's scopes is enough. A permission held in every scope covers
 each scope, and one given both ways keeps the wider.
@@ -710,8 +710,9 @@ role need not be copied for each combination of scopes.
 Naming no scopes is the usual case: the role applies in every scope. Narrowed, a role grants:
 
 - each scopable permission it holds in each scope the assignment names (`tools:assets.write`);
-- none of its permissions that are not scopable (`users.manage`, `labels.print` and the rest). So
-  "Admin, in `tools`" manages no one.
+- none of its permissions that are not scopable (`users.manage`, `settings.manage` and the rest).
+  So "Admin, in `tools`" manages the tools' categories, labels, templates, flows and reports (see
+  [An area's admin](#an-area-s-admin)), but no one's roles and no settings.
 
 Narrowing limits where a role applies. It never adds to what the role grants.
 
@@ -858,6 +859,25 @@ A role or scope already named `public` before migration `021` is renamed `public
 Seeding grants every permission to the `admin` role, including permissions added by later
 releases. The `admin` role is protected: it cannot be renamed, edited or deleted (`409`), since
 seeding recreates it by name and grants it every permission at each start.
+
+### An area's admin
+
+A role given in some scopes does there what it does everywhere, for what lies in an area: its
+categories, and what they hold. Each permission below, held in some scopes only, reaches:
+
+| Permission | In its scopes | Still only for those who hold it everywhere |
+|---|---|---|
+| `categories.manage` | The categories in the scopes (their own, or from a category above): editing, archiving, copying (beside the original), their fields, icon, attachments, vendors, review states, links (to categories in the scopes), hooks and templates; a new category under one of them; moving one under another of them | A category at the top level; fields, link types and hooks themselves, which every category shares |
+| `labels.print` | Printing the labels of assets in the scopes | A label from values alone; the print queue; test prints; lasers and displays |
+| `templates.manage` | A template that only categories in the scopes use (or none), and a new one | One a display or a flow uses, or a category outside the scopes; images |
+| `flows.manage` | Flows whose every category is in the scopes, as they are and as they would be | A flow over no category |
+| `reports.manage` | Reports kept to categories in the scopes, and scan templates set only on such categories | A report over every category; the default scan template |
+| `searches.share` | Sharing a saved search, which runs with each viewer's own permissions | |
+
+A category's page says whether the requester may change it (`can_manage` on
+`GET /api/v1/categories/{id}`), so it shows only what the server would allow. Starting lasers
+(`lasers.run`) stays whole-site for now: a job's preparation and the printer it runs on are every
+area's.
 
 ### The access page
 
