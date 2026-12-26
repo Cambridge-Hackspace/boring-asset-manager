@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import type { Holder } from '../lib/access';
+  import HolderAccess from './HolderAccess.svelte';
   import type { Role, RoleAssignment, Scope } from '../lib/models';
 
   let {
@@ -118,6 +119,7 @@
             <tr class="border-t border-zinc-200 dark:border-zinc-700">
               <th scope="row" class="sticky left-0 z-10 bg-white p-2 text-left font-medium whitespace-nowrap dark:bg-zinc-900">
                 {h.name}
+                <span class="block font-normal"><HolderAccess kind={h.kind} id={h.id} name={h.name} /></span>
                 {#if !h.editable && h.href}<a class="flex min-h-8 items-center text-xs font-normal underline" href={h.href}>change on its page</a>{/if}
               </th>
               {#each roles as r (r.id)}

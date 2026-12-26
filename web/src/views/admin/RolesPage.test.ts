@@ -291,7 +291,11 @@ describe('the access matrices (#436)', () => {
     expect(within(kiosk).getByRole('link').getAttribute('href')).toBe('/machines');
     expect(within(matrix).queryByRole('rowheader', { name: /Ada laptop/ })).toBeNull();
     expect(within(matrix).queryByRole('rowheader', { name: /^Old/ })).toBeNull();
-    expect(within(matrix).queryByRole('button', { name: /Shelf scanner/ })).toBeNull();
+    // What a token can do is asked of the server by its kind.
+    await fireEvent.click(within(scanner).getByRole('button', { name: 'What Shelf scanner can do' }));
+    await vi.waitFor(() => expect(sent.some((r) => r.method === 'GET' && r.path === '/access/token/k1')).toBe(true));
+    // Its cells are text, not buttons: it is changed on its page.
+    expect(within(matrix).queryByRole('button', { name: /^Shelf scanner, / })).toBeNull();
 
     // Ada's Stores, narrowed to tools; her Readers left as they were.
     await fireEvent.click(within(matrix).getByRole('button', { name: 'Ada, Stores: everywhere' }));

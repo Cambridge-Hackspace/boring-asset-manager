@@ -147,17 +147,85 @@ func (s *Store) holderAssignments(t assignmentTables, holder string) ([]models.A
 		return nil, err
 	}
 	for i := range out {
-		keys, err := s.roleKeysOf(out[i].RoleID)
+		scopes := narrowed[out[i].RoleID]
+		sort.Strings(scopes)
+		if out[i], err = s.assignmentOf(out[i].RoleID, out[i].RoleName, scopes); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// AccessPreview says what roles would grant, each narrowed to the scopes
+// given, before they are given to anyone: the same answer Access gives for
+// a holder, for assignments not saved yet (#437). They are checked as
+// assignments are when saved (unknown roles and scopes, the public role
+// narrowed), and merged as saving merges them.
+func (s *Store) AccessPreview(assignments []models.RoleAssignment) (*models.Access, error) {
+	tx, err := s.DB.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("beginning transaction: %w", err)
+	}
+	merged, err := s.mergeAssignments(tx, assignments)
+	_ = tx.Rollback()
+	if err != nil {
+		return nil, err
+	}
+	effective, err := s.AssignmentKeys(merged)
+	if err != nil {
+		return nil, err
+	}
+	public, err := s.PublicPermissions()
+	if err != nil {
+		return nil, err
+	}
+	for k := range public {
+		effective[k] = true
+	}
+	scopes, err := s.ListScopes()
+	if err != nil {
+		return nil, err
+	}
+	scopeName := map[string]string{}
+	for _, sc := range scopes {
+		scopeName[sc.ID] = sc.Name
+	}
+	a := &models.Access{Kind: "preview", Active: true}
+	for _, m := range merged {
+		var name string
+		if err := s.QueryRow("SELECT name FROM roles WHERE id = ?", m.RoleID).Scan(&name); err != nil {
+			return nil, fmt.Errorf("reading role: %w", err)
+		}
+		var names []string
+		for _, id := range m.ScopeIDs {
+			names = append(names, scopeName[id])
+		}
+		sort.Strings(names)
+		as, err := s.assignmentOf(m.RoleID, name, names)
 		if err != nil {
 			return nil, err
 		}
-		scopes := narrowed[out[i].RoleID]
-		sort.Strings(scopes)
-		out[i].Scopes = scopes
-		out[i].Grants = rbac.Narrow(keys, scopes)
-		out[i].LeftOut = rbac.NarrowedOut(keys, scopes)
+		a.Assignments = append(a.Assignments, as)
 	}
-	return out, nil
+	sort.Slice(a.Assignments, func(i, j int) bool { return a.Assignments[i].RoleName < a.Assignments[j].RoleName })
+	publicRole, err := s.publicAssignment()
+	if err != nil {
+		return nil, err
+	}
+	a.Assignments = append(a.Assignments, publicRole)
+	a.Grants = grantsOf(effective, a.Assignments)
+	return a, nil
+}
+
+// assignmentOf is a role given narrowed to scopes (names; none for every
+// scope): what it grants so narrowed, and what narrowing leaves out.
+func (s *Store) assignmentOf(roleID, roleName string, scopes []string) (models.AccessAssignment, error) {
+	keys, err := s.roleKeysOf(roleID)
+	if err != nil {
+		return models.AccessAssignment{}, err
+	}
+	return models.AccessAssignment{RoleID: roleID, RoleName: roleName, Scopes: scopes,
+		Grants: rbac.Narrow(keys, scopes), LeftOut: rbac.NarrowedOut(keys, scopes)}, nil
 }
 
 // publicAssignment is the public role, which everyone holds unnarrowed.

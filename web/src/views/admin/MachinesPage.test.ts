@@ -84,7 +84,7 @@ describe('MachinesPage', () => {
     const command = (await screen.findByLabelText('The command that pairs the machine')) as HTMLInputElement;
     expect(command.value).toBe('bam join https://bam.example.org ABCD-EFGH-JKMN-PQRS');
     expect(screen.getByRole('heading', { name: 'Pair press' })).toBeTruthy();
-    expect(sent.find((r) => r.method === 'POST')!.body).toEqual({ name: 'press', jobs: { relay: true } });
+    expect(sent.find((r) => r.method === 'POST' && r.path !== '/access/preview')!.body).toEqual({ name: 'press', jobs: { relay: true } });
     // Shown once: done with, it is gone, and the form is ready for another, with no job ticked.
     await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByLabelText('The command that pairs the machine')).toBeNull();
@@ -249,7 +249,7 @@ describe('MachinesPage', () => {
     await fireEvent.click(add);
     await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('front-desk is added, with the kiosk job.'));
     // Added without the job, which is then given by its own request.
-    const changed = sent.filter((r) => r.method !== 'GET').map((r) => [r.method, r.path, r.body]);
+    const changed = sent.filter((r) => r.method !== 'GET' && r.path !== '/access/preview').map((r) => [r.method, r.path, r.body]);
     expect(changed).toEqual([
       ['POST', '/machines', { name: 'front-desk', jobs: { relay: false } }],
       ['PUT', '/machines/m9/jobs', { kiosk: { roles: [{ role_id: 'r-members', scope_ids: ['s-wood'] }] } }],
