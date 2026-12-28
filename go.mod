@@ -3,7 +3,7 @@ module github.com/Cambridge-Hackspace/boring-asset-manager
 go 1.26.0
 
 require (
-	forge.axonibyte.com/axonibyte/bonemesh/go/v3 v3.3.2
+	forge.axonibyte.com/axonibyte/bonemesh/go/v3 v3.3.4
 	github.com/beevik/etree v1.8.1
 	github.com/cloudflare/circl v1.6.5
 	github.com/coder/websocket v1.8.15
