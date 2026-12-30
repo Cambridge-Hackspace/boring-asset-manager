@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { expect, goTo, test, unique } from './fixtures';
+import { boxOf, expect, goTo, test, unique } from './fixtures';
 
 // Bugs hunted in the template editor: each test is one that was likely in
 // an editor like this one, checked in the browser by what it draws and
@@ -18,7 +18,9 @@ async function withText(page: Page, words = 'Hello there'): Promise<void> {
   await goTo(page, 'Templates');
   await page.getByRole('link', { name: 'New template' }).click();
   await page.locator('#tpl-name').fill(unique('Hunt'));
-  const r = (await labelImage(page).boundingBox())!;
+  // box() waits for the preview to be visible: boundingBox() alone answers null
+  // while it is not yet, which failed test 23 once at a device pixel ratio of 2.
+  const r = await box(labelImage(page));
   await tool(page, 'Text').click();
   await page.mouse.move(r.x + r.width * 0.1, r.y + r.height * 0.2);
   await page.mouse.down();
@@ -91,10 +93,7 @@ async function drag(page: Page, from: [number, number], to: [number, number], st
 const middle = (r: Rect): [number, number] => [r.x + r.width / 2, r.y + r.height / 2];
 // Measures an element once it is shown: one measured before the editor has
 // drawn it has no box.
-const box = async (l: Locator) => {
-  await expect(l).toBeVisible();
-  return (await l.boundingBox())!;
-};
+const box = boxOf;
 
 test.describe('layout and scrolling', () => {
   test('1, 2, 6: the page is the window: nothing to scroll past the editor, however the panels are scrolled or focused', async ({ signedIn: page }) => {

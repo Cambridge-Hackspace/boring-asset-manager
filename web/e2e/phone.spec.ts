@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test, unique } from './fixtures';
+import { boxOf, expect, test, unique } from './fixtures';
 
 // At a phone's width (390 px): one row of header with a menu, pages that
 // fit without scrolling sideways, and the help's article first.
@@ -25,7 +25,7 @@ test('the header is one row with a menu, and pages fit the screen', async ({ sig
 
   await page.goto('/');
   const header = page.getByRole('banner');
-  expect((await header.boundingBox())!.height).toBeLessThan(80);
+  expect((await boxOf(header)).height).toBeLessThan(80);
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
 
   // The menu holds every section, Help and the account; it closes on Escape.
@@ -73,7 +73,7 @@ test("a section's row of pages wraps within a narrow screen", async ({ signedIn:
     await page.goto('/roles');
     const row = page.getByRole('navigation', { name: 'Admin' });
     for (const link of await row.getByRole('link').all()) {
-      const box = (await link.boundingBox())!;
+      const box = (await boxOf(link));
       expect(box.x + box.width, `${await link.textContent()} at ${width} px`).toBeLessThanOrEqual(width);
     }
   }
