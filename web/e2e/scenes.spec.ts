@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
-import { expect, test, unique } from './fixtures';
+import { boxOf, expect, test, unique } from './fixtures';
 
 // Scenes (docs/icons.md): what is in a location, drawn where it stands; one
 // thing in it chosen, opened, looked inside, and shown in place.
@@ -62,7 +62,7 @@ test('a location is seen from inside, things in it chosen, entered, and one show
   await page.getByRole('button', { name: 'Fit' }).click();
   expect(await box()).toBe(fitted);
   // so do the wheel and a drag across it
-  const area = (await page.locator('svg[aria-label$="drawn where they stand"]').boundingBox())!;
+  const area = (await boxOf(page.locator('svg[aria-label$="drawn where they stand"]')));
   await page.mouse.move(area.x + 20, area.y + 20);
   await page.mouse.wheel(0, -200);
   await expect.poll(box).not.toBe(fitted);
@@ -125,7 +125,7 @@ test('a location is arranged: things dragged, nudged, lifted, flagged where they
 
   // dragged two tiles along the floor's depth: down and to the left
   const scale = await drawing.evaluate((svg) => (svg as SVGSVGElement).getScreenCTM()!.a);
-  const box = (await crateItem.boundingBox())!;
+  const box = (await boxOf(crateItem));
   const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.move(cx, cy);
   await page.mouse.down();
@@ -144,7 +144,7 @@ test('a location is arranged: things dragged, nudged, lifted, flagged where they
   expect(results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join('; ')})`)).toEqual([]);
 
   // its handle lifts it a tile
-  const handle = (await page.locator('[data-lift] circle').boundingBox())!;
+  const handle = (await boxOf(page.locator('[data-lift] circle')));
   const [hx, hy] = [handle.x + handle.width / 2, handle.y + handle.height / 2];
   await page.mouse.move(hx, hy);
   await page.mouse.down();

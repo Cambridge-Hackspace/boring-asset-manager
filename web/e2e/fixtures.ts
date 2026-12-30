@@ -1,7 +1,7 @@
 // Shared fixtures for the end-to-end tests: a signed-in page, the API as the
 // same user, and a fake raw TCP printer that records every job it receives.
 
-import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import net from 'node:net';
 
 export const ADMIN_EMAIL = process.env.E2E_EMAIL ?? 'ada@hackspace.org';
@@ -75,6 +75,20 @@ export const test = base.extend<{ signedIn: Page; api: Api; printer: FakePrinter
 });
 
 export { expect };
+
+/**
+ * Where an element is on the screen, once it has one. A bare boundingBox()
+ * answers null for an element not yet laid out, so a test that measured too
+ * early crashed on reading null's x (editor-hunt test 23, 2026-12-30). This
+ * waits for the box itself rather than for toBeVisible(): Playwright never
+ * calls an element with no area visible, and a guide across the label is a
+ * line with no height.
+ */
+export async function boxOf(l: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  const seen: { box: { x: number; y: number; width: number; height: number } | null } = { box: null };
+  await expect.poll(async () => (seen.box = await l.boundingBox())).not.toBeNull();
+  return seen.box!;
+}
 
 /** The navigation group each grouped page is listed under (src/routes.ts). */
 const navGroupOf: Record<string, string> = {

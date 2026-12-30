@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, goTo, test, unique } from './fixtures';
+import { boxOf, expect, goTo, test, unique } from './fixtures';
 
 // The template editor (#54): a toolbox, the tool's options, the label,
 // panels and a status bar, as in Krita.
@@ -28,7 +28,7 @@ async function drag(page: Page, from: [number, number], to: [number, number]) {
 async function onPaper(page: Page) {
   const label = page.getByRole('img', { name: 'Label preview' });
   await expect(label).toBeVisible();
-  const r = (await label.boundingBox())!;
+  const r = (await boxOf(label));
   return (fx: number, fy: number): [number, number] => [r.x + r.width * fx, r.y + r.height * fy];
 }
 
@@ -74,13 +74,13 @@ test('design a template with the mouse and keyboard, and save it', async ({ sign
   await expect(tool(page, 'Select and move')).toHaveAttribute('aria-pressed', 'true');
   const text = onLabel(page, /^Text 1/);
   await expect(text).toHaveAttribute('aria-pressed', 'true');
-  const box = (await text.boundingBox())!;
+  const box = (await boxOf(text));
   await drag(page, [box.x + box.width / 2, box.y + box.height / 2], [box.x + box.width / 2 + 100, box.y + box.height / 2 + 20]);
   const left = Number(await page.locator('#el-0-x').inputValue());
   expect(left).toBeGreaterThan(10);
   expect((left * 2) % 1).toBe(0); // on the 0.5 mm grid
   const before = Number(await page.locator('#el-0-width').inputValue());
-  const corner = (await page.locator('[data-handle="se"]').boundingBox())!;
+  const corner = (await boxOf(page.locator('[data-handle="se"]')));
   await drag(page, [corner.x + 4, corner.y + 4], [corner.x + 64, corner.y + 4]);
   expect(Number(await page.locator('#el-0-width').inputValue())).toBeGreaterThan(before);
   await expect(page.locator('#el-0-x')).toHaveValue(String(left));
@@ -224,7 +224,7 @@ test('the top element takes a click, Escape puts back a drag, and layers drag', 
 
   // Where they overlap, a click takes the code on top.
   const code = onLabel(page, 'Barcode 2 (qr)');
-  const box = (await code.boundingBox())!;
+  const box = (await boxOf(code));
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(code).toHaveAttribute('aria-pressed', 'true');
 
@@ -315,7 +315,7 @@ test('pad a code, resize it with its handles, and see it fill its box less the p
   // Its padding shaded on the label.
   await expect(page.locator('[data-padding="0"]')).toBeAttached();
   // Resized with its ordinary handle.
-  const corner = (await page.locator('[data-handle="se"]').boundingBox())!;
+  const corner = (await boxOf(page.locator('[data-handle="se"]')));
   await drag(page, [corner.x + 4, corner.y + 4], [corner.x + 60, corner.y + 4]);
   const width = Number(await page.locator('#el-0-width').inputValue());
   expect(width).toBeGreaterThan(20);
@@ -393,7 +393,7 @@ test('Tab hides everything but the label, which stays where it was', async ({ si
   await page.goto(`/templates/${template.id}/edit`);
   const label = page.getByRole('img', { name: 'Label preview' });
   await expect(label).toBeVisible();
-  const before = (await label.boundingBox())!;
+  const before = (await boxOf(label));
   // With nothing focused, as after clicking off the label.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Tab');
@@ -421,8 +421,8 @@ test('the editor fits a phone', async ({ signedIn: page, api }) => {
   // Nothing reaches past the screen's edge; the panels are below the label.
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(wide).toBeLessThanOrEqual(390);
-  const label = (await page.getByRole('img', { name: 'Label preview' }).boundingBox())!;
-  const layers = (await page.getByRole('button', { name: 'Layers', expanded: true }).boundingBox())!;
+  const label = (await boxOf(page.getByRole('img', { name: 'Label preview' })));
+  const layers = (await boxOf(page.getByRole('button', { name: 'Layers', expanded: true })));
   expect(layers.y).toBeGreaterThan(label.y + label.height);
 });
 
@@ -455,7 +455,7 @@ test('the label redraws as it will print while an element is dragged, in the bro
   // server was not asked.
   const asked: string[] = [];
   page.on('request', (r) => r.url().includes('/templates/preview') && !r.url().includes('preview-data') && asked.push(r.url()));
-  const box = (await onLabel(page, /^Text 1/).boundingBox())!;
+  const box = (await boxOf(onLabel(page, /^Text 1/)));
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2, { steps: 8 });
@@ -474,7 +474,7 @@ test('zoom toward the pointer, pan, the zoom keys, rulers, the overview and prin
   const label = page.getByRole('img', { name: 'Label preview' });
   await expect(label).toBeVisible();
   const zoom = page.locator('#zoom-level');
-  const rect = () => onLabel(page, /^Shape 1/).boundingBox().then((b) => b!);
+  const rect = () => boxOf(onLabel(page, /^Shape 1/));
 
   // Ctrl+wheel zooms in toward the pointer: the corner under it stays there.
   const r0 = await rect();
@@ -512,7 +512,7 @@ test('zoom toward the pointer, pan, the zoom keys, rulers, the overview and prin
   // 2 fits the label; 0 goes back to the zoom before, and 0 again fits.
   await page.mouse.move(5, 5);
   await page.keyboard.press('2');
-  const fitted = (await label.boundingBox())!;
+  const fitted = (await boxOf(label));
   const fittedZoom = await zoom.inputValue();
   await page.keyboard.press('0');
   await expect(zoom).not.toHaveValue(fittedZoom);
@@ -522,28 +522,28 @@ test('zoom toward the pointer, pan, the zoom keys, rulers, the overview and prin
   // dot a screen pixel: 62 mm at 300 DPI.
   await page.keyboard.press('1');
   await page.keyboard.press('3');
-  const desk = (await page.locator('[data-ruler="x"]').boundingBox())!;
-  const wide = (await label.boundingBox())!;
+  const desk = (await boxOf(page.locator('[data-ruler="x"]')));
+  const wide = (await boxOf(label));
   expect(Math.round(wide.x - desk.x)).toBe(32);
   expect(Math.round(wide.width)).toBe(Math.round(desk.width - 64));
   expect(wide.width).toBeGreaterThanOrEqual(fitted.width - 1);
   await page.keyboard.press('1');
   await expect(zoom).toHaveValue('100%');
-  expect(Math.round((await label.boundingBox())!.width)).toBe(732);
+  expect(Math.round((await boxOf(label)).width)).toBe(732);
 
   // The rulers mark the pointer.
   const r4 = await rect();
   await page.mouse.move(r4.x + 5, r4.y + 5);
   const marker = page.locator('[data-ruler="x"] line.stroke-blue-600');
-  expect(Math.abs(Number(await marker.getAttribute('x1')) - (r4.x + 5 - (await page.locator('[data-ruler="x"]').boundingBox())!.x))).toBeLessThan(1.5);
+  expect(Math.abs(Number(await marker.getAttribute('x1')) - (r4.x + 5 - (await boxOf(page.locator('[data-ruler="x"]'))).x))).toBeLessThan(1.5);
 
   // Dragging in the overview moves the view there.
   await page.keyboard.press('Control+Shift+A');
   const overview = page.locator('[data-overview-view]').locator('..');
-  const o = (await overview.boundingBox())!;
-  const l0 = (await label.boundingBox())!;
+  const o = (await boxOf(overview));
+  const l0 = (await boxOf(label));
   await page.mouse.click(o.x + o.width * 0.9, o.y + o.height * 0.5);
-  const l1 = (await label.boundingBox())!;
+  const l1 = (await boxOf(label));
   expect(l1.x).toBeLessThan(l0.x - 50);
 
   // Print size: at 100%, the label is its real size, by the browser's inch until calibrated.
@@ -551,7 +551,7 @@ test('zoom toward the pointer, pan, the zoom keys, rulers, the overview and prin
   await page.mouse.move(5, 5);
   await page.keyboard.press('1');
   await expect(page.getByRole('button', { name: 'Approximate: calibrate' })).toBeVisible();
-  expect(Math.round((await label.boundingBox())!.width)).toBe(Math.round((62 * 96) / 25.4));
+  expect(Math.round((await boxOf(label)).width)).toBe(Math.round((62 * 96) / 25.4));
   await axe(page);
 });
 
@@ -568,13 +568,13 @@ test('turn from outside a corner, resize with the modifiers, select with a box, 
   await expect(page.getByRole('img', { name: 'Label preview' })).toBeVisible();
   const rect = onLabel(page, /^Shape 1/);
   const center = async () => {
-    const b = (await rect.boundingBox())!;
+    const b = (await boxOf(rect));
     return [b.x + b.width / 2, b.y + b.height / 2] as const;
   };
   await rect.click();
 
   // Turning: grabbed just outside the top right corner, swept a quarter turn round.
-  const zone = (await page.locator('[data-rotate="ne"]').boundingBox())!;
+  const zone = (await boxOf(page.locator('[data-rotate="ne"]')));
   const [cx, cy] = await center();
   const grab: [number, number] = [zone.x + zone.width / 2, zone.y + zone.height / 2];
   const r = Math.hypot(grab[0] - cx, grab[1] - cy);
@@ -602,7 +602,7 @@ test('turn from outside a corner, resize with the modifiers, select with a box, 
   await page.locator('#el-0-rotation').press('Enter');
 
   // Resizing from the bottom right corner: Shift keeps proportions while held.
-  const corner = (await page.locator('[data-handle="se"]').boundingBox())!;
+  const corner = (await boxOf(page.locator('[data-handle="se"]')));
   await page.mouse.move(corner.x + 4, corner.y + 4);
   await page.mouse.down();
   await page.keyboard.down('Shift');
@@ -617,7 +617,7 @@ test('turn from outside a corner, resize with the modifiers, select with a box, 
   await page.mouse.up();
   // Ctrl resizes from the center: the left side moves out too.
   const x0 = Number(await page.locator('#el-0-x').inputValue());
-  const east = (await page.locator('[data-handle="e"]').boundingBox())!;
+  const east = (await boxOf(page.locator('[data-handle="e"]')));
   await page.mouse.move(east.x + 4, east.y + 4);
   await page.mouse.down();
   await page.keyboard.down('Control');
@@ -641,7 +641,7 @@ test('turn from outside a corner, resize with the modifiers, select with a box, 
   await expect(page.locator('[data-element][aria-pressed="true"]')).toHaveCount(2);
 
   // Ctrl+click takes the element beneath the one selected there, round to the top.
-  const small = (await onLabel(page, /^Shape 3/).boundingBox())!;
+  const small = (await boxOf(onLabel(page, /^Shape 3/)));
   const spot: [number, number] = [small.x + small.width / 2, small.y + small.height / 2];
   await page.mouse.click(...spot);
   await expect(onLabel(page, /^Shape 3/)).toHaveAttribute('aria-pressed', 'true');
@@ -721,7 +721,7 @@ test('guides out of the rulers, snapping to them and the grid, and dragging them
   });
   await page.goto(`/templates/${template.id}/edit`);
   const at = await onPaper(page);
-  const ruler = (await page.locator('[data-ruler="x"]').boundingBox())!;
+  const ruler = (await boxOf(page.locator('[data-ruler="x"]')));
 
   // Out of the top ruler, down onto the label: a guide across, at about 14.5 mm down.
   const [, gy] = at(0.5, 14.5 / 29);
@@ -737,9 +737,9 @@ test('guides out of the rulers, snapping to them and the grid, and dragging them
   expect(guideY).toBeUndefined();
 
   // The square dragged down near it: its bottom edge snaps to it, the line shown.
-  const sq = (await onLabel(page, /^Shape 1/).boundingBox())!;
+  const sq = (await boxOf(onLabel(page, /^Shape 1/)));
   const from: [number, number] = [sq.x + sq.width / 2, sq.y + sq.height / 2];
-  const guideLine = (await page.locator('line.guide').first().boundingBox())!;
+  const guideLine = (await boxOf(page.locator('line.guide').first()));
   await page.mouse.move(...from);
   await page.mouse.down();
   await page.mouse.move(from[0], from[1] + (guideLine.y - (sq.y + sq.height)) + 3, { steps: 6 });
@@ -748,7 +748,7 @@ test('guides out of the rulers, snapping to them and the grid, and dragging them
   await expect(page.locator('[data-snapped="y"]')).toHaveCount(0);
   const snappedY = Number(await page.locator('#el-0-y').inputValue());
   // With Shift, it moves freely: along one axis, off every line.
-  const sq2 = (await onLabel(page, /^Shape 1/).boundingBox())!;
+  const sq2 = (await boxOf(onLabel(page, /^Shape 1/)));
   await page.mouse.move(sq2.x + sq2.width / 2, sq2.y + sq2.height / 2);
   await page.mouse.down();
   await page.keyboard.down('Shift');
@@ -771,7 +771,7 @@ test('guides out of the rulers, snapping to them and the grid, and dragging them
   await expect(page.locator('[data-grid] line')).toHaveCount(13 + 6);
 
   // Dragged off the label, the guide comes off.
-  const line = (await page.locator('[data-guide^="y"]').boundingBox())!;
+  const line = (await boxOf(page.locator('[data-guide^="y"]')));
   await page.mouse.move(at(0.3, 0)[0], line.y + line.height / 2);
   await page.mouse.down();
   await page.mouse.move(at(0.3, 0)[0], ruler.y - 40, { steps: 6 });
@@ -852,7 +852,7 @@ test('draw with the modifiers, the pen and the measure, and edit the points', as
   await page.mouse.dblclick(...mm(41, 8.5));
   await expect(page.locator('[data-point-editor] [data-node]')).toHaveCount(4);
   // A point dragged; Shift+click makes one smooth; Delete takes the chosen one off.
-  const node = (await page.locator('[data-node="0-0"]').boundingBox())!;
+  const node = (await boxOf(page.locator('[data-node="0-0"]')));
   await page.mouse.move(node.x + 4, node.y + 4);
   await page.mouse.down();
   await page.mouse.move(node.x + 4, node.y - 20, { steps: 4 });
@@ -976,7 +976,7 @@ test('a label that prints mirrored and turned, shown as printed and as applied, 
   await dial.focus();
   await page.keyboard.press('Shift+ArrowRight');
   await expect(page.locator('#tpl-print-rotation')).toHaveValue('15');
-  const d = (await dial.boundingBox())!;
+  const d = (await boxOf(dial));
   // To just short of the right, which snaps to a quarter turn.
   await drag(page, [d.x + d.width / 2, d.y + 2], [d.x + d.width + 30, d.y + d.height / 2 - 2]);
   await expect(page.locator('#tpl-print-rotation')).toHaveValue('90');
@@ -1092,7 +1092,7 @@ test.describe('on a touch screen', () => {
     const fingers = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
     const shape = onLabel(page, /^Shape 1/);
-    const where = async () => (await shape.boundingBox())!;
+    const where = async () => (await boxOf(shape));
     const zoom = async () => parseFloat(await page.locator('#zoom-level').inputValue());
     const undo = page.getByRole('button', { name: 'Undo' });
     const redo = page.getByRole('button', { name: 'Redo' });
@@ -1146,12 +1146,12 @@ test('resize the panels by dragging their edge, with the keys, and back with a d
   const edge = page.getByRole('separator', { name: 'Resize panels' });
   const label = page.getByRole('img', { name: 'Label preview' });
   await expect(label).toBeVisible();
-  const width = async () => (await panels.boundingBox())!.width;
+  const width = async () => (await boxOf(panels)).width;
   const start = await width();
-  const view = (await page.locator('[data-canvas-view], main').first().boundingBox())!;
+  const view = (await boxOf(page.locator('[data-canvas-view], main').first()));
 
   // Dragged left, the panels take room from the canvas.
-  const e = (await edge.boundingBox())!;
+  const e = (await boxOf(edge));
   const at: [number, number] = [e.x + e.width / 2, e.y + e.height / 2];
   await page.mouse.move(...at);
   await page.mouse.down();
@@ -1161,14 +1161,14 @@ test('resize the panels by dragging their edge, with the keys, and back with a d
   expect(await edge.getAttribute('aria-valuenow')).toBe(String(Math.round(await width())));
 
   // And not past the most, nor the least.
-  const e2 = (await edge.boundingBox())!;
+  const e2 = (await boxOf(edge));
   await page.mouse.move(e2.x + e2.width / 2, at[1]);
   await page.mouse.down();
   await page.mouse.move(view.x + 10, at[1], { steps: 6 });
   await page.mouse.up();
   const most = await width();
   expect(most).toBeLessThanOrEqual(640);
-  const e3 = (await edge.boundingBox())!;
+  const e3 = (await boxOf(edge));
   await page.mouse.move(e3.x + e3.width / 2, at[1]);
   await page.mouse.down();
   await page.mouse.move(view.x + view.width - 5, at[1], { steps: 6 });
