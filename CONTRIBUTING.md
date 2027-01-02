@@ -12,7 +12,7 @@ Before we can merge your first pull request, you need to sign the [Contributor L
 - **You confirm that the work is yours to contribute.** If you contribute as part of your job, your employer also signs the [Corporate Addendum](CLA.md#corporate-addendum).
 - **You stay responsible for anything a tool wrote for you**, and you say in the pull request that a tool was used.
 
-A bot asks you to sign on your first pull request. Signing is one comment, and you sign once for each version of the agreement.
+On your first pull request, the CLA Assistant bot posts a link. Follow it, sign in with GitHub and select "I agree". You sign once for each version of the agreement.
 
 ## Before you start
 

@@ -112,11 +112,9 @@ For a Contribution that Axonibyte considers significant, Axonibyte may ask You t
 
 ## How to sign
 
-When You open Your first pull request, a bot will ask You to sign. To sign, reply on the pull request with this sentence:
+When You open Your first pull request, the CLA Assistant bot comments on it with a link. To sign, follow the link, sign in with Your GitHub account, and select "I agree". Everyone who authored a commit in the pull request signs.
 
-> I have read the BAM! Contributor License Agreement, version 1.0, and I hereby sign it.
-
-Your GitHub account, the date, and the agreement's version are recorded. You only sign once for each version.
+CLA Assistant records Your GitHub account, the date, and the version of this agreement You signed. You sign once for each version. If the agreement changes, the bot asks You to sign the new version on Your next pull request.
 
 ---
 
