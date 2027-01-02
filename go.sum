@@ -1,7 +1,7 @@
 filippo.io/edwards25519 v1.1.1 h1:YpjwWWlNmGIDyXOn8zLzqiD+9TyIlPhGFG96P39uBpw=
 filippo.io/edwards25519 v1.1.1/go.mod h1:BxyFTGdWcka3PhytdK4V28tE5sGfRvvvRV7EaN4VDT4=
-forge.axonibyte.com/axonibyte/bonemesh/go/v3 v3.4.0 h1:ebwL/C0/yO3LoxqE/E/PGSWoe6PE33csncAV+v8gEYA=
-forge.axonibyte.com/axonibyte/bonemesh/go/v3 v3.4.0/go.mod h1:JsuWa14sx9uPbzumWZybaM7mwZSIKcNUPMkT36JOZIE=
+forge.axonibyte.com/axonibyte/bonemesh/go/v3 v3.6.0 h1:X4iKPCcASCJ6KZ2a/Km4zWveidjBSUxm5QmrejFcwts=
+forge.axonibyte.com/axonibyte/bonemesh/go/v3 v3.6.0/go.mod h1:JsuWa14sx9uPbzumWZybaM7mwZSIKcNUPMkT36JOZIE=
 github.com/aymerick/douceur v0.2.0 h1:Mv+mAeH1Q+n9Fr+oyamOlAkUNPWPlA8PPGR0QAaYuPk=
 github.com/aymerick/douceur v0.2.0/go.mod h1:wlT5vV2O3h55X9m7iVYN0TBM0NH/MmbLnd30/FjWUq4=
 github.com/beevik/etree v1.8.1 h1:MchsAnqPGCGsfQezhwcouHPlAHlcAOqWpyCVZoyWfjU=
